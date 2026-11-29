@@ -41,21 +41,19 @@ namespace Platform.Memory
         /// <para>Инициализирует новый экземпляр класса <see cref="FileMappedResizableDirectMemory"/>.</para>
         /// </summary>
         /// <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
-        /// <param name="minimumReservedCapacity"><para>Minimum file size in bytes.</para><para>Минимальный размер файла в байтах.</para></param>
+        /// <param name="minimumReservedCapacity"><para>Minimum initial reservation in bytes, rounded up to a system page boundary.</para><para>Минимальный начальный резерв в байтах, округляемый вверх до границы системной страницы.</para></param>
+        /// <exception cref="OverflowException"><para>The initial reservation exceeds the maximum capacity after rounding.</para><para>После округления начальный резерв превышает максимальную ёмкость.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity)
         {
             Ensure.Always.ArgumentNotEmptyAndNotWhiteSpace(path, nameof(path));
             Path = path;
             var size = FileHelpers.GetSize(path);
-            var capacity = Math.Max(size, Math.Max(minimumReservedCapacity, MinimumCapacity));
-            var remainder = capacity % MinimumCapacity;
-            var padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
-            if (capacity > long.MaxValue - padding)
-            {
-                throw new OverflowException("Mapped file exceeds the maximum reserved capacity.");
-            }
-            ReservedCapacity = capacity + padding;
+            var requiredCapacity = Math.Max(size, Math.Max(minimumReservedCapacity, MinimumCapacity));
+            var remainder = requiredCapacity % MinimumCapacity;
+            ReservedCapacity = remainder == 0
+                ? requiredCapacity
+                : checked(requiredCapacity + (MinimumCapacity - remainder));
             UsedCapacity = size;
         }
 

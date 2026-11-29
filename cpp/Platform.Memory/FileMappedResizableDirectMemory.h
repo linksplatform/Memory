@@ -34,17 +34,10 @@ namespace Platform::Memory
             {
                 std::ofstream file{Path, std::ios::binary | std::ios::app};
             }
-            auto size = std::filesystem::file_size(Path);
-            auto capacity = std::max(size, static_cast<std::uintmax_t>(minimumReservedCapacity));
-            capacity = std::max(capacity, static_cast<std::uintmax_t>(MinimumCapacity));
-            const auto remainder = capacity % MinimumCapacity;
-            const auto padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
-            if (capacity > std::numeric_limits<capacity_t>::max() - padding)
-            {
-                throw std::length_error("Mapped file exceeds the maximum reserved capacity");
-            }
+            const auto size = std::filesystem::file_size(Path);
+            const auto capacity = InitialReservedCapacity(size, minimumReservedCapacity);
             _open = true;
-            ReservedCapacity(static_cast<capacity_t>(capacity + padding));
+            ReservedCapacity(capacity);
             UsedCapacity(static_cast<capacity_t>(size));
         }
 
@@ -84,6 +77,20 @@ namespace Platform::Memory
 
         public: std::filesystem::path Path;
         public: explicit FileMappedResizableDirectMemory(const std::string& path) : FileMappedResizableDirectMemory(path, MinimumCapacity) { }
+
+        private: static capacity_t InitialReservedCapacity(std::uintmax_t fileSize, capacity_t minimumReservedCapacity)
+        {
+            const auto required = std::max({
+                fileSize, std::uintmax_t{minimumReservedCapacity}, std::uintmax_t{MinimumCapacity}
+            });
+            const auto remainder = required % MinimumCapacity;
+            const auto padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
+            if (required > std::numeric_limits<capacity_t>::max() - padding)
+            {
+                throw std::length_error("Mapped file exceeds the maximum reserved capacity");
+            }
+            return static_cast<capacity_t>(required + padding);
+        }
 
         private: void MapFile(capacity_t capacity)
         {
