@@ -74,17 +74,19 @@ void CheckReservations(const std::filesystem::path& directory)
         {2 * page + 1, page + 1, 3 * page}
     };
 
-    for (const auto& [length, minimum, expected] : cases)
+    for (const auto& testCase : cases)
     {
-        const auto path = directory / ("reservation-" + std::to_string(length) + "-" + std::to_string(minimum) + ".bin");
+        const auto name = "reservation-" + std::to_string(testCase.length)
+            + "-" + std::to_string(testCase.minimum) + ".bin";
+        const auto path = directory / name;
         std::ofstream(path, std::ios::binary).close();
-        std::filesystem::resize_file(path, length);
-        FileMappedResizableDirectMemory memory(path.string(), minimum);
-        Check(memory.UsedCapacity() == length, path, "unexpected logical length");
-        Check(memory.ReservedCapacity() == expected, path, "unexpected reservation");
-        Check(std::filesystem::file_size(path) == expected, path, "unexpected open file length");
+        std::filesystem::resize_file(path, testCase.length);
+        FileMappedResizableDirectMemory memory(path.string(), testCase.minimum);
+        Check(memory.UsedCapacity() == testCase.length, path, "unexpected logical length");
+        Check(memory.ReservedCapacity() == testCase.expected, path, "unexpected reservation");
+        Check(std::filesystem::file_size(path) == testCase.expected, path, "unexpected open file length");
         memory.Close();
-        Check(std::filesystem::file_size(path) == length, path, "unexpected closed file length");
+        Check(std::filesystem::file_size(path) == testCase.length, path, "unexpected closed file length");
     }
 
     const auto path = directory / "reservation-overflow.bin";
