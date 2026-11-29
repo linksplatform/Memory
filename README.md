@@ -22,6 +22,15 @@ Forked from: [Konard/LinksPlatform/Platform/Platform.Memory](https://github.com/
 
 NuGet package: [Platform.Memory](https://www.nuget.org/packages/Platform.Memory)
 
+## Parity with mem-rs (Rust)
+The Rust implementation, [linksplatform/mem-rs](https://github.com/linksplatform/mem-rs), currently has more features and more tests than the C# and C++ libraries in this repository. A feature-by-feature comparison, reproductions of the bugs found, and the roadmap to uniform behaviour across languages are in the [issue #94 case study](docs/case-studies/issue-94/README.md):
+* [feature matrix](docs/case-studies/issue-94/feature-matrix.md),
+* [evidence](docs/case-studies/issue-94/evidence.md),
+* [solutions and plans](docs/case-studies/issue-94/solutions.md),
+* [issue map with dependencies](docs/case-studies/issue-94/issue-map.md).
+
+Every planned change is tracked as a sub-issue of [#94](https://github.com/linksplatform/Memory/issues/94).
+
 ## [Documentation](https://linksplatform.github.io/Memory/csharp)
 [PDF file](https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf) with code for e-readers.
 
