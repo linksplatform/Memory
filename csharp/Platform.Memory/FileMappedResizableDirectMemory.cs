@@ -54,7 +54,12 @@ namespace Platform.Memory
             var size = FileHelpers.GetSize(path);
             var capacity = Math.Max(size, Math.Max(minimumReservedCapacity, MinimumCapacity));
             var remainder = capacity % MinimumCapacity;
-            ReservedCapacity = remainder == 0 ? capacity : checked(capacity + (MinimumCapacity - remainder));
+            var padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
+            if (capacity > long.MaxValue - padding)
+            {
+                throw new OverflowException("Mapped file exceeds the maximum reserved capacity.");
+            }
+            ReservedCapacity = capacity + padding;
             UsedCapacity = size;
         }
 
