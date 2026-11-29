@@ -1,0 +1,328 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Platform.Memory</name>
+    </assembly>
+    <members>
+        <member name="T:Platform.Memory.ArrayMemory`1">
+            <summary>
+            <para>Represents a memory block with access via indexer.</para>
+            <para>Представляет блок памяти с доступом через индексатор.</para>
+            </summary>
+            <typeparam name="TElement"><para>Element type.</para><para>Тип элемента.</para></typeparam>
+        </member>
+        <member name="P:Platform.Memory.ArrayMemory`1.Size">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IMemory.Size&quot;]/*" />
+        </member>
+        <member name="P:Platform.Memory.ArrayMemory`1.Item(System.Int64)">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IArrayMemory`1.Item(System.Int64)&quot;]/*" />
+        </member>
+        <member name="M:Platform.Memory.ArrayMemory`1.#ctor(System.Int64)">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.ArrayMemory`1"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.ArrayMemory`1"/>.</para>
+            </summary>
+            <param name="size"><para>Size in bytes.</para><para>Размер в байтах.</para></param>
+        </member>
+        <member name="T:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1">
+            <summary>
+            <para>Represents adapter to a memory block with access via indexer.</para>
+            <para>Представляет адаптер к блоку памяти с доступом через индексатор.</para>
+            </summary>
+            <typeparam name="TElement"><para>Element type.</para><para>Тип элемента.</para></typeparam>
+        </member>
+        <member name="P:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Size">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IMemory.Size&quot;]/*" />
+        </member>
+        <member name="P:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Pointer">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IDirectMemory.Pointer&quot;]/*" />
+        </member>
+        <member name="P:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Item(System.Int64)">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IArrayMemory`1.Item(System.Int64)&quot;]/*" />
+        </member>
+        <member name="P:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.ObjectName">
+            <inheritdoc/>
+        </member>
+        <member name="M:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.#ctor(Platform.Memory.IDirectMemory)">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1"/>.</para>
+            </summary>
+            <param name="memory"><para>An object implementing <see cref="T:Platform.Memory.IDirectMemory"/> interface.</para><para>Объект, реализующий интерфейс <see cref="T:Platform.Memory.IDirectMemory"/>.</para></param>
+        </member>
+        <member name="M:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Dispose(System.Boolean,System.Boolean)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Platform.Memory.FileArrayMemory`1">
+            <summary>
+            <para>Represents a memory block with access via indexer and stored as file on disk.</para>
+            <para>Представляет блок памяти с доступом через индексатор и хранящийся в виде файла на диске.</para>
+            </summary>
+            <typeparam name="TElement"><para>Element type.</para><para>Тип элемента.</para></typeparam>
+        </member>
+        <member name="P:Platform.Memory.FileArrayMemory`1.Size">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IMemory.Size&quot;]/*" />
+        </member>
+        <member name="P:Platform.Memory.FileArrayMemory`1.Item(System.Int64)">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IArrayMemory`1.Item(System.Int64)&quot;]/*" />
+        </member>
+        <member name="P:Platform.Memory.FileArrayMemory`1.ObjectName">
+            <inheritdoc/>
+        </member>
+        <member name="M:Platform.Memory.FileArrayMemory`1.#ctor(System.IO.FileStream)">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.FileArrayMemory`1"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.FileArrayMemory`1"/>.</para>
+            </summary>
+            <param name="file"><para>File stream.</para><para>Файловый поток.</para></param>
+        </member>
+        <member name="M:Platform.Memory.FileArrayMemory`1.#ctor(System.String)">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.FileArrayMemory`1"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.FileArrayMemory`1"/>.</para>
+            </summary>
+            <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
+        </member>
+        <member name="M:Platform.Memory.FileArrayMemory`1.Dispose(System.Boolean,System.Boolean)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Platform.Memory.FileMappedResizableDirectMemory">
+            <summary>
+            <para>Represents a memory block stored as a file on disk.</para>
+            <para>Представляет блок памяти, хранящийся в виде файла на диске.</para>
+            </summary>
+        </member>
+        <member name="F:Platform.Memory.FileMappedResizableDirectMemory.Path">
+            <summary>
+            <para>Gets path to memory mapped file.</para>
+            <para>Получает путь к отображенному в памяти файлу.</para>
+            </summary>
+        </member>
+        <member name="P:Platform.Memory.FileMappedResizableDirectMemory.ObjectName">
+            <inheritdoc/>
+        </member>
+        <member name="M:Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.Int64)">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.FileMappedResizableDirectMemory"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.FileMappedResizableDirectMemory"/>.</para>
+            </summary>
+            <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
+            <param name="minimumReservedCapacity"><para>Minimum file size in bytes.</para><para>Минимальный размер файла в байтах.</para></param>
+        </member>
+        <member name="M:Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String)">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.FileMappedResizableDirectMemory"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.FileMappedResizableDirectMemory"/>.</para>
+            </summary>
+            <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
+        </member>
+        <member name="M:Platform.Memory.FileMappedResizableDirectMemory.OnReservedCapacityChanged(System.Int64,System.Int64)">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;M:Platform.Memory.ResizableDirectMemoryBase.OnReservedCapacityChanged(System.Int64,System.Int64)&quot;]/*" />
+        </member>
+        <member name="M:Platform.Memory.FileMappedResizableDirectMemory.DisposePointer(System.IntPtr,System.Int64)">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;M:Platform.Memory.ResizableDirectMemoryBase.DisposePointer(System.IntPtr,System.Int64)&quot;]/*" />
+        </member>
+        <member name="T:Platform.Memory.HeapResizableDirectMemory">
+            <summary>
+            <para>Represents a memory block allocated in Heap.</para>
+            <para>Представляет блок памяти, выделенный в "куче".</para>
+            </summary>
+        </member>
+        <member name="P:Platform.Memory.HeapResizableDirectMemory.ObjectName">
+            <inheritdoc/>
+        </member>
+        <member name="M:Platform.Memory.HeapResizableDirectMemory.#ctor(System.Int64)">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.HeapResizableDirectMemory"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.HeapResizableDirectMemory"/>.</para>
+            </summary>
+            <param name="minimumReservedCapacity"><para>Minimum file size in bytes.</para><para>Минимальный размер файла в байтах.</para></param>
+        </member>
+        <member name="M:Platform.Memory.HeapResizableDirectMemory.#ctor">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.HeapResizableDirectMemory"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.HeapResizableDirectMemory"/>.</para>
+            </summary>
+        </member>
+        <member name="M:Platform.Memory.HeapResizableDirectMemory.DisposePointer(System.IntPtr,System.Int64)">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;M:Platform.Memory.ResizableDirectMemoryBase.DisposePointer(System.IntPtr,System.Int64)&quot;]/*" />
+        </member>
+        <member name="M:Platform.Memory.HeapResizableDirectMemory.OnReservedCapacityChanged(System.Int64,System.Int64)">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;M:Platform.Memory.ResizableDirectMemoryBase.OnReservedCapacityChanged(System.Int64,System.Int64)&quot;]/*" />
+        </member>
+        <member name="T:Platform.Memory.IArrayMemory`1">
+            <summary>
+            <para>Represents a memory block interface with access via indexer.</para>
+            <para>Представляет интерфейс блока памяти с доступом через индексатор.</para>
+            </summary>
+            <typeparam name="TElement"><para>Element type.</para><para>Тип элемента.</para></typeparam>
+        </member>
+        <member name="P:Platform.Memory.IArrayMemory`1.Item(System.Int64)">
+            <summary>
+            <para>Gets or sets the element at the specified index.</para>
+            <para>Возвращает или устанавливает элемент по указанному индексу.</para>
+            </summary>
+            <param name="index"><para>The index of the element to get or set.</para><para>Индекс элемента, который нужно получить или установить.</para></param>
+        </member>
+        <member name="T:Platform.Memory.IDirectMemory">
+            <summary>
+            <para>Represents a memory block interface with direct access (via unmanaged pointers).</para>
+            <para>Представляет интерфейс блока памяти с прямым доступом (через неуправляемые указатели).</para>
+            </summary>
+        </member>
+        <member name="P:Platform.Memory.IDirectMemory.Pointer">
+            <summary>
+            <para>Gets the pointer to the beginning of this memory block.</para>
+            <para>Возвращает указатель на начало блока памяти.</para>
+            </summary>
+        </member>
+        <member name="T:Platform.Memory.IMemory">
+            <summary>
+            <para>Represents a memory block interface with size in bytes.</para>
+            <para>Представляет интерфейс блока памяти с размером в байтах.</para>
+            </summary>
+        </member>
+        <member name="P:Platform.Memory.IMemory.Size">
+            <summary>
+            <para>Gets the size in bytes of this memory block.</para>
+            <para>Возвращает размер блока памяти в байтах.</para>
+            </summary>
+        </member>
+        <member name="T:Platform.Memory.IResizableDirectMemory">
+            <summary>
+            <para>Represents a resizable memory block interface with direct access (via unmanaged pointers).</para>
+            <para>Представляет интерфейс блока памяти c изменяемым размером и прямым доступом (через неуправляемые указатели).</para>
+            </summary>
+        </member>
+        <member name="P:Platform.Memory.IResizableDirectMemory.ReservedCapacity">
+            <summary>
+            <para>Gets or sets the reserved capacity in bytes of this memory block.</para>
+            <para>Возвращает или устаналивает зарезервированный размер блока памяти в байтах.</para>
+            </summary>
+            <remarks>
+            <para>
+            If less then zero the value is replaced with zero.
+            Cannot be less than the used capacity of this memory block.
+            </para>
+            <para>
+            Если меньше нуля, значение заменяется на ноль.
+            Не может быть меньше используемой емкости блока памяти.
+            </para>
+            </remarks>
+        </member>
+        <member name="P:Platform.Memory.IResizableDirectMemory.UsedCapacity">
+            <summary>
+            <para>Gets or sets the used capacity in bytes of this memory block.</para>
+            <para>Возвращает или устанавливает используемый размер в блоке памяти (в байтах).</para>
+            </summary>
+            <remarks>
+            <para>
+            If less then zero the value is replaced with zero.
+            Cannot be greater than the reserved capacity of this memory block.
+            </para>
+            <para>
+            It is recommended to reduce the reserved capacity of the memory block to the used capacity (specified in this property) after the completion of the use of the memory block.
+            </para>
+            <para>
+            Если меньше нуля, значение заменяется на ноль.
+            Не может быть больше, чем зарезервированная емкость этого блока памяти.
+            </para>
+            <para>
+            Рекомендуется уменьшать фактический размер блока памяти до используемого размера (указанного в этом свойстве) после завершения использования блока памяти.
+            </para>
+            </remarks>
+        </member>
+        <member name="T:Platform.Memory.ResizableDirectMemoryBase">
+            <summary>
+            <para>Provides a base implementation for the resizable memory block with direct access (via unmanaged pointers).</para>
+            <para>Предоставляет базовую реализацию для блока памяти c изменяемым размером и прямым доступом (через неуправляемые указатели).</para>
+            </summary>
+        </member>
+        <member name="F:Platform.Memory.ResizableDirectMemoryBase.MinimumCapacity">
+            <summary>
+            <para>Gets minimum capacity in bytes.</para>
+            <para>Возвращает минимальную емкость в байтах.</para>
+            </summary>
+        </member>
+        <member name="P:Platform.Memory.ResizableDirectMemoryBase.Size">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IMemory.Size&quot;]/*" />
+            <exception cref="T:System.ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        </member>
+        <member name="P:Platform.Memory.ResizableDirectMemoryBase.Pointer">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IDirectMemory.Pointer&quot;]/*" />
+            <exception cref="T:System.ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        </member>
+        <member name="P:Platform.Memory.ResizableDirectMemoryBase.ReservedCapacity">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IResizableDirectMemory.ReservedCapacity&quot;]/*" />
+            <exception cref="T:System.ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+            <exception cref="T:System.ArgumentOutOfRangeException"><para>Attempted to set the reserved capacity to a value that is less than the used capacity.</para><para>Была выполнена попытка установить зарезервированную емкость на значение, которое меньше используемой емкости.</para></exception>
+        </member>
+        <member name="P:Platform.Memory.ResizableDirectMemoryBase.UsedCapacity">
+            <inheritdoc />
+            <!-- Failed to insert some or all of included XML --><include file="bin\Release\netstandard2.0\Platform.Memory.xml" path="doc/members/member[@name=&quot;P:Platform.Memory.IResizableDirectMemory.UsedCapacity&quot;]/*" />
+            <exception cref="T:System.ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+            <exception cref="T:System.ArgumentOutOfRangeException"><para>Attempted to set the used capacity to a value that is greater than the reserved capacity or less than zero.</para><para>Была выполнена попытка установить используемую емкость на значение, которое больше, чем зарезервированная емкость или меньше нуля.</para></exception>
+        </member>
+        <member name="P:Platform.Memory.ResizableDirectMemoryBase.AllowMultipleDisposeCalls">
+            <inheritdoc/>
+        </member>
+        <member name="M:Platform.Memory.ResizableDirectMemoryBase.OnReservedCapacityChanged(System.Int64,System.Int64)">
+            <summary>
+            <para>Executed on the event of change for <see cref="P:Platform.Memory.ResizableDirectMemoryBase.ReservedCapacity"/> property.</para>
+            <para>Выполняется в случае изменения свойства <see cref="P:Platform.Memory.ResizableDirectMemoryBase.ReservedCapacity"/>.</para>
+            </summary>
+            <param name="oldReservedCapacity"><para>The old reserved capacity of the memory block in bytes.</para><para>Старая зарезервированная емкость блока памяти в байтах.</para></param>
+            <param name="newReservedCapacity"><para>The new reserved capacity of the memory block in bytes.</para><para>Новая зарезервированная емкость блока памяти в байтах.</para></param>
+        </member>
+        <member name="M:Platform.Memory.ResizableDirectMemoryBase.DisposePointer(System.IntPtr,System.Int64)">
+            <summary>
+            <para>Executed when it is time to dispose <see cref="P:Platform.Memory.ResizableDirectMemoryBase.Pointer"/>.</para>
+            <para>Выполняется, когда пришло время высвободить <see cref="P:Platform.Memory.ResizableDirectMemoryBase.Pointer"/>.</para>
+            </summary>
+            <param name="pointer"><para>The pointer to a memory block.</para><para>Указатель на блок памяти.</para></param>
+            <param name="usedCapacity"><para>The used capacity of the memory block in bytes.</para><para>Используемая емкость блока памяти в байтах.</para></param>
+        </member>
+        <member name="M:Platform.Memory.ResizableDirectMemoryBase.Dispose(System.Boolean,System.Boolean)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Platform.Memory.TemporaryFileMappedResizableDirectMemory">
+            <summary>
+            <para>Represents a memory block stored as a temporary file on disk.</para>
+            <para>Представляет блок памяти, хранящийся в виде временного файла на диске.</para>
+            </summary>
+        </member>
+        <member name="P:Platform.Memory.TemporaryFileMappedResizableDirectMemory.ObjectName">
+            <inheritdoc/>
+        </member>
+        <member name="M:Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(System.Int64)">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.TemporaryFileMappedResizableDirectMemory"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.TemporaryFileMappedResizableDirectMemory"/>.</para>
+            </summary>
+            <param name="minimumReservedCapacity"><para>Minimum file size in bytes.</para><para>Минимальный размер файла в байтах.</para></param>
+        </member>
+        <member name="M:Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor">
+            <summary>
+            <para>Initializes a new instance of the <see cref="T:Platform.Memory.TemporaryFileMappedResizableDirectMemory"/> class.</para>
+            <para>Инициализирует новый экземпляр класса <see cref="T:Platform.Memory.TemporaryFileMappedResizableDirectMemory"/>.</para>
+            </summary>
+        </member>
+        <member name="M:Platform.Memory.TemporaryFileMappedResizableDirectMemory.Dispose(System.Boolean,System.Boolean)">
+            <inheritdoc/>
+        </member>
+    </members>
+</doc>
