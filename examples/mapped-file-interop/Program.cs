@@ -13,18 +13,48 @@ static ulong Value(int index, int count) => index == count - 1 ? 0 : 0x010203040
 static void CheckReservations(string directory, int page)
 {
     var path = Path.Combine(directory, "reservation.bin");
-    foreach (var length in new[] { 0, 1, page - 1, page, page + 1, 2 * page })
+    (int Length, long? Minimum, int Reservation)[] cases =
     {
+        (2 * page, null, 2 * page),
+        (0, null, page),
+        (1, null, page),
+        (page - 1, null, page),
+        (page, null, page),
+        (page + 1, null, 2 * page),
+        (0, 0, page),
+        (0, 2 * page, 2 * page),
+        (page, page + 1, 2 * page),
+        (3 * page + 1, page + 1, 4 * page)
+    };
+    foreach (var (length, minimum, reservation) in cases)
+    {
+        var description = $"{length} bytes with minimum {minimum?.ToString() ?? "default"}";
         File.WriteAllBytes(path, new byte[length]);
-        var reservation = length <= page ? page : 2 * page;
-        using (var memory = new FileMappedResizableDirectMemory(path))
+        using (var memory = minimum.HasValue
+            ? new FileMappedResizableDirectMemory(path, minimum.Value)
+            : new FileMappedResizableDirectMemory(path))
         {
-            Check(memory.UsedCapacity == length, path, $"unexpected logical length for {length} bytes");
-            Check(memory.ReservedCapacity == reservation, path, $"unexpected reservation for {length} bytes");
-            Check(new FileInfo(path).Length == reservation, path, $"unexpected open file length for {length} bytes");
+            Check(memory.UsedCapacity == length, path, $"unexpected logical length for {description}");
+            Check(memory.ReservedCapacity == reservation, path,
+                $"expected {reservation} reserved bytes, got {memory.ReservedCapacity} for {description}");
+            Check(new FileInfo(path).Length == reservation, path, $"unexpected open file length for {description}");
         }
-        Check(new FileInfo(path).Length == length, path, $"unexpected closed file length for {length} bytes");
+        Check(new FileInfo(path).Length == length, path, $"unexpected closed file length for {description}");
     }
+
+    var contents = new byte[] { 0x5A };
+    File.WriteAllBytes(path, contents);
+    var overflowRejected = false;
+    try
+    {
+        using var memory = new FileMappedResizableDirectMemory(path, long.MaxValue);
+    }
+    catch (OverflowException)
+    {
+        overflowRejected = true;
+    }
+    Check(overflowRejected, path, "overflowing reservation was accepted");
+    Check(File.ReadAllBytes(path).AsSpan().SequenceEqual(contents), path, "overflow changed file contents");
     File.Delete(path);
 }
 
