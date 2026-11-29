@@ -9,9 +9,9 @@ on:
       - 'cpp/**.cpp'
       - 'cpp/CMakeLists.txt'
       - 'cpp/conanfile.txt'
+      - 'cpp/install-local-conan-dependencies.sh'
+      - '.github/workflows/cpp-test.yml'
   pull_request:
-    types:
-      - edited
     branches:
       - 'main'
     paths:
@@ -19,7 +19,40 @@ on:
       - 'cpp/**.cpp'
       - 'cpp/CMakeLists.txt'
       - 'cpp/conanfile.txt'
-      
+      - 'cpp/install-local-conan-dependencies.sh'
+      - '.github/workflows/cpp-test.yml'
+
+permissions:
+  contents: read
+
 jobs:
-  main:
-    uses: linksplatform/Workflows/.github/workflows/cpp-test.yml@main
+  sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cpp
+    env:
+      CC: clang
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Conan dependencies
+        run: |
+          pipx install conan
+          conan profile detect
+          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
+          bash ./install-local-conan-dependencies.sh
+      - name: Build native tests with ASan and UBSan
+        run: |
+          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
+            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON \
+            -DCMAKE_CXX_FLAGS_RELEASE='-O1 -g0 -DNDEBUG' \
+            -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer'
+          cmake --build build --target Platform.Memory.Tests --parallel 2
+      - name: Run native tests with bounded allocations
+        env:
+          ASAN_OPTIONS: allocator_may_return_null=1:max_allocation_size_mb=64
+          UBSAN_OPTIONS: halt_on_error=1
+          PLATFORM_MEMORY_TEST_BOUNDED_ALLOCATOR: '1'
+        run: ./build/bin/Platform.Memory.Tests

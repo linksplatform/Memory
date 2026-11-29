@@ -1,4 +1,8 @@
-﻿namespace Platform::Memory
+﻿#include <cstdlib>
+#include <cstring>
+#include <new>
+
+namespace Platform::Memory
 {
     namespace Internal
     {
@@ -6,17 +10,6 @@
         {
             auto pointer = static_cast<std::byte*>(raw_pointer);
             return std::ranges::subrange(pointer, pointer + capacity);
-        }
-
-        void ZeroBlock(void* unsafe_pointer, std::size_t capacity)
-        {
-            auto range = as_bytes(unsafe_pointer, capacity);
-            std::for_each(
-                std::execution::par_unseq,
-                range.begin(), range.end(),
-            [](auto&& byte) {
-                byte = std::byte{0};
-            });
         }
     }
 
@@ -47,22 +40,28 @@
 
         protected: void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) final
         {
-            if (Pointer() == nullptr)
+            if (newReservedCapacity == 0)
             {
-                Pointer() = std::malloc(newReservedCapacity);
-                Internal::ZeroBlock(Pointer(), newReservedCapacity);
+                std::free(Pointer());
+                Pointer() = nullptr;
+                return;
             }
-            else
+
+            auto* pointer = std::realloc(Pointer(), newReservedCapacity);
+            if (pointer == nullptr)
             {
-                Pointer() = std::realloc(Pointer(), newReservedCapacity);
-                auto pointer = static_cast<std::byte*>(Pointer()) + oldReservedCapacity;
-                Internal::ZeroBlock(pointer, newReservedCapacity - oldReservedCapacity);
+                throw std::bad_alloc{};
             }
+            if (newReservedCapacity > oldReservedCapacity)
+            {
+                std::memset(static_cast<std::byte*>(pointer) + oldReservedCapacity, 0, newReservedCapacity - oldReservedCapacity);
+            }
+            Pointer() = pointer;
         }
 
         public: ~HeapResizableDirectMemory() final
         {
-            delete static_cast<std::byte*>(Pointer());
+            std::free(Pointer());
         }
     };
 }
