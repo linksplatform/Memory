@@ -41,8 +41,14 @@ namespace Platform.Memory
         /// <para>Инициализирует новый экземпляр класса <see cref="FileMappedResizableDirectMemory"/>.</para>
         /// </summary>
         /// <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
-        /// <param name="minimumReservedCapacity"><para>Minimum initial reservation in bytes, rounded up to a system page boundary.</para><para>Минимальный начальный резерв в байтах, округляемый вверх до границы системной страницы.</para></param>
-        /// <exception cref="OverflowException"><para>The initial reservation exceeds the maximum capacity after rounding.</para><para>После округления начальный резерв превышает максимальную ёмкость.</para></exception>
+        /// <param name="minimumReservedCapacity">
+        /// <para>Minimum initial reservation in bytes, rounded up to a system page boundary.</para>
+        /// <para>Минимальный начальный резерв в байтах, округляемый вверх до границы системной страницы.</para>
+        /// </param>
+        /// <exception cref="OverflowException">
+        /// <para>The initial reservation exceeds the maximum capacity after rounding.</para>
+        /// <para>После округления начальный резерв превышает максимальную ёмкость.</para>
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity)
         {
@@ -51,9 +57,12 @@ namespace Platform.Memory
             var size = FileHelpers.GetSize(path);
             var requiredCapacity = Math.Max(size, Math.Max(minimumReservedCapacity, MinimumCapacity));
             var remainder = requiredCapacity % MinimumCapacity;
-            ReservedCapacity = remainder == 0
-                ? requiredCapacity
-                : checked(requiredCapacity + (MinimumCapacity - remainder));
+            var padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
+            if (requiredCapacity > long.MaxValue - padding)
+            {
+                throw new OverflowException("Mapped file exceeds the maximum reserved capacity.");
+            }
+            ReservedCapacity = requiredCapacity + padding;
             UsedCapacity = size;
         }
 
