@@ -1,4 +1,11 @@
 #!/bin/bash
+set -e
+
+# CMake 4 removed compatibility with cmake_minimum_required(VERSION < 3.5),
+# which is still used by some dependencies (for example cpuinfo and gtest).
+export CMAKE_POLICY_VERSION_MINIMUM=3.5
+
+script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 git clone https://github.com/linksplatform/conan-center-index
 cd conan-center-index && cd recipes
@@ -11,3 +18,8 @@ conan create platform.ranges/all --version 0.2.0 --build=missing
 conan create platform.random/all --version 0.2.0 --build=missing
 conan create platform.equality/all --version 0.0.1 --build=missing
 conan create platform.collections/all --version 0.2.1 --build=missing
+
+# Build the remaining requirements of conanfile.txt now, while
+# CMAKE_POLICY_VERSION_MINIMUM is set, so later installs find them in the cache.
+cd "$script_dir"
+conan install . --build=missing
