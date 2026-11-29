@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <string_view>
 
 using Platform::Memory::FileMappedResizableDirectMemory;
@@ -54,23 +55,75 @@ void Read(const std::filesystem::path& path, std::size_t count, std::size_t rese
     }
 }
 
+void CheckReservations(const std::filesystem::path& directory)
+{
+    const auto page = FileMappedResizableDirectMemory::MinimumCapacity;
+    struct ReservationCase
+    {
+        std::size_t length;
+        std::size_t minimum;
+        std::size_t expected;
+    };
+    const ReservationCase cases[] = {
+        {2 * page, page, 2 * page},
+        {0, 0, page},
+        {page - 1, 1, page},
+        {page + 1, page, 2 * page},
+        {0, 2 * page, 2 * page},
+        {page, page + 1, 2 * page},
+        {2 * page + 1, page + 1, 3 * page}
+    };
+
+    for (const auto& [length, minimum, expected] : cases)
+    {
+        const auto path = directory / ("reservation-" + std::to_string(length) + "-" + std::to_string(minimum) + ".bin");
+        std::ofstream(path, std::ios::binary).close();
+        std::filesystem::resize_file(path, length);
+        FileMappedResizableDirectMemory memory(path.string(), minimum);
+        Check(memory.UsedCapacity() == length, path, "unexpected logical length");
+        Check(memory.ReservedCapacity() == expected, path, "unexpected reservation");
+        Check(std::filesystem::file_size(path) == expected, path, "unexpected open file length");
+        memory.Close();
+        Check(std::filesystem::file_size(path) == length, path, "unexpected closed file length");
+    }
+
+    const auto path = directory / "reservation-overflow.bin";
+    std::ofstream(path, std::ios::binary).put('x');
+    bool overflowRejected = false;
+    try
+    {
+        FileMappedResizableDirectMemory memory(path.string(), std::numeric_limits<std::size_t>::max());
+    }
+    catch (const std::length_error&)
+    {
+        overflowRejected = true;
+    }
+    Check(overflowRejected, path, "overflowing reservation was accepted");
+    Check(std::filesystem::file_size(path) == 1, path, "overflow changed file length");
+}
+
 int main(int argc, const char* argv[])
 {
-    if (argc != 3 || (std::string_view(argv[1]) != "write" && std::string_view(argv[1]) != "read"))
+    const auto mode = argc == 3 ? std::string_view(argv[1]) : std::string_view{};
+    if (mode != "write" && mode != "read" && mode != "check-reservation")
     {
-        std::cerr << "Expected write|read DIRECTORY\n";
+        std::cerr << "Expected write|read|check-reservation DIRECTORY\n";
         return 1;
     }
     const auto page = FileMappedResizableDirectMemory::MinimumCapacity;
-    const auto writing = std::string_view(argv[1]) == "write";
     try
     {
+        if (mode == "check-reservation")
+        {
+            CheckReservations(argv[2]);
+            return 0;
+        }
         for (std::size_t count : {std::size_t{0}, std::size_t{3}, page / 8, page / 8 + 1})
         {
             const auto path = std::filesystem::path(argv[2]) / (std::to_string(count) + ".bin");
             const auto length = count * sizeof(std::uint64_t);
             const auto reservation = std::max(page, (length + page - 1) / page * page);
-            if (writing)
+            if (mode == "write")
             {
                 Write(path, count, reservation + page);
             }

@@ -11,6 +11,9 @@ trap 'rm -rf "$fixtures"' EXIT
 languages=(csharp cpp rust)
 executables=("$@")
 
+"$2" check-reservation "$fixtures"
+echo "C++ initial reservation checks passed"
+
 for writer in "${!languages[@]}"; do
     origin="$fixtures/${languages[writer]}"
     mkdir "$origin"
