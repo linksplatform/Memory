@@ -22,6 +22,42 @@ Forked from: [Konard/LinksPlatform/Platform/Platform.Memory](https://github.com/
 
 NuGet package: [Platform.Memory](https://www.nuget.org/packages/Platform.Memory)
 
+## Mapped file format
+
+C# `FileMappedResizableDirectMemory`, C++ `FileMappedResizableDirectMemory`, and
+Rust `FileMapped<T>` share this format. The file contains the contiguous
+native-endian bytes of the values, with no header or sidecar. Use the same
+element size, representation, and endianness in each implementation. For
+example, use C# `ulong`, C++ `std::uint64_t`, and Rust `u64`.
+
+On open, the file length is the stored byte length. For a typed reader, the
+element count is that length divided by `sizeof(T)` and the length must be a
+multiple of `sizeof(T)`. C# and C++ expose `UsedCapacity` in bytes and can open
+any byte length. If you interpret their pointers as a typed array, check the
+length before doing so. Rust `open` and `adopt_stored` return an invalid-data
+error for an incomplete element. A byte-oriented reader can access all bytes.
+
+The default working file reservation is page-rounded. C# and C++ permit
+explicit byte-sized reservations, and Rust's low-level `remap` APIs permit
+explicit file lengths. After a successful close, the file ends at the last
+stored byte. C# uses `Dispose`, C++ uses `Close` or its destructor, and Rust
+uses `close` or `Drop`. Rust's lower-level `from_path` and `new` preserve
+existing stored bytes even when the caller adopts only a prefix. Use explicit
+close in C++ or Rust when the caller needs to handle an I/O error.
+
+Give the active writer exclusive control of the file and release separate
+mappings before closing. Read or exchange files after closing the writer. A
+headerless file created by an older implementation may already include page
+padding. Every complete element in that file counts as data, including zero
+values. Recovering the original logical length requires information from the
+application that wrote it.
+
+See the implementation notes for [C#](csharp/README.md), [C++](cpp/README.md),
+and Rust in the [`rust` submodule](rust). The Rust implementation is published
+separately as [`platform-mem`](https://crates.io/crates/platform-mem).
+The [fixture check](examples/mapped-file-interop/README.md) exercises every
+writer and reader combination.
+
 ## [Documentation](https://linksplatform.github.io/Memory/csharp)
 [PDF file](https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf) with code for e-readers.
 

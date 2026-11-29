@@ -1,41 +1,85 @@
-﻿namespace Platform::Memory
+﻿#include <algorithm>
+#include <cstdint>
+#include <limits>
+#include <stdexcept>
+#include <system_error>
+#include <utility>
+
+namespace Platform::Memory
 {
     class FileMappedResizableDirectMemory final : public ResizableDirectMemoryBase
     {
-      using base = ResizableDirectMemoryBase;
+        using base = ResizableDirectMemoryBase;
         protected: using base::capacity_t;
 
         private: mio::mmap_sink _file;
+        private: bool _open = false;
 
         public:
-          FileMappedResizableDirectMemory (const FileMappedResizableDirectMemory&) = delete;
-          FileMappedResizableDirectMemory& operator= (const FileMappedResizableDirectMemory&) = delete;
-          FileMappedResizableDirectMemory (FileMappedResizableDirectMemory&&) = default;
+        FileMappedResizableDirectMemory(const FileMappedResizableDirectMemory&) = delete;
+        FileMappedResizableDirectMemory& operator=(const FileMappedResizableDirectMemory&) = delete;
 
-        public: FileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity)
+        FileMappedResizableDirectMemory(FileMappedResizableDirectMemory&& other)
+            : base(std::move(other)), _file(std::move(other._file)),
+              _open(std::exchange(other._open, false)), Path(std::move(other.Path))
+        {
+            other.Pointer() = nullptr;
+        }
+
+        public: FileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity) : Path(path)
         {
             using namespace Platform::Collections;
             Expects(!IsWhiteSpace(path));
-            if(!std::filesystem::exists(path))
+            if (!std::filesystem::exists(Path))
             {
-              std::ofstream file {path};
-              file.close();
+                std::ofstream file{Path, std::ios::binary | std::ios::app};
             }
-            if (minimumReservedCapacity < MinimumCapacity)
-            {
-                minimumReservedCapacity = MinimumCapacity;
-            }
-            Path = path;
             auto size = std::filesystem::file_size(Path);
-            ReservedCapacity(size > minimumReservedCapacity ? ((size / minimumReservedCapacity) + 1) * minimumReservedCapacity : minimumReservedCapacity);
-            UsedCapacity(size);
+            auto capacity = std::max(size, static_cast<std::uintmax_t>(minimumReservedCapacity));
+            capacity = std::max(capacity, static_cast<std::uintmax_t>(MinimumCapacity));
+            const auto remainder = capacity % MinimumCapacity;
+            const auto padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
+            if (capacity > std::numeric_limits<capacity_t>::max() - padding)
+            {
+                throw std::length_error("Mapped file exceeds the maximum reserved capacity");
+            }
+            _open = true;
+            ReservedCapacity(static_cast<capacity_t>(capacity + padding));
+            UsedCapacity(static_cast<capacity_t>(size));
         }
 
         public: void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) final
         {
-            this->UnmapFile();
-            std::filesystem::resize_file(Path, newReservedCapacity);
-            this->MapFile(newReservedCapacity);
+            if (!_open)
+            {
+                throw std::logic_error("Cannot resize a closed mapped file");
+            }
+            const auto oldFileSize = std::filesystem::file_size(Path);
+            bool resized = false;
+            UnmapFile();
+            try
+            {
+                if (newReservedCapacity != oldFileSize)
+                {
+                    std::filesystem::resize_file(Path, newReservedCapacity);
+                    resized = true;
+                }
+                MapFile(newReservedCapacity);
+            }
+            catch (...)
+            {
+                std::error_code error;
+                if (resized)
+                {
+                    std::filesystem::resize_file(Path, oldFileSize, error);
+                }
+                if (!error)
+                {
+                    try { MapFile(oldReservedCapacity); }
+                    catch (...) { }
+                }
+                throw;
+            }
         }
 
         public: std::filesystem::path Path;
@@ -43,11 +87,16 @@
 
         private: void MapFile(capacity_t capacity)
         {
-            if(Pointer() != nullptr)
+            if (capacity == 0)
             {
                 return;
             }
-            _file = mio::mmap_sink {Path.c_str()};
+            std::error_code error;
+            _file.map(Path.native(), 0, capacity, error);
+            if (error)
+            {
+                throw std::system_error(error, "Could not map file");
+            }
             Pointer() = _file.data();
         }
 
@@ -59,12 +108,28 @@
 
         public: void Close()
         {
-
+            if (!_open)
+            {
+                return;
+            }
+            if (_file.is_mapped())
+            {
+                std::error_code error;
+                _file.sync(error);
+                if (error)
+                {
+                    throw std::system_error(error, "Could not flush mapped file");
+                }
+            }
+            UnmapFile();
+            std::filesystem::resize_file(Path, UsedCapacity());
+            _open = false;
         }
 
         public: ~FileMappedResizableDirectMemory() final
         {
-            Close();
+            try { Close(); }
+            catch (...) { }
         }
     };
 }

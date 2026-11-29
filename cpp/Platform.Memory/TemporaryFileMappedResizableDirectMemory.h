@@ -26,9 +26,11 @@
 
         public: ~TemporaryFileMappedResizableDirectMemory() final
         {
-            base.Close();
+            try { base.Close(); }
+            catch (...) { }
             std::cout << base.Path;
-            std::filesystem::remove(base.Path);
+            std::error_code error;
+            std::filesystem::remove(base.Path, error);
         }
     };
 }

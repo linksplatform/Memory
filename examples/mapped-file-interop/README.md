@@ -1,0 +1,30 @@
+<!-- markdownlint-disable-next-line MD043 -->
+# Cross-language mapped-file fixtures
+
+Each implementation writes native-endian `u64` fixtures, and each reader opens
+a fresh copy from every writer. The cases cover empty files, short files,
+files exactly one page long, and files crossing a page boundary. The nonempty
+cases end in a real zero value. The check verifies the closed file size, the
+reported logical size, every value, and that reopening preserves all bytes.
+The C# fixture also checks byte lengths around page boundaries, including an
+aligned two-page file that previously reserved an extra page.
+
+Initialize the Rust submodule and build the three fixture executables from the
+repository root. The C++ build uses the dependencies from `cpp/conanfile.txt`.
+For Conan setup, see the
+[workflow](../../.github/workflows/mapped-file-interop.yml).
+
+```sh
+git submodule update --init rust
+dotnet build examples/mapped-file-interop/Fixture.csproj -c Release
+cmake -S cpp -B build/cpp \
+  -DCMAKE_TOOLCHAIN_FILE="$PWD/cpp/conan_toolchain.cmake" \
+  -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
+cmake --build build/cpp --target MappedFileFixture
+cargo build --locked --manifest-path rust/Cargo.toml \
+  --example mapped_file_fixture
+bash examples/mapped-file-interop/check.sh \
+  "$PWD/examples/mapped-file-interop/bin/Release/net8.0/Fixture" \
+  "$PWD/build/cpp/bin/MappedFileFixture" \
+  "$PWD/rust/target/debug/examples/mapped_file_fixture"
+```
