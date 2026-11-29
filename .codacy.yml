@@ -1,0 +1,7 @@
+---
+# Analysis artifacts are not library code:
+# - docs/case-studies: long Markdown tables and generated issue maps (markdownlint MD013/MD043 cannot apply);
+# - experiments: one-off reproduction and GitHub-triage scripts that intentionally shell out to `gh`, compilers and `cargo`.
+exclude_paths:
+  - "docs/case-studies/**"
+  - "experiments/**"

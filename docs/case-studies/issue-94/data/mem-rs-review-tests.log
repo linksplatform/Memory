@@ -1,0 +1,98 @@
+warning: unnecessary transmute
+  --> tests/review_filemapped_ub.rs:11:28
+   |
+11 |     let raw: u8 = unsafe { std::mem::transmute(mem[0]) };
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unnecessary_transmutes)]` on by default
+help: replace this with
+   |
+11 -     let raw: u8 = unsafe { std::mem::transmute(mem[0]) };
+11 +     let raw: u8 = unsafe { u8::from(mem[0]) };
+   |
+
+warning: unnecessary transmute
+  --> tests/review_filemapped_ub.rs:25:28
+   |
+25 |     let raw: u8 = unsafe { std::mem::transmute(v[0]) };
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: replace this with
+   |
+25 -     let raw: u8 = unsafe { std::mem::transmute(v[0]) };
+25 +     let raw: u8 = unsafe { u8::from(v[0]) };
+   |
+
+warning: `platform-mem` (test "review_filemapped_ub") generated 2 warnings (run `cargo fix --test "review_filemapped_ub" -p platform-mem` to apply 2 suggestions)
+
+running 3 tests
+test bool_from_stale_file_bytes ... bool byte = 2
+
+thread 'bool_from_stale_file_bytes' (23170) panicked at tests/review_filemapped_ub.rs:13:5:
+assertion `left == right` failed: grow_filled(1, false) produced a bool with byte 2
+  left: 2
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test string_from_previous_run_is_dangling ... initializer calls = 0, stored_len = 170
+
+thread 'string_from_previous_run_is_dangling' (23171) panicked at tests/review_filemapped_ub.rs:45:5:
+assertion `left == right` failed: grow_with skipped the initializer and adopted a dangling String
+  left: 0
+ right: 1
+error: test failed, to rerun pass `--test review_filemapped_ub`
+
+Caused by:
+  process didn't exit successfully: `/tmp/research/mem-rs-review/target/debug/deps/review_filemapped_ub-4cf68a24a54436d8 --nocapture --test-threads=1` (signal: 11, SIGSEGV: invalid memory reference)
+
+running 2 tests
+file len after clear() = 0
+
+thread 'clear_on_reopened_empty_view_wipes_file' (23158) panicked at tests/review_filemapped_shrink.rs:38:5:
+assertion failed: after >= FileMapped::<u64>::MIN_FILE_SIZE
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+file len before = 4096
+file len after shrink(0) = 0
+open() adopted = []
+
+thread 'shrink_zero_on_reopened_file_wipes_it' (23159) panicked at tests/review_filemapped_shrink.rs:25:5:
+file shorter than MIN_FILE_SIZE: 0
+test clear_on_reopened_empty_view_wipes_file ... FAILED
+test shrink_zero_on_reopened_file_wipes_it ... FAILED
+
+failures:
+
+failures:
+    clear_on_reopened_empty_view_wipes_file
+    shrink_zero_on_reopened_file_wipes_it
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test review_filemapped_shrink`
+
+running 1 test
+pushes = 2000, unique indices returned = 1018, len = 1018
+
+thread 'concurrent_push_loses_elements' (22856) panicked at tests/review_filearray_push.rs:21:5:
+assertion `left == right` failed
+  left: 1018
+ right: 2000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test concurrent_push_loses_elements ... FAILED
+
+failures:
+
+failures:
+    concurrent_push_loses_elements
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test review_filearray_push`
+
+running 1 test
+adopted = [1, 2, 3], stored_len = 3
+after grow = [1, 2, 3, 4]
+test open_csharp_style_truncated_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
