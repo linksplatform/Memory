@@ -7,11 +7,6 @@
 
         private: mio::mmap_sink _file;
 
-        //protected: override std::string ObjectName
-        //{
-        //    get => std::string("File stored memory block at '").append(Path).append("' path.");
-        //}
-
         public:
           FileMappedResizableDirectMemory (const FileMappedResizableDirectMemory&) = delete;
           FileMappedResizableDirectMemory& operator= (const FileMappedResizableDirectMemory&) = delete;
@@ -32,7 +27,6 @@
             }
             Path = path;
             auto size = std::filesystem::file_size(Path);
-            // TODO: cringe
             ReservedCapacity(size > minimumReservedCapacity ? ((size / minimumReservedCapacity) + 1) * minimumReservedCapacity : minimumReservedCapacity);
             UsedCapacity(size);
         }
@@ -63,7 +57,6 @@
             Pointer() = nullptr;
         }
 
-        // TODO: maybe use rvalue friend function
         public: void Close()
         {
 

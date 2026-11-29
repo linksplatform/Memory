@@ -15,11 +15,6 @@
             return base.Pointer();
         }
 
-        //protected: override std::string ObjectName
-        //{
-        //    get => std::string("Temporary file stored memory block at '").append(Platform::Converters::To<std::string>(Path)).append("' path.");
-        //}
-
         void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) override
         {
             base.OnReservedCapacityChanged(oldReservedCapacity, newReservedCapacity);

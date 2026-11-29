@@ -24,17 +24,6 @@
             return _memory.Pointer();
         }
 
-        //public: TElement this[std::int64_t index]
-        //{
-        //    get => Pointer.ReadElementValue<TElement>(index);
-        //    set => Pointer.WriteElementValue(index, value);
-        //}
-
-        //protected: override std::string ObjectName
-        //{
-        //    get => std::string("Array as memory block at '").append(Platform::Converters::To<std::string>(Pointer)).append("' address.");
-        //}
-
         std::size_t current_index = 0;
 
         [[no_unique_address]] struct : PropertySetup<Self> {

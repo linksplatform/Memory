@@ -11,7 +11,6 @@
 
     template <typename ...> class FileArrayMemory;
     template <typename TElement> class FileArrayMemory<TElement> final : public IArrayMemory<TElement>
-        //where TElement : struct
     {
         using Self = FileArrayMemory<TElement>;
         private: std::fstream _file;
@@ -47,11 +46,6 @@
             current_index = index;
             return _Index;
         }
-
-        //protected: override std::string ObjectName
-        //{
-        //    get => "File stored memory block at '{_file.Name}' path.";
-        //}
 
         public: FileArrayMemory(auto&& file, std::filesystem::path path)
             : _file(std::forward<decltype(file)>(file)), path(std::move(path)) { }

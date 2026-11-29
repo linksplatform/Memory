@@ -75,7 +75,6 @@
 
             if (value != _usedCapacity)
             {
-                // TODO: Use modernize Ranges version
                 Ensure::Always::ArgumentInRange(value, Range(0, _reservedCapacity));
                 _usedCapacity = value;
             }
@@ -83,9 +82,6 @@
 
         protected: virtual void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) = 0;
 
-        protected: virtual ~ResizableDirectMemoryBase()
-        {
-            //_pointer = nullptr;
-        }
+        protected: virtual ~ResizableDirectMemoryBase() = default;
     };
 }

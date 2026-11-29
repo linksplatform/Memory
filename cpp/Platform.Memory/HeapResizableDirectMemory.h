@@ -23,11 +23,6 @@
     class HeapResizableDirectMemory final : public ResizableDirectMemoryBase
     {
         using ResizableDirectMemoryBase::capacity_t;
-        //protected: override std::string ObjectName
-        //{
-        //    get => std::string("Heap stored memory block at ").append(Platform::Converters::To<std::string>(Pointer)).append(" address.");
-        //}
-
         public: HeapResizableDirectMemory(capacity_t minimumReservedCapacity = MinimumCapacity)
         {
             if (minimumReservedCapacity < MinimumCapacity)
