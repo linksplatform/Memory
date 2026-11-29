@@ -1,3 +1,6 @@
+<!-- markdownlint-disable-next-line MD043 -->
+# C++ mapped files
+
 `FileMappedResizableDirectMemory` stores the native-endian bytes of the values
 without a header. See the [shared format](../README.md#mapped-file-format).
 

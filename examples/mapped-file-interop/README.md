@@ -1,3 +1,6 @@
+<!-- markdownlint-disable-next-line MD043 -->
+# Cross-language mapped-file fixtures
+
 Each implementation writes native-endian `u64` fixtures, and each reader opens
 a fresh copy from every writer. The cases cover empty files, short files,
 files exactly one page long, and files crossing a page boundary. The nonempty
