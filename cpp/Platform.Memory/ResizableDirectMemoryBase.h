@@ -82,9 +82,6 @@
 
         protected: virtual void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) = 0;
 
-        protected: virtual ~ResizableDirectMemoryBase()
-        {
-            //_pointer = nullptr;
-        }
+        protected: virtual ~ResizableDirectMemoryBase() = default;
     };
 }

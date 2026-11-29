@@ -7,11 +7,6 @@
 
         private: mio::mmap_sink _file;
 
-        //protected: override std::string ObjectName
-        //{
-        //    get => std::string("File stored memory block at '").append(Path).append("' path.");
-        //}
-
         public:
           FileMappedResizableDirectMemory (const FileMappedResizableDirectMemory&) = delete;
           FileMappedResizableDirectMemory& operator= (const FileMappedResizableDirectMemory&) = delete;
