@@ -50,13 +50,11 @@ namespace Platform.Memory
         public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity)
         {
             Ensure.Always.ArgumentNotEmptyAndNotWhiteSpace(path, nameof(path));
-            if (minimumReservedCapacity < MinimumCapacity)
-            {
-                minimumReservedCapacity = MinimumCapacity;
-            }
             Path = path;
             var size = FileHelpers.GetSize(path);
-            ReservedCapacity = size > minimumReservedCapacity ? ((size / minimumReservedCapacity) + 1) * minimumReservedCapacity : minimumReservedCapacity;
+            var capacity = Math.Max(size, Math.Max(minimumReservedCapacity, MinimumCapacity));
+            var remainder = capacity % MinimumCapacity;
+            ReservedCapacity = remainder == 0 ? capacity : checked(capacity + (MinimumCapacity - remainder));
             UsedCapacity = size;
         }
 
@@ -119,7 +117,10 @@ namespace Platform.Memory
         {
             UnmapFile();
             FileHelpers.SetSize(Path, newReservedCapacity);
-            MapFile(newReservedCapacity);
+            if (newReservedCapacity != 0)
+            {
+                MapFile(newReservedCapacity);
+            }
         }
 
         /// <inheritdoc/>

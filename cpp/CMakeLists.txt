@@ -21,4 +21,8 @@ if(${LINKS_PLATFORM_TESTS})
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest_main)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE ${PROJECT_NAME}.Library)
+
+    add_executable(MappedFileFixture ../examples/mapped-file-interop/fixture.cpp)
+    set_target_properties(MappedFileFixture PROPERTIES CXX_STANDARD 20)
+    target_link_libraries(MappedFileFixture PRIVATE ${PROJECT_NAME}.Library)
 endif()

@@ -1,0 +1,61 @@
+name: Mapped file interoperability
+
+on:
+  pull_request:
+    paths:
+      - 'csharp/**'
+      - 'cpp/**'
+      - 'rust'
+      - '.gitmodules'
+      - 'examples/mapped-file-interop/**'
+      - '.github/workflows/mapped-file-interop.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build C# fixture
+        run: dotnet build examples/mapped-file-interop/Fixture.csproj -c Release
+      - name: Build C++ fixture
+        working-directory: cpp
+        env:
+          CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+        run: |
+          pipx install conan
+          conan profile detect
+          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
+          bash ./install-local-conan-dependencies.sh
+          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
+            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
+          cmake --build build --target MappedFileFixture --parallel 2
+      - name: Build Rust fixture
+        run: cargo build --locked --manifest-path rust/Cargo.toml --example mapped_file_fixture
+      - name: Run all writer and reader combinations
+        run: |
+          bash examples/mapped-file-interop/check.sh \
+            "$PWD/examples/mapped-file-interop/bin/Release/net8.0/Fixture" \
+            "$PWD/cpp/build/bin/MappedFileFixture" \
+            "$PWD/rust/target/debug/examples/mapped_file_fixture"
+
+  rust-mappers:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Verify Rust persistence and mapper behavior
+        run: cargo test --locked --manifest-path rust/Cargo.toml --all-features --test file_mapped_api --test mappers --test persistence --test resize_safety --test sparse_growth
