@@ -3,6 +3,7 @@
 Versions compared: Memory `main` [`bf31e5d`](https://github.com/linksplatform/Memory/commit/bf31e5d) (C# 0.4.1, C++ translation) and mem-rs [`8c9fb2f`](https://github.com/linksplatform/mem-rs/commit/8c9fb2f) (`platform-mem` 0.6.2).
 
 Legend:
+
 - ✅ present and works;
 - ⚠️ present but buggy or inconsistent (see the issue);
 - ❌ missing.

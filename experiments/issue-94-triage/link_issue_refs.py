@@ -1,5 +1,5 @@
 """Second pass after new_issues.py: turn textual cross-references into real issue links."""
-import json, re, subprocess, sys
+import re, subprocess, sys
 REPL = [
     (re.compile(r'(?<![\w/])mem-rs#(\d+)'), r'linksplatform/mem-rs#\1'),
     (re.compile(r'see the Size-units issue'), 'see #98'),

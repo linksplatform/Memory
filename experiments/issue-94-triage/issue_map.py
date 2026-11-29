@@ -50,7 +50,7 @@ for title, pred in GROUPS:
     print("|---|---|---|---|---|---|")
     for repo, s, bb, bl, labels in sorted(sel, key=lambda x: x[1]["number"]):
         typ = (s.get("type") or {}).get("name", "")
-        t = s["title"].replace("|", "\\|")
+        t = s["title"].replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;")
         state = "" if s["state"] == "open" else " (closed)"
         print(f"| {ref(repo, s['number'])}{state} | {typ} | {t} | {', '.join(labels)} | {refs(bb)} | {refs(bl)} |")
     print()

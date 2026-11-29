@@ -1,7 +1,7 @@
 # Case study: issue #94, "Plan to catch up with github.com/linksplatform/mem-rs"
 
-- Issue: https://github.com/linksplatform/Memory/issues/94 (opened 2026-11-29)
-- Pull request: https://github.com/linksplatform/Memory/pull/95
+- Issue: <https://github.com/linksplatform/Memory/issues/94> (opened 2026-11-29)
+- Pull request: <https://github.com/linksplatform/Memory/pull/95>
 - Compared versions:
   - Memory `main` at [`bf31e5d`](https://github.com/linksplatform/Memory/commit/bf31e5d): C# `Platform.Memory` 0.4.1 on `net8`, plus the C++ translation.
   - mem-rs `main` at [`8c9fb2f`](https://github.com/linksplatform/mem-rs/commit/8c9fb2f): crate [`platform-mem` 0.6.2](https://crates.io/crates/platform-mem).
@@ -60,6 +60,7 @@ Each requirement from the issue text is listed below with how this pull request 
 ### 3.1 C# library (`csharp/Platform.Memory`, 12 files)
 
 The C# library consists of:
+
 - the interfaces `IMemory.Size`, `IArrayMemory<T>` (indexer), `IDirectMemory.Pointer` and `IResizableDirectMemory.ReservedCapacity/UsedCapacity`;
 - the implementations `ArrayMemory<T>`, `FileArrayMemory<T>`, `DirectMemoryAsArrayMemoryAdapter<T>`, `ResizableDirectMemoryBase`, `HeapResizableDirectMemory`, `FileMappedResizableDirectMemory` and `TemporaryFileMappedResizableDirectMemory`.
 
@@ -68,6 +69,7 @@ It has one unit test. The project still references `System.IO.MemoryMappedFiles`
 ### 3.2 C++ library (`cpp/Platform.Memory`)
 
 The C++ library is a header-only translation of the same classes, built with conan (gtest, mio, platform.collections, ms-gsl). It has one test. On pull requests its CI runs only when the PR description is **edited** (#116). The analysis found that it:
+
 - does not link when included from two translation units (#124);
 - writes through `nullptr` in the copy constructor (#121);
 - computes wrong `FileArrayMemory` offsets (#123);
@@ -79,11 +81,13 @@ These come on top of #92 and #93.
 ### 3.3 mem-rs (`platform-mem` 0.6.2)
 
 mem-rs has one `RawMem` trait (typed length plus initialising `grow_*` / `shrink` / `truncate` / `resize`) and `Resizable` (capacity). Its backends are:
+
 - `Global`/`System`/`Alloc`, `FileMapped`, `TempFile`, `VirtualMem`;
 - `ArrayMem`/`InlineMem`/`SliceMem`/`VirtualArray`, `FileArray`;
 - `Segmented`, `Shared`/`WeakShared`, and `AsyncMem`/`AsyncFileMem`.
 
 It also has:
+
 - pluggable mappers (`Memmap2`, `MmapRs`, `Native`) and read-only views;
 - `flush` / `flush_range` / `sync` / `Flusher`;
 - sparse growth on Unix and Windows;
@@ -140,6 +144,7 @@ Its README already maps every C# type and every open Memory issue to its Rust co
 ## 5. Gap summary
 
 The full table is [`feature-matrix.md`](feature-matrix.md). In short, mem-rs has these features that C# lacks:
+
 - typed initialising API (#100);
 - flush and sync (#102);
 - sparse growth (#103);
@@ -237,6 +242,7 @@ The existing open PRs map onto this plan as follows:
 | Changelog fragments | [towncrier](https://towncrier.readthedocs.io/), [scriv](https://scriv.readthedocs.io/), or a port of mem-rs `scripts/` | same | mem-rs `changelog.d` + `rust-script` |
 
 Comparable storage engines that solve the same problem (persistent, growable, memory-mapped arrays) and are worth studying for durability and format decisions:
+
 - [LMDB](http://www.lmdb.tech/doc/) (fixed-size map that is grown explicitly, `msync` on commit);
 - [Microsoft FASTER / Tsavorite](https://github.com/microsoft/FASTER) (log-structured, its own device abstraction instead of mmap);
 - [SQLite memory-mapped I/O](https://www.sqlite.org/mmap.html), which documents the risks of mmap: I/O errors become signals or exceptions, and writes through the map are not atomic.

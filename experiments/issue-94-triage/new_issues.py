@@ -56,7 +56,7 @@ mem-rs fixed the same class of bug in [mem-rs#38](https://github.com/linksplatfo
 """)
 
 spec("cs-size-units", "[C#] IMemory.Size uses different units: bytes in FileArrayMemory/adapter, elements in ArrayMemory",
-     ["bug", "csharp", "mem-rs-parity"], "Bug", f"""
+     ["bug", "csharp", "mem-rs-parity"], "Bug", """
 ## Problem
 `IMemory.Size` is documented as "the size of memory in bytes", but `IArrayMemory<T>` users index **elements**:
 
@@ -88,11 +88,11 @@ Throwing is the safer behaviour, and it matches mem-rs (`Error::CapacityBelowUse
 """)
 
 spec("cs-stale-bytes-typed-api", "[C#] Add a typed, initialising grow/shrink API (RawMem parity); stale bytes reappear after shrink + grow",
-     ["enhancement", "csharp", "mem-rs-parity"], "Feature", f"""
+     ["enhancement", "csharp", "mem-rs-parity"], "Feature", """
 ## Problem
 C# exposes only raw `UsedCapacity` / `ReservedCapacity` byte counters. Growing `UsedCapacity` again after shrinking it **exposes stale bytes** (probe P6: the byte `42` comes back). There is also no way to say "grow by N elements filled with X".
 
-mem-rs [`RawMem`](https://github.com/linksplatform/mem-rs/blob/main/src/raw_mem.rs) provides `len`, `grow_filled`, `grow_zeroed`, `grow_with`, `grow_from_slice`, `shrink`, `truncate`, `clear`, `resize`, and `Resizable::{{reserve, reserve_exact, shrink_to_fit, spare_capacity}}`. It also has a typed slice view.
+mem-rs [`RawMem`](https://github.com/linksplatform/mem-rs/blob/main/src/raw_mem.rs) provides `len`, `grow_filled`, `grow_zeroed`, `grow_with`, `grow_from_slice`, `shrink`, `truncate`, `clear`, `resize`, and `Resizable::{reserve, reserve_exact, shrink_to_fit, spare_capacity}`. It also has a typed slice view.
 
 ## Proposed solution
 Add `IRawMemory<T> where T : unmanaged` with:
@@ -108,7 +108,7 @@ Libraries: `System.Memory` (`Span<T>`, `MemoryMarshal`), `System.Runtime.Compile
 """)
 
 spec("cs-file-format", "Uniform on-disk format: C# truncates mapped files to UsedCapacity bytes, mem-rs keeps whole pages",
-     ["enhancement", "csharp", "cpp", "mem-rs-parity", "documentation"], "Feature", f"""
+     ["enhancement", "csharp", "cpp", "mem-rs-parity", "documentation"], "Feature", """
 ## Problem
 The three implementations persist and reopen files differently (probe P7, mem-rs#50 table):
 

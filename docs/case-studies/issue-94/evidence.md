@@ -3,6 +3,7 @@
 Every claim in the case study that is not a direct code reading is reproduced by a script in [`experiments/`](../../../experiments). The raw output is in [`data/`](data).
 
 Environment:
+
 - Linux x86-64, page size 4096;
 - .NET runtime 10.0.12 (no net8 runtime was available; the library is loaded from source);
 - GCC 13.3.0 with `-fsanitize=address,undefined`;
