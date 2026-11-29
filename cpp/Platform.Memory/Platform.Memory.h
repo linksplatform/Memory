@@ -6,6 +6,7 @@
     #include <windows.h>
     #include <sysinfoapi.h>
 #endif
+#include <cstdlib>
 #include <execution>
 #include <fstream>
 #include <filesystem>

@@ -2,7 +2,7 @@
 {
     namespace Internal
     {
-        std::size_t page_size() noexcept
+        inline std::size_t page_size() noexcept
         {
             std::size_t page_size;
         #if defined(WIN32)
@@ -16,8 +16,6 @@
         #endif
             return page_size;
         }
-
-        auto PageSize = page_size();
     }
 
     class ResizableDirectMemoryBase : public IResizableDirectMemory
@@ -25,7 +23,7 @@
         protected: using IResizableDirectMemory::pointer_t;
         protected: using IResizableDirectMemory::capacity_t;
 
-        public: inline static const std::size_t MinimumCapacity = Internal::PageSize;
+        public: inline static const std::size_t MinimumCapacity = Internal::page_size();
 
         private: pointer_t _pointer = nullptr;
         private: capacity_t _reservedCapacity = 0;
