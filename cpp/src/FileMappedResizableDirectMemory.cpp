@@ -116,7 +116,14 @@ void FileMappedResizableDirectMemory::Close() {
 void FileMappedResizableDirectMemory::mapFile(std::size_t size) {
     // Ensure the file is at least `size` bytes.
     if (size > 0) {
-        if (ftruncate(fileDescriptor_, static_cast<off_t>(size)) != 0) {
+        // Do not truncate file here - only truncate on Close()
+        // Ensure file exists but do not change its size
+        if (::lseek(fileDescriptor_, size - 1, SEEK_SET) == -1) {
+            ::close(fileDescriptor_);
+            fileDescriptor_ = -1;
+            throw std::runtime_error("Failed to position file for mapping: " + filePath_.string());
+        }
+        if (::write(fileDescriptor_, new (std::nothrow) char[1], 1) != 1) {
             ::close(fileDescriptor_);
             fileDescriptor_ = -1;
             throw std::runtime_error("Failed to extend file for mapping: " + filePath_.string());
