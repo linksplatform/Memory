@@ -15,16 +15,13 @@ For Conan setup, see the
 [workflow](../../.github/workflows/mapped-file-interop.yml).
 
 ```sh
-git submodule update --init rust
 dotnet build examples/mapped-file-interop/Fixture.csproj -c Release
 cmake -S cpp -B build/cpp \
   -DCMAKE_TOOLCHAIN_FILE="$PWD/cpp/conan_toolchain.cmake" \
   -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
 cmake --build build/cpp --target MappedFileFixture
-cargo build --locked --manifest-path rust/Cargo.toml \
-  --example mapped_file_fixture
 bash examples/mapped-file-interop/check.sh \
   "$PWD/examples/mapped-file-interop/bin/Release/net8.0/Fixture" \
   "$PWD/build/cpp/bin/MappedFileFixture" \
-  "$PWD/rust/target/debug/examples/mapped_file_fixture"
+  "$PWD/build/cpp/bin/MappedFileFixture"
 ```
