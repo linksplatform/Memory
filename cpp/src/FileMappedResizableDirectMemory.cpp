@@ -1,4 +1,8 @@
 #include "FileMappedResizableDirectMemory.hpp"
+#include <sys/stat.h>
+#if defined(_WIN32)
+#include <io.h>
+#endif
 
 namespace Platform {
 namespace Memory {
@@ -114,6 +118,7 @@ void FileMappedResizableDirectMemory::mapFile(std::size_t size) {
     if (size > 0) {
         if (ftruncate(fileDescriptor_, static_cast<off_t>(size)) != 0) {
             ::close(fileDescriptor_);
+            fileDescriptor_ = -1;
             throw std::runtime_error("Failed to extend file for mapping: " + filePath_.string());
         }
     }
@@ -129,6 +134,7 @@ void FileMappedResizableDirectMemory::mapFile(std::size_t size) {
     HANDLE hMap = CreateFileMappingW(hFile, nullptr, PAGE_READWRITE, 0, static_cast<DWORD>(size), nullptr);
     if (!hMap) {
         ::close(fileDescriptor_);
+        fileDescriptor_ = -1;
         throw std::runtime_error("CreateFileMapping failed");
     }
     mappedPtr_ = MapViewOfFile(hMap, FILE_MAP_WRITE, 0, 0, size);
@@ -142,6 +148,7 @@ void FileMappedResizableDirectMemory::mapFile(std::size_t size) {
     if (mappedPtr_ == MAP_FAILED) {
         mappedPtr_ = nullptr;
         ::close(fileDescriptor_);
+        fileDescriptor_ = -1;
         throw std::runtime_error("mmap failed");
     }
 #endif
