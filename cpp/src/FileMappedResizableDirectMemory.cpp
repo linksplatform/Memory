@@ -141,20 +141,29 @@ void FileMappedResizableDirectMemory::mapFile(std::size_t size) {
             throw std::runtime_error("Failed to position file for mapping: " + filePath_.string());
         }
         // Only write if we're extending the file beyond its current size
-        if (size > static_cast<std::size_t>(st.st_size)) {
-            char* temp = new (std::nothrow) char[1];
-            if (!temp) {
+        {
+            struct stat st;
+            if (fstat(fileDescriptor_, &st) == -1) {
                 ::close(fileDescriptor_);
                 fileDescriptor_ = -1;
-                throw std::runtime_error("Memory allocation failed while extending file: " + filePath_.string());
+                throw std::runtime_error("Failed to get file size for mapping: " + filePath_.string());
             }
-            if (::write(fileDescriptor_, temp, 1) != 1) {
+            std::size_t currentSize = static_cast<std::size_t>(st.st_size);
+            if (size > currentSize) {
+                char* temp = new (std::nothrow) char[1];
+                if (!temp) {
+                    ::close(fileDescriptor_);
+                    fileDescriptor_ = -1;
+                    throw std::runtime_error("Memory allocation failed while extending file: " + filePath_.string());
+                }
+                if (::write(fileDescriptor_, temp, 1) != 1) {
+                    delete[] temp;
+                    ::close(fileDescriptor_);
+                    fileDescriptor_ = -1;
+                    throw std::runtime_error("Failed to extend file for mapping: " + filePath_.string());
+                }
                 delete[] temp;
-                ::close(fileDescriptor_);
-                fileDescriptor_ = -1;
-                throw std::runtime_error("Failed to extend file for mapping: " + filePath_.string());
             }
-            delete[] temp;
         }
 #endif
     }
