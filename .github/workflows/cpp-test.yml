@@ -22,4 +22,4 @@ on:
       
 jobs:
   main:
-    uses: linksplatform/Workflows/.github/workflows/cpp-test.yml@main
+    uses: linksplatform/Workflows/.github/workflows/cpp-test.yml@06a7067ca2f68b088cc4a016313243f1b2a419cd # main
