@@ -10,7 +10,7 @@ const long oldLength = 4096;
 const long newLength = long.MaxValue / 2;
 try
 {
-    using var handle = File.OpenHandle(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read);
+    using var handle = File.OpenHandle(path, FileMode.CreateNew, FileAccess.ReadWrite);
     RandomAccess.SetLength(handle, oldLength);
     try
     {

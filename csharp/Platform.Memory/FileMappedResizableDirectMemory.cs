@@ -216,7 +216,7 @@ namespace Platform.Memory
                 throw new ArgumentOutOfRangeException(nameof(newReservedCapacity));
             }
 
-            var fileHandle = _fileHandle ??= File.OpenHandle(Path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+            var fileHandle = _fileHandle ??= File.OpenHandle(Path, FileMode.OpenOrCreate, FileAccess.ReadWrite);
             try
             {
                 var fileLength = RandomAccess.GetLength(fileHandle);

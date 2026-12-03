@@ -13,6 +13,7 @@ dotnet run -c Release -- /tmp
 
 Output on a Linux runner with .NET 11:
 
+<!-- markdownlint-disable MD013 -->
 ```text
 extended: 4611686018427387903
 mapping created: 4611686018427387903
@@ -26,6 +27,7 @@ failed: ArgumentOutOfRangeException: Specified file length was too large for the
 before rollback: handle 4096, path 4096
 after rollback: handle 4096, path 4096
 ```
+<!-- markdownlint-enable MD013 -->
 
 `FailedGrowthKeepsTheOriginalPointer` and
 `FailedMappingAfterGrowthRestoresTheFileLength` cover both cases.
