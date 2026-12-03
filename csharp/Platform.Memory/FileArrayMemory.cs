@@ -23,7 +23,6 @@ namespace Platform.Memory
         #region Properties
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IMemory.Size"]/*'/>
         public long Size
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -38,7 +37,6 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IArrayMemory`1.Item(System.Int64)"]/*'/>
         /// <remarks><para>Writing at or beyond <see cref="Length"/> extends the file.</para><para>Запись по индексу, равному или превышающему <see cref="Length"/>, увеличивает размер файла.</para></remarks>
         public TElement this[long index]
         {
