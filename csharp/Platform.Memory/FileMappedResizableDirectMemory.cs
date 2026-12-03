@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Runtime.CompilerServices;
+using Microsoft.Win32.SafeHandles;
 using Platform.Disposables;
 using Platform.Exceptions;
 using Platform.Collections;
@@ -17,11 +18,13 @@ namespace Platform.Memory
     /// <remarks>
     /// <para>On open, <see cref="ResizableDirectMemoryBase.UsedCapacity"/> equals the original file length. On disposal, the file is truncated to the used capacity.</para>
     /// <para>При открытии значение <see cref="ResizableDirectMemoryBase.UsedCapacity"/> равно исходной длине файла. При высвобождении блока файл усекается до используемой ёмкости.</para>
+    /// <para>If a <see cref="ResizableDirectMemoryBase.ReservedCapacity"/> change fails, the memory keeps its previous capacity and stays mapped. Read <see cref="ResizableDirectMemoryBase.Pointer"/> again after a successful resize, or after a failed truncation on Windows, where restoring the view can change its address. <see cref="ResizableDirectMemoryBase.PointerChanged"/> reports both cases.</para>
+    /// <para>Если изменение <see cref="ResizableDirectMemoryBase.ReservedCapacity"/> не удалось, память сохраняет прежнюю ёмкость и остаётся отображённой. Повторно читайте <see cref="ResizableDirectMemoryBase.Pointer"/> после успешного изменения размера или после неудачного усечения в Windows, где восстановленное представление может получить другой адрес. <see cref="ResizableDirectMemoryBase.PointerChanged"/> сообщает об обоих случаях.</para>
     /// </remarks>
     public unsafe class FileMappedResizableDirectMemory : ResizableDirectMemoryBase
     {
         #region Fields
-        private MemoryMappedFile? _file;
+        private SafeFileHandle? _fileHandle;
         private MemoryMappedViewAccessor? _accessor;
 
         /// <summary>
@@ -87,41 +90,119 @@ namespace Platform.Memory
         #endregion
 
         #region Methods
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void MapFile(long capacity)
+        private static MemoryMappedViewAccessor CreateView(
+            SafeFileHandle fileHandle, long fileLength, long capacity, out IntPtr pointer)
         {
-            if (Pointer != IntPtr.Zero)
+            using var mapping = MemoryMappedFile.CreateFromFile(fileHandle, null, Math.Max(fileLength, capacity),
+                MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, leaveOpen: true);
+            var accessor = mapping.CreateViewAccessor(0, capacity);
+            try
             {
-                return;
+                byte* address = null;
+                accessor.SafeMemoryMappedViewHandle.AcquirePointer(ref address);
+                pointer = new IntPtr(address);
+                return accessor;
             }
-            _file = MemoryMappedFile.CreateFromFile(Path, FileMode.OpenOrCreate, mapName: null, capacity, MemoryMappedFileAccess.ReadWrite);
-            _accessor = _file.CreateViewAccessor();
-            byte* pointer = null;
-            _accessor.SafeMemoryMappedViewHandle.AcquirePointer(ref pointer);
-            Pointer = new IntPtr(pointer);
-        }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void UnmapFile()
-        {
-            if (UnmapFile(Pointer))
+            catch
             {
-                Pointer = IntPtr.Zero;
+                Disposable.TryDisposeAndResetToDefault(ref accessor);
+                throw;
             }
         }
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private bool UnmapFile(IntPtr pointer)
+
+        private static void ReleaseView(MemoryMappedViewAccessor? accessor)
         {
-            if (pointer == IntPtr.Zero)
+            if (accessor != null)
             {
-                return false;
+                accessor.SafeMemoryMappedViewHandle.ReleasePointer();
+                Disposable.TryDisposeAndResetToDefault(ref accessor);
             }
-            if (_accessor != null)
+        }
+
+        private void ReplaceView(MemoryMappedViewAccessor? accessor, IntPtr pointer)
+        {
+            var previous = _accessor;
+            Pointer = pointer;
+            _accessor = accessor;
+            ReleaseView(previous);
+        }
+
+        private void ResizeKeepingView(SafeFileHandle fileHandle, long fileLength, long capacity)
+        {
+            // On Windows, creating the larger mapping extends the file while the old view is live.
+            var extend = !OperatingSystem.IsWindows() && capacity > fileLength;
+            if (extend)
             {
-                _accessor.SafeMemoryMappedViewHandle.ReleasePointer();
-                Disposable.TryDisposeAndResetToDefault(ref _accessor);
+                RandomAccess.SetLength(fileHandle, capacity);
             }
-            Disposable.TryDisposeAndResetToDefault(ref _file);
-            return true;
+
+            var pointer = IntPtr.Zero;
+            MemoryMappedViewAccessor? accessor = null;
+            try
+            {
+                if (capacity > 0)
+                {
+                    accessor = CreateView(fileHandle, fileLength, capacity, out pointer);
+                }
+                if (capacity < fileLength)
+                {
+                    RandomAccess.SetLength(fileHandle, capacity);
+                }
+            }
+            catch (Exception resizeError)
+            {
+                ReleaseView(accessor);
+                if (extend)
+                {
+                    try
+                    {
+                        RandomAccess.SetLength(fileHandle, fileLength);
+                    }
+                    catch (Exception restoreError)
+                    {
+                        throw new AggregateException("The view could not be resized and the original file length could not be restored.",
+                            resizeError, restoreError);
+                    }
+                }
+                throw;
+            }
+            ReplaceView(accessor, pointer);
+        }
+
+        private void TruncateOnWindows(SafeFileHandle fileHandle, long fileLength, long oldCapacity, long newCapacity)
+        {
+            // Windows requires all views of the file to be closed before truncation.
+            ReplaceView(null, IntPtr.Zero);
+            try
+            {
+                RandomAccess.SetLength(fileHandle, newCapacity);
+                if (newCapacity > 0)
+                {
+                    ReplaceView(CreateView(fileHandle, newCapacity, newCapacity, out var pointer), pointer);
+                }
+            }
+            catch (Exception resizeError)
+            {
+                try
+                {
+                    if (RandomAccess.GetLength(fileHandle) != fileLength)
+                    {
+                        // The base class prevents truncating any bytes in UsedCapacity.
+                        RandomAccess.SetLength(fileHandle, fileLength);
+                    }
+                    if (oldCapacity > 0)
+                    {
+                        ReplaceView(CreateView(fileHandle, fileLength, oldCapacity, out var pointer), pointer);
+                    }
+                }
+                catch (Exception restoreError)
+                {
+                    fileHandle.Dispose();
+                    Destruct();
+                    throw new AggregateException("The view could not be resized or restored.", resizeError, restoreError);
+                }
+                throw;
+            }
         }
 
         #endregion
@@ -132,11 +213,31 @@ namespace Platform.Memory
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
         {
-            UnmapFile();
-            FileHelpers.SetSize(Path, newReservedCapacity);
-            if (newReservedCapacity != 0)
+            if (IntPtr.Size == 4 && newReservedCapacity > uint.MaxValue)
             {
-                MapFile(newReservedCapacity);
+                throw new ArgumentOutOfRangeException(nameof(newReservedCapacity));
+            }
+
+            var fileHandle = _fileHandle ??= File.OpenHandle(Path, FileMode.OpenOrCreate, FileAccess.ReadWrite);
+            try
+            {
+                var fileLength = RandomAccess.GetLength(fileHandle);
+                if (OperatingSystem.IsWindows() && newReservedCapacity < fileLength)
+                {
+                    TruncateOnWindows(fileHandle, fileLength, oldReservedCapacity, newReservedCapacity);
+                }
+                else
+                {
+                    ResizeKeepingView(fileHandle, fileLength, newReservedCapacity);
+                }
+            }
+            finally
+            {
+                if (_accessor == null)
+                {
+                    _fileHandle = null;
+                    fileHandle.Dispose();
+                }
             }
         }
 
@@ -144,10 +245,12 @@ namespace Platform.Memory
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void DisposePointer(IntPtr pointer, long usedCapacity)
         {
-            if (UnmapFile(pointer))
-            {
-                FileHelpers.SetSize(Path, usedCapacity);
-            }
+            using var fileHandle = _fileHandle!;
+            var accessor = _accessor;
+            _fileHandle = null;
+            _accessor = null;
+            ReleaseView(accessor);
+            RandomAccess.SetLength(fileHandle, usedCapacity);
         }
 
         #endregion

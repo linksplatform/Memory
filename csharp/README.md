@@ -10,6 +10,12 @@ existing file and the requested minimum, with at least one page reserved.
 Set `UsedCapacity` to the number of initialized bytes before calling
 `Dispose` or leaving the `using` block. The file is truncated to that length.
 
+If setting `ReservedCapacity` throws, for example because the file system
+cannot hold the requested length, the capacity, the file length, and the
+mapping stay as they were. On Windows, read `Pointer` again after a failed
+truncation, because the restored view can have a different address.
+`PointerChanged` reports that address before the exception propagates.
+
 For a typed array, compute the element count as `UsedCapacity / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme).
@@ -22,7 +28,11 @@ addresses when a successful change to `ReservedCapacity` moves the block.
 bytes. Both events carry the old and new values and run synchronously after
 the resize commits. The pointer event runs first when the address changes.
 Treat the old address only as a value for comparison. Handler exceptions
-propagate after the resize has committed.
+propagate after the resize has committed. If a failed resize still moves the
+block, `PointerChanged` runs before the resize exception propagates and
+`CapacityChanged` does not run. If that handler throws, an
+`AggregateException` contains the resize exception and then the handler
+exception.
 
 ```csharp
 using IResizableDirectMemory memory = new HeapResizableDirectMemory();
