@@ -1,5 +1,14 @@
 ﻿namespace Platform::Memory
 {
+    template<typename T>
+    struct PropertySetup
+    {
+        PropertySetup() = default;
+        PropertySetup(const PropertySetup&) = delete;
+        PropertySetup(PropertySetup&&) = delete;
+        auto&& self() { return reinterpret_cast<T&>(*this); }
+    };
+
     template <typename ...> class DirectMemoryAsArrayMemoryAdapter;
     template <typename TElement> class DirectMemoryAsArrayMemoryAdapter<TElement> :
         public IArrayMemory<TElement>, public IDirectMemory
