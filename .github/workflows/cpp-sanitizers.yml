@@ -10,25 +10,17 @@ jobs:
   sanitizers:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: cpp
-    env:
-      CC: clang
-      CXX: clang++
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install C++ dependencies
-        run: |
-          pipx install conan
-          conan profile detect
-          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
-          bash ./install-local-conan-dependencies.sh
+      - uses: ./.github/actions/setup-cpp
+        with:
+          compiler: clang
       - name: Build tests with ASan and UBSan
         run: |
-          cmake -S . -B build-sanitizers -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
+          bash cpp/install-local-conan-dependencies.sh --output-folder build-sanitizers
+          cmake -S cpp -B build-sanitizers -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON \
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
             -DCMAKE_CXX_FLAGS_RELEASE="-O0 -gline-tables-only"

@@ -1,7 +1,7 @@
 [requires]
-gtest/cci.20210126
+gtest/1.18.0
 mio/cci.20230303
-ms-gsl/4.0.0
+ms-gsl/5.0.1
 
 [generators]
 CMakeDeps

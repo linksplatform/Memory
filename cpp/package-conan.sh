@@ -24,7 +24,7 @@ shopt -s nullglob
 sources=("$cpp_dir"/Platform.Memory/*.{h,hpp,cpp})
 cp "${sources[@]}" "$cpp_dir/../LICENSE" "$recipe/src/"
 
-conan create "$recipe" --version "$version" --build=missing
+conan create "$recipe" --version "$version" --build=missing -s:h compiler.cppstd=23 --lockfile="$cpp_dir/conan.lock"
 archive="$output_dir/platform.memory_$version.conan.tgz"
 reference="platform.memory/$version"
 conan cache save "$reference:*" --file "$archive" --format=json > "$work_dir/packages.json"
