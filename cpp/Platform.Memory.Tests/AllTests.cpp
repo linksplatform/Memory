@@ -1,5 +1,9 @@
 #include <gtest/gtest.h>
 #include <Platform.Memory.h>
+#include <cstddef>
+#include <stdexcept>
+#include <utility>
+#include <vector>
 #include "HeapResizableDirectMemoryTests.cpp"
 #include "TemporaryFileMappedResizableDirectMemoryTests.cpp"
 #include "ArrayMemoryTests.cpp"
@@ -16,12 +20,17 @@ namespace Platform::Memory::Tests
         {
             if (FailResize)
             {
+                if (FailedResizePointer)
+                {
+                    Pointer() = FailedResizePointer;
+                }
                 throw std::runtime_error("Simulated storage resize failure.");
             }
         }
 
     public:
         bool FailResize = false;
+        void* FailedResizePointer = nullptr;
     };
 
     TEST(ResizableDirectMemoryBase, RejectsInvalidCapacities)
@@ -59,6 +68,35 @@ namespace Platform::Memory::Tests
         memory.ReservedCapacity(8);
         memory.ReservedCapacity(16);
         EXPECT_EQ(1, changes);
+    }
+
+    TEST(ResizableDirectMemoryBase, NotifiesWhenAFailedResizeMovesThePointer)
+    {
+        TestResizableMemory memory;
+        std::byte restored[2]{};
+        std::vector<std::pair<void*, void*>> pointers;
+        memory.SetPointerChangedCallback([&](void* oldPointer, void* newPointer)
+        {
+            EXPECT_EQ(0u, memory.ReservedCapacity());
+            pointers.emplace_back(oldPointer, newPointer);
+        });
+        memory.SetCapacityChangedCallback([](std::size_t, std::size_t) { ADD_FAILURE() << "The resize failed."; });
+
+        memory.FailResize = true;
+        memory.FailedResizePointer = &restored[0];
+        EXPECT_THROW(memory.ReservedCapacity(8), std::runtime_error);
+        ASSERT_EQ(1u, pointers.size());
+        EXPECT_EQ(nullptr, pointers[0].first);
+        EXPECT_EQ(&restored[0], pointers[0].second);
+        EXPECT_EQ(&restored[0], memory.Pointer());
+        EXPECT_EQ(0u, memory.ReservedCapacity());
+
+        memory.SetPointerChangedCallback([](void*, void*) { throw std::logic_error("Simulated callback failure."); });
+        memory.FailedResizePointer = &restored[1];
+        EXPECT_THROW(memory.ReservedCapacity(8), std::logic_error);
+        EXPECT_EQ(&restored[1], memory.Pointer());
+        EXPECT_EQ(0u, memory.ReservedCapacity());
+        memory.Pointer() = nullptr;
     }
 
     const std::size_t* PageSizeFromOtherTranslationUnit()
