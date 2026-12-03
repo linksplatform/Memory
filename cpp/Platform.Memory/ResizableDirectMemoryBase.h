@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <stdexcept>
+#include <utility>
 
 #include "IResizableDirectMemory.h"
 
@@ -89,6 +90,15 @@ namespace Platform::Memory
                 throw std::invalid_argument("Used capacity cannot exceed reserved capacity.");
             }
             _usedCapacity = value;
+        }
+
+        // Exchanges the block and both capacities with another instance. Derived classes that own
+        // their block use this to implement move construction and copy-and-swap assignment.
+        protected: void Swap(ResizableDirectMemoryBase& other) noexcept
+        {
+            std::swap(_pointer, other._pointer);
+            std::swap(_reservedCapacity, other._reservedCapacity);
+            std::swap(_usedCapacity, other._usedCapacity);
         }
 
         protected: virtual void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) = 0;

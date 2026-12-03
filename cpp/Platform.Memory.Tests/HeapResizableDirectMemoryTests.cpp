@@ -1,5 +1,7 @@
 ﻿#include <algorithm>
 #include <cstdlib>
+#include <type_traits>
+#include <utility>
 
 namespace Platform::Memory::Tests
 {
@@ -151,4 +153,93 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(1u, memory.UsedCapacity());
         EXPECT_EQ(std::byte{0x5a}, *pointer);
     }
+
+    TEST(HeapResizableDirectMemory, CopyConstructorCopiesUsedBytesIntoIndependentBlock)
+    {
+        HeapResizableDirectMemory source{8192};
+        source.UsedCapacity(5);
+        auto* sourceBytes = static_cast<std::byte*>(source.Pointer());
+        for (std::size_t i = 0; i < 5; ++i)
+        {
+            sourceBytes[i] = static_cast<std::byte>(0x10 + i);
+        }
+
+        HeapResizableDirectMemory copy{source};
+
+        ASSERT_NE(nullptr, copy.Pointer());
+        ASSERT_NE(source.Pointer(), copy.Pointer());
+        EXPECT_EQ(source.ReservedCapacity(), copy.ReservedCapacity());
+        EXPECT_EQ(5u, copy.UsedCapacity());
+        auto* copyBytes = static_cast<std::byte*>(copy.Pointer());
+        EXPECT_TRUE(std::equal(sourceBytes, sourceBytes + 5, copyBytes));
+        EXPECT_TRUE(IsFilledWith(copyBytes + 5, copy.ReservedCapacity() - 5, std::byte{0}));
+
+        copyBytes[0] = std::byte{0x7f};
+        EXPECT_EQ(std::byte{0x10}, sourceBytes[0]);
+        copy.ReservedCapacity(copy.ReservedCapacity() * 2);
+        EXPECT_EQ(std::byte{0x7f}, *static_cast<std::byte*>(copy.Pointer()));
+        EXPECT_EQ(sourceBytes, source.Pointer());
+    }
+
+    TEST(HeapResizableDirectMemory, CopyOfEmptyReservationIsEmpty)
+    {
+        HeapResizableDirectMemory source;
+        source.ReservedCapacity(0);
+
+        HeapResizableDirectMemory copy{source};
+
+        EXPECT_EQ(nullptr, copy.Pointer());
+        EXPECT_EQ(0u, copy.ReservedCapacity());
+        EXPECT_EQ(0u, copy.UsedCapacity());
+    }
+
+    TEST(HeapResizableDirectMemory, CopyAssignmentReplacesContentsWithoutSharingBlock)
+    {
+        HeapResizableDirectMemory source{4096};
+        source.UsedCapacity(1);
+        *static_cast<std::byte*>(source.Pointer()) = std::byte{0x2a};
+        HeapResizableDirectMemory target{16384};
+        target.UsedCapacity(3);
+
+        target = source;
+
+        ASSERT_NE(source.Pointer(), target.Pointer());
+        EXPECT_EQ(source.ReservedCapacity(), target.ReservedCapacity());
+        EXPECT_EQ(1u, target.UsedCapacity());
+        EXPECT_EQ(std::byte{0x2a}, *static_cast<std::byte*>(target.Pointer()));
+
+        auto& self = target;
+        target = self;
+        EXPECT_EQ(std::byte{0x2a}, *static_cast<std::byte*>(target.Pointer()));
+    }
+
+    TEST(HeapResizableDirectMemory, MoveTransfersOwnershipAndLeavesSourceEmpty)
+    {
+        HeapResizableDirectMemory source{4096};
+        source.UsedCapacity(2);
+        auto* block = source.Pointer();
+        const auto reserved = source.ReservedCapacity();
+        static_cast<std::byte*>(block)[1] = std::byte{0x33};
+
+        HeapResizableDirectMemory moved{std::move(source)};
+
+        EXPECT_EQ(block, moved.Pointer());
+        EXPECT_EQ(2u, moved.UsedCapacity());
+        EXPECT_EQ(std::byte{0x33}, static_cast<std::byte*>(moved.Pointer())[1]);
+        EXPECT_EQ(nullptr, source.Pointer());
+        EXPECT_EQ(0u, source.ReservedCapacity());
+        EXPECT_EQ(0u, source.UsedCapacity());
+
+        source.ReservedCapacity(4096);
+        ASSERT_NE(nullptr, source.Pointer());
+
+        HeapResizableDirectMemory target{8192};
+        target = std::move(moved);
+        EXPECT_EQ(block, target.Pointer());
+        EXPECT_EQ(reserved, target.ReservedCapacity());
+        EXPECT_EQ(2u, target.UsedCapacity());
+    }
+
+    static_assert(std::is_nothrow_move_constructible_v<HeapResizableDirectMemory>);
+    static_assert(std::is_nothrow_move_assignable_v<HeapResizableDirectMemory>);
 }
