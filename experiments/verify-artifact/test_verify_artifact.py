@@ -2,7 +2,7 @@ import hashlib
 import io
 import os
 from pathlib import Path
-import subprocess
+import subprocess  # nosec B404: runs the fixed verifier shipped in this checkout.
 import tempfile
 import threading
 import unittest
@@ -39,7 +39,7 @@ class VerifyArtifactTest(unittest.TestCase):
                 else:
                     self.send_error(400)
 
-            def log_message(self, format, *args):
+            def log_message(self, message_format, *args):
                 pass
 
         with tempfile.TemporaryDirectory() as directory:
@@ -61,14 +61,14 @@ class VerifyArtifactTest(unittest.TestCase):
                     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
                     with opener.open(address + ARTIFACT_PATH) as response:
                         self.assertEqual(response.status, 200)
-                    result = subprocess.run(
+                    result = subprocess.run(  # nosec B603: fixed command without shell interpolation.
                         ["bash", str(SCRIPT)],
                         env={
                             **os.environ,
                             "PATH": f"{temp}:{os.environ['PATH']}",
                             "GITHUB_API_URL": address,
                             "GITHUB_REPOSITORY": "example/memory",
-                            "GH_TOKEN": "fixture",
+                            "GH_TOKEN": "",
                             "ARTIFACT_ID": "123",
                             "ARTIFACT_DIGEST": digest,
                             "SOURCE": str(source),
