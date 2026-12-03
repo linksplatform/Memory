@@ -20,6 +20,10 @@
   CMake policy override and Conan profile rewriting are gone.
   [CMake 4 changes][cmake] [Conan updates][conan]
   [GoogleTest release][gtest] [GSL 5 releases][gsl]
+- The Linux native jobs use GCC 16.2.0. Clang and its matching sanitizer
+  runtime use 23.1.7 for both sanitizer and release jobs. Explicit C++23 mode
+  preserves the selected language dialect across the toolchain update.
+  [GCC 16 migration guide][gcc] [Clang 23 migration notes][clang]
 - The pinned checkout and setup-dotnet versions from the two Dependabot
   merges remain in place. Artifact uploads and downloads share the latest
   versions and the package workflows compare the downloaded artifacts with
@@ -53,6 +57,16 @@
   changes. PR #157 merged that commit and kept its regression tests, Windows
   checks, and mio linkage fix. The C++ release notes retain the mapping changes
   in version 0.3.0. [Upstream merge][new-main]
+- The second merge incorporated `dc5e843` from `main`, including the existing
+  ASan and UBSan tests and the release gate. All applicable checks passed on
+  `ab92d9a`, including Codacy, both C# and C++ runner platforms, the native
+  package under ASan and UBSan, and the nine file interoperability pairings.
+  [Upstream merge][sanitizer-main] [GitHub checks][merged-checks]
+- The follow-up compiler change passed on `e3e4537`. The C++ test log shows
+  GCC 16.2.0, MSVC 19.52.37029.0, and Clang 23.1.7, with CTest passing at
+  lines 676, 1278, and 2041. Clang also passed the sanitized native package
+  test and the archive comparison at lines 1088 and 1206.
+  [C++ tests][current-cpp] [Release package][current-deploy]
 - The first Windows MSVC build after the merge failed with C2761 in the
   temporary-file overflow test at line 91. MSVC parsed the temporary
   expression in the GoogleTest macro as a declaration of
@@ -65,7 +79,9 @@
   streams each ZIP without decompression, keeps the digest check, and extracts
   with the hosted runner's unzip. The two PR upload/download checks set
   `NODE_OPTIONS=--throw-deprecation` and compare the extracted contents.
-  [C# pack run][merge-csharp] [C++ pack run][merge-deploy]
+  The resulting contents checks pass at log lines 260 and 1066.
+  [C# before][merge-csharp] [C++ before][merge-deploy]
+  [C# after][fixed-csharp] [C++ after][fixed-deploy]
 - Local C# validation on SDK 11.0.100 passed all 13 tests and emitted Cobertura.
   Strict DocFX generation and the existing API link checks passed. Typst
   generated a 17-page PDF. Local C++ configure, compile, CTest and Conan
@@ -74,13 +90,18 @@
   about the upstream profile placement and redundant homepage. The root
   release profile preserves the upstream settings.
 - Actionlint 1.7.12 and ShellCheck 0.12.0 passed on the updated workflows.
-  `git diff --check` passed on the combined changes.
+  Markdownlint passed for this issue's research and evidence files. The
+  standalone lint also reports pre-existing findings elsewhere in the root
+  README. `git diff --check` passed on the combined changes.
 
 ## Advisories and requirements still open
 
 - NuGet project audit found no vulnerable direct or transitive packages in
   the library, tests, and C# fixture. The test job repeats the locked restore
-  with audit failures treated as errors.
+  with audit failures treated as errors. All 41 assemblies from other NuGet
+  packages bundled in the DocFX tool were checked against NuGet.org's base
+  and update advisory ranges. None matched. Newer releases of those packages
+  need an updated upstream DocFX tool bundle. [Registry inventory](registry.md)
 - pip-audit 2.10.1 found no known vulnerabilities in the pinned Python graph.
   GitHub's advisory database did not identify affected pins among the
   Actions in use. The download-artifact advisory affects releases from
@@ -96,9 +117,10 @@
   ranges. [Rust audit report][rust-audit] [Registry inventory](registry.md)
 - Conan computed all four locked recipe resolutions. Its ConanCenter advisory
   provider stopped with `Missing authentication token` and requires an
-  account registration and token. The unauthenticated NVD keyword query
-  for GoogleTest found no entries. A complete Conan audit remains unverified.
-  [Conan audit documentation][conan-audit]
+  account registration and token. Public GitHub repository advisories and
+  targeted NVD searches for GoogleTest, mio, GSL and CMake 4.5.1 found no
+  matching entries. A complete Conan audit remains unverified.
+  [Conan audit documentation][conan-audit] [NVD search API][nvd]
 - The `main` branch publishing requirement remains open. NuGet.org rejected
   the existing credential with HTTP 403 before either Dependabot merge.
   Successful PR packaging verifies the inputs. A package owner must
@@ -106,7 +128,8 @@
   `deploy-cpp.yml` GitHub workflows and the `NUGET_USER` variable, or
   replace `NUGET_TOKEN` with a key authorized for both packages. The
   workflow emits that diagnosis on `main`, where successful registry
-  publication still needs verification. [Baseline C# run][baseline-csharp]
+  publication still needs verification. The latest failure repeats HTTP 403
+  on `dc5e843` at full log lines 1669–1670. [Baseline C# run][baseline-csharp]
   [Baseline C++ run][baseline-cpp] [Current main run][main-deploy]
   [NuGet Trusted Publishing][nuget-publishing]
 
@@ -125,8 +148,10 @@
 - Recorded the recipe dependency and test-package drift on the original
   upstream recipe PR because the fork disables its issues tracker.
   [Conan recipe PR #27][recipe]
-- GitHub Actions' known Node.js `Buffer()` warning is tracked upstream.
-  PR artifact round trips exercise the newer pin.
+- Requested a read-only ConanCenter advisory feed with a four-package
+  reproduction. [Conan #20576][conan-public-audit]
+- Added the two v8.0.2 Node.js `Buffer()` warning reproductions to the
+  open upstream issue along with the successful, digest-checked workaround.
   [download-artifact #484][buffer]
 
 [net]: https://learn.microsoft.com/en-us/dotnet/core/compatibility/11
@@ -137,6 +162,8 @@
 [conan]: https://docs.conan.io/2/changelog.html
 [gtest]: https://github.com/google/googletest/releases/tag/v1.18.0
 [gsl]: https://github.com/microsoft/GSL/releases
+[gcc]: https://gcc.gnu.org/gcc-16/porting_to.html
+[clang]: https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.7
 [checkout]: https://github.com/actions/checkout/releases/tag/v7.0.1
 [setup-dotnet]: https://github.com/actions/setup-dotnet/releases/tag/v6.1.0
 [typst]: https://github.com/typst/typst/releases/tag/v0.15.1
@@ -148,13 +175,20 @@
 [first-interop]: https://github.com/linksplatform/Memory/actions/runs/47118245027
 [codacy]: https://app.codacy.com/gh/linksplatform/Memory/pull-requests/157
 [new-main]: https://github.com/linksplatform/Memory/pull/143
+[sanitizer-main]: https://github.com/linksplatform/Memory/pull/136
+[merged-checks]: https://github.com/linksplatform/Memory/pull/157/checks?sha=ab92d9abe50da8b0e936705207b359b3c553e108
+[current-cpp]: https://github.com/linksplatform/Memory/actions/runs/47123629851
+[current-deploy]: https://github.com/linksplatform/Memory/actions/runs/47123629941
 [merge-cpp]: https://github.com/linksplatform/Memory/actions/runs/47120674777
 [merge-interop]: https://github.com/linksplatform/Memory/actions/runs/47120674699
 [merge-csharp]: https://github.com/linksplatform/Memory/actions/runs/47120674854
 [merge-deploy]: https://github.com/linksplatform/Memory/actions/runs/47120674986
-[main-deploy]: https://github.com/linksplatform/Memory/actions/runs/47119138117
+[fixed-csharp]: https://github.com/linksplatform/Memory/actions/runs/47121995887
+[fixed-deploy]: https://github.com/linksplatform/Memory/actions/runs/47121996051
+[main-deploy]: https://github.com/linksplatform/Memory/actions/runs/47121582483
 [artifact-advisory]: https://github.com/advisories/GHSA-cxww-7g56-2vh6
 [conan-audit]: https://docs.conan.io/2/reference/commands/audit.html
+[nvd]: https://nvd.nist.gov/developers/vulnerabilities
 [baseline-csharp]: https://github.com/linksplatform/Memory/actions/runs/47115457553
 [baseline-cpp]: https://github.com/linksplatform/Memory/actions/runs/47114991033
 [rust-close]: https://github.com/linksplatform/mem-rs/issues/56
@@ -162,4 +196,5 @@
 [workflows]: https://github.com/linksplatform/Workflows/issues/9#issuecomment-7380401619
 [scripts]: https://github.com/linksplatform/Scripts/issues/38#issuecomment-7380401556
 [recipe]: https://github.com/linksplatform/conan-center-index/pull/27#issuecomment-7380610826
-[buffer]: https://github.com/actions/download-artifact/issues/484
+[conan-public-audit]: https://github.com/conan-io/conan/issues/20576
+[buffer]: https://github.com/actions/download-artifact/issues/484#issuecomment-7381015897

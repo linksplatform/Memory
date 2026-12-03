@@ -62,10 +62,11 @@ writer and reader combination.
 [PDF file](https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf) with code for e-readers.
 
 ## Depend on
-*   [.NET 11][dotnet-11] provides the memory-mapping APIs.
 
-[dotnet-11]: https://dotnet.microsoft.com/download/dotnet/11.0
-*   [Platform.IO](https://github.com/linksplatform/IO)
+* [.NET 11][dotnet-11] provides the memory-mapping APIs.
+* [Platform.IO](https://github.com/linksplatform/IO)
 
 ## Dependent libraries
 *   [Platform.Data.Doublets](https://github.com/linksplatform/Data.Doublets)
+
+[dotnet-11]: https://dotnet.microsoft.com/download/dotnet/11.0

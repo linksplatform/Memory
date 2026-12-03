@@ -10,6 +10,8 @@ runs:
     - name: Set up GCC on Linux
       if: runner.os == 'Linux' && inputs.compiler == 'gcc'
       shell: bash
+      env:
+        HOMEBREW_NO_ANALYTICS: '1'
       run: |
         brew=/home/linuxbrew/.linuxbrew/bin/brew
         "$brew" install gcc

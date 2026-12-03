@@ -68,6 +68,57 @@ shows the unchanged lock carried by the latest available release.
 | xunit.v3.runner.common | 4.0.3 | 4.0.3 |
 | xunit.v3.runner.inproc.console | 4.0.3 | 4.0.3 |
 
+## Bundled DocFX dependencies
+
+DocFX 2.81.0 bundles these package versions in its tool distribution.
+The SDK's tool manifest pins the distribution. Individual bundle entries
+follow the [DocFX upstream dependencies][docfx] and cannot be changed in
+the manifest. The comparison uses the [NuGet registry][nuget-index].
+
+| Package | Bundled version | Latest stable |
+| --- | --- | --- |
+| Acornima | 1.7.0 | 1.9.2 |
+| HtmlAgilityPack | 1.13.0 | 1.13.1 |
+| Humanizer.Core | 3.0.1 | 3.0.10 |
+| ICSharpCode.Decompiler | 11.1.0.9782 | 11.2.0.10050 |
+| Jint | 4.16.3 | 4.18.2 |
+| Json.More.Net | 2.2.0 | 3.1.0 |
+| JsonPointer.Net | 6.0.1 | 7.1.0 |
+| JsonSchema.Net | 8.0.5 | 9.7.1 |
+| Markdig | 1.4.0 | 1.6.0 |
+| Microsoft.Bcl.AsyncInterfaces | 10.0.10 | 11.0.0 |
+| Microsoft.Build.Framework | 18.9.6 | 18.12.2 |
+| Microsoft.Build.Locator | 1.10.2 | 1.11.2 |
+| Microsoft.Build | 18.9.6 | 18.12.2 |
+| Microsoft.CodeAnalysis.CSharp.Workspaces | 5.11.0-1.26425.128 | 5.12.0 |
+| Microsoft.CodeAnalysis.CSharp | 5.11.0-1.26425.128 | 5.12.0 |
+| Microsoft.CodeAnalysis.Common | 5.11.0-1.26425.128 | 5.12.0 |
+| Microsoft.CodeAnalysis.VisualBasic.Workspaces | 5.11.0-1.26425.128 | 5.12.0 |
+| Microsoft.CodeAnalysis.VisualBasic | 5.11.0-1.26425.128 | 5.12.0 |
+| Microsoft.CodeAnalysis.Workspaces.Common | 5.11.0-1.26425.128 | 5.12.0 |
+| Microsoft.CodeAnalysis.Workspaces.MSBuild | 5.11.0-1.26425.128 | 5.12.0 |
+| Microsoft.NET.StringTools | 18.9.6 | 18.12.2 |
+| Microsoft.Playwright | 1.63.0 | 1.65.2 |
+| Microsoft.VisualStudio.SolutionPersistence | 1.0.52 | 1.0.52 |
+| Newtonsoft.Json | 13.0.4 | 13.0.4 |
+| PdfPig | 0.1.16 | 0.1.16 |
+| PlantUml.Net | 1.4.80 | 1.4.80 |
+| Spectre.Console.Ansi | 0.57.2 | 0.57.2 |
+| Spectre.Console.Cli | 0.55.0 | 0.57.2 |
+| Spectre.Console | 0.57.2 | 0.57.2 |
+| Stubble.Core | 1.10.8 | 1.10.8 |
+| System.Composition.AttributedModel | 10.0.12 | 11.0.0 |
+| System.Composition.Convention | 10.0.12 | 11.0.0 |
+| System.Composition.Hosting | 10.0.12 | 11.0.0 |
+| System.Composition.Runtime | 10.0.12 | 11.0.0 |
+| System.Composition.TypedParts | 10.0.12 | 11.0.0 |
+| System.Composition | 10.0.12 | 11.0.0 |
+| System.Configuration.ConfigurationManager | 10.0.8 | 11.0.0 |
+| System.Diagnostics.EventLog | 10.0.8 | 11.0.0 |
+| System.Reflection.MetadataLoadContext | 10.0.8 | 11.0.0 |
+| System.Security.Cryptography.ProtectedData | 10.0.8 | 11.0.0 |
+| YamlDotNet | 18.1.0 | 18.1.0 |
+
 ## Python tools
 
 | Package | PR pin or lock | Latest stable |
@@ -88,6 +139,37 @@ shows the unchanged lock carried by the latest available release.
 | requests | 2.34.2 | 2.34.2 |
 | truststore | 0.10.5 | 0.10.5 |
 | urllib3 | 2.8.0 | 2.8.0 |
+
+## Hosted C++ toolchains
+
+CI uses the Linux [Homebrew formula registry][brew-registry] for GCC and the
+signed [LLVM Ubuntu stable package channel][llvm-apt] for Clang and its
+sanitizer runtime. These are distribution-managed channels. The table
+records versions actually installed on the Linux runners. Windows uses
+the Visual Studio toolset already on the [hosted image][windows-image].
+The upstream compiler patch and runner packages ship on separate schedules.
+
+| Tool or system package | Previous CI | Resolved in CI | Latest stable in its channel |
+| --- | --- | --- | --- |
+| GCC | 15.2.0 | 16.2.0 | 16.2.0 |
+| GNU binutils | Hosted | 2.47 | 2.47 |
+| gmp | Hosted | 6.3.0 | 6.3.0 |
+| isl | Hosted | 0.28 | 0.28 |
+| libmpc | Hosted | 1.4.1 | 1.4.1 |
+| lz4 | Hosted | 1.11.1 | 1.11.1 |
+| mpfr | Hosted | 4.2.2 | 4.2.2 |
+| xz | Hosted | 5.8.4 | 5.8.4 |
+| zlib-ng-compat | Hosted | 2.3.3_1 | 2.3.3_1 |
+| zstd | Hosted | 1.6.0 | 1.6.0 |
+| Clang | 21.1.8 | 23.1.7 | 23.1.7 |
+| libclang-common-23-dev | Hosted | 23.1.7 | 23.1.7 |
+| libclang-cpp23 | Hosted | 23.1.7 | 23.1.7 |
+| libclang-rt-23-dev | Hosted | 23.1.7 | 23.1.7 |
+| libclang1-23 | Hosted | 23.1.7 | 23.1.7 |
+| libllvm23 | Hosted | 23.1.7 | 23.1.7 |
+| llvm-23-linker-tools | Hosted | 23.1.7 | 23.1.7 |
+| Visual Studio / MSVC | 18.12 / 19.52 | 18.12.1 / 19.52.37029.0 | [18.12.1 on the Visual Studio channel][vs-release] |
+| GitHub CLI | Hosted | 2.106.0 | 2.106.0 |
 
 ## Rust workspace and upstream release
 
@@ -244,3 +326,10 @@ standalone lock and test-only `paste` advisory are tracked upstream.
 [nuget]: https://learn.microsoft.com/en-us/nuget/api/package-base-address-resource
 [pypi]: https://docs.pypi.org/api/json/
 [cargo]: https://doc.rust-lang.org/cargo/reference/registry-index.html
+
+[docfx]: https://github.com/dotnet/docfx/blob/v2.81.0/Directory.Packages.props
+[nuget-index]: https://api.nuget.org/v3/index.json
+[brew-registry]: https://formulae.brew.sh/formula/gcc
+[llvm-apt]: https://apt.llvm.org/
+[windows-image]: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+[vs-release]: https://learn.microsoft.com/en-us/visualstudio/releases/2026/release-notes
