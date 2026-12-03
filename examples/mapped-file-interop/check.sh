@@ -11,6 +11,9 @@ trap 'rm -rf "$fixtures"' EXIT
 languages=(csharp cpp rust)
 executables=("$@")
 
+mkdir "$fixtures/cpp-resize"
+"$2" verify-resize "$fixtures/cpp-resize"
+
 for writer in "${!languages[@]}"; do
     origin="$fixtures/${languages[writer]}"
     mkdir "$origin"

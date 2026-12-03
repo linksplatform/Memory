@@ -11,6 +11,14 @@ the view before truncating to that length. Closing again is harmless, and the
 destructor attempts the same operation when the owner leaves scope. Call
 `Close()` explicitly to handle errors.
 
+`ReservedCapacity(bytes)` resizes the working file and maps the requested
+byte range. A zero reservation releases the view. A successful resize may
+change `Pointer()`. If creating a replacement view fails on POSIX or during
+Windows growth, the current pointer stays valid. For truncation, Windows
+requires releasing the view before changing the file size. If truncation
+fails, the class recreates the previous view, using its original address
+when available. Read `Pointer()` again after a Windows shrink attempt.
+
 For a typed array, compute the element count as `UsedCapacity() / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](../examples/mapped-file-interop/README.md).
