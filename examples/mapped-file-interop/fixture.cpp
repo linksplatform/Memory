@@ -101,7 +101,7 @@ void CheckReservations(const std::filesystem::path& directory, std::size_t page)
     bool overflowRejected = false;
     try
     {
-        FileMappedResizableDirectMemory memory(path.string(), std::numeric_limits<std::size_t>::max());
+        FileMappedResizableDirectMemory memory(path.string(), (std::numeric_limits<std::size_t>::max)());
     }
     catch (const std::length_error&)
     {

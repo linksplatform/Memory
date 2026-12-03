@@ -1,0 +1,32 @@
+name: C++ file array regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cpp/**'
+      - '.github/workflows/file-array-memory.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'cpp/**'
+      - '.github/workflows/file-array-memory.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure focused test
+        run: cmake -S cpp/Platform.Memory.Tests/FileArrayMemory -B build/file-array
+      - name: Build focused test
+        run: cmake --build build/file-array --config Release
+      - name: Run file array regression
+        run: ctest --test-dir build/file-array -C Release --output-on-failure
