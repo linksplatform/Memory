@@ -2,24 +2,65 @@ name: Test cpp
 
 on:
   push:
-    branches:
-      - 'main'
+    branches: [main]
     paths:
-      - 'cpp/**.h'
-      - 'cpp/**.cpp'
-      - 'cpp/CMakeLists.txt'
-      - 'cpp/conanfile.txt'
+      - 'cpp/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - '.github/workflows/cpp-test.yml'
   pull_request:
-    types:
-      - edited
-    branches:
-      - 'main'
+    branches: [main]
     paths:
-      - 'cpp/**.h'
-      - 'cpp/**.cpp'
-      - 'cpp/CMakeLists.txt'
-      - 'cpp/conanfile.txt'
-      
+      - 'cpp/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - '.github/workflows/cpp-test.yml'
+
+permissions:
+  contents: read
+
 jobs:
-  main:
-    uses: linksplatform/Workflows/.github/workflows/cpp-test.yml@main
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: GCC
+            cc: gcc
+            cxx: g++
+            release_flags: -O3 -DNDEBUG
+          - name: Clang with ASan and UBSan
+            cc: clang
+            cxx: clang++
+            release_flags: >-
+              -O0 -gline-tables-only -fno-omit-frame-pointer
+              -fsanitize=address,undefined -fno-sanitize-recover=undefined
+    name: ${{ matrix.name }}
+    defaults:
+      run:
+        working-directory: cpp
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install C++ dependencies
+        run: |
+          pipx install conan
+          conan profile detect
+          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
+          bash ./install-local-conan-dependencies.sh
+      - name: Configure C++ tests
+        env:
+          RELEASE_FLAGS: ${{ matrix.release_flags }}
+        run: |
+          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
+            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON \
+            -DCMAKE_CXX_FLAGS_RELEASE="$RELEASE_FLAGS"
+      - name: Build C++ tests
+        run: cmake --build build --parallel 2
+      - name: Run C++ tests
+        env:
+          ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: ctest --test-dir build --output-on-failure --no-tests=error

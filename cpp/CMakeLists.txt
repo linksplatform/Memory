@@ -24,6 +24,8 @@ if(${LINKS_PLATFORM_TESTS})
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest_main)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE ${PROJECT_NAME}.Library)
+    add_test(NAME ${PROJECT_NAME}.Tests COMMAND ${PROJECT_NAME}.Tests)
+    set_tests_properties(${PROJECT_NAME}.Tests PROPERTIES TIMEOUT 30)
 
     add_executable(MappedFileFixture ../examples/mapped-file-interop/fixture.cpp)
     set_target_properties(MappedFileFixture PROPERTIES CXX_STANDARD 20)
