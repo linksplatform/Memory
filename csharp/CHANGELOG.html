@@ -73,6 +73,12 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="061">0.6.1</h2>
+<ul>
+<li>Shrinking a <code>HeapResizableDirectMemory</code> reservation to or above
+<code>UsedCapacity</code> preserves the retained bytes. Growing the reservation clears
+only the newly reserved bytes.</li>
+</ul>
 <h2 id="060">0.6.0</h2>
 <ul>
 <li>Target .NET 11 and use the framework memory-mapping and SDK Source Link support.</li>
