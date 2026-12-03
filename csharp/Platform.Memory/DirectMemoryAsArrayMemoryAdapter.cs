@@ -30,6 +30,13 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
+        public long Length
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Size / Structure<TElement>.Size;
+        }
+
+        /// <inheritdoc/>
         /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IDirectMemory.Pointer"]/*'/>
         public IntPtr Pointer
         {
@@ -42,7 +49,12 @@ namespace Platform.Memory
         public TElement this[long index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Pointer.ReadElementValue<TElement>(index);
+            get
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Length);
+                return Pointer.ReadElementValue<TElement>(index);
+            }
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set => Pointer.WriteElementValue(index, value);
         }

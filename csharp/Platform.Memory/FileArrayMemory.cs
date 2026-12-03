@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Platform.Disposables;
@@ -30,19 +31,38 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
+        public long Length
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Size / Structure<TElement>.Size;
+        }
+
+        /// <inheritdoc/>
         /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IArrayMemory`1.Item(System.Int64)"]/*'/>
+        /// <remarks><para>Writing at or beyond <see cref="Length"/> extends the file.</para><para>Запись по индексу, равному или превышающему <see cref="Length"/>, увеличивает размер файла.</para></remarks>
         public TElement this[long index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                _file.Seek(Structure<TElement>.Size * index, SeekOrigin.Begin);
-                return _file.ReadOrDefault<TElement>();
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Length);
+                var elementSize = Structure<TElement>.Size;
+                _file.Seek(index * elementSize, SeekOrigin.Begin);
+                var buffer = new byte[elementSize];
+                if (_file.ReadAtLeast(buffer, elementSize, throwOnEndOfStream: false) < elementSize)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(index));
+                }
+                return buffer.ToStructure<TElement>();
             }
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
-                _file.Seek(Structure<TElement>.Size * index, SeekOrigin.Begin);
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                var elementSize = Structure<TElement>.Size;
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, long.MaxValue / elementSize);
+                _file.Seek(index * elementSize, SeekOrigin.Begin);
                 _file.Write(value);
             }
         }
