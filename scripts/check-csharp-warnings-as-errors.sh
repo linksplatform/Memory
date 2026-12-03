@@ -19,7 +19,7 @@ project="$work/Platform.Memory/Platform.Memory.csproj"
 log="$work/build.log"
 
 build() {
-  dotnet build "$project" --configuration Release --no-restore "$@" > "$log" 2>&1
+  dotnet build "$project" --configuration Release --no-restore --no-incremental "$@" > "$log" 2>&1
 }
 
 for checked in Platform.Memory/Platform.Memory.csproj Platform.Memory.Tests/Platform.Memory.Tests.csproj; do
@@ -39,10 +39,41 @@ if ! build -p:ContinuousIntegrationBuild=true; then
   exit 1
 fi
 
-# An unused local (CS0168) and an undocumented public type (CS1591).
-cat > "$work/Platform.Memory/WarningProbe.cs" <<'EOF'
-namespace Platform.Memory
+# Each probe adds one warning. They run separately because a compile error
+# (CS0168 in CI mode) stops emit, which also skips documentation diagnostics
+# such as CS1591.
+probe() {
+  local code=$1 source=$2
+  printf '%s\n' "$source" > "$work/Platform.Memory/WarningProbe.cs"
+
+  if build -p:ContinuousIntegrationBuild=true; then
+    cat "$log"
+    echo "::error::A CI build with warning $code succeeded."
+    exit 1
+  fi
+  if ! grep -q "error $code" "$log"; then
+    cat "$log"
+    echo "::error::The CI build did not report $code as an error."
+    exit 1
+  fi
+
+  if ! build -p:ContinuousIntegrationBuild=false; then
+    cat "$log"
+    echo "::error::A local build failed on warning $code."
+    exit 1
+  fi
+  if ! grep -q "warning $code" "$log"; then
+    cat "$log"
+    echo "::error::The local build did not report $code as a warning."
+    exit 1
+  fi
+  echo "$code: error in CI builds, warning in local builds."
+}
+
+# An unused local.
+probe CS0168 'namespace Platform.Memory
 {
+    /// <summary>Declares an unused local.</summary>
     public static class WarningProbe
     {
         /// <summary>Declares an unused local.</summary>
@@ -51,33 +82,14 @@ namespace Platform.Memory
             int unused;
         }
     }
-}
-EOF
+}'
 
-if build -p:ContinuousIntegrationBuild=true; then
-  cat "$log"
-  echo '::error::A CI build with compiler warnings succeeded.'
-  exit 1
-fi
-for code in CS0168 CS1591; do
-  if ! grep -q "error $code" "$log"; then
-    cat "$log"
-    echo "::error::The CI build did not report $code as an error."
-    exit 1
-  fi
-done
-
-if ! build -p:ContinuousIntegrationBuild=false; then
-  cat "$log"
-  echo '::error::A local build failed on warnings.'
-  exit 1
-fi
-for code in CS0168 CS1591; do
-  if ! grep -q "warning $code" "$log"; then
-    cat "$log"
-    echo "::error::The local build did not report $code as a warning."
-    exit 1
-  fi
-done
+# A public type without XML documentation.
+probe CS1591 'namespace Platform.Memory
+{
+    public static class WarningProbe
+    {
+    }
+}'
 
 echo 'CI builds fail on C# warnings; local builds keep them as warnings.'
