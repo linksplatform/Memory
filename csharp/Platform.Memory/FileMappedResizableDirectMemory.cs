@@ -63,14 +63,14 @@ namespace Platform.Memory
             Ensure.Always.ArgumentNotEmptyAndNotWhiteSpace(path, nameof(path));
             Path = path;
             var size = FileHelpers.GetSize(path);
-            var capacity = Math.Max(size, Math.Max(minimumReservedCapacity, MinimumCapacity));
-            var remainder = capacity % MinimumCapacity;
+            var requiredCapacity = Math.Max(size, Math.Max(minimumReservedCapacity, MinimumCapacity));
+            var remainder = requiredCapacity % MinimumCapacity;
             var padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
-            if (capacity > long.MaxValue - padding)
+            if (requiredCapacity > long.MaxValue - padding)
             {
                 throw new OverflowException("Mapped file exceeds the maximum reserved capacity.");
             }
-            ReservedCapacity = capacity + padding;
+            ReservedCapacity = requiredCapacity + padding;
             UsedCapacity = size;
         }
 

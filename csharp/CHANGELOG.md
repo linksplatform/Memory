@@ -1,6 +1,12 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.5.2
+
+- Document how `FileMappedResizableDirectMemory` reserves whole system pages
+  when it opens a file. Regression tests cover page boundaries, custom minimum
+  reservations, and overflow.
+
 ## 0.5.1
 
 - Document when the `ReservedCapacity` and `UsedCapacity` setters throw
