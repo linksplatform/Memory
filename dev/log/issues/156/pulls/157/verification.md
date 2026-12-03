@@ -82,6 +82,13 @@
   The resulting contents checks pass at log lines 260 and 1066.
   [C# before][merge-csharp] [C++ before][merge-deploy]
   [C# after][fixed-csharp] [C++ after][fixed-deploy]
+- A later C# run on `d650e86` reproduced a separate artifact lookup race.
+  The upload returned an ID at line 963. The next step reported the artifact
+  missing at line 979, about 0.35 seconds later. The same ID became available.
+  Both package verification jobs now wait on the exact ID and use the
+  REST-backed download path. A local probe exercised 404 followed by 200,
+  persistent 404, and immediate 403. The round trips still check the
+  digest and compare the extracted contents. [C# failed run][late-pack]
 - Local C# validation on SDK 11.0.100 passed all 13 tests and emitted Cobertura.
   Strict DocFX generation and the existing API link checks passed. Typst
   generated a 17-page PDF. Local C++ configure, compile, CTest and Conan
@@ -153,6 +160,8 @@
 - Added the two v8.0.2 Node.js `Buffer()` warning reproductions to the
   open upstream issue along with the successful, digest-checked workaround.
   [download-artifact #484][buffer]
+- Added the intermittent named lookup failure, artifact ID, and workaround
+  to the existing availability report. [download-artifact #505][lookup]
 
 [net]: https://learn.microsoft.com/en-us/dotnet/core/compatibility/11
 [xunit]: https://xunit.net/docs/getting-started/v3/migration
@@ -185,6 +194,7 @@
 [merge-deploy]: https://github.com/linksplatform/Memory/actions/runs/47120674986
 [fixed-csharp]: https://github.com/linksplatform/Memory/actions/runs/47121995887
 [fixed-deploy]: https://github.com/linksplatform/Memory/actions/runs/47121996051
+[late-pack]: https://github.com/linksplatform/Memory/actions/runs/47124654239/job/144317594174
 [main-deploy]: https://github.com/linksplatform/Memory/actions/runs/47121582483
 [artifact-advisory]: https://github.com/advisories/GHSA-cxww-7g56-2vh6
 [conan-audit]: https://docs.conan.io/2/reference/commands/audit.html
@@ -198,3 +208,4 @@
 [recipe]: https://github.com/linksplatform/conan-center-index/pull/27#issuecomment-7380610826
 [conan-public-audit]: https://github.com/conan-io/conan/issues/20576
 [buffer]: https://github.com/actions/download-artifact/issues/484#issuecomment-7381015897
+[lookup]: https://github.com/actions/download-artifact/issues/505#issuecomment-7381252045

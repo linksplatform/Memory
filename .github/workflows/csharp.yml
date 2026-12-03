@@ -19,6 +19,7 @@ on:
       - 'global.json'
       - '.config/dotnet-tools.json'
       - '.github/actions/publish-nuget/**'
+      - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
       - 'scripts/check-csharp-changes.sh'
 
@@ -73,6 +74,9 @@ jobs:
   pack:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
     outputs:
       version: ${{ steps.pack.outputs.version }}
       release-notes: ${{ steps.pack.outputs.release-notes }}
@@ -99,23 +103,17 @@ jobs:
             echo "release-notes=$notes"
           } >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload-package
         with:
           name: csharp-package
           path: ${{ runner.temp }}/csharp-package
           if-no-files-found: error
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: github.event_name == 'pull_request'
-        env:
-          NODE_OPTIONS: --throw-deprecation
-        with:
-          name: csharp-package
-          path: ${{ runner.temp }}/csharp-package-zip
-          skip-decompress: true
       - name: Verify the archived packages
         if: github.event_name == 'pull_request'
-        run: |
-          unzip -q "$RUNNER_TEMP/csharp-package-zip"/* -d "$RUNNER_TEMP/downloaded-csharp-package"
-          diff -r "$RUNNER_TEMP/csharp-package" "$RUNNER_TEMP/downloaded-csharp-package"
+        uses: ./.github/actions/verify-artifact
+        with:
+          artifact-id: ${{ steps.upload-package.outputs.artifact-id }}
+          source: ${{ runner.temp }}/csharp-package
 
   publish-github-package:
     needs: [test, pack]
