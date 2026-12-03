@@ -24,8 +24,8 @@ namespace Platform.Memory
         private MemoryMappedViewAccessor _accessor;
 
         /// <summary>
-        /// <para>The path to the backing file.</para>
-        /// <para>Путь к файлу, в котором хранится блок памяти.</para>
+        /// <para>The path to the memory-mapped file.</para>
+        /// <para>Путь к файлу, отображённому в память.</para>
         /// </summary>
         protected readonly string Path;
 
