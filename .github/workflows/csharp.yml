@@ -2,13 +2,16 @@ name: csharp
 
 on:
   push:
-    branches: main 
+    branches: [main]
+    paths:
+      - 'csharp/**'
+      - '.github/workflows/csharp.yml'
+  pull_request:
+    branches: [main]
     paths:
       - 'csharp/**'
       - '.github/workflows/csharp.yml'
 env:
-  NUGETTOKEN: ${{ secrets.NUGET_TOKEN }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   SCRIPTS_BASE_URL: https://raw.githubusercontent.com/linksplatform/Scripts/main/MultiProjectRepository
   
 defaults:
@@ -18,30 +21,63 @@ defaults:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v4
         with:
           submodules: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
       - name: Test
+        run: dotnet test -c Release -p:ContinuousIntegrationBuild=true
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build and verify API documentation
         run: |
-          dotnet test -c Release -f net8
+          dotnet tool install docfx --version 2.81.0 --tool-path "$RUNNER_TEMP/docfx"
+          "$RUNNER_TEMP/docfx/docfx" docfx.json --warningsAsErrors
+          bash ./check-api-docs.sh obj/docfx/site
+          cp obj/docfx/site/README.html obj/docfx/site/index.html
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: csharp-docs
+          path: csharp/obj/docfx/site
+          if-no-files-found: error
   pushNuGetPackageToGitHubPackageRegistry:
     needs: test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v4
         with:
           submodules: true
-      - uses: nuget/setup-nuget@v1
       - name: Publish NuGet package to GitHub Package Registry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          dotnet build -c Release
           dotnet pack -c Release
-          nuget source Add -Name "GitHub" -Source "https://nuget.pkg.github.com/linksplatform/index.json" -UserName linksplatform -Password ${{ secrets.GITHUB_TOKEN }}
-          nuget push **/*.nupkg -Source "GitHub" -SkipDuplicate
+          dotnet nuget push 'Platform.Memory/bin/Release/*.nupkg' \
+            --source "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json" \
+            --api-key "$GITHUB_TOKEN" --skip-duplicate
   pusnToNuget:
     runs-on: ubuntu-latest
     needs: test
+    if: github.event_name == 'push'
     steps:
     - uses: actions/checkout@v1
       with:
@@ -52,13 +88,19 @@ jobs:
         wget "$SCRIPTS_BASE_URL/read_csharp_package_info.sh"
         bash ./read_csharp_package_info.sh
     - name: Publish NuGet package
+      env:
+        NUGETTOKEN: ${{ secrets.NUGET_TOKEN }}
       run: |
         export REPOSITORY_NAME=$(basename ${{ github.repository }})
         wget "$SCRIPTS_BASE_URL/push-csharp-nuget.sh"
-        bash ./push-csharp-nuget.sh
+        if ! bash ./push-csharp-nuget.sh; then
+          echo '::error::NuGet publishing failed. For HTTP 401 or 403, update the NUGET_TOKEN repository secret with a key that can publish Platform.Memory.'
+          exit 1
+        fi
   publiseRelease:
     runs-on: ubuntu-latest
     needs: test
+    if: github.event_name == 'push'
     steps:
       - uses: actions/checkout@v1
         with:
@@ -70,6 +112,8 @@ jobs:
           wget "$SCRIPTS_BASE_URL/read_csharp_package_info.sh"
           bash ./read_csharp_package_info.sh
       - name: Publish release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           export REPOSITORY_NAME=$(basename ${{ github.repository }})
           wget "$SCRIPTS_BASE_URL/publish-release.sh"
@@ -79,6 +123,7 @@ jobs:
   findChangedCsFiles:
     runs-on: ubuntu-latest
     needs: test
+    if: github.event_name == 'push'
     outputs:
       isCsFilesChanged: ${{ steps.setIsCsFilesChangedOutput.outputs.isCsFilesChanged }}
     steps:
@@ -119,17 +164,33 @@ jobs:
         bash ./generate-csharp-pdf.sh
   publishDocumentation:
     runs-on: ubuntu-latest
-    needs: [findChangedCsFiles]
-    if: ${{ needs.findChangedCsFiles.outputs.isCsFilesChanged == 'true' }}
+    needs: [test, docs]
+    if: github.event_name == 'push'
+    concurrency: csharp-docs-publish
+    permissions:
+      contents: write
+      pages: write
     steps:
-    - uses: actions/checkout@v1
+    - uses: actions/checkout@v4
       with:
-        submodules: true
+        ref: gh-pages
+        path: gh-pages
+    - uses: actions/download-artifact@v4
+      with:
+        name: csharp-docs
+        path: csharp-docs
     - name: Publish documentation to gh-pages branch
+      working-directory: gh-pages
+      env:
+        GH_TOKEN: ${{ github.token }}
       run: |
-        export REPOSITORY_NAME=$(basename ${{ github.repository }})
-        wget "$SCRIPTS_BASE_URL/docfx.json"
-        wget "$SCRIPTS_BASE_URL/filter.yml"
-        wget "$SCRIPTS_BASE_URL/toc.yml"
-        wget "$SCRIPTS_BASE_URL/publish-csharp-docs.sh"
-        bash ./publish-csharp-docs.sh
+        mkdir -p csharp
+        rsync -a --delete --exclude='/Platform.Memory.pdf' ../csharp-docs/ csharp/
+        git add -- csharp
+        if ! git diff --cached --quiet; then
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish C# API docs for $GITHUB_SHA"
+          git push origin HEAD:gh-pages
+        fi
+        gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent

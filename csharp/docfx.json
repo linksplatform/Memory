@@ -1,0 +1,20 @@
+{
+  "metadata": [
+    {
+      "src": [{ "files": ["Platform.Memory/Platform.Memory.csproj"] }],
+      "dest": "obj/docfx/api"
+    }
+  ],
+  "build": {
+    "content": [
+      { "src": "obj/docfx/api", "files": ["*.yml"], "dest": "api" },
+      { "files": ["README.md", "toc.yml"] }
+    ],
+    "dest": "obj/docfx/site",
+    "globalMetadata": {
+      "_appTitle": "Platform.Memory",
+      "_enableSearch": true,
+      "_gitContribute": { "branch": "main" }
+    }
+  }
+}
