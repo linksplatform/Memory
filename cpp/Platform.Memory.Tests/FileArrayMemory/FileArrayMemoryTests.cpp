@@ -160,7 +160,7 @@ namespace
     {
         const TestFile file("interface.bin");
         using Element = std::uint32_t;
-        FileArrayMemory<Element> memory(file.Path);
+        FileArrayMemory<Element, Platform::Memory::IArrayMemory<Element>> memory(file.Path);
         Platform::Memory::IArrayMemory<Element>& array = memory;
         array.Set(0, 5);
         array.Set(1, 6);
@@ -174,12 +174,12 @@ namespace
     {
         const TestFile file("const.bin");
         using Element = std::uint16_t;
-        FileArrayMemory<Element> memory(file.Path);
+        FileArrayMemory<Element, Platform::Memory::IArrayMemory<Element>> memory(file.Path);
         memory.Set(0, 7);
         memory.Set(1, 8);
 
         const Platform::Memory::IArrayMemory<Element>& array = memory;
-        const FileArrayMemory<Element>& constMemory = memory;
+        const auto& constMemory = memory;
         Expect(array.Size() == 2 * sizeof(Element) && array.length() == 2, "Size and Length must be callable on a const reference");
         Expect(array.Get(1) == 8 && array[0] == 7 && constMemory[1] == 8, "Const reads must return the stored values");
         ExpectException<std::out_of_range>([&] { static_cast<void>(constMemory[2]); },

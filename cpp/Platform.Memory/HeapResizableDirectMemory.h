@@ -11,10 +11,24 @@
 
 namespace Platform::Memory
 {
-    class HeapResizableDirectMemory final : public ResizableDirectMemoryBase
+    // Resizable direct memory stored in a heap block. TBase is the optional list of interfaces to
+    // implement (issue #75): HeapResizableDirectMemory derives from no interface and is used through
+    // the CResizableDirectMemory concept, and BasicHeapResizableDirectMemory<IResizableDirectMemory>
+    // can also be used through an IResizableDirectMemory reference.
+    template <typename... TBase>
+    class BasicHeapResizableDirectMemory final
+        : public ResizableDirectMemoryBase<BasicHeapResizableDirectMemory<TBase...>, TBase...>
     {
-        using ResizableDirectMemoryBase::capacity_t;
-        public: HeapResizableDirectMemory(capacity_t minimumReservedCapacity = MinimumCapacity)
+        using base = ResizableDirectMemoryBase<BasicHeapResizableDirectMemory<TBase...>, TBase...>;
+        friend base;
+        using typename base::capacity_t;
+
+        public: using base::MinimumCapacity;
+        public: using base::Pointer;
+        public: using base::ReservedCapacity;
+        public: using base::UsedCapacity;
+
+        public: BasicHeapResizableDirectMemory(capacity_t minimumReservedCapacity = MinimumCapacity)
         {
             if (minimumReservedCapacity < MinimumCapacity)
             {
@@ -26,7 +40,7 @@ namespace Platform::Memory
 
         // Deep copy: allocates a block with the same reserved capacity and copies the used bytes.
         // The unused tail of the new block is zero-filled by OnReservedCapacityChanged.
-        public: HeapResizableDirectMemory(const HeapResizableDirectMemory& other)
+        public: BasicHeapResizableDirectMemory(const BasicHeapResizableDirectMemory& other)
         {
             ReservedCapacity(other.ReservedCapacity());
             if (other.UsedCapacity() > 0)
@@ -38,16 +52,16 @@ namespace Platform::Memory
 
         // Takes ownership of the block; the moved-from object is left empty (no block, zero
         // capacities) and can still be resized or destroyed.
-        public: HeapResizableDirectMemory(HeapResizableDirectMemory&& other) noexcept
+        public: BasicHeapResizableDirectMemory(BasicHeapResizableDirectMemory&& other) noexcept
         {
-            Swap(other);
+            this->Swap(other);
         }
 
         // Copy-and-swap: copy assignment allocates before releasing the old block, so a failed
         // allocation leaves this object unchanged.
-        public: HeapResizableDirectMemory& operator=(HeapResizableDirectMemory other) noexcept
+        public: BasicHeapResizableDirectMemory& operator=(BasicHeapResizableDirectMemory other) noexcept
         {
-            Swap(other);
+            this->Swap(other);
             return *this;
         }
 
@@ -57,7 +71,7 @@ namespace Platform::Memory
             return std::format("Heap stored memory block at {} address.", static_cast<const void*>(Pointer()));
         }
 
-        protected: void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) final
+        private: void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity)
         {
             if (newReservedCapacity == 0)
             {
@@ -78,9 +92,11 @@ namespace Platform::Memory
             Pointer() = pointer;
         }
 
-        public: ~HeapResizableDirectMemory() final
+        public: ~BasicHeapResizableDirectMemory()
         {
             std::free(Pointer());
         }
     };
+
+    using HeapResizableDirectMemory = BasicHeapResizableDirectMemory<>;
 }

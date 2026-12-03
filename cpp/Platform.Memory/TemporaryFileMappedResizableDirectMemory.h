@@ -1,27 +1,27 @@
 ﻿#pragma once
 
 #include <cstddef>
-#include <format>
-#include <string>
 
 #include "FileMappedResizableDirectMemory.h"
 
 namespace Platform::Memory
 {
-    class TemporaryFileMappedResizableDirectMemory final : public FileMappedResizableDirectMemory
+    // A file-mapped memory backed by a new temporary file that is deleted with the memory. TBase is
+    // the optional list of interfaces to implement, as in BasicFileMappedResizableDirectMemory.
+    // ObjectName() reports "Temporary file stored memory block at '<path>' path.", like C#.
+    template <typename... TBase>
+    class BasicTemporaryFileMappedResizableDirectMemory final : public BasicFileMappedResizableDirectMemory<TBase...>
     {
-        public: explicit TemporaryFileMappedResizableDirectMemory(std::size_t minimumReservedCapacity)
-            : FileMappedResizableDirectMemory(minimumReservedCapacity)
+        using base = BasicFileMappedResizableDirectMemory<TBase...>;
+
+        public: explicit BasicTemporaryFileMappedResizableDirectMemory(std::size_t minimumReservedCapacity)
+            : base(minimumReservedCapacity)
         {
         }
 
-        public: TemporaryFileMappedResizableDirectMemory()
-            : TemporaryFileMappedResizableDirectMemory(MinimumCapacity) { }
-
-        // Description used in error messages, like ObjectName in the C# class.
-        public: std::string ObjectName() const override
-        {
-            return std::format("Temporary file stored memory block at '{}' path.", Path.string());
-        }
+        public: BasicTemporaryFileMappedResizableDirectMemory()
+            : BasicTemporaryFileMappedResizableDirectMemory(base::MinimumCapacity) { }
     };
+
+    using TemporaryFileMappedResizableDirectMemory = BasicTemporaryFileMappedResizableDirectMemory<>;
 }

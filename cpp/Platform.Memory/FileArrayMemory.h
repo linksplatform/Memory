@@ -23,9 +23,14 @@ namespace Platform::Memory
     // The C# class is constrained with `where TElement : struct`. Elements are stored as raw bytes,
     // so in C++ TElement must be trivially copyable; other types select the undefined primary
     // template and fail to compile.
-    template <typename TElement>
+    //
+    // TBase is the optional list of interfaces to implement (issue #75): FileArrayMemory<TElement>
+    // derives from no interface and is used through the CArrayMemory concept, and
+    // FileArrayMemory<TElement, IArrayMemory<TElement>> can also be used through an
+    // IArrayMemory<TElement> reference.
+    template <typename TElement, typename... TBase>
         requires std::is_trivially_copyable_v<TElement>
-    class FileArrayMemory<TElement> final : public IArrayMemory<TElement>
+    class FileArrayMemory<TElement, TBase...> final : public TBase...
     {
 
         // Reading moves the stream position, so const reads need a mutable stream.
@@ -134,7 +139,7 @@ namespace Platform::Memory
         }
 
         // The file length in bytes, including a trailing incomplete element if there is one.
-        std::size_t Size() const final
+        std::size_t Size() const
         {
             _file.clear();
             _file.seekg(0, std::ios::end);
@@ -151,19 +156,23 @@ namespace Platform::Memory
         }
 
         // The number of complete elements stored in the file.
-        std::size_t Length() const final
+        std::size_t Length() const
         {
             return Size() / sizeof(TElement);
         }
 
+        std::size_t size() const { return Size(); }
+
+        std::size_t length() const { return Length(); }
+
         // Throws std::out_of_range when index >= Length().
-        TElement Get(std::size_t index) const final
+        TElement Get(std::size_t index) const
         {
             return Read(index);
         }
 
         // Writing at or past Length() extends the file, as in the C# FileArrayMemory.
-        void Set(std::size_t index, TElement value) final
+        void Set(std::size_t index, TElement value)
         {
             Write(index, value);
         }

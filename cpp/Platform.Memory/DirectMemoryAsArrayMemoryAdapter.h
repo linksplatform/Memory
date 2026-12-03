@@ -9,6 +9,7 @@
 #include <type_traits>
 #include <utility>
 
+#include "CDirectMemory.h"
 #include "IArrayMemory.h"
 #include "IDirectMemory.h"
 
@@ -16,22 +17,27 @@ namespace Platform::Memory
 {
     template <typename ...> class DirectMemoryAsArrayMemoryAdapter;
 
-    // Views an IDirectMemory block as an array of TElement values. The adapter does not own the
-    // block: the wrapped memory must outlive the adapter. Size() is the current byte size of the
-    // block and Length() is the number of complete elements in it, so the adapter follows later
-    // changes to UsedCapacity().
+    // Views a direct memory block of type TMemory as an array of TElement values. The adapter does
+    // not own the block: the wrapped memory must outlive the adapter. Size() is the current byte
+    // size of the block and Length() is the number of complete elements in it, so the adapter
+    // follows later changes to UsedCapacity().
     //
     // The C# class is constrained with `where TElement : struct`. Elements are read and written as
     // raw bytes, so in C++ TElement must be trivially copyable; other types select the undefined
     // primary template and fail to compile.
-    template <typename TElement>
-        requires std::is_trivially_copyable_v<TElement>
-    class DirectMemoryAsArrayMemoryAdapter<TElement> : public IArrayMemory<TElement>, public IDirectMemory
+    //
+    // TMemory is any CDirectMemory type, for example HeapResizableDirectMemory, or IDirectMemory to
+    // wrap any memory that implements that interface. TBase is the optional list of interfaces to
+    // implement (issue #75): with no TBase the adapter derives from no interface and is used
+    // through the CArrayMemory and CDirectMemory concepts. List IArrayMemory<TElement> and
+    // IDirectMemory as TBase to also use it through those interfaces.
+    template <typename TElement, typename TMemory, typename... TBase>
+        requires std::is_trivially_copyable_v<TElement> && CDirectMemory<TMemory>
+    class DirectMemoryAsArrayMemoryAdapter<TElement, TMemory, TBase...> : public TBase...
     {
+        using pointer_t = void*;
 
-        using IDirectMemory::pointer_t;
-
-        private: IDirectMemory& _memory;
+        private: TMemory& _memory;
 
         private: void EnsureIndex(std::size_t index) const
         {
@@ -41,22 +47,26 @@ namespace Platform::Memory
             }
         }
 
-        public: std::size_t Size() const final
+        public: std::size_t Size() const
         {
             return _memory.Size();
         }
 
-        public: std::size_t Length() const final
+        public: std::size_t size() const { return Size(); }
+
+        public: std::size_t Length() const
         {
             return Size() / sizeof(TElement);
         }
 
-        public: pointer_t& Pointer() final
+        public: std::size_t length() const { return Length(); }
+
+        public: pointer_t& Pointer()
         {
             return _memory.Pointer();
         }
 
-        public: const pointer_t& Pointer() const final
+        public: const pointer_t& Pointer() const
         {
             return std::as_const(_memory).Pointer();
         }
@@ -67,7 +77,7 @@ namespace Platform::Memory
             return std::format("Array as memory block at '{}' address.", static_cast<const void*>(Pointer()));
         }
 
-        public: TElement Get(std::size_t index) const final
+        public: TElement Get(std::size_t index) const
         {
             EnsureIndex(index);
             TElement value;
@@ -75,7 +85,7 @@ namespace Platform::Memory
             return value;
         }
 
-        public: void Set(std::size_t index, TElement value) final
+        public: void Set(std::size_t index, TElement value)
         {
             EnsureIndex(index);
             std::memcpy(static_cast<std::byte*>(Pointer()) + index * sizeof(TElement), std::addressof(value), sizeof(TElement));
@@ -93,7 +103,7 @@ namespace Platform::Memory
             return static_cast<const TElement*>(std::as_const(_memory).Pointer())[index];
         }
 
-        public: explicit DirectMemoryAsArrayMemoryAdapter(IDirectMemory& memory)
+        public: explicit DirectMemoryAsArrayMemoryAdapter(TMemory& memory)
             : _memory(memory)
         {
             if (memory.Size() % sizeof(TElement) != 0)
