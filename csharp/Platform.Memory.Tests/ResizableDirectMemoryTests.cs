@@ -72,15 +72,49 @@ namespace Platform.Memory.Tests
             Assert.Equal((0L, 1L), Assert.Single(capacities));
         }
 
+        [Fact]
+        public void ReservationNotificationsReportAPointerMovedByAFailedResize()
+        {
+            using var memory = new TestResizableMemory { FailedResizePointer = new IntPtr(64) };
+            var pointers = new List<(IntPtr Old, IntPtr New)>();
+            memory.PointerChanged += (oldPointer, newPointer) =>
+            {
+                Assert.Equal(0, memory.ReservedCapacity);
+                pointers.Add((oldPointer, newPointer));
+            };
+            memory.CapacityChanged += (_, _) => Assert.Fail("The resize failed.");
+
+            Assert.Throws<IOException>(() => { memory.ReservedCapacity = 1; });
+            Assert.Equal((IntPtr.Zero, new IntPtr(64)), Assert.Single(pointers));
+            Assert.Equal(new IntPtr(64), memory.Pointer);
+            Assert.Equal(0, memory.ReservedCapacity);
+
+            memory.PointerChanged += (_, _) => throw new InvalidOperationException("Simulated handler failure.");
+            memory.FailedResizePointer = new IntPtr(128);
+            var error = Assert.Throws<AggregateException>(() => { memory.ReservedCapacity = 1; });
+            Assert.IsType<IOException>(error.InnerExceptions[0]);
+            Assert.IsType<InvalidOperationException>(error.InnerExceptions[1]);
+            Assert.Equal((new IntPtr(64), new IntPtr(128)), pointers[1]);
+            Assert.Equal(0, memory.ReservedCapacity);
+            memory.ResetPointer();
+        }
+
         private sealed class TestResizableMemory : ResizableDirectMemoryBase
         {
             public bool FailResize { get; set; } = true;
+            public IntPtr FailedResizePointer { get; set; }
             protected override string ObjectName => nameof(TestResizableMemory);
+
+            public void ResetPointer() => Pointer = IntPtr.Zero;
 
             protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
             {
                 if (FailResize)
                 {
+                    if (FailedResizePointer != IntPtr.Zero)
+                    {
+                        Pointer = FailedResizePointer;
+                    }
                     throw new IOException($"Simulated storage resize failure from {oldReservedCapacity} to {newReservedCapacity} bytes.");
                 }
             }
