@@ -1,6 +1,12 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.6.1
+
+- Shrinking a `HeapResizableDirectMemory` reservation to or above
+  `UsedCapacity` preserves the retained bytes. Growing the reservation clears
+  only the newly reserved bytes.
+
 ## 0.6.0
 
 - Target .NET 11 and use the framework memory-mapping and SDK Source Link support.
