@@ -1,0 +1,15 @@
+certifi==2026.11.20
+charset-normalizer==3.5.3
+cmake==4.5.1
+colorama==0.4.6
+conan==2.35.0
+distro==1.9.0
+fasteners==0.20
+idna==3.20
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+patch-ng==1.19.1
+PyYAML==6.0.4
+requests==2.34.2
+truststore==0.10.5
+urllib3==2.8.0

@@ -43,7 +43,7 @@ instance externally.
 C++ releases starting with 0.2.2 include `platform.memory_<version>.conan.tgz`
 alongside the source ZIP. Restore the package with Conan 2 using
 `conan cache restore platform.memory_<version>.conan.tgz`. Add
-`platform.memory/<version>` to your Conan requirements, install with a C++20
+`platform.memory/<version>` to your Conan requirements, install with a C++23
 Conan profile, and link the CMake target `Platform.Memory::Platform.Memory`.
 
 The **Deploy new cpp version** workflow can build and test these artifacts via

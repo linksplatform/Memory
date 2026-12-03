@@ -1,0 +1,12 @@
+name: Set up C++ tools
+description: Install the pinned CMake and Conan tools and detect a Conan profile
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version-file: .python-version
+    - shell: bash
+      run: |
+        python -m pip install -r cpp/requirements.txt
+        conan profile detect
