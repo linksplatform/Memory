@@ -226,7 +226,9 @@ namespace Platform::Memory
             return std::format("File stored memory block at '{}' path.", Path.string());
         }
 
-        private: void OnReservedCapacityChanged(capacity_t, capacity_t newReservedCapacity)
+        // Public as before #75: callers may remap to a new reservation directly, as the
+        // mapped-file interoperability fixture does to check failed truncation on Windows.
+        public: void OnReservedCapacityChanged(capacity_t, capacity_t newReservedCapacity)
         {
             if (_file.Value == InvalidHandle)
             {
