@@ -1,4 +1,6 @@
+using System;
 using System.Runtime.CompilerServices;
+using static System.Runtime.CompilerServices.Unsafe;
 
 namespace Platform.Memory
 {
@@ -20,14 +22,26 @@ namespace Platform.Memory
         public long Size
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _array.Length;
+            get => Length * SizeOf<TElement>();
+        }
+
+        /// <inheritdoc/>
+        public long Length
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => _array.LongLength;
         }
 
         /// <inheritdoc/>
         public TElement this[long index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _array[index];
+            get
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Length);
+                return _array[index];
+            }
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set => _array[index] = value;
         }
@@ -40,7 +54,7 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="ArrayMemory{TElement}"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="ArrayMemory{TElement}"/>.</para>
         /// </summary>
-        /// <param name="size"><para>Size in bytes.</para><para>Размер в байтах.</para></param>
+        /// <param name="size"><para>Number of elements.</para><para>Количество элементов.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ArrayMemory(long size) => _array = new TElement[size];
 

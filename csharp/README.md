@@ -13,3 +13,16 @@ Set `UsedCapacity` to the number of initialized bytes before calling
 For a typed array, compute the element count as `UsedCapacity / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme).
+
+## Array memory
+
+`IArrayMemory<T>.Length` counts complete elements and is the bound for
+indexed reads. `IMemory.Size` reports the number of bytes, including any
+trailing bytes in a file or direct-memory block. `ArrayMemory<T>` takes the
+element count as its constructor argument.
+
+Reading a negative index or an index at or beyond `Length` throws
+`ArgumentOutOfRangeException`. Writing to `FileArrayMemory<T>` at or beyond
+`Length` extends the file to hold the new element.
+
+See the [C# changelog](CHANGELOG.md) for migration guidance.
