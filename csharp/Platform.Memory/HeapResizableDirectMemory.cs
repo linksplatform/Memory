@@ -10,6 +10,8 @@ namespace Platform.Memory
     /// </summary>
     public unsafe class HeapResizableDirectMemory : ResizableDirectMemoryBase
     {
+        private readonly bool _zeroInitialize;
+
         #region DisposableBase Properties
 
         /// <inheritdoc/>
@@ -32,8 +34,24 @@ namespace Platform.Memory
         /// <para>Запрошенная начальная ёмкость в куче в байтах. Для значений меньше <see cref="ResizableDirectMemoryBase.MinimumCapacity"/> используется этот минимум.</para>
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public HeapResizableDirectMemory(long minimumReservedCapacity)
+        public HeapResizableDirectMemory(long minimumReservedCapacity) : this(minimumReservedCapacity, zeroInitialize: true) { }
+
+        /// <summary>
+        /// <para>Initializes a heap memory block with the requested zero-initialization behavior.</para>
+        /// <para>Инициализирует блок памяти в куче с указанным режимом заполнения нулями.</para>
+        /// </summary>
+        /// <param name="minimumReservedCapacity">
+        /// <para>The requested initial heap reservation in bytes. Values below <see cref="ResizableDirectMemoryBase.MinimumCapacity"/> use that minimum.</para>
+        /// <para>Запрошенная начальная ёмкость в куче в байтах. Для значений меньше <see cref="ResizableDirectMemoryBase.MinimumCapacity"/> используется этот минимум.</para>
+        /// </param>
+        /// <param name="zeroInitialize">
+        /// <para><see langword="true"/> clears the initial reservation and newly reserved bytes on growth. With <see langword="false"/>, those bytes may contain stale or uninitialized data. Write every byte before reading or exposing it.</para>
+        /// <para><see langword="true"/> заполняет нулями исходную область и новые байты при увеличении ёмкости. При <see langword="false"/> эти байты могут содержать старые или неинициализированные данные. Запишите каждый байт перед чтением или передачей данных.</para>
+        /// </param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public HeapResizableDirectMemory(long minimumReservedCapacity, bool zeroInitialize)
         {
+            _zeroInitialize = zeroInitialize;
             if (minimumReservedCapacity < MinimumCapacity)
             {
                 minimumReservedCapacity = MinimumCapacity;
@@ -73,7 +91,7 @@ namespace Platform.Memory
             var pointer = currentPointer == IntPtr.Zero
                 ? Marshal.AllocHGlobal(size)
                 : Marshal.ReAllocHGlobal(currentPointer, size);
-            if (newReservedCapacity > oldReservedCapacity)
+            if (_zeroInitialize && newReservedCapacity > oldReservedCapacity)
             {
                 NativeMemory.Clear((byte*)pointer + oldReservedCapacity, (nuint)(newReservedCapacity - oldReservedCapacity));
             }

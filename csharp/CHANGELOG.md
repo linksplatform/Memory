@@ -1,6 +1,11 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.7.0
+
+- Add a heap constructor option to skip zero-initialization on allocation and
+  reservation growth. Existing constructors keep clearing new bytes.
+
 ## 0.6.1
 
 - Shrinking a `HeapResizableDirectMemory` reservation to or above

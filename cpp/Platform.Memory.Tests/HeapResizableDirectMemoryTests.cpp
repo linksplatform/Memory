@@ -45,6 +45,25 @@ namespace Platform::Memory::Tests
         return std::all_of(pointer, pointer + size, [value](auto byte) { return byte == value; });
     }
 
+    TEST(HeapResizableDirectMemory, CallerCanInitializeNewBytesWhenZeroingIsDisabled)
+    {
+        HeapResizableDirectMemory memory{1, HeapMemoryInitialization::Uninitialized};
+        const auto capacity = memory.ReservedCapacity();
+        ASSERT_EQ(HeapResizableDirectMemory::MinimumCapacity, capacity);
+        std::fill_n(static_cast<std::byte*>(memory.Pointer()), capacity, std::byte{0x5a});
+        memory.UsedCapacity(capacity);
+
+        memory.ReservedCapacity(capacity * 2);
+
+        ASSERT_EQ(capacity * 2, memory.ReservedCapacity());
+        EXPECT_EQ(capacity, memory.UsedCapacity());
+        auto* bytes = static_cast<std::byte*>(memory.Pointer());
+        EXPECT_TRUE(IsFilledWith(bytes, capacity, std::byte{0x5a}));
+        std::fill_n(bytes + capacity, capacity, std::byte{0x7f});
+        memory.UsedCapacity(capacity * 2);
+        EXPECT_EQ(std::byte{0x7f}, bytes[capacity]);
+    }
+
     class BoundedHeapResize : public testing::Test
     {
     protected:
@@ -199,7 +218,7 @@ namespace Platform::Memory::Tests
         HeapResizableDirectMemory source{4096};
         source.UsedCapacity(1);
         *static_cast<std::byte*>(source.Pointer()) = std::byte{0x2a};
-        HeapResizableDirectMemory target{16384};
+        HeapResizableDirectMemory target{16384, HeapMemoryInitialization::Uninitialized};
         target.UsedCapacity(3);
 
         target = source;
@@ -207,7 +226,11 @@ namespace Platform::Memory::Tests
         ASSERT_NE(source.Pointer(), target.Pointer());
         EXPECT_EQ(source.ReservedCapacity(), target.ReservedCapacity());
         EXPECT_EQ(1u, target.UsedCapacity());
-        EXPECT_EQ(std::byte{0x2a}, *static_cast<std::byte*>(target.Pointer()));
+        const auto capacity = target.ReservedCapacity();
+        target.ReservedCapacity(capacity * 2);
+        auto* bytes = static_cast<std::byte*>(target.Pointer());
+        EXPECT_EQ(std::byte{0x2a}, *bytes);
+        EXPECT_TRUE(IsFilledWith(bytes + capacity, capacity, std::byte{0}));
 
         auto& self = target;
         target = self;
@@ -234,11 +257,14 @@ namespace Platform::Memory::Tests
         source.ReservedCapacity(4096);
         ASSERT_NE(nullptr, source.Pointer());
 
-        HeapResizableDirectMemory target{8192};
+        HeapResizableDirectMemory target{8192, HeapMemoryInitialization::Uninitialized};
         target = std::move(moved);
         EXPECT_EQ(block, target.Pointer());
         EXPECT_EQ(reserved, target.ReservedCapacity());
         EXPECT_EQ(2u, target.UsedCapacity());
+        target.ReservedCapacity(reserved * 2);
+        const auto* grownBytes = static_cast<std::byte*>(target.Pointer()) + reserved;
+        EXPECT_TRUE(IsFilledWith(grownBytes, reserved, std::byte{0}));
     }
 
     TEST(HeapResizableDirectMemory, SelfAssignmentKeepsBlockAndContents)

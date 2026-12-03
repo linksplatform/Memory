@@ -6,11 +6,20 @@
 #include <format>
 #include <new>
 #include <string>
+#include <utility>
 
 #include "ResizableDirectMemoryBase.h"
 
 namespace Platform::Memory
 {
+    // Controls initialization of the initial heap reservation and newly reserved bytes on growth.
+    enum class HeapMemoryInitialization
+    {
+        Zero,
+        // Bytes may contain stale or uninitialized data. Write them before reading or exposing them.
+        Uninitialized
+    };
+
     // Resizable direct memory stored in a heap block. TBase is the optional list of interfaces to
     // implement (issue #75): HeapResizableDirectMemory derives from no interface and is used through
     // the CResizableDirectMemory concept, and BasicHeapResizableDirectMemory<IResizableDirectMemory>
@@ -23,12 +32,17 @@ namespace Platform::Memory
         friend base;
         using typename base::capacity_t;
 
+        private: HeapMemoryInitialization _initialization;
+
         public: using base::MinimumCapacity;
         public: using base::Pointer;
         public: using base::ReservedCapacity;
         public: using base::UsedCapacity;
 
-        public: BasicHeapResizableDirectMemory(capacity_t minimumReservedCapacity = MinimumCapacity)
+        public: BasicHeapResizableDirectMemory(
+            capacity_t minimumReservedCapacity = MinimumCapacity,
+            HeapMemoryInitialization initialization = HeapMemoryInitialization::Zero)
+            : _initialization(initialization)
         {
             if (minimumReservedCapacity < MinimumCapacity)
             {
@@ -39,8 +53,9 @@ namespace Platform::Memory
         }
 
         // Deep copy: allocates a block with the same reserved capacity and copies the used bytes.
-        // The unused tail of the new block is zero-filled by OnReservedCapacityChanged.
+        // The new block uses the source's initialization policy.
         public: BasicHeapResizableDirectMemory(const BasicHeapResizableDirectMemory& other)
+            : _initialization(other._initialization)
         {
             ReservedCapacity(other.ReservedCapacity());
             if (other.UsedCapacity() > 0)
@@ -51,8 +66,9 @@ namespace Platform::Memory
         }
 
         // Takes ownership of the block; the moved-from object is left empty (no block, zero
-        // capacities) and can still be resized or destroyed.
+        // capacities) and can still be resized with its original initialization policy.
         public: BasicHeapResizableDirectMemory(BasicHeapResizableDirectMemory&& other) noexcept
+            : _initialization(other._initialization)
         {
             this->Swap(other);
         }
@@ -62,6 +78,7 @@ namespace Platform::Memory
         public: BasicHeapResizableDirectMemory& operator=(BasicHeapResizableDirectMemory other) noexcept
         {
             this->Swap(other);
+            std::swap(_initialization, other._initialization);
             return *this;
         }
 
@@ -85,7 +102,7 @@ namespace Platform::Memory
             {
                 throw std::bad_alloc{};
             }
-            if (newReservedCapacity > oldReservedCapacity)
+            if (_initialization == HeapMemoryInitialization::Zero && newReservedCapacity > oldReservedCapacity)
             {
                 std::memset(static_cast<std::byte*>(pointer) + oldReservedCapacity, 0, newReservedCapacity - oldReservedCapacity);
             }

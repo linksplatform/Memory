@@ -14,6 +14,20 @@ For a typed array, compute the element count as `UsedCapacity / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme).
 
+## Heap memory initialization
+
+`HeapResizableDirectMemory` clears the initial reservation and newly reserved
+bytes when the reservation grows. For a caller that overwrites these bytes,
+pass `zeroInitialize: false` to skip clearing.
+
+```csharp
+using var memory = new HeapResizableDirectMemory(4096, zeroInitialize: false);
+```
+
+With clearing disabled, new bytes may contain stale data from a previous
+allocation or uninitialized values. Write each byte before reading, copying,
+or exposing it. Changing `UsedCapacity` only updates the byte count.
+
 ## Array memory
 
 `IArrayMemory<T>.Length` counts complete elements and is the bound for
