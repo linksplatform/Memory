@@ -29,16 +29,41 @@ For a typed array, compute the element count as `UsedCapacity() / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](../examples/mapped-file-interop/README.md).
 
+## Array memories
+
+`IArrayMemory<T>` mirrors the C# interface. `Size()` is the size in bytes and
+`Length()` is the number of complete elements. `Get(index)` throws
+`std::out_of_range` when `index >= Length()`. `Set(index, value)` follows each
+implementation's storage rules. Each class also has an unchecked
+`operator[]`, like `std::vector`.
+
+`ArrayMemory<T>` stores `T` values in a `std::vector<T>`. `Set` rejects indices
+at or past `Length()`.
+
+`DirectMemoryAsArrayMemoryAdapter<T>` views an `IDirectMemory` block as an
+array of trivially copyable `T`. It does not own the block, which must outlive
+the adapter. `Size()` and `Length()` follow the block's current
+`UsedCapacity()`, so trailing bytes of an incomplete element are not counted.
+The constructor throws `std::invalid_argument` unless the size at that moment
+is a whole number of elements. `Get` and `Set` check the index and copy bytes
+with `std::memcpy`. `operator[]` returns a reference into the block and is
+invalidated by any reallocation.
+
+`HeapResizableDirectMemory` copies are deep: a copy reserves the same capacity
+and copies the used bytes. Moving transfers the block and leaves the source
+empty (no block and zero capacities). The source can still be resized.
+
 ## File arrays
 
 `FileArrayMemory<T>` opens or creates a binary file of trivially copyable `T`
-values in their native representation. `Size()` counts complete elements.
-Assigning to `memory[index]` writes at `index * sizeof(T)` and can extend the
-file. An index proxy refers to its element for as long as the array is alive.
-Reading past the end or encountering a partial element throws
-`std::ios_base::failure`. A caller-supplied stream should be opened for binary
-read and write with random access. Synchronize concurrent access to the same
-instance externally.
+values in their native representation. `Size()` is the file length in bytes.
+`Length()` counts complete elements, so a trailing partial element is
+excluded. Assigning to `memory[index]` or calling `Set(index, value)` writes at
+`index * sizeof(T)` and can extend the file. An index proxy refers to its
+element for as long as the array is alive. Reading at or past `Length()` throws
+`std::out_of_range`. I/O errors throw `std::ios_base::failure`. A
+caller-supplied stream should be opened for binary read and write with random
+access. Synchronize concurrent access to the same instance externally.
 
 ## Conan releases
 
