@@ -1,6 +1,12 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.7.0
+
+- `IResizableDirectMemory` exposes `PointerChanged` and `CapacityChanged`
+  events. Custom implementations must declare both events. Implementations
+  that derive from `ResizableDirectMemoryBase` inherit them.
+
 ## 0.6.1
 
 - Shrinking a `HeapResizableDirectMemory` reservation to or above

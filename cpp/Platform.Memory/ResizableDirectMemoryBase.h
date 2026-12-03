@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 // Lets IResizableDirectMemory be passed as TBase after including any resizable memory header.
@@ -87,9 +88,21 @@ namespace Platform::Memory
             }
             if (value != _reservedCapacity)
             {
-                static_cast<TSelf&>(*this).OnReservedCapacityChanged(_reservedCapacity, value);
-                _reservedCapacity = value;
+                if constexpr (std::is_base_of_v<ResizableDirectMemoryNotifications, ResizableDirectMemoryBase>)
+                {
+                    this->ResizeAndNotify(_pointer, _reservedCapacity, value, [this, value] { Resize(value); });
+                }
+                else
+                {
+                    Resize(value);
+                }
             }
+        }
+
+        private: void Resize(capacity_t value)
+        {
+            static_cast<TSelf&>(*this).OnReservedCapacityChanged(_reservedCapacity, value);
+            _reservedCapacity = value;
         }
 
         public: capacity_t UsedCapacity() const
