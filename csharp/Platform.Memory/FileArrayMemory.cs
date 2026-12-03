@@ -22,7 +22,10 @@ namespace Platform.Memory
 
         #region Properties
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// <para>Gets the current file length in bytes.</para>
+        /// <para>Возвращает текущую длину файла в байтах.</para>
+        /// </summary>
         public long Size
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -84,7 +87,10 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="FileArrayMemory{TElement}"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="FileArrayMemory{TElement}"/>.</para>
         /// </summary>
-        /// <param name="file"><para>File stream.</para><para>Файловый поток.</para></param>
+        /// <param name="file">
+        /// <para>The file stream to use. It is disposed with this memory block.</para>
+        /// <para>Файловый поток, который высвобождается вместе с блоком памяти.</para>
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileArrayMemory(FileStream file) => _file = file;
 
@@ -92,7 +98,7 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="FileArrayMemory{TElement}"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="FileArrayMemory{TElement}"/>.</para>
         /// </summary>
-        /// <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
+        /// <param name="path"><para>The path of the file to open or create.</para><para>Путь к открываемому или создаваемому файлу.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileArrayMemory(string path) : this(File.Open(path, FileMode.OpenOrCreate)) { }
 
