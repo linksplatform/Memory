@@ -1,0 +1,174 @@
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <utility>
+
+#include "IMemory.h"
+#include "IArrayMemory.h"
+#include "FileArrayMemory.h"
+
+namespace
+{
+    using Platform::Memory::FileArrayMemory;
+
+    struct TestFile
+    {
+        std::filesystem::path Path;
+
+        explicit TestFile(const char* name) : Path(name)
+        {
+            std::filesystem::remove(Path);
+        }
+
+        ~TestFile()
+        {
+            std::error_code error;
+            std::filesystem::remove(Path, error);
+        }
+    };
+
+    void Expect(bool condition, const char* message)
+    {
+        if (!condition)
+        {
+            throw std::runtime_error(message);
+        }
+    }
+
+    template <typename TException, typename TOperation>
+    void ExpectException(TOperation operation, const char* message)
+    {
+        try
+        {
+            operation();
+        }
+        catch (const TException&)
+        {
+            return;
+        }
+        throw std::runtime_error(message);
+    }
+
+    void OverwriteExistingElements()
+    {
+        const TestFile file("existing.bin");
+        using Element = std::uint64_t;
+        constexpr std::array<Element, 4> initial{11, 0x0D1A0A1122334455, 33, 44};
+        {
+            std::ofstream output(file.Path, std::ios::binary);
+            Expect(static_cast<bool>(output.write(reinterpret_cast<const char*>(initial.data()), sizeof(initial))),
+                   "Could not prepare the four-element file");
+        }
+
+        {
+            FileArrayMemory<Element> memory(file.Path);
+            Expect(memory.Size() == 4, "A 32-byte uint64_t file must contain four elements");
+            Expect(static_cast<Element>(memory[1]) == initial[1], "Binary reads must preserve LF, CR and Ctrl-Z");
+            memory[2] = 7;
+            Expect(static_cast<Element>(memory[2]) == 7, "The overwritten element must be readable immediately");
+            Expect(memory.Size() == 4, "Overwriting an element must preserve the element count");
+        }
+
+        constexpr std::array<Element, 4> expected{initial[0], initial[1], 7, initial[3]};
+        std::array<Element, 4> actual{};
+        std::ifstream input(file.Path, std::ios::binary);
+        Expect(static_cast<bool>(input.read(reinterpret_cast<char*>(actual.data()), sizeof(actual))) && actual == expected,
+               "Overwriting index 2 must change only its eight bytes on disk");
+        Expect(input.peek() == std::char_traits<char>::eof(), "Overwriting must preserve the exact file length");
+    }
+
+    void CreateFileAndKeepProxiesIndependent()
+    {
+        const TestFile file("created.bin");
+        using Element = std::uint64_t;
+        constexpr Element binaryValue = 0x1122330A0D1A4455;
+        {
+            FileArrayMemory<Element> memory(file.Path);
+            Expect(std::filesystem::exists(file.Path) && memory.Size() == 0, "Opening a missing file must create it empty");
+
+            const auto first = memory[0];
+            auto second = memory[1];
+            second = binaryValue;
+            memory[0] = 17;
+            Expect(static_cast<Element>(first) == 17 && static_cast<Element>(second) == binaryValue,
+                   "Saved proxies must retain their own indices");
+
+            second = first;
+            memory[2] = memory[1];
+            Expect(static_cast<Element>(second) == 17 && static_cast<Element>(memory[2]) == 17,
+                   "Proxy assignment must copy the element value");
+            memory[1] = binaryValue;
+            Expect(memory.Size() == 3, "Writes extending the file must update the element count");
+        }
+
+        std::fstream stream(file.Path, std::ios::in | std::ios::out | std::ios::binary);
+        FileArrayMemory<Element> reopened(std::move(stream), file.Path);
+        Expect(reopened.size() == 3 && static_cast<Element>(reopened[0]) == 17 &&
+                   static_cast<Element>(reopened[1]) == binaryValue && static_cast<Element>(reopened[2]) == 17,
+               "A supplied binary stream must read all persisted elements after reopening");
+        Expect(std::filesystem::file_size(file.Path) == 3 * sizeof(Element),
+               "Binary writes must preserve the exact file length when values contain LF");
+    }
+
+    void RejectUnrepresentableAndIncompleteReads()
+    {
+        const TestFile file("partial.bin");
+        using Element = std::uint64_t;
+        constexpr Element initial = 23;
+        {
+            std::ofstream output(file.Path, std::ios::binary);
+            output.write(reinterpret_cast<const char*>(&initial), sizeof(initial)).put('x');
+            Expect(static_cast<bool>(output), "Could not prepare the file with a trailing byte");
+        }
+
+        FileArrayMemory<Element> memory(file.Path);
+        Expect(memory.Size() == 1, "A trailing byte must not count as a complete element");
+        ExpectException<std::ios_base::failure>([&] { static_cast<void>(static_cast<Element>(memory[1])); },
+                                                "A short read must fail");
+        Expect(static_cast<Element>(memory[0]) == initial, "A failed read must leave subsequent reads usable");
+        ExpectException<std::ios_base::failure>([&] { static_cast<void>(static_cast<Element>(memory[2])); },
+                                                "A read past the end must fail");
+        Expect(memory.Size() == 1, "A failed read must leave Size usable");
+
+        // This is the first index whose complete element would exceed the stream offset range.
+        constexpr auto unrepresentableIndex = static_cast<std::uintmax_t>((std::numeric_limits<std::streamoff>::max)()) /
+                                              sizeof(Element);
+        if constexpr (unrepresentableIndex <= (std::numeric_limits<std::size_t>::max)())
+        {
+            ExpectException<std::out_of_range>([&] { memory[static_cast<std::size_t>(unrepresentableIndex)] = 99; },
+                                               "A write with an unrepresentable byte range must fail before seeking");
+        }
+        memory[1] = 29;
+        Expect(memory.Size() == 2 && static_cast<Element>(memory[0]) == initial && static_cast<Element>(memory[1]) == 29,
+               "Writing after failed access must preserve the first element and complete the second one");
+    }
+
+    void RejectInvalidPath()
+    {
+        const TestFile file("missing-parent");
+        ExpectException<std::ios_base::failure>([&] { FileArrayMemory<std::uint64_t> memory(file.Path / "array.bin"); },
+                                                "Opening a file in a missing directory must report an error");
+    }
+}
+
+int main()
+{
+    try
+    {
+        OverwriteExistingElements();
+        CreateFileAndKeepProxiesIndependent();
+        RejectUnrepresentableAndIncompleteReads();
+        RejectInvalidPath();
+        return 0;
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
