@@ -1,4 +1,8 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+
+namespace Platform::Memory
 {
     class IMemory
     {
