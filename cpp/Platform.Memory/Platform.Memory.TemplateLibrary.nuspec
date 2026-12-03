@@ -5,8 +5,8 @@
     <title>LinksPlatform's Platform.Memory Template Library</title>
     <summary>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping.</summary>
     <description>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping. Use Platform.Memory.h file to include the library.</description>
-    <releaseNotes>Add pointer and reserved-capacity change callbacks to IResizableDirectMemory. Pass ResizableDirectMemoryNotifications as a base for static dispatch.</releaseNotes>
-    <version>0.6.0</version>
+    <releaseNotes>Call the pointer callback when a failed reservation change leaves the block at another address, before the error propagates.</releaseNotes>
+    <version>0.6.1</version>
     <authors>konard</authors>
     <owners>konard</owners>
     <copyright>konard</copyright>

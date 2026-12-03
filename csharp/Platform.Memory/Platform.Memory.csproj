@@ -4,7 +4,7 @@
     <Description>LinksPlatform's Platform.Memory Class Library</Description>
     <Copyright>Konstantin Diachenko</Copyright>
     <AssemblyTitle>Platform.Memory</AssemblyTitle>
-    <VersionPrefix>0.7.0</VersionPrefix>
+    <VersionPrefix>0.7.1</VersionPrefix>
     <Authors>Konstantin Diachenko</Authors>
     <TargetFramework>net11.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -25,7 +25,7 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <PackageReleaseNotes>Add PointerChanged and CapacityChanged events to IResizableDirectMemory.</PackageReleaseNotes>
+    <PackageReleaseNotes>Keep FileMappedResizableDirectMemory mapped and usable after a failed ReservedCapacity change.</PackageReleaseNotes>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 

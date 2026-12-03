@@ -16,9 +16,10 @@ namespace Platform::Memory
         using PointerChangedCallback = std::function<void(void*, void*)>;
         using CapacityChangedCallback = std::function<void(std::size_t, std::size_t)>;
 
-        // Sets the callback for a changed address after a successful reservation. It receives
-        // the old and new addresses. The old address is for comparison only. An empty callback
-        // clears the registration.
+        // Sets the callback for an address changed by a reservation. It receives the old and
+        // new addresses. The old address is for comparison only. If a failed reservation moves
+        // the block, the callback runs before the error propagates. An empty callback clears
+        // the registration.
         void SetPointerChangedCallback(PointerChangedCallback callback)
         {
             _pointerChanged = callback ? std::make_shared<PointerChangedCallback>(std::move(callback)) : nullptr;
@@ -54,7 +55,19 @@ namespace Platform::Memory
             const auto pointerChanged = _pointerChanged;
             const auto capacityChanged = _capacityChanged;
             const auto oldAddress = pointerChanged ? reinterpret_cast<std::uintptr_t>(pointer) : 0;
-            resize();
+            try
+            {
+                resize();
+            }
+            catch (...)
+            {
+                // A failed resize can restore the block at another address.
+                if (pointerChanged && oldAddress != reinterpret_cast<std::uintptr_t>(pointer))
+                {
+                    (*pointerChanged)(reinterpret_cast<void*>(oldAddress), pointer);
+                }
+                throw;
+            }
 
             if (pointerChanged && oldAddress != reinterpret_cast<std::uintptr_t>(pointer))
             {
