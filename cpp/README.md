@@ -28,13 +28,11 @@ instance externally.
 
 ## Conan releases
 
-C++ releases starting with 0.2.1 include `platform.memory_<version>.conan.tgz`
+C++ releases starting with 0.2.2 include `platform.memory_<version>.conan.tgz`
 alongside the source ZIP. Restore the package with Conan 2 using
-`conan cache restore platform.memory_<version>.conan.tgz`. Use a C++20 Conan
-profile and run `bash ./install-local-conan-dependencies.sh` from `cpp/` to
-populate the cache with the LinksPlatform dependencies. Add
-`platform.memory/<version>` to your requirements and link the CMake target
-`Platform.Memory::Platform.Memory`.
+`conan cache restore platform.memory_<version>.conan.tgz`. Add
+`platform.memory/<version>` to your Conan requirements, install with a C++20
+Conan profile, and link the CMake target `Platform.Memory::Platform.Memory`.
 
 The **Deploy new cpp version** workflow can build and test these artifacts via
 manual dispatch on a branch. Publication runs on version bumps pushed to `main`

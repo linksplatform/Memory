@@ -43,17 +43,7 @@ jobs:
           repository: linksplatform/conan-center-index
           ref: 435ad91f44d2fd40c4e4be366163f97333013d65
           path: conan-center-index
-          sparse-checkout: |
-            recipes/platform.collections
-            recipes/platform.converters
-            recipes/platform.delegates
-            recipes/platform.equality
-            recipes/platform.exceptions
-            recipes/platform.hashing
-            recipes/platform.interfaces
-            recipes/platform.memory
-            recipes/platform.random
-            recipes/platform.ranges
+          sparse-checkout: recipes/platform.memory
           persist-credentials: false
       - uses: actions/setup-dotnet@v5
         with:
@@ -73,14 +63,15 @@ jobs:
           pipx install 'conan>=2,<3'
           conan profile detect
           sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
-          bash cpp/install-local-conan-dependencies.sh "$PWD/conan-center-index" --output-folder "$RUNNER_TEMP/cpp-build"
+          conan install cpp --build=missing --output-folder "$RUNNER_TEMP/cpp-build"
 
-      - name: Build C++ tests
+      - name: Build and run C++ tests
         run: |
           cmake -S cpp -B "$RUNNER_TEMP/cpp-build" \
             -DCMAKE_TOOLCHAIN_FILE="$RUNNER_TEMP/cpp-build/conan_toolchain.cmake" \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
           cmake --build "$RUNNER_TEMP/cpp-build" --parallel 2
+          ctest --test-dir "$RUNNER_TEMP/cpp-build" --output-on-failure
 
       - name: Create and test the Platform.Memory Conan package
         env:

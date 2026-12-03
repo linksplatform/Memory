@@ -20,7 +20,9 @@ patch --directory="$recipe" --strip=1 < "$cpp_dir/platform.memory-release.patch"
 # Export the checkout with the recipe so it can build before the release exists.
 rm "$recipe/conandata.yml"
 mkdir "$recipe/src"
-cp "$cpp_dir"/Platform.Memory/*.{h,hpp,cpp} "$cpp_dir/../LICENSE" "$recipe/src/"
+shopt -s nullglob
+sources=("$cpp_dir"/Platform.Memory/*.{h,hpp,cpp})
+cp "${sources[@]}" "$cpp_dir/../LICENSE" "$recipe/src/"
 
 conan create "$recipe" --version "$version" --build=missing
 archive="$output_dir/platform.memory_$version.conan.tgz"
@@ -35,7 +37,7 @@ conan cache check-integrity "$reference:*"
 package_id=$(jq -er --arg ref "$reference" '."Local Cache"[$ref].revisions[].packages | keys[]' "$work_dir/packages.json")
 package_dir=$(conan cache path "$reference:$package_id")
 cmp "$recipe/src/LICENSE" "$package_dir/licenses/LICENSE"
-for source in "$recipe"/src/*.{h,hpp,cpp}; do
+for source in "${sources[@]}"; do
     cmp "$source" "$package_dir/include/${source##*/}"
 done
 
