@@ -1,11 +1,22 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.5.2
+## 0.6.1
 
 - Shrinking a `HeapResizableDirectMemory` reservation to or above
   `UsedCapacity` preserves the retained bytes. Growing the reservation clears
   only the newly reserved bytes.
+
+## 0.6.0
+
+- Target .NET 11 and use the framework memory-mapping and SDK Source Link support.
+- Package the NuGet icon with the assembly.
+
+## 0.5.2
+
+- Document how `FileMappedResizableDirectMemory` reserves whole system pages
+  when it opens a file. Regression tests cover page boundaries, custom minimum
+  reservations, and overflow.
 
 ## 0.5.1
 

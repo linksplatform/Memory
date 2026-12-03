@@ -6,6 +6,9 @@ on:
     paths:
       - 'csharp/**'
       - 'examples/csharp-api-docs/**'
+      - 'global.json'
+      - '.config/dotnet-tools.json'
+      - '.github/actions/publish-nuget/**'
       - '.github/workflows/csharp.yml'
       - 'scripts/check-csharp-changes.sh'
   pull_request:
@@ -13,14 +16,15 @@ on:
     paths:
       - 'csharp/**'
       - 'examples/csharp-api-docs/**'
+      - 'global.json'
+      - '.config/dotnet-tools.json'
+      - '.github/actions/publish-nuget/**'
+      - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
       - 'scripts/check-csharp-changes.sh'
 
 permissions:
   contents: read
-
-env:
-  SCRIPTS_BASE_URL: https://raw.githubusercontent.com/linksplatform/Scripts/main/MultiProjectRepository
 
 defaults:
   run:
@@ -28,156 +32,241 @@ defaults:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: true
           persist-credentials: false
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
+      - name: Restore and audit the locked packages
+        run: dotnet restore --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
       - name: Test
-        run: dotnet test -c Release -p:ContinuousIntegrationBuild=true
+        run: dotnet test --solution Platform.Memory.sln --configuration Release --no-restore -p:ContinuousIntegrationBuild=true --coverlet --coverlet-output-format cobertura
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Build and verify API documentation
         run: |
-          dotnet tool install docfx --version 2.81.0 --tool-path "$RUNNER_TEMP/docfx"
-          "$RUNNER_TEMP/docfx/docfx" docfx.json --warningsAsErrors
+          dotnet restore --locked-mode
+          dotnet tool restore
+          dotnet docfx docfx.json --warningsAsErrors
           bash ../examples/csharp-api-docs/check.sh obj/docfx/site
           cp obj/docfx/site/README.html obj/docfx/site/index.html
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'push'
         with:
           name: csharp-docs
           path: csharp/obj/docfx/site
           if-no-files-found: error
-  pushNuGetPackageToGitHubPackageRegistry:
-    needs: test
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+      release-notes: ${{ steps.pack.outputs.release-notes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Pack and verify the C# NuGet package
+        id: pack
+        run: |
+          project=Platform.Memory/Platform.Memory.csproj
+          dotnet restore "$project" --locked-mode
+          dotnet pack "$project" --configuration Release --no-restore \
+            -p:ContinuousIntegrationBuild=true --output "$RUNNER_TEMP/csharp-package"
+          version=$(dotnet msbuild "$project" -getProperty:PackageVersion)
+          notes=$(dotnet msbuild "$project" -getProperty:PackageReleaseNotes)
+          unzip -t "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.nupkg"
+          unzip -t "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.snupkg"
+          {
+            echo "version=$version"
+            echo "release-notes=$notes"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload-package
+        with:
+          name: csharp-package
+          path: ${{ runner.temp }}/csharp-package
+          if-no-files-found: error
+      - name: Verify the archived packages
+        uses: ./.github/actions/verify-artifact
+        with:
+          artifact-id: ${{ steps.upload-package.outputs.artifact-id }}
+          artifact-digest: ${{ steps.upload-package.outputs.artifact-digest }}
+          source: ${{ runner.temp }}/csharp-package
+      - name: Explain the NuGet.org publication skip
+        if: github.event_name == 'pull_request'
+        run: echo "NuGet.org publication requires a main-branch release with authorized credentials."
+
+  publish-github-package:
+    needs: [test, pack]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: true
-      - name: Publish NuGet package to GitHub Package Registry
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - &download-csharp-package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: csharp-package
+          path: ${{ runner.temp }}/csharp-package-zip
+          skip-decompress: true
+      - &extract-csharp-package
+        name: Extract the verified C# package archive
+        run: unzip -q "$RUNNER_TEMP/csharp-package-zip"/* -d "$RUNNER_TEMP/csharp-package"
+      - name: Publish to GitHub Packages
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PACKAGE_VERSION: ${{ needs.pack.outputs.version }}
         run: |
-          dotnet pack -c Release
           dotnet nuget add source --name github "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json"
           export NuGetPackageSourceCredentials_github="Username=$GITHUB_ACTOR;Password=$GITHUB_TOKEN;ValidAuthenticationTypes=Basic"
-          dotnet nuget push 'Platform.Memory/bin/Release/*.nupkg' \
+          dotnet nuget push "$RUNNER_TEMP/csharp-package/Platform.Memory.$PACKAGE_VERSION.nupkg" \
             --source github --skip-duplicate
-  pusnToNuget:
-    runs-on: ubuntu-latest
-    needs: test
+
+  publish-nuget:
+    needs: [test, pack]
     if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      with:
-        submodules: true
-    - name: Read project information
-      run: |
-        export REPOSITORY_NAME=${GITHUB_REPOSITORY##*/}
-        wget "$SCRIPTS_BASE_URL/read_csharp_package_info.sh"
-        bash ./read_csharp_package_info.sh
-    - name: Publish NuGet package
-      env:
-        NUGETTOKEN: ${{ secrets.NUGET_TOKEN }}
-      run: |
-        export REPOSITORY_NAME=${GITHUB_REPOSITORY##*/}
-        wget "$SCRIPTS_BASE_URL/push-csharp-nuget.sh"
-        if ! bash ./push-csharp-nuget.sh; then
-          echo '::error::NuGet publishing failed. For HTTP 401 or 403, update the NUGET_TOKEN repository secret with a key that can publish Platform.Memory.'
-          exit 1
-        fi
-  publiseRelease:
-    runs-on: ubuntu-latest
-    needs: test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - *download-csharp-package
+      - *extract-csharp-package
+      - uses: ./.github/actions/publish-nuget
+        with:
+          package: ${{ runner.temp }}/csharp-package/Platform.Memory.${{ needs.pack.outputs.version }}.nupkg
+          nuget-user: ${{ vars.NUGET_USER }}
+          nuget-token: ${{ secrets.NUGET_TOKEN }}
+
+  publish-release:
+    needs: [test, pack]
     if: github.event_name == 'push'
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          submodules: true
-      - name: Read project information
-        run: |
-          export REPOSITORY_NAME=${GITHUB_REPOSITORY##*/}
-          wget "$SCRIPTS_BASE_URL/read_csharp_package_info.sh"
-          bash ./read_csharp_package_info.sh
-      - name: Publish release
+      - name: Publish the C# GitHub release
+        working-directory: .
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pack.outputs.version }}
+          RELEASE_NOTES: ${{ needs.pack.outputs.release-notes }}
         run: |
-          export REPOSITORY_NAME=${GITHUB_REPOSITORY##*/}
-          wget "$SCRIPTS_BASE_URL/publish-release.sh"
-          chmod +x ./publish-release.sh
-          wget "$SCRIPTS_BASE_URL/publish-csharp-release.sh"
-          bash ./publish-csharp-release.sh
+          tag="csharp_$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            exit 0
+          fi
+          notes="https://www.nuget.org/packages/Platform.Memory/$VERSION"$'\n\n'"$RELEASE_NOTES"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "[C#] $VERSION" --notes "$notes"
+
   generatePdfWithCode:
-    # Ubuntu 26.04's latexminted package fails under Python 3.14.
-    runs-on: ubuntu-24.04
-    needs: test
-    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      generated: ${{ steps.changes.outputs.isCsFilesChanged }}
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      with:
-        fetch-depth: 0
-    - name: Detect changes relevant to the PDF build
-      id: changes
-      working-directory: .
-      env:
-        BEFORE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-      run: |
-        if [[ $GITHUB_EVENT_NAME == pull_request ]] && git diff --quiet "$BEFORE_SHA" "$GITHUB_SHA" -- .github/workflows/csharp.yml; then
-          exit 0
-        fi
-        bash scripts/check-csharp-changes.sh "$BEFORE_SHA" "$GITHUB_SHA"
-    - name: Generate PDF with code
-      if: steps.changes.outputs.isCsFilesChanged == 'true'
-      working-directory: .
-      run: |
-        export REPOSITORY_NAME=${GITHUB_REPOSITORY##*/}
-        wget "$SCRIPTS_BASE_URL/format-csharp-files.py"
-        wget "$SCRIPTS_BASE_URL/format-csharp-document.sh"
-        wget "$SCRIPTS_BASE_URL/generate-csharp-pdf.sh"
-        sed -i '/^reload(sys)$/d; /^sys.setdefaultencoding(/d' format-csharp-files.py
-        sed -i '/^wget .*\/fvextra\.sty$/d; s/python2/python3/g' format-csharp-document.sh
-        sed -i 's/python-pygments/python3-pygments/g' generate-csharp-pdf.sh
-        bash ./generate-csharp-pdf.sh
-        test -s "_site/Platform.$REPOSITORY_NAME.pdf"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changes relevant to the PDF build
+        id: changes
+        working-directory: .
+        env:
+          BEFORE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git diff --quiet "$BEFORE_SHA" "$GITHUB_SHA" -- csharp/source.typst .github/workflows/csharp.yml; then
+            echo 'isCsFilesChanged=true' >> "$GITHUB_OUTPUT"
+          else
+            bash scripts/check-csharp-changes.sh "$BEFORE_SHA" "$GITHUB_SHA"
+          fi
+      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+        if: steps.changes.outputs.isCsFilesChanged == 'true'
+        with:
+          typst-version: '0.15.1'
+      - name: Generate the C# source PDF
+        if: steps.changes.outputs.isCsFilesChanged == 'true'
+        run: |
+          mkdir -p obj
+          git ls-files 'Platform.Memory/*.cs' > obj/pdf-sources.txt
+          typst compile source.typst "$RUNNER_TEMP/Platform.Memory.pdf"
+          test -s "$RUNNER_TEMP/Platform.Memory.pdf"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.changes.outputs.isCsFilesChanged == 'true'
+        with:
+          name: csharp-source-pdf
+          path: ${{ runner.temp }}/Platform.Memory.pdf
+          if-no-files-found: error
+
   publishDocumentation:
     runs-on: ubuntu-latest
-    needs: [test, docs]
+    needs: [test, docs, generatePdfWithCode]
     if: github.event_name == 'push'
     concurrency: csharp-docs-publish
     permissions:
       contents: write
       pages: write
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         ref: gh-pages
         path: gh-pages
-    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: csharp-docs
-        path: csharp-docs
+        path: ${{ runner.temp }}/csharp-docs-zip
+        skip-decompress: true
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      if: needs.generatePdfWithCode.outputs.generated == 'true'
+      with:
+        name: csharp-source-pdf
+        path: ${{ runner.temp }}/csharp-source-pdf-zip
+        skip-decompress: true
+    - name: Extract the verified documentation archives
+      working-directory: .
+      env:
+        PDF_GENERATED: ${{ needs.generatePdfWithCode.outputs.generated }}
+      run: |
+        unzip -q "$RUNNER_TEMP/csharp-docs-zip"/* -d csharp-docs
+        if [[ "$PDF_GENERATED" == true ]]; then
+          unzip -q "$RUNNER_TEMP/csharp-source-pdf-zip"/* -d csharp-docs
+        fi
     - name: Publish documentation to gh-pages branch
       working-directory: gh-pages
       env:
@@ -185,6 +274,9 @@ jobs:
       run: |
         mkdir -p csharp
         rsync -a --delete --exclude='/Platform.Memory.pdf' ../csharp-docs/ csharp/
+        if [[ -f ../csharp-docs/Platform.Memory.pdf ]]; then
+          cp ../csharp-docs/Platform.Memory.pdf csharp/
+        fi
         git add -- csharp
         if ! git diff --cached --quiet; then
           git config user.name 'github-actions[bot]'

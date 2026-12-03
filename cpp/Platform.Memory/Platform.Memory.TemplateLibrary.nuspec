@@ -6,13 +6,14 @@
     <summary>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping.</summary>
     <description>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping. Use Platform.Memory.h file to include the library.</description>
     <releaseNotes>Preserve retained heap memory on shrink and clear only newly reserved bytes on growth.</releaseNotes>
-    <version>0.2.4</version>
+    <version>0.3.2</version>
     <authors>konard</authors>
     <owners>konard</owners>
     <copyright>konard</copyright>
     <projectUrl>https://linksplatform.github.io/Memory</projectUrl>
     <repository type="git" url="https://github.com/linksplatform/Memory" />
     <icon>images/icon.png</icon>
+    <readme>README.md</readme>
     <tags>C++ Memory Files</tags>
     <license type="expression">Unlicense</license>
     <requireLicenseAcceptance>true</requireLicenseAcceptance>
@@ -22,6 +23,7 @@
   </metadata>
   <files>
     <file src="icon.png" target="images/icon.png" />
+    <file src="README.md" target="" />
     <file src="Platform.Memory.TemplateLibrary.targets" target="build/native" />
     <file src="*.h" target="lib/native/include" />
     <file src="*.hpp" target="lib/native/include" />

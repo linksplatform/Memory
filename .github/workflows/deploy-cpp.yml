@@ -10,7 +10,14 @@ on:
       - '.github/workflows/deploy-cpp.yml'
       - 'cpp/**/*.nuspec'
       - 'cpp/*conan*'
+      - 'cpp/requirements.txt'
+      - 'global.json'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
+      - '.github/actions/publish-nuget/**'
+      - '.github/actions/verify-artifact/**'
       - 'cpp/platform.memory-release.patch'
+      - 'experiments/verify-artifact/**'
   workflow_dispatch:
     inputs:
       publish:
@@ -25,29 +32,35 @@ concurrency:
   group: deploy-cpp-${{ github.ref }}
 
 jobs:
+  sanitizers:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    uses: ./.github/workflows/cpp-sanitizers.yml
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
     env:
       RECIPE_FOLDER: recipes/platform.memory
-      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
     outputs:
       version: ${{ steps.metadata.outputs.version }}
       release_notes: ${{ steps.metadata.outputs.release_notes }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: linksplatform/conan-center-index
           ref: 435ad91f44d2fd40c4e4be366163f97333013d65
           path: conan-center-index
           sparse-checkout: recipes/platform.memory
           persist-credentials: false
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
 
       - name: Read package version and release notes
         id: metadata
@@ -58,12 +71,13 @@ jobs:
             echo "release_notes=$(sed -n 's/.*<releaseNotes>\([^<]*\)<\/releaseNotes>.*/\1/p' "$nuspec")"
           } >> "$GITHUB_OUTPUT"
 
+      - uses: ./.github/actions/setup-cpp
+        with:
+          compiler: clang
+      - name: Test artifact download retries and verification
+        run: python experiments/verify-artifact/test_verify_artifact.py
       - name: Install Conan dependencies
-        run: |
-          pipx install 'conan>=2,<3'
-          conan profile detect
-          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
-          conan install cpp --build=missing --output-folder "$RUNNER_TEMP/cpp-build"
+        run: bash cpp/install-local-conan-dependencies.sh --output-folder "$RUNNER_TEMP/cpp-build"
 
       - name: Build and run C++ tests
         run: |
@@ -71,11 +85,14 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$RUNNER_TEMP/cpp-build/conan_toolchain.cmake" \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
           cmake --build "$RUNNER_TEMP/cpp-build" --parallel 2
-          ctest --test-dir "$RUNNER_TEMP/cpp-build" --output-on-failure
+          ctest --test-dir "$RUNNER_TEMP/cpp-build" --output-on-failure --no-tests=error
 
-      - name: Create and test the Platform.Memory Conan package
+      - name: Create and test the Platform.Memory Conan package with ASan and UBSan
         env:
           VERSION: ${{ steps.metadata.outputs.version }}
+          CXXFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer
+          ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: bash cpp/package-conan.sh "conan-center-index/$RECIPE_FOLDER" "$VERSION" "$RUNNER_TEMP/cpp-release"
 
       - name: Pack the native NuGet package
@@ -83,6 +100,7 @@ jobs:
           pack_dir="$RUNNER_TEMP/cpp-nuget"
           mkdir -p "$pack_dir"
           cp cpp/Platform.Memory/* "$pack_dir"
+          cp cpp/README.md "$pack_dir"
           curl --fail --silent --show-error --retry 3 \
             https://raw.githubusercontent.com/linksplatform/Documentation/18469f4d033ee9a5b7b84caab9c585acab2ac519/doc/Avatar-rainbow-icon-64x64.png \
             -o "$pack_dir/icon.png"
@@ -91,24 +109,39 @@ jobs:
             -o "$pack_dir/Platform.Memory.TemplateLibrary.targets"
           dotnet pack "$pack_dir/Platform.Memory.TemplateLibrary.nuspec" --output "$RUNNER_TEMP/cpp-release"
 
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload-package
         with:
           name: cpp-release
           path: ${{ runner.temp }}/cpp-release
           if-no-files-found: error
+      - name: Verify the archived packages
+        uses: ./.github/actions/verify-artifact
+        with:
+          artifact-id: ${{ steps.upload-package.outputs.artifact-id }}
+          artifact-digest: ${{ steps.upload-package.outputs.artifact-digest }}
+          source: ${{ runner.temp }}/cpp-release
+      - name: Explain the NuGet.org publication skip
+        if: github.event_name == 'pull_request'
+        run: echo "NuGet.org publication requires a main-branch release with authorized credentials."
 
   publish-release:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
-    needs: build
+    needs: [build, sanitizers]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - &download-cpp-release
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cpp-release
-          path: ${{ runner.temp }}/cpp-release
+          path: ${{ runner.temp }}/cpp-release-zip
+          skip-decompress: true
+      - &extract-cpp-release
+        name: Extract the verified C++ release archive
+        run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
       - name: Publish Conan and source archives to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -128,27 +161,23 @@ jobs:
 
   publish-nuget:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
-    needs: build
+    needs: [build, sanitizers]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - *download-cpp-release
+      - *extract-cpp-release
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: cpp-release
-          path: ${{ runner.temp }}/cpp-release
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
-      - name: Push the package to NuGet.org
-        env:
-          NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
-        run: |
-          if [[ -z "$NUGET_TOKEN" ]]; then
-            echo '::error::Set the NUGET_TOKEN repository secret to publish the C++ package to NuGet.org.'
-            exit 1
-          fi
-          if ! dotnet nuget push "$RUNNER_TEMP/cpp-release/"*.nupkg --skip-duplicate \
-            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_TOKEN"; then
-            echo '::error::NuGet publishing failed. For HTTP 401 or 403, update the NUGET_TOKEN repository secret with a key that can publish Platform.Memory.TemplateLibrary.'
-            exit 1
-          fi
+          global-json-file: global.json
+      - uses: ./.github/actions/publish-nuget
+        with:
+          package: ${{ runner.temp }}/cpp-release/*.nupkg
+          nuget-user: ${{ vars.NUGET_USER }}
+          nuget-token: ${{ secrets.NUGET_TOKEN }}

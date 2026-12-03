@@ -2,61 +2,48 @@ name: Test cpp
 
 on:
   push:
-    branches:
-      - 'main'
+    branches: [main]
     paths:
-      - 'cpp/**.h'
-      - 'cpp/**.cpp'
-      - 'cpp/CMakeLists.txt'
-      - 'cpp/conanfile.txt'
-      - 'cpp/install-local-conan-dependencies.sh'
+      - 'cpp/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
       - '.github/workflows/cpp-test.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
-    branches:
-      - 'main'
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
     paths:
-      - 'cpp/**.h'
-      - 'cpp/**.cpp'
-      - 'cpp/CMakeLists.txt'
-      - 'cpp/conanfile.txt'
-      - 'cpp/install-local-conan-dependencies.sh'
+      - 'cpp/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
       - '.github/workflows/cpp-test.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
+      - '.github/workflows/deploy-cpp.yml'
 
 permissions:
   contents: read
 
 jobs:
-  main:
-    if: github.event_name == 'push' || github.event.action == 'edited'
-    uses: linksplatform/Workflows/.github/workflows/cpp-test.yml@06a7067ca2f68b088cc4a016313243f1b2a419cd # main
-  sanitizers:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: cpp
-    env:
-      CC: clang
-      CXX: clang++
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Configure Conan dependencies
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-cpp
+      - name: Configure, build and test
+        shell: bash
         run: |
-          pipx install conan
-          conan profile detect
-          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
-          bash ./install-local-conan-dependencies.sh
-      - name: Build native tests with ASan and UBSan
-        run: |
-          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
-            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON \
-            -DCMAKE_CXX_FLAGS_RELEASE='-O1 -g0 -DNDEBUG' \
-            -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-omit-frame-pointer'
-          cmake --build build --target Platform.Memory.Tests --parallel 2
-      - name: Run native tests with bounded allocations
-        env:
-          ASAN_OPTIONS: allocator_may_return_null=1:max_allocation_size_mb=64
-          UBSAN_OPTIONS: halt_on_error=1
-          PLATFORM_MEMORY_TEST_BOUNDED_ALLOCATOR: '1'
-        run: ctest --test-dir build -R '^Platform\.Memory\.Tests$' --output-on-failure --no-tests=error
+          bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
+          cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
+            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
+          cmake --build build/cpp --config Release --parallel 2
+          ctest --test-dir build/cpp -C Release --output-on-failure --no-tests=error
+  sanitizers:
+    uses: ./.github/workflows/cpp-sanitizers.yml

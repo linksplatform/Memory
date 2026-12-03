@@ -4,12 +4,15 @@
 `FileMappedResizableDirectMemory` stores the native-endian bytes of the values
 without a header. See the [shared format](../README.md#mapped-file-format).
 
-On open, `UsedCapacity()` is the existing length in bytes, and the default
-reservation rounds up to the system page size. Set `UsedCapacity(bytes)` to
-the number of initialized bytes before closing. `Close()` flushes and unmaps
-the view before truncating to that length. Closing again is harmless, and the
-destructor attempts the same operation when the owner leaves scope. Call
-`Close()` explicitly to handle errors.
+On open, `UsedCapacity()` is the existing length in bytes. The initial
+reservation is the smallest whole number of system pages that fits the
+existing file and the requested minimum, with at least one page reserved.
+If the rounded reservation exceeds the supported capacity, the constructor throws
+`std::length_error` before resizing the file.
+Set `UsedCapacity(bytes)` to the number of initialized bytes before closing.
+`Close()` flushes and unmaps the view before truncating to that length.
+Closing again is harmless, and the destructor attempts the same operation
+when the owner leaves scope. Call `Close()` explicitly to handle errors.
 
 `ReservedCapacity(bytes)` resizes the working file and maps the requested
 byte range. A zero reservation releases the view. A successful resize may
@@ -42,7 +45,7 @@ instance externally.
 C++ releases starting with 0.2.2 include `platform.memory_<version>.conan.tgz`
 alongside the source ZIP. Restore the package with Conan 2 using
 `conan cache restore platform.memory_<version>.conan.tgz`. Add
-`platform.memory/<version>` to your Conan requirements, install with a C++20
+`platform.memory/<version>` to your Conan requirements, install with a C++23
 Conan profile, and link the CMake target `Platform.Memory::Platform.Memory`.
 
 The **Deploy new cpp version** workflow can build and test these artifacts via
