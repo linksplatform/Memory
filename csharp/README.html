@@ -80,6 +80,11 @@ reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
 Set <code>UsedCapacity</code> to the number of initialized bytes before calling
 <code>Dispose</code> or leaving the <code>using</code> block. The file is truncated to that length.</p>
+<p>If setting <code>ReservedCapacity</code> throws, for example because the file system
+cannot hold the requested length, the capacity, the file length, and the
+mapping stay as they were. On Windows, read <code>Pointer</code> again after a failed
+truncation, because the restored view can have a different address.
+<code>PointerChanged</code> reports that address before the exception propagates.</p>
 <p>For a typed array, compute the element count as <code>UsedCapacity / sizeof(T)</code>
 after checking for a whole number of elements. An empty file represents zero
 elements. See the <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">fixture check</a>.</p>
@@ -90,7 +95,11 @@ addresses when a successful change to <code>ReservedCapacity</code> moves the bl
 bytes. Both events carry the old and new values and run synchronously after
 the resize commits. The pointer event runs first when the address changes.
 Treat the old address only as a value for comparison. Handler exceptions
-propagate after the resize has committed.</p>
+propagate after the resize has committed. If a failed resize still moves the
+block, <code>PointerChanged</code> runs before the resize exception propagates and
+<code>CapacityChanged</code> does not run. If that handler throws, an
+<code>AggregateException</code> contains the resize exception and then the handler
+exception.</p>
 <pre><code class="lang-csharp">using IResizableDirectMemory memory = new HeapResizableDirectMemory();
 var cached = memory.Pointer;
 memory.PointerChanged += (_, current) =&gt; cached = current;

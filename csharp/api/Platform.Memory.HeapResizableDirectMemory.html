@@ -351,6 +351,10 @@
   </table>
   <h5 class="overrides">Overrides</h5>
   <div><a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_OnReservedCapacityChanged_System_Int64_System_Int64_">ResizableDirectMemoryBase.OnReservedCapacityChanged(long, long)</a></div>
+  <h5 id="Platform_Memory_HeapResizableDirectMemory_OnReservedCapacityChanged_System_Int64_System_Int64__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>If this method throws, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> keeps its old value. Implementations should leave <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a> and the storage usable at the old capacity. If the pointer still changes, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged">PointerChanged</a> reports it before the exception propagates.</p>
+<p>Если метод выбрасывает исключение, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> сохраняет прежнее значение. Реализации должны оставлять <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a> и хранилище пригодными для использования с прежней ёмкостью. Если указатель всё же изменился, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged">PointerChanged</a> сообщает об этом до распространения исключения.</p>
+</div>
   <h3 id="implements">Implements</h3>
   <div>
       <span class="xref">Platform.Disposables.IDisposable</span>

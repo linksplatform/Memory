@@ -73,6 +73,17 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="071">0.7.1</h2>
+<ul>
+<li>A failed <code>ReservedCapacity</code> change no longer leaves
+<code>FileMappedResizableDirectMemory</code> unmapped. The memory keeps its previous
+capacity, file length, and mapping, so <code>Pointer</code> stays usable. After a failed
+truncation on Windows, read <code>Pointer</code> again because the restored view can
+have a different address.</li>
+<li><code>PointerChanged</code> also runs when a failed <code>ReservedCapacity</code> change leaves the
+block at another address, before the exception propagates. If that handler
+throws, an <code>AggregateException</code> contains both exceptions.</li>
+</ul>
 <h2 id="070">0.7.0</h2>
 <ul>
 <li><code>IResizableDirectMemory</code> exposes <code>PointerChanged</code> and <code>CapacityChanged</code>

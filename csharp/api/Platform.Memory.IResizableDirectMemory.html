@@ -248,8 +248,8 @@
     <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L20">View Source</a>
   </span>
   <h4 id="Platform_Memory_IResizableDirectMemory_PointerChanged" data-uid="Platform.Memory.IResizableDirectMemory.PointerChanged">PointerChanged</h4>
-  <div class="markdown level1 summary"><p>Occurs when a successful change to <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a> changes the pointer. The arguments are the old and new addresses.</p>
-<p>Возникает, когда успешное изменение <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a> меняет указатель. Аргументы содержат старый и новый адреса.</p>
+  <div class="markdown level1 summary"><p>Occurs when a change to <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a> changes the pointer. The arguments are the old and new addresses.</p>
+<p>Возникает, когда изменение <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a> меняет указатель. Аргументы содержат старый и новый адреса.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -272,8 +272,8 @@
     </tbody>
   </table>
   <h5 id="Platform_Memory_IResizableDirectMemory_PointerChanged_remarks">Remarks</h5>
-  <div class="markdown level1 remarks"><p>The new reservation is already in effect when the event runs. Treat the old address only as a value for comparison.</p>
-<p>К моменту события новая ёмкость уже установлена. Старый адрес можно использовать только для сравнения.</p>
+  <div class="markdown level1 remarks"><p>After a successful change, the new reservation is already in effect when the event runs. If the change fails but the block still moves, the event runs with the old reservation before the exception propagates. Treat the old address only as a value for comparison.</p>
+<p>После успешного изменения к моменту события новая ёмкость уже установлена. Если изменение не удалось, но блок всё же переместился, событие вызывается с прежней ёмкостью до распространения исключения. Старый адрес можно использовать только для сравнения.</p>
 </div>
 
 </article>
