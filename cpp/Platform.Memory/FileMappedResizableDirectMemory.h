@@ -65,6 +65,12 @@ namespace Platform::Memory
         using mapping_t = mio::mmap_sink;
 #endif
 
+        static constexpr auto MaxReservedCapacity = (std::min)({
+            std::uintmax_t{(std::numeric_limits<capacity_t>::max)()},
+            std::uintmax_t{(std::numeric_limits<file_offset_t>::max)()},
+            std::uintmax_t{(std::numeric_limits<std::ptrdiff_t>::max)()}
+        });
+
         struct FileHandle
         {
             file_handle_t Value = InvalidHandle;
@@ -196,8 +202,7 @@ namespace Platform::Memory
             {
                 throw std::logic_error("Cannot resize a closed mapped file");
             }
-            if (newReservedCapacity > static_cast<std::uintmax_t>((std::numeric_limits<file_offset_t>::max)()) ||
-                newReservedCapacity > static_cast<capacity_t>((std::numeric_limits<std::ptrdiff_t>::max)()))
+            if (newReservedCapacity > MaxReservedCapacity)
             {
                 throw std::length_error("Mapped file exceeds the maximum reserved capacity");
             }
@@ -252,12 +257,11 @@ namespace Platform::Memory
 
         private: static capacity_t InitialReservedCapacity(std::uintmax_t fileSize, capacity_t minimumReservedCapacity)
         {
-            const auto required = (std::max)({
-                fileSize, std::uintmax_t{minimumReservedCapacity}, std::uintmax_t{MinimumCapacity}
-            });
-            const auto remainder = required % MinimumCapacity;
-            const auto padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
-            if (required > (std::numeric_limits<capacity_t>::max)() - padding)
+            const auto pageSize = std::uintmax_t{MinimumCapacity};
+            const auto required = (std::max)({fileSize, std::uintmax_t{minimumReservedCapacity}, pageSize});
+            const auto remainder = required % pageSize;
+            const auto padding = remainder == 0 ? 0 : pageSize - remainder;
+            if (required > MaxReservedCapacity - padding)
             {
                 throw std::length_error("Mapped file exceeds the maximum reserved capacity");
             }

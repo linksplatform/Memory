@@ -80,6 +80,7 @@ void CheckReservations(const std::filesystem::path& directory, std::size_t page)
         {0, 0, page},
         {0, 2 * page, 2 * page},
         {page, page + 1, 2 * page},
+        {2 * page, page + 1, 2 * page},
         {3 * page + 1, page + 1, 4 * page}
     };
     for (const auto& testCase : cases)
@@ -103,18 +104,24 @@ void CheckReservations(const std::filesystem::path& directory, std::size_t page)
     }
 
     std::ofstream(path, std::ios::binary).put('Z');
-    bool overflowRejected = false;
-    try
+    for (const auto minimum : {
+        static_cast<std::size_t>((std::numeric_limits<std::ptrdiff_t>::max)()),
+        (std::numeric_limits<std::size_t>::max)()
+    })
     {
-        FileMappedResizableDirectMemory memory(path.string(), (std::numeric_limits<std::size_t>::max)());
+        bool overflowRejected = false;
+        try
+        {
+            FileMappedResizableDirectMemory memory(path.string(), minimum);
+        }
+        catch (const std::length_error&)
+        {
+            overflowRejected = true;
+        }
+        Check(overflowRejected, path, "overflowing reservation was accepted");
+        Check(std::filesystem::file_size(path) == 1 && std::ifstream(path, std::ios::binary).get() == 'Z',
+            path, "overflow changed file contents");
     }
-    catch (const std::length_error&)
-    {
-        overflowRejected = true;
-    }
-    Check(overflowRejected, path, "overflowing reservation was accepted");
-    Check(std::filesystem::file_size(path) == 1 && std::ifstream(path, std::ios::binary).get() == 'Z',
-        path, "overflow changed file contents");
     std::filesystem::remove(path);
 }
 
@@ -206,9 +213,9 @@ void CheckResize(const std::filesystem::path& path)
 int main(int argc, const char* argv[])
 {
     const auto action = argc == 3 ? std::string_view(argv[1]) : std::string_view{};
-    if (action != "write" && action != "read" && action != "verify-resize")
+    if (action != "write" && action != "read" && action != "check-reservation" && action != "verify-resize")
     {
-        std::cerr << "Expected write|read|verify-resize DIRECTORY\n";
+        std::cerr << "Expected write|read|check-reservation|verify-resize DIRECTORY\n";
         return 1;
     }
     const auto page = FileMappedResizableDirectMemory::MinimumCapacity;
@@ -219,9 +226,10 @@ int main(int argc, const char* argv[])
             CheckResize(std::filesystem::path(argv[2]) / "resize.bin");
             return 0;
         }
-        if (action == "write")
+        if (action == "check-reservation")
         {
             CheckReservations(argv[2], page);
+            return 0;
         }
         for (std::size_t count : {std::size_t{0}, std::size_t{3}, page / 8, page / 8 + 1})
         {

@@ -7,6 +7,8 @@ without a header. See the [shared format](../README.md#mapped-file-format).
 On open, `UsedCapacity()` is the existing length in bytes. The initial
 reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
+If the rounded reservation exceeds the supported capacity, the constructor throws
+`std::length_error` before resizing the file.
 Set `UsedCapacity(bytes)` to the number of initialized bytes before closing.
 `Close()` flushes and unmaps the view before truncating to that length.
 Closing again is harmless, and the destructor attempts the same operation
