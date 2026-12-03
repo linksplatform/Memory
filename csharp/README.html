@@ -75,10 +75,11 @@
 
 <p><code>FileMappedResizableDirectMemory</code> stores the native-endian bytes of the values
 without a header. See the <a href="https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format">shared format</a>.</p>
-<p>On open, <code>UsedCapacity</code> is the existing length in bytes, and the default
-reservation rounds up to the system page size. Set <code>UsedCapacity</code> to the
-number of initialized bytes before calling <code>Dispose</code> or leaving the <code>using</code>
-block. The file is truncated to that length.</p>
+<p>On open, <code>UsedCapacity</code> is the existing length in bytes. The initial
+reservation is the smallest whole number of system pages that fits the
+existing file and the requested minimum, with at least one page reserved.
+Set <code>UsedCapacity</code> to the number of initialized bytes before calling
+<code>Dispose</code> or leaving the <code>using</code> block. The file is truncated to that length.</p>
 <p>For a typed array, compute the element count as <code>UsedCapacity / sizeof(T)</code>
 after checking for a whole number of elements. An empty file represents zero
 elements. See the <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">fixture check</a>.</p>
