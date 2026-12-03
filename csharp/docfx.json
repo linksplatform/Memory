@@ -8,7 +8,7 @@
   "build": {
     "content": [
       { "src": "obj/docfx/api", "files": ["*.yml"], "dest": "api" },
-      { "files": ["README.md", "toc.yml"] }
+      { "files": ["README.md", "CHANGELOG.md", "toc.yml"] }
     ],
     "dest": "obj/docfx/site",
     "globalMetadata": {
