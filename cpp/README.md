@@ -68,6 +68,21 @@ Like `ObjectName` in C#, the adapter, `FileArrayMemory`,
 describes the object, for example `Heap stored memory block at 0x5600...
 address.` The file-backed classes include it in their error messages.
 
+## Static polymorphism
+
+The concepts `CMemory<T>`, `CDirectMemory<T>`, `CResizableDirectMemory<T>` and
+`CArrayMemory<T, TElement>` describe the same members as the `I*` interfaces.
+Generic code that takes a constrained template parameter calls members without
+virtual dispatch. A type can satisfy a concept without deriving from the
+matching interface. Every class in this library and every interface satisfies
+its concept, so the same template also accepts an interface reference when you
+need dynamic dispatch.
+
+```cpp
+template <Platform::Memory::CResizableDirectMemory TMemory>
+void Grow(TMemory& memory) { memory.ReservedCapacity(memory.ReservedCapacity() * 2); }
+```
+
 ## File arrays
 
 `FileArrayMemory<T>` opens or creates a binary file of trivially copyable `T`
