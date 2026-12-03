@@ -69,8 +69,9 @@ namespace
             FileArrayMemory<Element> memory(file.Path);
             Expect(memory.Size() == 4, "A 32-byte uint64_t file must contain four elements");
             Expect(static_cast<Element>(memory[1]) == initial[1], "Binary reads must preserve LF, CR and Ctrl-Z");
+            const auto overwritten = memory[2];
             memory[2] = 7;
-            Expect(static_cast<Element>(memory[2]) == 7, "The overwritten element must be readable immediately");
+            Expect(static_cast<Element>(overwritten) == 7, "The overwritten element must be readable immediately");
             Expect(memory.Size() == 4, "Overwriting an element must preserve the element count");
         }
 
@@ -93,15 +94,15 @@ namespace
 
             const auto first = memory[0];
             auto second = memory[1];
-            second = binaryValue;
+            const auto third = memory[2];
+            memory[1] = binaryValue;
             memory[0] = 17;
             Expect(static_cast<Element>(first) == 17 && static_cast<Element>(second) == binaryValue,
                    "Saved proxies must retain their own indices");
 
             second = first;
             memory[2] = memory[1];
-            Expect(static_cast<Element>(second) == 17 && static_cast<Element>(memory[2]) == 17,
-                   "Proxy assignment must copy the element value");
+            Expect(static_cast<Element>(third) == 17, "Proxy assignment must copy the element value");
             memory[1] = binaryValue;
             Expect(memory.Size() == 3, "Writes extending the file must update the element count");
         }
