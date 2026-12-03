@@ -6,7 +6,7 @@
     <summary>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping.</summary>
     <description>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping. Use Platform.Memory.h file to include the library.</description>
     <releaseNotes>Safely create and clean up temporary mapped files and report their capacities correctly.</releaseNotes>
-    <version>0.2.3</version>
+    <version>0.2.4</version>
     <authors>konard</authors>
     <owners>konard</owners>
     <copyright>konard</copyright>

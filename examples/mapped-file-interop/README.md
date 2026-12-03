@@ -8,6 +8,9 @@ cases end in a real zero value. The check verifies the closed file size, the
 reported logical size, every value, and that reopening preserves all bytes.
 The C# fixture also checks byte lengths around page boundaries, including an
 aligned two-page file that previously reserved an extra page.
+The C++ fixture checks growth, shrinkage, zero capacity and byte-sized reopen.
+It also forces a replacement mapping failure on Linux and a truncation failure
+on Windows and checks that the original bytes remain accessible.
 
 Initialize the Rust submodule and build the three fixture executables from the
 repository root. The C++ build uses the dependencies from `cpp/conanfile.txt`.
