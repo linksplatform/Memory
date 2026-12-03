@@ -1,6 +1,11 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.7.1
+
+- Support .NET 10 and .NET 11 using the framework memory-mapping APIs.
+- Enable the SDK's latest recommended .NET analyzers for the library.
+
 ## 0.7.0
 
 - `IResizableDirectMemory` exposes `PointerChanged` and `CapacityChanged`
