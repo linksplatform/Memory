@@ -88,7 +88,7 @@ namespace Platform::Memory::Tests
 
     TEST(TemporaryFileMappedResizableDirectMemory, RejectsCapacityThatCannotBeRoundedUp)
     {
-        EXPECT_THROW(TemporaryFileMappedResizableDirectMemory((std::numeric_limits<std::size_t>::max)()),
+        EXPECT_THROW(TemporaryFileMappedResizableDirectMemory{(std::numeric_limits<std::size_t>::max)()},
                      std::length_error);
     }
 
