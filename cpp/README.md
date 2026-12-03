@@ -14,3 +14,14 @@ destructor attempts the same operation when the owner leaves scope. Call
 For a typed array, compute the element count as `UsedCapacity() / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](../examples/mapped-file-interop/README.md).
+
+## File arrays
+
+`FileArrayMemory<T>` opens or creates a binary file of trivially copyable `T`
+values in their native representation. `Size()` counts complete elements.
+Assigning to `memory[index]` writes at `index * sizeof(T)` and can extend the
+file. An index proxy refers to its element for as long as the array is alive.
+Reading past the end or encountering a partial element throws
+`std::ios_base::failure`. A caller-supplied stream should be opened for binary
+read and write with random access. Synchronize concurrent access to the same
+instance externally.

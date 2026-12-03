@@ -1,4 +1,10 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+
+#include "IDirectMemory.h"
+
+namespace Platform::Memory
 {
     class IResizableDirectMemory : public IDirectMemory
     {
