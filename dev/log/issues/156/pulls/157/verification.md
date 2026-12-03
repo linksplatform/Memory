@@ -93,6 +93,24 @@
   exact artifact ID and expected SHA-256 digest at lines 288 and 1254,
   respectively, and the archive comparisons pass at lines 301 and 1267.
   [C# verified run][ready-csharp] [Native verified run][ready-deploy]
+- On `c879f83`, the native archive upload finalized at line 1171 and metadata
+  was visible when the wait step succeeded at line 1225. The artifact action
+  then listed the exact ID at line 1254 and received a ZIP endpoint 404 at
+  line 1256. A second metadata check cannot establish download readiness.
+  The released action delegates ZIP download to the artifact client.
+  Its native retry change is still open upstream. The shared package verifier
+  retries the documented ZIP endpoint with bounded backoff instead.
+  It hashes the downloaded archive against the upload digest before comparing
+  its contents to the staged packages. [Failed native job][zip-failed]
+  [REST download documentation][rest-zip] [Proposed upstream retry][zip-fix]
+- The native job runs five local-server tests covering a readable metadata
+  endpoint with a ZIP that changes from 404 to 200, persistent 404, HTTP 403,
+  a mismatched digest, and different file contents. The first case fails if
+  the ZIP is fetched only once. Hosted CI on `c2eb565` reproduced the
+  intermittent 404 at line 1232, then verified the same artifact at line 1234.
+  The C# job verified its archive at line 256. Both jobs explain why PR runs
+  skip NuGet.org publication. [Native recovery][zip-recovered]
+  [C# recovery][zip-csharp]
 - Local C# validation on SDK 11.0.100 passed all 13 tests and emitted Cobertura.
   Strict DocFX generation and the existing API link checks passed. Typst
   generated a 17-page PDF. Local C++ configure, compile, CTest and Conan
@@ -132,6 +150,12 @@
   targeted NVD searches for GoogleTest, mio, GSL and CMake 4.5.1 found no
   matching entries. A complete Conan audit remains unverified.
   [Conan audit documentation][conan-audit] [NVD search API][nvd]
+- Removed the native release recipe's Conan 1 generator aliases while keeping
+  the CMakeDeps target used by the package smoke test. The locked
+  `ms-gsl/5.0.1` recipe still warns about its own aliases. `ms-gsl/4.0.0`
+  already emitted the warning on main at lines 595–596, and ConanCenter
+  maintainers plan to remove the aliases as they update affected recipes.
+  [Baseline C++ run][baseline-cpp] [GSL recipe issue][gsl-legacy]
 - The `main` branch publishing requirement remains open. NuGet.org rejected
   the existing credential with HTTP 403 before either Dependabot merge.
   Successful PR packaging verifies the inputs. A package owner must
@@ -166,6 +190,9 @@
   [download-artifact #484][buffer]
 - Added the intermittent named lookup failure, artifact ID, and workaround
   to the existing availability report. [download-artifact #505][lookup]
+- Reported that a successful metadata lookup and listing can precede a
+  ZIP endpoint 404. The report includes the hosted recovery and regression
+  cases. [download-artifact #505 follow-up][zip-upstream]
 
 [net]: https://learn.microsoft.com/en-us/dotnet/core/compatibility/11
 [xunit]: https://xunit.net/docs/getting-started/v3/migration
@@ -215,3 +242,10 @@
 [conan-public-audit]: https://github.com/conan-io/conan/issues/20576
 [buffer]: https://github.com/actions/download-artifact/issues/484#issuecomment-7381015897
 [lookup]: https://github.com/actions/download-artifact/issues/505#issuecomment-7381252045
+[zip-failed]: https://github.com/linksplatform/Memory/actions/runs/47130596342/job/144338894640
+[rest-zip]: https://docs.github.com/rest/actions/artifacts#download-an-artifact
+[zip-fix]: https://github.com/actions/download-artifact/pull/506
+[zip-recovered]: https://github.com/linksplatform/Memory/actions/runs/47132188081/job/144344597105
+[zip-csharp]: https://github.com/linksplatform/Memory/actions/runs/47132188164/job/144344596664
+[gsl-legacy]: https://github.com/conan-io/conan-center-index/issues/31362
+[zip-upstream]: https://github.com/actions/download-artifact/issues/505#issuecomment-7382357121

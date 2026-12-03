@@ -70,6 +70,9 @@ inventory, migration, lock and advisory checks below.
 | actions/setup-python | 5.6.0 | 7.1.0 | Use the current runtime and Python registry version. [v7 release][source-27] |
 | actions/upload-artifact | 4.6.2 and 6.0.0 | 7.0.2 | [v7 release][source-28]. |
 | actions/download-artifact | 4.3.0 and 7.0.0 | 8.0.2 | Check for the Buffer deprecation on the new pin. [v8 release][source-29], [deprecation report][source-30] |
+| NuGet/login | — | 1.2.0 | Use Trusted Publishing on main when configured. [Release][nuget-login] |
+| typst-community/setup-typst | — | 5.3.3 | Install the pinned PDF compiler. [Release][typst-action] |
+| Typst | — | 0.15.1 | Generate the source PDF directly. [Release][typst-compiler] |
 | ahmadnassri/action-dependabot-auto-merge | 2.6.6 | 2.6.6 | Retain the Dependabot-only guard. [Upstream release][source-31] |
 | linksplatform/Workflows | `06a7067` | `06a7067` (unreleased main head) | Run CTest in this repository. [Pinned workflow][source-12], [upstream #9][source-32] |
 | LinksPlatform Scripts | floating `main` | `56123b0` (unreleased main head) | Use built-in package tooling and pin any retained PDF steps. [Source][source-33] |
@@ -145,3 +148,6 @@ managers][source-49] for automation options.
 [source-47]: https://github.com/microsoft/GSL/releases
 [source-48]: https://docs.github.com/en/code-security/dependabot/ecosystems-supported-by-dependabot/supported-ecosystems-and-repositories
 [source-49]: https://docs.renovatebot.com/modules/manager/
+[nuget-login]: https://github.com/NuGet/login/releases/tag/v1.2.0
+[typst-action]: https://github.com/typst-community/setup-typst/releases/tag/v5.3.3
+[typst-compiler]: https://github.com/typst/typst/releases/tag/v0.15.1
