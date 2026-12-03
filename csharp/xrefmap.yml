@@ -54,6 +54,23 @@ references:
   fullName.vb: Platform.Memory.ArrayMemory(Of TElement).this[]
   nameWithType: ArrayMemory<TElement>.this
   nameWithType.vb: ArrayMemory(Of TElement).this[]
+- uid: Platform.Memory.ArrayMemory`1.Length
+  name: Length
+  href: api/Platform.Memory.ArrayMemory-1.html#Platform_Memory_ArrayMemory_1_Length
+  commentId: P:Platform.Memory.ArrayMemory`1.Length
+  fullName: Platform.Memory.ArrayMemory<TElement>.Length
+  fullName.vb: Platform.Memory.ArrayMemory(Of TElement).Length
+  nameWithType: ArrayMemory<TElement>.Length
+  nameWithType.vb: ArrayMemory(Of TElement).Length
+- uid: Platform.Memory.ArrayMemory`1.Length*
+  name: Length
+  href: api/Platform.Memory.ArrayMemory-1.html#Platform_Memory_ArrayMemory_1_Length_
+  commentId: Overload:Platform.Memory.ArrayMemory`1.Length
+  isSpec: "True"
+  fullName: Platform.Memory.ArrayMemory<TElement>.Length
+  fullName.vb: Platform.Memory.ArrayMemory(Of TElement).Length
+  nameWithType: ArrayMemory<TElement>.Length
+  nameWithType.vb: ArrayMemory(Of TElement).Length
 - uid: Platform.Memory.ArrayMemory`1.Size
   name: Size
   href: api/Platform.Memory.ArrayMemory-1.html#Platform_Memory_ArrayMemory_1_Size
@@ -136,6 +153,23 @@ references:
   fullName.vb: Platform.Memory.DirectMemoryAsArrayMemoryAdapter(Of TElement).this[]
   nameWithType: DirectMemoryAsArrayMemoryAdapter<TElement>.this
   nameWithType.vb: DirectMemoryAsArrayMemoryAdapter(Of TElement).this[]
+- uid: Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Length
+  name: Length
+  href: api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html#Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Length
+  commentId: P:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Length
+  fullName: Platform.Memory.DirectMemoryAsArrayMemoryAdapter<TElement>.Length
+  fullName.vb: Platform.Memory.DirectMemoryAsArrayMemoryAdapter(Of TElement).Length
+  nameWithType: DirectMemoryAsArrayMemoryAdapter<TElement>.Length
+  nameWithType.vb: DirectMemoryAsArrayMemoryAdapter(Of TElement).Length
+- uid: Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Length*
+  name: Length
+  href: api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html#Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Length_
+  commentId: Overload:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Length
+  isSpec: "True"
+  fullName: Platform.Memory.DirectMemoryAsArrayMemoryAdapter<TElement>.Length
+  fullName.vb: Platform.Memory.DirectMemoryAsArrayMemoryAdapter(Of TElement).Length
+  nameWithType: DirectMemoryAsArrayMemoryAdapter<TElement>.Length
+  nameWithType.vb: DirectMemoryAsArrayMemoryAdapter(Of TElement).Length
 - uid: Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.ObjectName
   name: ObjectName
   href: api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html#Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_ObjectName
@@ -261,6 +295,23 @@ references:
   fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).this[]
   nameWithType: FileArrayMemory<TElement>.this
   nameWithType.vb: FileArrayMemory(Of TElement).this[]
+- uid: Platform.Memory.FileArrayMemory`1.Length
+  name: Length
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Length
+  commentId: P:Platform.Memory.FileArrayMemory`1.Length
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Length
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Length
+  nameWithType: FileArrayMemory<TElement>.Length
+  nameWithType.vb: FileArrayMemory(Of TElement).Length
+- uid: Platform.Memory.FileArrayMemory`1.Length*
+  name: Length
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Length_
+  commentId: Overload:Platform.Memory.FileArrayMemory`1.Length
+  isSpec: "True"
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Length
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Length
+  nameWithType: FileArrayMemory<TElement>.Length
+  nameWithType.vb: FileArrayMemory(Of TElement).Length
 - uid: Platform.Memory.FileArrayMemory`1.ObjectName
   name: ObjectName
   href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_ObjectName
@@ -487,6 +538,23 @@ references:
   fullName.vb: Platform.Memory.IArrayMemory(Of TElement).this[]
   nameWithType: IArrayMemory<TElement>.this
   nameWithType.vb: IArrayMemory(Of TElement).this[]
+- uid: Platform.Memory.IArrayMemory`1.Length
+  name: Length
+  href: api/Platform.Memory.IArrayMemory-1.html#Platform_Memory_IArrayMemory_1_Length
+  commentId: P:Platform.Memory.IArrayMemory`1.Length
+  fullName: Platform.Memory.IArrayMemory<TElement>.Length
+  fullName.vb: Platform.Memory.IArrayMemory(Of TElement).Length
+  nameWithType: IArrayMemory<TElement>.Length
+  nameWithType.vb: IArrayMemory(Of TElement).Length
+- uid: Platform.Memory.IArrayMemory`1.Length*
+  name: Length
+  href: api/Platform.Memory.IArrayMemory-1.html#Platform_Memory_IArrayMemory_1_Length_
+  commentId: Overload:Platform.Memory.IArrayMemory`1.Length
+  isSpec: "True"
+  fullName: Platform.Memory.IArrayMemory<TElement>.Length
+  fullName.vb: Platform.Memory.IArrayMemory(Of TElement).Length
+  nameWithType: IArrayMemory<TElement>.Length
+  nameWithType.vb: IArrayMemory(Of TElement).Length
 - uid: Platform.Memory.IDirectMemory
   name: IDirectMemory
   href: api/Platform.Memory.IDirectMemory.html
