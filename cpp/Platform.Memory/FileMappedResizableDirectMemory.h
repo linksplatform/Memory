@@ -128,7 +128,7 @@ namespace Platform::Memory
                 try
                 {
                     ResizeFile(newReservedCapacity);
-                    SetMapping(MapFile(newReservedCapacity));
+                    SetMapping(MapFile(newReservedCapacity, oldAddress));
                 }
                 catch (...)
                 {
