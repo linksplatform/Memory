@@ -313,6 +313,12 @@ Tests: `ConceptsTests.cpp`.
 `cpp-sanitizers.yml` (ASan and UBSan with clang). This pull request's CI runs
 show the workflows triggering on `synchronize`.
 
+Pull request #146 later removed the `types` list from `cpp-test.yml`, so it
+runs on GitHub's default `opened`, `synchronize` and `reopened` activity and no
+longer reruns when only a description is edited. The `Workflow triggers`
+workflow runs `scripts/check-workflow-triggers.sh`, which fails if any workflow
+restricts its `pull_request` activity types again.
+
 ## 6. Out of scope
 
 These open issues ask for new features that do not exist in C#. They are not
