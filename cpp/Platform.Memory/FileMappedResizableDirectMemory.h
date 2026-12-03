@@ -1,12 +1,22 @@
-﻿#include <algorithm>
+﻿#pragma once
+
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <filesystem>
 #include <limits>
+#include <locale>
 #include <memory>
 #include <stdexcept>
+#include <string>
 #include <system_error>
 #include <utility>
+
+#include <gsl/gsl>
+#include <mio/mmap.hpp>
+
+#include "ResizableDirectMemoryBase.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -88,8 +98,9 @@ namespace Platform::Memory
 
         public: FileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity) : Path(path)
         {
-            using namespace Platform::Collections;
-            Expects(!IsWhiteSpace(path));
+            const std::locale locale;
+            const auto& ctype = std::use_facet<std::ctype<wchar_t>>(locale);
+            Expects(std::ranges::any_of(path, [&ctype](char c) { return !ctype.is(std::ctype_base::space, c); }));
             OpenFile();
             const auto size = FileSize();
             auto capacity = (std::max)(size, static_cast<std::uintmax_t>(minimumReservedCapacity));
