@@ -47,8 +47,10 @@ references, like `std::vector`, and `FileArrayMemory` returns a proxy.
 `ArrayMemory<T>` stores `T` values in a `std::vector<T>`. `Set` rejects indices
 at or past `Length()`.
 
-`DirectMemoryAsArrayMemoryAdapter<T>` views an `IDirectMemory` block as an
-array of trivially copyable `T`. Like `where TElement : struct` in C#, the
+`DirectMemoryAsArrayMemoryAdapter<T, TMemory>` views a direct memory block of
+type `TMemory` as an array of trivially copyable `T`. `TMemory` is any
+`CDirectMemory` type, for example `HeapResizableDirectMemory`, or
+`IDirectMemory` to wrap any memory that implements that interface. Like `where TElement : struct` in C#, the
 template is constrained with `requires std::is_trivially_copyable_v<T>`, so
 other element types do not compile. It does not own the block, which must
 outlive the adapter. `Size()` and `Length()` follow the block's current
@@ -73,10 +75,8 @@ address.` The file-backed classes include it in their error messages.
 The concepts `CMemory<T>`, `CDirectMemory<T>`, `CResizableDirectMemory<T>` and
 `CArrayMemory<T, TElement>` describe the same members as the `I*` interfaces.
 Generic code that takes a constrained template parameter calls members without
-virtual dispatch. A type can satisfy a concept without deriving from the
-matching interface. Every class in this library and every interface satisfies
-its concept, so the same template also accepts an interface reference when you
-need dynamic dispatch.
+virtual dispatch. Every class in this library and every interface satisfies
+its concept.
 
 ```cpp
 template <Platform::Memory::CResizableDirectMemory TMemory>
@@ -85,6 +85,44 @@ void Grow(TMemory& memory)
     memory.ReservedCapacity(memory.ReservedCapacity() * 2);
 }
 ```
+
+Dynamic polymorphism is optional. Each class takes a trailing list of base
+interfaces, `TBase...`, and derives from exactly those. By default the list
+is empty, so the classes have no virtual members and no vtable pointer:
+
+| Default type | Template | Opt in to the interface |
+|---|---|---|
+| `HeapResizableDirectMemory` | `BasicHeapResizableDirectMemory<TBase...>` | `BasicHeapResizableDirectMemory<IResizableDirectMemory>` |
+| `FileMappedResizableDirectMemory` | `BasicFileMappedResizableDirectMemory<TBase...>` | `BasicFileMappedResizableDirectMemory<IResizableDirectMemory>` |
+| `TemporaryFileMappedResizableDirectMemory` | `BasicTemporaryFileMappedResizableDirectMemory<TBase...>` | `BasicTemporaryFileMappedResizableDirectMemory<IResizableDirectMemory>` |
+| `ArrayMemory<T>` | `ArrayMemory<T, TBase...>` | `ArrayMemory<T, IArrayMemory<T>>` |
+| `FileArrayMemory<T>` | `FileArrayMemory<T, TBase...>` | `FileArrayMemory<T, IArrayMemory<T>>` |
+| `DirectMemoryAsArrayMemoryAdapter<T, TMemory>` | `DirectMemoryAsArrayMemoryAdapter<T, TMemory, TBase...>` | `DirectMemoryAsArrayMemoryAdapter<T, TMemory, IArrayMemory<T>, IDirectMemory>` |
+
+The default names are aliases of the templates with an empty list, for example
+`using HeapResizableDirectMemory = BasicHeapResizableDirectMemory<>;`. Pass an
+interface when you need to store memories of different types behind one
+reference or pointer:
+
+```cpp
+using namespace Platform::Memory;
+
+std::unique_ptr<IResizableDirectMemory> memory =
+    std::make_unique<BasicHeapResizableDirectMemory<IResizableDirectMemory>>();
+Grow(*memory); // TMemory = IResizableDirectMemory, so calls are virtual.
+```
+
+The interfaces declare a virtual destructor, so deleting through them is safe.
+Without an interface in `TBase`, the classes do not convert to interface
+references and their destructors are not virtual: delete a
+`TemporaryFileMappedResizableDirectMemory` through its own type, not through a
+`FileMappedResizableDirectMemory` pointer.
+
+`ResizableDirectMemoryBase<TSelf, TBase...>` stores the pointer and capacities
+for resizable memories. It uses the curiously recurring template pattern: when
+the reserved capacity changes it calls `TSelf::OnReservedCapacityChanged(old,
+new)` without virtual dispatch. A derived class passes itself as `TSelf` and
+can keep the hook private by declaring the base a friend.
 
 ## File arrays
 
