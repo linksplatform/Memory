@@ -26,7 +26,7 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Build C# fixture
         run: dotnet build examples/mapped-file-interop/Fixture.csproj -c Release
-      - name: Build C++ fixture
+      - name: Build C++ fixture and run C++ tests
         working-directory: cpp
         env:
           CMAKE_POLICY_VERSION_MINIMUM: '3.5'
@@ -37,7 +37,8 @@ jobs:
           bash ./install-local-conan-dependencies.sh
           cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
-          cmake --build build --target MappedFileFixture --parallel 2
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
       - name: Build Rust fixture
         run: cargo build --locked --manifest-path rust/Cargo.toml --example mapped_file_fixture
       - name: Run all writer and reader combinations

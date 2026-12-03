@@ -1,3 +1,5 @@
+#pragma once
+
 #include <array>
 #include <bit>
 #include <cstddef>
@@ -9,6 +11,8 @@
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
+
+#include "IArrayMemory.h"
 
 namespace Platform::Memory
 {
