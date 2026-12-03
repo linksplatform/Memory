@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Platform.Disposables;
 using Platform.Exceptions;
@@ -39,6 +40,7 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
+        [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Implements the existing IDirectMemory.Pointer property.")]
         public IntPtr Pointer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

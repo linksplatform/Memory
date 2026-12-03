@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace Platform.Memory
@@ -13,6 +14,7 @@ namespace Platform.Memory
         /// <para>Gets the pointer to the beginning of this memory block.</para>
         /// <para>Возвращает указатель на начало блока памяти.</para>
         /// </summary>
+        [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Pointer is part of the public interface.")]
         IntPtr Pointer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]

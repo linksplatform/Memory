@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Runtime.CompilerServices;
 using Platform.Exceptions;
@@ -55,6 +56,7 @@ namespace Platform.Memory
 
         /// <inheritdoc/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Implements the existing IDirectMemory.Pointer property.")]
         public IntPtr Pointer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -165,6 +167,7 @@ namespace Platform.Memory
         /// </summary>
         /// <param name="pointer"><para>The pointer to a memory block.</para><para>Указатель на блок памяти.</para></param>
         /// <param name="usedCapacity"><para>The used capacity of the memory block in bytes.</para><para>Используемая емкость блока памяти в байтах.</para></param>
+        [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Preserves named arguments for callers of this protected method.")]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected abstract void DisposePointer(IntPtr pointer, long usedCapacity);
 
