@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
 ## 0.5.0
