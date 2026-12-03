@@ -43,7 +43,14 @@ jobs:
         run: |
           python -m pip install conan
           conan profile detect
-          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
+          python - "$(conan profile path default)" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          profile = Path(sys.argv[1])
+          profile.write_text(re.sub(r'^compiler\.cppstd=.*$', 'compiler.cppstd=20', profile.read_text(), flags=re.M))
+          PY
           bash ./install-local-conan-dependencies.sh
           cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
