@@ -104,18 +104,24 @@ void CheckReservations(const std::filesystem::path& directory, std::size_t page)
     }
 
     std::ofstream(path, std::ios::binary).put('Z');
-    bool overflowRejected = false;
-    try
+    for (const auto minimum : {
+        static_cast<std::size_t>((std::numeric_limits<std::ptrdiff_t>::max)()),
+        (std::numeric_limits<std::size_t>::max)()
+    })
     {
-        FileMappedResizableDirectMemory memory(path.string(), (std::numeric_limits<std::size_t>::max)());
+        bool overflowRejected = false;
+        try
+        {
+            FileMappedResizableDirectMemory memory(path.string(), minimum);
+        }
+        catch (const std::length_error&)
+        {
+            overflowRejected = true;
+        }
+        Check(overflowRejected, path, "overflowing reservation was accepted");
+        Check(std::filesystem::file_size(path) == 1 && std::ifstream(path, std::ios::binary).get() == 'Z',
+            path, "overflow changed file contents");
     }
-    catch (const std::length_error&)
-    {
-        overflowRejected = true;
-    }
-    Check(overflowRejected, path, "overflowing reservation was accepted");
-    Check(std::filesystem::file_size(path) == 1 && std::ifstream(path, std::ios::binary).get() == 'Z',
-        path, "overflow changed file contents");
     std::filesystem::remove(path);
 }
 
