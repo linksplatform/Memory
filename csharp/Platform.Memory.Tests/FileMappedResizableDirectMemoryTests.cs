@@ -72,6 +72,8 @@ namespace Platform.Memory.Tests
                 var capacity = memory.ReservedCapacity;
                 memory.UsedCapacity = 1;
                 Marshal.WriteByte(memory.Pointer, 42);
+                var cachedPointer = memory.Pointer;
+                memory.PointerChanged += (_, current) => cachedPointer = current;
 
                 using (var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                 using (var mapping = MemoryMappedFile.CreateFromFile(stream, null, 0,
@@ -83,6 +85,7 @@ namespace Platform.Memory.Tests
                     Assert.Equal(1, memory.UsedCapacity);
                     Assert.Equal(capacity, stream.Length);
                     Assert.NotEqual(IntPtr.Zero, memory.Pointer);
+                    Assert.Equal(memory.Pointer, cachedPointer);
                     Assert.Equal(42, Marshal.ReadByte(memory.Pointer));
                     Marshal.WriteByte(memory.Pointer, 43);
                     Assert.Equal(43, view.ReadByte(0));
@@ -91,6 +94,7 @@ namespace Platform.Memory.Tests
                 memory.ReservedCapacity = capacity / 2;
 
                 Assert.Equal(capacity / 2, new FileInfo(path).Length);
+                Assert.Equal(memory.Pointer, cachedPointer);
                 Assert.Equal(43, Marshal.ReadByte(memory.Pointer));
             }
             finally

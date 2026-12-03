@@ -30,6 +30,12 @@ namespace Platform.Memory
 
         #endregion
 
+        /// <inheritdoc/>
+        public event Action<IntPtr, IntPtr>? PointerChanged;
+
+        /// <inheritdoc/>
+        public event Action<long, long>? CapacityChanged;
+
         #region Properties
 
         /// <summary>
@@ -86,8 +92,35 @@ namespace Platform.Memory
                 if (value != _reservedCapacity)
                 {
                     Ensure.Always.ArgumentInRange(value, new Range<long>(_usedCapacity, long.MaxValue));
-                    OnReservedCapacityChanged(_reservedCapacity, value);
+                    var pointerChanged = PointerChanged;
+                    var capacityChanged = CapacityChanged;
+                    var oldPointer = pointerChanged is null ? IntPtr.Zero : _pointer;
+                    var oldCapacity = _reservedCapacity;
+
+                    try
+                    {
+                        OnReservedCapacityChanged(oldCapacity, value);
+                    }
+                    catch (Exception resizeError) when (pointerChanged is not null && oldPointer != _pointer)
+                    {
+                        // A failed resize can restore the block at another address.
+                        try
+                        {
+                            pointerChanged(oldPointer, _pointer);
+                        }
+                        catch (Exception handlerError)
+                        {
+                            throw new AggregateException(resizeError, handlerError);
+                        }
+                        throw;
+                    }
                     _reservedCapacity = value;
+
+                    if (pointerChanged is not null && oldPointer != _pointer)
+                    {
+                        pointerChanged(oldPointer, _pointer);
+                    }
+                    capacityChanged?.Invoke(oldCapacity, value);
                 }
             }
         }
@@ -138,8 +171,8 @@ namespace Platform.Memory
         /// <para>Изменяет размер хранилища перед сохранением нового значения <see cref="ReservedCapacity"/>.</para>
         /// </summary>
         /// <remarks>
-        /// <para>If this method throws, <see cref="ReservedCapacity"/> keeps its old value. Implementations should leave <see cref="Pointer"/> and the storage usable at the old capacity.</para>
-        /// <para>Если метод выбрасывает исключение, <see cref="ReservedCapacity"/> сохраняет прежнее значение. Реализации должны оставлять <see cref="Pointer"/> и хранилище пригодными для использования с прежней ёмкостью.</para>
+        /// <para>If this method throws, <see cref="ReservedCapacity"/> keeps its old value. Implementations should leave <see cref="Pointer"/> and the storage usable at the old capacity. If the pointer still changes, <see cref="PointerChanged"/> reports it before the exception propagates.</para>
+        /// <para>Если метод выбрасывает исключение, <see cref="ReservedCapacity"/> сохраняет прежнее значение. Реализации должны оставлять <see cref="Pointer"/> и хранилище пригодными для использования с прежней ёмкостью. Если указатель всё же изменился, <see cref="PointerChanged"/> сообщает об этом до распространения исключения.</para>
         /// </remarks>
         /// <param name="oldReservedCapacity"><para>The old reserved capacity of the memory block in bytes.</para><para>Старая зарезервированная емкость блока памяти в байтах.</para></param>
         /// <param name="newReservedCapacity"><para>The new reserved capacity of the memory block in bytes.</para><para>Новая зарезервированная емкость блока памяти в байтах.</para></param>
