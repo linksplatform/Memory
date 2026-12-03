@@ -1,7 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Platform.Unsafe;
 
 namespace Platform.Memory
 {
@@ -28,7 +27,10 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="HeapResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="HeapResizableDirectMemory"/>.</para>
         /// </summary>
-        /// <param name="minimumReservedCapacity"><para>Minimum file size in bytes.</para><para>Минимальный размер файла в байтах.</para></param>
+        /// <param name="minimumReservedCapacity">
+        /// <para>The requested initial heap reservation in bytes. Values below <see cref="ResizableDirectMemoryBase.MinimumCapacity"/> use that minimum.</para>
+        /// <para>Запрошенная начальная ёмкость в куче в байтах. Для значений меньше <see cref="ResizableDirectMemoryBase.MinimumCapacity"/> используется этот минимум.</para>
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public HeapResizableDirectMemory(long minimumReservedCapacity)
         {
@@ -59,17 +61,23 @@ namespace Platform.Memory
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
         {
-            if (Pointer == IntPtr.Zero)
+            if (newReservedCapacity == 0)
             {
-                Pointer = Marshal.AllocHGlobal(new IntPtr(newReservedCapacity));
-                MemoryBlock.Zero((void*)Pointer, newReservedCapacity);
+                Marshal.FreeHGlobal(Pointer);
+                Pointer = IntPtr.Zero;
+                return;
             }
-            else
+
+            var size = new IntPtr(newReservedCapacity);
+            var currentPointer = Pointer;
+            var pointer = currentPointer == IntPtr.Zero
+                ? Marshal.AllocHGlobal(size)
+                : Marshal.ReAllocHGlobal(currentPointer, size);
+            if (newReservedCapacity > oldReservedCapacity)
             {
-                Pointer = Marshal.ReAllocHGlobal(Pointer, new IntPtr(newReservedCapacity));
-                var pointer = (byte*)Pointer + oldReservedCapacity;
-                MemoryBlock.Zero(pointer, newReservedCapacity - oldReservedCapacity);
+                NativeMemory.Clear((byte*)pointer + oldReservedCapacity, (nuint)(newReservedCapacity - oldReservedCapacity));
             }
+            Pointer = pointer;
         }
 
         #endregion
