@@ -51,7 +51,11 @@ namespace Platform::Memory
         {
             void operator()(void* data) const noexcept { ::UnmapViewOfFile(data); }
         };
-        using mapping_t = std::unique_ptr<void, UnmapView>;
+        struct mapping_t
+        {
+            std::unique_ptr<void, UnmapView> View;
+            capacity_t Capacity = 0;
+        };
 #else
         using file_handle_t = int;
         using file_offset_t = off_t;
@@ -117,7 +121,7 @@ namespace Platform::Memory
 
         public: explicit FileMappedResizableDirectMemory(const std::string& path) : FileMappedResizableDirectMemory(path, MinimumCapacity) { }
 
-        public: void OnReservedCapacityChanged([[maybe_unused]] capacity_t oldReservedCapacity, capacity_t newReservedCapacity) final
+        public: void OnReservedCapacityChanged(capacity_t, capacity_t newReservedCapacity) final
         {
             if (_file.Value == InvalidHandle)
             {
@@ -134,7 +138,8 @@ namespace Platform::Memory
             // releasing every view first.
             if (newReservedCapacity < oldFileSize)
             {
-                const auto oldAddress = Pointer();
+                const auto oldAddress = _mapping.View.get();
+                const auto oldCapacity = _mapping.Capacity;
                 SetMapping({});
                 try
                 {
@@ -143,7 +148,7 @@ namespace Platform::Memory
                 }
                 catch (...)
                 {
-                    RestoreMapping(oldReservedCapacity, oldFileSize, oldAddress);
+                    RestoreMapping(oldCapacity, oldFileSize, oldAddress);
                     throw;
                 }
                 return;
@@ -263,7 +268,7 @@ namespace Platform::Memory
             {
                 ThrowFileError("Could not create file mapping");
             }
-            mapping_t view(::MapViewOfFileEx(section.get(), FILE_MAP_WRITE, 0, 0, capacity, address));
+            std::unique_ptr<void, UnmapView> view(::MapViewOfFileEx(section.get(), FILE_MAP_WRITE, 0, 0, capacity, address));
             if (!view && address)
             {
                 view.reset(::MapViewOfFile(section.get(), FILE_MAP_WRITE, 0, 0, capacity));
@@ -272,7 +277,7 @@ namespace Platform::Memory
             {
                 ThrowFileError("Could not map file");
             }
-            return view;
+            return {std::move(view), capacity};
         }
 #else
         private: mapping_t MapFile(capacity_t capacity)
@@ -296,7 +301,7 @@ namespace Platform::Memory
         {
             _mapping = std::move(view);
 #ifdef _WIN32
-            Pointer() = _mapping.get();
+            Pointer() = _mapping.View.get();
 #else
             Pointer() = _mapping.data();
 #endif
@@ -309,7 +314,7 @@ namespace Platform::Memory
                 return;
             }
 #ifdef _WIN32
-            if (_mapping && (!::FlushViewOfFile(_mapping.get(), 0) || !::FlushFileBuffers(_file.Value)))
+            if (_mapping.View && (!::FlushViewOfFile(_mapping.View.get(), 0) || !::FlushFileBuffers(_file.Value)))
             {
                 ThrowFileError("Could not flush mapped file");
             }

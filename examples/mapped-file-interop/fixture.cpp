@@ -100,7 +100,9 @@ void CheckResize(const std::filesystem::path& path)
     bool shrinkFailed = false;
     try
     {
-        memory.ReservedCapacity(used);
+        // The temporary-file adapter can pass an old reservation of zero
+        // while the underlying file already has a live view.
+        memory.OnReservedCapacityChanged(0, used);
     }
     catch (const std::system_error&)
     {
