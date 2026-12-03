@@ -2,13 +2,16 @@ name: csharp
 
 on:
   push:
-    branches: main 
+    branches: main
+    paths:
+      - 'csharp/**'
+      - '.github/workflows/csharp.yml'
+  pull_request:
+    branches: main
     paths:
       - 'csharp/**'
       - '.github/workflows/csharp.yml'
 env:
-  NUGETTOKEN: ${{ secrets.NUGET_TOKEN }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   SCRIPTS_BASE_URL: https://raw.githubusercontent.com/linksplatform/Scripts/main/MultiProjectRepository
   
 defaults:
@@ -18,14 +21,18 @@ defaults:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
-          submodules: true
+          dotnet-version: '8.0.x'
       - name: Test
         run: |
-          dotnet test -c Release -f net8
+          dotnet test -c Release
   pushNuGetPackageToGitHubPackageRegistry:
+    if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -40,8 +47,11 @@ jobs:
           nuget source Add -Name "GitHub" -Source "https://nuget.pkg.github.com/linksplatform/index.json" -UserName linksplatform -Password ${{ secrets.GITHUB_TOKEN }}
           nuget push **/*.nupkg -Source "GitHub" -SkipDuplicate
   pusnToNuget:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     needs: test
+    env:
+      NUGETTOKEN: ${{ secrets.NUGET_TOKEN }}
     steps:
     - uses: actions/checkout@v1
       with:
@@ -53,12 +63,22 @@ jobs:
         bash ./read_csharp_package_info.sh
     - name: Publish NuGet package
       run: |
+        if [[ -z "$NUGETTOKEN" ]]; then
+          echo '::error::Set the repository secret NUGET_TOKEN to a NuGet.org API key with push access to Platform.Memory.'
+          exit 1
+        fi
         export REPOSITORY_NAME=$(basename ${{ github.repository }})
         wget "$SCRIPTS_BASE_URL/push-csharp-nuget.sh"
-        bash ./push-csharp-nuget.sh
+        if ! bash ./push-csharp-nuget.sh; then
+          echo '::error::NuGet.org publishing failed. For HTTP 401 or 403, replace NUGET_TOKEN with a valid API key with push access to Platform.Memory.'
+          exit 1
+        fi
   publiseRelease:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     needs: test
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v1
         with:
@@ -77,6 +97,7 @@ jobs:
           wget "$SCRIPTS_BASE_URL/publish-csharp-release.sh"
           bash ./publish-csharp-release.sh
   findChangedCsFiles:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     needs: test
     outputs:
@@ -119,6 +140,8 @@ jobs:
         bash ./generate-csharp-pdf.sh
   publishDocumentation:
     runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     needs: [findChangedCsFiles]
     if: ${{ needs.findChangedCsFiles.outputs.isCsFilesChanged == 'true' }}
     steps:
