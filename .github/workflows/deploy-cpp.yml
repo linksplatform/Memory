@@ -2,20 +2,106 @@ name: Deploy new cpp version
 
 on:
   push:
-    branches: main 
+    branches: [main]
     paths:
       - 'cpp/**/*.nuspec'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cpp/**'
+      - '.github/workflows/deploy-cpp.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   sanitizers:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/cpp-sanitizers.yml
-  main:
-    needs: sanitizers
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+      archive: ${{ steps.build.outputs.archive }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build release packages
+        id: build
+        run: bash cpp/package/build-release.sh dist >> "$GITHUB_OUTPUT"
+      - name: Test the released Conan recipe with ASan and UBSan
+        env:
+          CC: clang
+          CXX: clang++
+          CXXFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer
+          ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+          CONAN_ARCHIVE: ${{ steps.build.outputs.archive }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          pipx install conan
+          conan profile detect
+          unzip -q "dist/$CONAN_ARCHIVE" -d packaged
+          conan create packaged/Platform.Memory --version "$VERSION" \
+            --build=missing -s compiler.cppstd=20 --test-folder cpp/package/test_package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpp-release
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [sanitizers, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
-    uses: linksplatform/Workflows/.github/workflows/deploy-cpp.yml@main
-    with:
-      recipe_folder: "platform.memory"
-    secrets:
-        NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cpp-release
+      - name: Publish the Conan release archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}
+          ARCHIVE: ${{ needs.package.outputs.archive }}
+        run: |
+          tag="cpp_$VERSION"
+          if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$ARCHIVE"; then
+            echo "$ARCHIVE is already published"
+          else
+            gh release create "$tag" "$ARCHIVE" --target "$GITHUB_SHA" \
+              --title "[C++] $VERSION" --generate-notes \
+              --notes "https://www.nuget.org/packages/Platform.Memory.TemplateLibrary/$VERSION"
+          fi
+
+  nuget:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [sanitizers, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cpp-release
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish the native NuGet package
+        env:
+          NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          if [[ -z "$NUGET_TOKEN" ]]; then
+            echo '::error::Set the NUGET_TOKEN repository secret to a NuGet.org key scoped to Platform.Memory.TemplateLibrary.'
+            exit 1
+          fi
+          dotnet nuget push "Platform.Memory.TemplateLibrary.$VERSION.nupkg" \
+            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_TOKEN" --skip-duplicate

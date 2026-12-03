@@ -25,3 +25,18 @@ Reading past the end or encountering a partial element throws
 `std::ios_base::failure`. A caller-supplied stream should be opened for binary
 read and write with random access. Synchronize concurrent access to the same
 instance externally.
+
+## Conan package
+
+Download `platform.memory_<version>.zip` from the corresponding [C++ GitHub
+release](https://github.com/linksplatform/Memory/releases) and extract it. With
+Conan 2 and a C++20 profile, create the package from the extracted recipe.
+Use the version from the archive filename.
+
+```sh
+conan create Platform.Memory --version 0.2.2 -s compiler.cppstd=20 --build=missing
+```
+
+Add `platform.memory/<version>` to your Conan requirements and link the
+`Platform.Memory::Platform.Memory` CMake target. The recipe declares GSL and
+mio as public dependencies.
