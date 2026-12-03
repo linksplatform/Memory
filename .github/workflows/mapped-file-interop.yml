@@ -39,8 +39,13 @@ jobs:
         working-directory: cpp
         shell: bash
         env:
+          CMAKE_GENERATOR: Ninja
           CMAKE_POLICY_VERSION_MINIMUM: '3.5'
         run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            # The pinned platform.hashing Conan recipe supports GCC on Windows.
+            export CC=gcc CXX=g++
+          fi
           python -m pip install conan
           conan profile detect
           python - "$(conan profile path default)" <<'PY'
@@ -49,7 +54,8 @@ jobs:
           from pathlib import Path
 
           profile = Path(sys.argv[1])
-          profile.write_text(re.sub(r'^compiler\.cppstd=.*$', 'compiler.cppstd=20', profile.read_text(), flags=re.M))
+          settings = re.sub(r'^compiler\.cppstd=.*$', 'compiler.cppstd=20', profile.read_text(), flags=re.M)
+          profile.write_text(settings + '\n[conf]\ntools.cmake.cmaketoolchain:generator=Ninja\n')
           PY
           bash ./install-local-conan-dependencies.sh
           cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
