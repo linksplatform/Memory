@@ -1,26 +1,16 @@
 ﻿#pragma once
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
-#include <execution>
+#include <format>
 #include <new>
-#include <ranges>
+#include <string>
 
 #include "ResizableDirectMemoryBase.h"
 
 namespace Platform::Memory
 {
-    namespace Internal
-    {
-        inline auto as_bytes(void* raw_pointer, std::size_t capacity)
-        {
-            auto pointer = static_cast<std::byte*>(raw_pointer);
-            return std::ranges::subrange(pointer, pointer + capacity);
-        }
-    }
-
     class HeapResizableDirectMemory final : public ResizableDirectMemoryBase
     {
         using ResizableDirectMemoryBase::capacity_t;
@@ -34,16 +24,37 @@ namespace Platform::Memory
             UsedCapacity(0);
         }
 
-        HeapResizableDirectMemory(const HeapResizableDirectMemory& other)
+        // Deep copy: allocates a block with the same reserved capacity and copies the used bytes.
+        // The unused tail of the new block is zero-filled by OnReservedCapacityChanged.
+        public: HeapResizableDirectMemory(const HeapResizableDirectMemory& other)
         {
-            auto mem = Internal::as_bytes(other.Pointer(), other.UsedCapacity());
-            Pointer() = std::copy(
-                std::execution::par_unseq,
-                mem.begin(), mem.end(),
-                static_cast<std::byte*>(Pointer())
-            );
             ReservedCapacity(other.ReservedCapacity());
+            if (other.UsedCapacity() > 0)
+            {
+                std::memcpy(Pointer(), other.Pointer(), other.UsedCapacity());
+            }
             UsedCapacity(other.UsedCapacity());
+        }
+
+        // Takes ownership of the block; the moved-from object is left empty (no block, zero
+        // capacities) and can still be resized or destroyed.
+        public: HeapResizableDirectMemory(HeapResizableDirectMemory&& other) noexcept
+        {
+            Swap(other);
+        }
+
+        // Copy-and-swap: copy assignment allocates before releasing the old block, so a failed
+        // allocation leaves this object unchanged.
+        public: HeapResizableDirectMemory& operator=(HeapResizableDirectMemory other) noexcept
+        {
+            Swap(other);
+            return *this;
+        }
+
+        // Description for diagnostics, like ObjectName in the C# class.
+        public: std::string ObjectName() const
+        {
+            return std::format("Heap stored memory block at {} address.", static_cast<const void*>(Pointer()));
         }
 
         protected: void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) final

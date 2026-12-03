@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <stdexcept>
+#include <utility>
 
 #include "IResizableDirectMemory.h"
 
@@ -44,27 +45,27 @@ namespace Platform::Memory
         private: capacity_t _reservedCapacity = 0;
         private: capacity_t _usedCapacity = 0;
 
-        public: std::size_t Size()
+        public: std::size_t Size() const override
         {
             return UsedCapacity();
         }
 
-        public: pointer_t& Pointer()
+        public: pointer_t& Pointer() override
         {
             return _pointer;
         }
 
-        public: const pointer_t& Pointer() const
+        public: const pointer_t& Pointer() const override
         {
             return _pointer;
         }
 
-        public: capacity_t ReservedCapacity() const
+        public: capacity_t ReservedCapacity() const override
         {
             return _reservedCapacity;
         }
 
-        public: void ReservedCapacity(capacity_t value)
+        public: void ReservedCapacity(capacity_t value) override
         {
             if (value < _usedCapacity)
             {
@@ -77,18 +78,27 @@ namespace Platform::Memory
             }
         }
 
-        public: capacity_t UsedCapacity() const
+        public: capacity_t UsedCapacity() const override
         {
             return _usedCapacity;
         }
 
-        public: void UsedCapacity(capacity_t value)
+        public: void UsedCapacity(capacity_t value) override
         {
             if (value > _reservedCapacity)
             {
                 throw std::invalid_argument("Used capacity cannot exceed reserved capacity.");
             }
             _usedCapacity = value;
+        }
+
+        // Exchanges the block and both capacities with another instance. Derived classes that own
+        // their block use this to implement move construction and copy-and-swap assignment.
+        protected: void Swap(ResizableDirectMemoryBase& other) noexcept
+        {
+            std::swap(_pointer, other._pointer);
+            std::swap(_reservedCapacity, other._reservedCapacity);
+            std::swap(_usedCapacity, other._usedCapacity);
         }
 
         protected: virtual void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) = 0;

@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <exception>
 #include <filesystem>
+#include <format>
 #include <limits>
 #include <locale>
 #include <memory>
@@ -196,15 +197,22 @@ namespace Platform::Memory
 
         public: explicit FileMappedResizableDirectMemory(const std::string& path) : FileMappedResizableDirectMemory(path, MinimumCapacity) { }
 
+        // Description used in error messages, like ObjectName in the C# class. During construction
+        // a virtual call resolves to this version, which is still an accurate description.
+        public: virtual std::string ObjectName() const
+        {
+            return std::format("File stored memory block at '{}' path.", Path.string());
+        }
+
         public: void OnReservedCapacityChanged(capacity_t, capacity_t newReservedCapacity) final
         {
             if (_file.Value == InvalidHandle)
             {
-                throw std::logic_error("Cannot resize a closed mapped file");
+                throw std::logic_error("Cannot resize a closed mapped file: " + ObjectName());
             }
             if (newReservedCapacity > MaxReservedCapacity)
             {
-                throw std::length_error("Mapped file exceeds the maximum reserved capacity");
+                throw std::length_error("Mapped file exceeds the maximum reserved capacity: " + ObjectName());
             }
             const auto oldFileSize = FileSize();
 #ifdef _WIN32
