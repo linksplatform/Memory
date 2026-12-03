@@ -19,6 +19,8 @@ can leave the working file longer until the next successful resize or close.
 For truncation, Windows requires releasing the view before changing the file
 size. If the shrink fails, the class tries to recreate the previous view
 at its original address. Read `Pointer()` again after a Windows shrink attempt.
+If Windows also rejects the recovery mapping, `Pointer()` is null and the
+resize reports the recovery error.
 
 For a typed array, compute the element count as `UsedCapacity() / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
