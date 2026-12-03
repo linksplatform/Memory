@@ -38,7 +38,7 @@ namespace Platform::Memory
             UsedCapacity(0);
         }
 
-        // Deep copy: allocates a block with the same reserved capacity and copies the used bytes.
+        // Deep copy: preserves the reservation and growth step and copies the used bytes.
         // The unused tail of the new block is zero-filled by OnReservedCapacityChanged.
         public: BasicHeapResizableDirectMemory(const BasicHeapResizableDirectMemory& other)
         {
@@ -48,6 +48,7 @@ namespace Platform::Memory
                 std::memcpy(Pointer(), other.Pointer(), other.UsedCapacity());
             }
             UsedCapacity(other.UsedCapacity());
+            this->GrowthStep(other.GrowthStep());
         }
 
         // Takes ownership of the block; the moved-from object is left empty (no block, zero

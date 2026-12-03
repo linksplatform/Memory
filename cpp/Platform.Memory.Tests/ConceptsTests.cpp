@@ -61,7 +61,7 @@ namespace Platform::Memory::Tests
     static_assert(!std::is_polymorphic_v<ArrayMemory<std::int64_t>>);
     static_assert(!std::is_polymorphic_v<FileArrayMemory<std::int64_t>>);
     static_assert(!std::is_polymorphic_v<DirectMemoryAsArrayMemoryAdapter<std::int64_t, HeapResizableDirectMemory>>);
-    static_assert(sizeof(HeapResizableDirectMemory) == sizeof(void*) + 2 * sizeof(std::size_t));
+    static_assert(sizeof(HeapResizableDirectMemory) == sizeof(void*) + 3 * sizeof(std::size_t));
 
     // Listing an interface in TBase opts in to dynamic polymorphism through that interface.
     static_assert(std::is_base_of_v<IResizableDirectMemory, BasicHeapResizableDirectMemory<IResizableDirectMemory>>);

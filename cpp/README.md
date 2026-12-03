@@ -14,8 +14,8 @@ Set `UsedCapacity(bytes)` to the number of initialized bytes before closing.
 Closing again is harmless, and the destructor attempts the same operation
 when the owner leaves scope. Call `Close()` explicitly to handle errors.
 
-`ReservedCapacity(bytes)` resizes the working file and maps the requested
-byte range. A zero reservation releases the view. A successful resize may
+`ReservedCapacity(bytes)` resizes the working file and maps the resulting
+reservation. A zero reservation releases the view. A successful resize may
 change `Pointer()`. If creating a replacement view fails on POSIX or during
 Windows growth, the current pointer stays valid. A failed Windows growth
 can leave the working file longer until the next successful resize or close.
@@ -28,6 +28,27 @@ resize reports the recovery error.
 For a typed array, compute the element count as `UsedCapacity() / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](../examples/mapped-file-interop/README.md).
+
+## Reservation growth
+
+Heap, file-mapped, and temporary-file memories have a positive byte
+`GrowthStep()`. Set it with `GrowthStep(bytes)`, using the memory type's
+`MinimumCapacity` for page-sized increments. The default step of one byte
+gives exact growth. Each growth adds the smallest whole number of steps to
+the current reservation that meets the request. Initial reservations and
+explicit shrinks follow their usual rules.
+
+```cpp
+Platform::Memory::HeapResizableDirectMemory memory;
+memory.GrowthStep(1024);
+memory.Reserve(memory.ReservedCapacity() + 1); // Adds one 1024-byte step.
+```
+
+`Reserve(additional)` is available on the concrete types and on
+`IResizableDirectMemory`. It resizes only when the existing spare capacity
+is insufficient and leaves `UsedCapacity()` alone. After any resize, read
+`Pointer()` again before accessing the storage. Setting
+`UsedCapacity(bytes)` still requires enough reserved space.
 
 ## Array memories
 
@@ -61,9 +82,9 @@ is a whole number of elements. `Get` and `Set` check the index and copy bytes
 with `std::memcpy`. `operator[]` returns a reference into the block and is
 invalidated by any reallocation.
 
-`HeapResizableDirectMemory` copies are deep: a copy reserves the same capacity
-and copies the used bytes. Moving transfers the block and leaves the source
-empty (no block and zero capacities). The source can still be resized.
+`HeapResizableDirectMemory` copies are deep. A copy reserves the same capacity,
+copies the used bytes and keeps the configured growth step. Moving transfers
+the block and growth step and leaves the source empty with the default step.
 
 Like `ObjectName` in C#, the adapter, `FileArrayMemory`,
 `HeapResizableDirectMemory`, `FileMappedResizableDirectMemory` and

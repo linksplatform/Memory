@@ -48,6 +48,37 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(memory.Size(), page);
     }
 
+    TEST(TemporaryFileMappedResizableDirectMemory, ReserveUsesGrowthStepThroughInterface)
+    {
+        DynamicTemporaryMemory temporary;
+        temporary.GrowthStep(4);
+        IResizableDirectMemory& memory = temporary;
+        memory.UsedCapacity(3);
+        memory.ReservedCapacity(9);
+        ASSERT_EQ(9u, memory.ReservedCapacity());
+        static_cast<std::byte*>(memory.Pointer())[2] = std::byte{42};
+
+        memory.Reserve(15);
+
+        ASSERT_EQ(21u, memory.ReservedCapacity());
+        EXPECT_EQ(3u, memory.UsedCapacity());
+        EXPECT_EQ(21u, std::filesystem::file_size(temporary.Path));
+        EXPECT_EQ(std::byte{42}, static_cast<std::byte*>(memory.Pointer())[2]);
+        temporary.Close();
+        EXPECT_EQ(3u, std::filesystem::file_size(temporary.Path));
+
+        FileMappedResizableDirectMemory file(temporary.Path.string());
+        ASSERT_EQ(3u, file.UsedCapacity());
+        const auto initial = file.ReservedCapacity();
+        file.GrowthStep(4);
+        file.Reserve(initial - file.UsedCapacity() + 1);
+        EXPECT_EQ(initial + 4, file.ReservedCapacity());
+        EXPECT_EQ(initial + 4, std::filesystem::file_size(temporary.Path));
+        EXPECT_EQ(std::byte{42}, static_cast<std::byte*>(file.Pointer())[2]);
+        file.Close();
+        EXPECT_EQ(3u, std::filesystem::file_size(temporary.Path));
+    }
+
     TEST(TemporaryFileMappedResizableDirectMemory, CreatesDistinctFilesInTheTemporaryDirectory)
     {
         TemporaryFileMappedResizableDirectMemory other;
@@ -75,6 +106,7 @@ namespace Platform::Memory::Tests
         const auto openTemporaryMapping = []() -> FileMappedResizableDirectMemory
         {
             TemporaryFileMappedResizableDirectMemory memory;
+            memory.GrowthStep(7);
             memory.UsedCapacity(1);
             return FileMappedResizableDirectMemory(std::move(memory));
         };
@@ -83,6 +115,7 @@ namespace Platform::Memory::Tests
         {
             auto memory = openTemporaryMapping();
             path = memory.Path;
+            EXPECT_EQ(7u, memory.GrowthStep());
             EXPECT_TRUE(std::filesystem::exists(path));
             memory.Close();
             EXPECT_EQ(std::filesystem::file_size(path), 1u);
