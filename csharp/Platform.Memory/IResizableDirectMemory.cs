@@ -13,6 +13,10 @@ namespace Platform.Memory
         /// <para>Gets or sets the reserved capacity in bytes of this memory block.</para>
         /// <para>Возвращает или устанавливает зарезервированную ёмкость блока памяти в байтах.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>When increasing the reservation, the implementation may reserve more than the requested capacity.</para>
+        /// <para>При увеличении резервируемая ёмкость может превышать запрошенное значение.</para>
+        /// </remarks>
         /// <exception cref="ArgumentOutOfRangeException">
         /// <para>The assigned value is negative or less than <see cref="UsedCapacity"/>.</para>
         /// <para>Заданное значение меньше нуля или меньше <see cref="UsedCapacity"/>.</para>

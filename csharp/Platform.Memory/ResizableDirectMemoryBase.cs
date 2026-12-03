@@ -27,6 +27,7 @@ namespace Platform.Memory
         private IntPtr _pointer;
         private long _reservedCapacity;
         private long _usedCapacity;
+        private long _growthStep = 1;
 
         #endregion
 
@@ -71,6 +72,10 @@ namespace Platform.Memory
         /// <para>The assigned value is negative or less than <see cref="UsedCapacity"/>.</para>
         /// <para>Заданное значение меньше нуля или меньше <see cref="UsedCapacity"/>.</para>
         /// </exception>
+        /// <exception cref="OverflowException">
+        /// <para>Growing by whole increments of <see cref="GrowthStep"/> would exceed <see cref="long.MaxValue"/>.</para>
+        /// <para>При увеличении целыми шагами <see cref="GrowthStep"/> результат превысил бы <see cref="long.MaxValue"/>.</para>
+        /// </exception>
         public long ReservedCapacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -86,9 +91,42 @@ namespace Platform.Memory
                 if (value != _reservedCapacity)
                 {
                     Ensure.Always.ArgumentInRange(value, new Range<long>(_usedCapacity, long.MaxValue));
+                    if (value > _reservedCapacity)
+                    {
+                        var remainder = (value - _reservedCapacity) % _growthStep;
+                        if (remainder != 0)
+                        {
+                            value = checked(value + (_growthStep - remainder));
+                        }
+                    }
                     OnReservedCapacityChanged(_reservedCapacity, value);
                     _reservedCapacity = value;
                 }
+            }
+        }
+
+        /// <summary>
+        /// <para>Gets or sets the positive byte increment used when increasing <see cref="ReservedCapacity"/>. The default is one byte.</para>
+        /// <para>Возвращает или задаёт положительный шаг в байтах для увеличения <see cref="ReservedCapacity"/>. По умолчанию шаг равен одному байту.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>Growth adds the smallest whole number of increments to the current reservation that meets the requested capacity. Changing this property affects future growth only.</para>
+        /// <para>При увеличении к текущей ёмкости прибавляется минимальное целое число шагов, достаточное для запрошенной ёмкости. Изменение свойства влияет только на последующее увеличение.</para>
+        /// </remarks>
+        /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        /// <exception cref="ArgumentOutOfRangeException"><para>The assigned value is less than one.</para><para>Заданное значение меньше единицы.</para></exception>
+        public long GrowthStep
+        {
+            get
+            {
+                Ensure.Always.NotDisposed(this);
+                return _growthStep;
+            }
+            set
+            {
+                Ensure.Always.NotDisposed(this);
+                ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+                _growthStep = value;
             }
         }
 
