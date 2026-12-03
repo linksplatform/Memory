@@ -19,9 +19,11 @@
 #include "ResizableDirectMemoryBase.h"
 
 #ifdef _WIN32
+#include <random>
 #include <windows.h>
 #else
 #include <cerrno>
+#include <cstdlib>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -29,7 +31,7 @@
 
 namespace Platform::Memory
 {
-    class FileMappedResizableDirectMemory final : public ResizableDirectMemoryBase
+    class FileMappedResizableDirectMemory : public ResizableDirectMemoryBase
     {
         using base = ResizableDirectMemoryBase;
         protected: using base::capacity_t;
@@ -86,6 +88,63 @@ namespace Platform::Memory
             ~FileHandle() { Close(); }
         };
 
+        class TemporaryFile
+        {
+            std::filesystem::path::string_type _name;
+
+        public:
+            explicit TemporaryFile(FileHandle& file)
+            {
+                const auto directory = std::filesystem::absolute(std::filesystem::temp_directory_path());
+#ifdef _WIN32
+                std::random_device random;
+                for (int attempt = 0; attempt < 32; ++attempt)
+                {
+                    _name = (directory / (L"lpm-" + std::to_wstring(random()) + L".tmp")).native();
+                    file.Value = ::CreateFileW(_name.c_str(), GENERIC_READ | GENERIC_WRITE,
+                        FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+                    if (file.Value != InvalidHandle)
+                    {
+                        return;
+                    }
+                    const auto error = ::GetLastError();
+                    if (error != ERROR_FILE_EXISTS && error != ERROR_ALREADY_EXISTS)
+                    {
+                        throw std::filesystem::filesystem_error("Could not create temporary file", _name,
+                            {static_cast<int>(error), std::system_category()});
+                    }
+                }
+                throw std::filesystem::filesystem_error("Could not create a unique temporary file", directory,
+                    {ERROR_FILE_EXISTS, std::system_category()});
+#else
+                _name = (directory / "lpm-XXXXXX").native();
+                file.Value = ::mkstemp(_name.data());
+                if (file.Value == InvalidHandle)
+                {
+                    const auto error = errno;
+                    throw std::filesystem::filesystem_error("Could not create temporary file", directory,
+                        {error, std::generic_category()});
+                }
+#endif
+            }
+
+            TemporaryFile(const TemporaryFile&) = delete;
+            TemporaryFile& operator=(const TemporaryFile&) = delete;
+
+            const std::filesystem::path::value_type* Name() const noexcept { return _name.c_str(); }
+
+            ~TemporaryFile()
+            {
+#ifdef _WIN32
+                ::DeleteFileW(Name());
+#else
+                ::unlink(Name());
+#endif
+            }
+        };
+
+        // Release the mapping and file handle before deleting the temporary file.
+        std::unique_ptr<TemporaryFile> _temporaryFile;
         FileHandle _file;
         mapping_t _mapping;
 
@@ -94,7 +153,7 @@ namespace Platform::Memory
         FileMappedResizableDirectMemory& operator=(const FileMappedResizableDirectMemory&) = delete;
 
         FileMappedResizableDirectMemory(FileMappedResizableDirectMemory&& other)
-            : base(std::move(other)), Path(std::move(other.Path)),
+            : base(std::move(other)), Path(std::move(other.Path)), _temporaryFile(std::move(other._temporaryFile)),
               _file(std::move(other._file)), _mapping(std::move(other._mapping))
         {
             other.Pointer() = nullptr;
@@ -106,6 +165,24 @@ namespace Platform::Memory
             const auto& ctype = std::use_facet<std::ctype<wchar_t>>(locale);
             Expects(std::ranges::any_of(path, [&ctype](char c) { return !ctype.is(std::ctype_base::space, c); }));
             OpenFile();
+            InitializeCapacity(minimumReservedCapacity);
+        }
+
+        protected: explicit FileMappedResizableDirectMemory(capacity_t minimumReservedCapacity)
+        {
+            _temporaryFile = std::make_unique<TemporaryFile>(_file);
+            Path = _temporaryFile->Name();
+#ifndef _WIN32
+            if (::fcntl(_file.Value, F_SETFD, FD_CLOEXEC) == -1)
+            {
+                ThrowFileError("Could not set close-on-exec on temporary file");
+            }
+#endif
+            InitializeCapacity(minimumReservedCapacity);
+        }
+
+        private: void InitializeCapacity(capacity_t minimumReservedCapacity)
+        {
             const auto size = FileSize();
             ReservedCapacity(InitialReservedCapacity(size, minimumReservedCapacity));
             UsedCapacity(static_cast<capacity_t>(size));
@@ -343,7 +420,7 @@ namespace Platform::Memory
             _file.Close();
         }
 
-        public: ~FileMappedResizableDirectMemory() final
+        public: ~FileMappedResizableDirectMemory() override
         {
             try { Close(); }
             catch (...) { }
