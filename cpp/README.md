@@ -7,8 +7,8 @@ without a header. See the [shared format](../README.md#mapped-file-format).
 On open, `UsedCapacity()` is the existing length in bytes. The initial
 reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
-If the rounded reservation exceeds the supported capacity, the constructor throws
-`std::length_error` before resizing the file.
+If the rounded reservation exceeds the supported capacity, the constructor
+throws `std::length_error` before resizing the file.
 Set `UsedCapacity(bytes)` to the number of initialized bytes before closing.
 `Close()` flushes and unmaps the view before truncating to that length.
 Closing again is harmless, and the destructor attempts the same operation
@@ -50,9 +50,10 @@ at or past `Length()`.
 `DirectMemoryAsArrayMemoryAdapter<T, TMemory>` views a direct memory block of
 type `TMemory` as an array of trivially copyable `T`. `TMemory` is any
 `CDirectMemory` type, for example `HeapResizableDirectMemory`, or
-`IDirectMemory` to wrap any memory that implements that interface. Like `where TElement : struct` in C#, the
-template is constrained with `requires std::is_trivially_copyable_v<T>`, so
-other element types do not compile. It does not own the block, which must
+`IDirectMemory` to wrap any memory that implements that interface. Like
+`where TElement : struct` in C#, the template is constrained with
+`requires std::is_trivially_copyable_v<T>`, so other element types do not
+compile. It does not own the block, which must
 outlive the adapter. `Size()` and `Length()` follow the block's current
 `UsedCapacity()`, so trailing bytes of an incomplete element are not counted.
 The constructor throws `std::invalid_argument` unless the size at that moment
@@ -90,19 +91,19 @@ Dynamic polymorphism is optional. Each class takes a trailing list of base
 interfaces, `TBase...`, and derives from exactly those. By default the list
 is empty, so the classes have no virtual members and no vtable pointer:
 
-| Default type | Template | Opt in to the interface |
-|---|---|---|
-| `HeapResizableDirectMemory` | `BasicHeapResizableDirectMemory<TBase...>` | `BasicHeapResizableDirectMemory<IResizableDirectMemory>` |
-| `FileMappedResizableDirectMemory` | `BasicFileMappedResizableDirectMemory<TBase...>` | `BasicFileMappedResizableDirectMemory<IResizableDirectMemory>` |
-| `TemporaryFileMappedResizableDirectMemory` | `BasicTemporaryFileMappedResizableDirectMemory<TBase...>` | `BasicTemporaryFileMappedResizableDirectMemory<IResizableDirectMemory>` |
-| `ArrayMemory<T>` | `ArrayMemory<T, TBase...>` | `ArrayMemory<T, IArrayMemory<T>>` |
-| `FileArrayMemory<T>` | `FileArrayMemory<T, TBase...>` | `FileArrayMemory<T, IArrayMemory<T>>` |
-| `DirectMemoryAsArrayMemoryAdapter<T, TMemory>` | `DirectMemoryAsArrayMemoryAdapter<T, TMemory, TBase...>` | `DirectMemoryAsArrayMemoryAdapter<T, TMemory, IArrayMemory<T>, IDirectMemory>` |
+- `HeapResizableDirectMemory`, `FileMappedResizableDirectMemory` and
+  `TemporaryFileMappedResizableDirectMemory` are aliases of
+  `BasicHeapResizableDirectMemory<>`, `BasicFileMappedResizableDirectMemory<>`
+  and `BasicTemporaryFileMappedResizableDirectMemory<>`. Pass
+  `IResizableDirectMemory` to opt in, for example
+  `BasicHeapResizableDirectMemory<IResizableDirectMemory>`.
+- `ArrayMemory<T, TBase...>` and `FileArrayMemory<T, TBase...>` opt in with
+  `IArrayMemory<T>`, for example `ArrayMemory<T, IArrayMemory<T>>`.
+- `DirectMemoryAsArrayMemoryAdapter<T, TMemory, TBase...>` opts in with
+  `IArrayMemory<T>` and `IDirectMemory`.
 
-The default names are aliases of the templates with an empty list, for example
-`using HeapResizableDirectMemory = BasicHeapResizableDirectMemory<>;`. Pass an
-interface when you need to store memories of different types behind one
-reference or pointer:
+Pass an interface when you need to store memories of different types behind
+one reference or pointer:
 
 ```cpp
 using namespace Platform::Memory;
