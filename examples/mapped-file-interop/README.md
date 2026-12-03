@@ -6,8 +6,11 @@ a fresh copy from every writer. The cases cover empty files, short files,
 files exactly one page long, and files crossing a page boundary. The nonempty
 cases end in a real zero value. The check verifies the closed file size, the
 reported logical size, every value, and that reopening preserves all bytes.
-The C# fixture also checks byte lengths around page boundaries, including an
-aligned two-page file that previously reserved an extra page.
+The C# and C++ fixtures also check byte lengths around page boundaries,
+including an aligned two-page file that previously reserved an extra page.
+They verify explicit minimum reservations and check that overflow leaves the
+file intact.
+
 The C++ fixture checks growth, shrinkage, zero capacity and byte-sized reopen.
 It also forces a replacement mapping failure on Linux and a truncation failure
 on Windows and checks that the original bytes remain accessible.

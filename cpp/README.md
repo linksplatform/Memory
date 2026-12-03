@@ -4,12 +4,13 @@
 `FileMappedResizableDirectMemory` stores the native-endian bytes of the values
 without a header. See the [shared format](../README.md#mapped-file-format).
 
-On open, `UsedCapacity()` is the existing length in bytes, and the default
-reservation rounds up to the system page size. Set `UsedCapacity(bytes)` to
-the number of initialized bytes before closing. `Close()` flushes and unmaps
-the view before truncating to that length. Closing again is harmless, and the
-destructor attempts the same operation when the owner leaves scope. Call
-`Close()` explicitly to handle errors.
+On open, `UsedCapacity()` is the existing length in bytes. The initial
+reservation is the smallest whole number of system pages that fits the
+existing file and the requested minimum, with at least one page reserved.
+Set `UsedCapacity(bytes)` to the number of initialized bytes before closing.
+`Close()` flushes and unmaps the view before truncating to that length.
+Closing again is harmless, and the destructor attempts the same operation
+when the owner leaves scope. Call `Close()` explicitly to handle errors.
 
 `ReservedCapacity(bytes)` resizes the working file and maps the requested
 byte range. A zero reservation releases the view. A successful resize may

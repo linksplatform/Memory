@@ -184,15 +184,7 @@ namespace Platform::Memory
         private: void InitializeCapacity(capacity_t minimumReservedCapacity)
         {
             const auto size = FileSize();
-            auto capacity = (std::max)(size, static_cast<std::uintmax_t>(minimumReservedCapacity));
-            capacity = (std::max)(capacity, static_cast<std::uintmax_t>(MinimumCapacity));
-            const auto remainder = capacity % MinimumCapacity;
-            const auto padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
-            if (capacity > (std::numeric_limits<capacity_t>::max)() - padding)
-            {
-                throw std::length_error("Mapped file exceeds the maximum reserved capacity");
-            }
-            ReservedCapacity(static_cast<capacity_t>(capacity + padding));
+            ReservedCapacity(InitialReservedCapacity(size, minimumReservedCapacity));
             UsedCapacity(static_cast<capacity_t>(size));
         }
 
@@ -256,6 +248,20 @@ namespace Platform::Memory
             }
             SetMapping(std::move(replacement));
 #endif
+        }
+
+        private: static capacity_t InitialReservedCapacity(std::uintmax_t fileSize, capacity_t minimumReservedCapacity)
+        {
+            const auto required = (std::max)({
+                fileSize, std::uintmax_t{minimumReservedCapacity}, std::uintmax_t{MinimumCapacity}
+            });
+            const auto remainder = required % MinimumCapacity;
+            const auto padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
+            if (required > (std::numeric_limits<capacity_t>::max)() - padding)
+            {
+                throw std::length_error("Mapped file exceeds the maximum reserved capacity");
+            }
+            return static_cast<capacity_t>(required + padding);
         }
 
         private: [[noreturn]] void ThrowFileError(const char* operation) const
