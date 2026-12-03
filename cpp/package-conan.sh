@@ -24,9 +24,20 @@ cp "$cpp_dir"/Platform.Memory/*.{h,hpp,cpp} "$cpp_dir/../LICENSE" "$recipe/src/"
 
 conan create "$recipe" --version "$version" --build=missing
 archive="$output_dir/platform.memory_$version.conan.tgz"
-conan cache save "platform.memory/$version:*" --file "$archive"
-CONAN_HOME="$work_dir/restored" conan cache restore "$archive"
-CONAN_HOME="$work_dir/restored" conan cache check-integrity "platform.memory/$version:*"
+reference="platform.memory/$version"
+conan cache save "$reference:*" --file "$archive" --format=json > "$work_dir/packages.json"
+
+export CONAN_HOME="$work_dir/restored"
+conan cache restore "$archive"
+conan cache check-integrity "$reference:*"
+
+# Verify the publishable archive contains the exact checkout files.
+package_id=$(jq -er --arg ref "$reference" '."Local Cache"[$ref].revisions[].packages | keys[]' "$work_dir/packages.json")
+package_dir=$(conan cache path "$reference:$package_id")
+cmp "$recipe/src/LICENSE" "$package_dir/licenses/LICENSE"
+for source in "$recipe"/src/*.{h,hpp,cpp}; do
+    cmp "$source" "$package_dir/include/${source##*/}"
+done
 
 # Keep the flat source archive used by the Conan Center Index recipe.
 (cd "$cpp_dir" && zip -q -r "$output_dir/platform.memory_$version.zip" Platform.Memory)

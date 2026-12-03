@@ -29,3 +29,15 @@
 +        self.requires("ms-gsl/4.0.0", transitive_headers=True)
 
      def package(self):
+@@ -85,5 +83,10 @@
+                 src=self.source_folder,
+             )
+-        copy(self, pattern="LICENSE", dst="licenses", src=self.source_folder)
++        copy(
++            self,
++            pattern="LICENSE",
++            dst=os.path.join(self.package_folder, "licenses"),
++            src=self.source_folder,
++        )
+     def package_info(self):
+         self.cpp_info.bindirs = []
