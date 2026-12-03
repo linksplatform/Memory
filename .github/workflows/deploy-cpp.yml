@@ -27,8 +27,10 @@ jobs:
       version: ${{ steps.build.outputs.version }}
       archive: ${{ steps.build.outputs.archive }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14c95bf1 # v5.4.0
         with:
           dotnet-version: '10.0.x'
       - name: Build release packages
@@ -49,7 +51,7 @@ jobs:
           unzip -q "dist/$CONAN_ARCHIVE" -d packaged
           conan create packaged/Platform.Memory --version "$VERSION" \
             --build=missing -s compiler.cppstd=20 --test-folder "$PWD/cpp/package/test_package"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: cpp-release
           path: dist/
@@ -63,7 +65,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: cpp-release
       - name: Publish the Conan release archive
@@ -88,10 +90,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: cpp-release
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14c95bf1 # v5.4.0
         with:
           dotnet-version: '10.0.x'
       - name: Publish the native NuGet package
