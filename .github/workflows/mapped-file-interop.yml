@@ -68,8 +68,7 @@ jobs:
           profile=$(cygpath -u "$(conan profile path default)")
           sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$profile"
           bash ./install-local-conan-dependencies.sh
-          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$(cygpath -m "$PWD/conan_toolchain.cmake")" \
-            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
+          cmake --preset conan-default -B build -DLINKS_PLATFORM_TESTS=ON
           cmake --build build --target MappedFileFixture --config Release --parallel 2
       - name: Check C++ resize and persistence
         run: |
