@@ -1,11 +1,18 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.5.1
+## 0.5.2
 
 - Shrinking a `HeapResizableDirectMemory` reservation to or above
   `UsedCapacity` preserves the retained bytes. Growing the reservation clears
   only the newly reserved bytes.
+
+## 0.5.1
+
+- Document when the `ReservedCapacity` and `UsedCapacity` setters throw
+  `ArgumentOutOfRangeException`.
+- Clarify initial heap and mapped-file reservations, backing storage disposal,
+  and index bounds for writes to direct memory through the array adapter.
 
 ## 0.5.0
 
