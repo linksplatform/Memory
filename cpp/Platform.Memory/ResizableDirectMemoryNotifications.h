@@ -8,8 +8,8 @@
 
 namespace Platform::Memory
 {
-    // Included in IResizableDirectMemory. Pass this class as TBase to enable callbacks without
-    // virtual dispatch. The callbacks belong to the instance and are not copied or moved.
+    // Included in IResizableDirectMemory. Pass this class as TBase to dispatch callbacks
+    // statically. Each registration belongs to its original instance.
     class ResizableDirectMemoryNotifications
     {
     public:

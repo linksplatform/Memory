@@ -129,8 +129,8 @@ can keep the hook private by declaring the base a friend.
 
 `IResizableDirectMemory` provides `SetPointerChangedCallback` and
 `SetCapacityChangedCallback`. For static dispatch, pass
-`ResizableDirectMemoryNotifications` as a base instead of the interface.
-The default concrete aliases keep their original layout and resize path.
+`ResizableDirectMemoryNotifications` as a base. The default concrete
+aliases compile out callback storage and dispatch.
 
 ```cpp
 using namespace Platform::Memory;
