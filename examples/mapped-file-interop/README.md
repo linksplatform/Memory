@@ -6,10 +6,15 @@ a fresh copy from every writer. The cases cover empty files, short files,
 files exactly one page long, and files crossing a page boundary. The nonempty
 cases end in a real zero value. The check verifies the closed file size, the
 reported logical size, every value, and that reopening preserves all bytes.
-The C# fixture also checks byte lengths around page boundaries, including an
-aligned two-page file that previously reserved an extra page.
-The C++ fixture checks explicit minimum reservations around page boundaries and
-rejects a reservation that would overflow when rounded up.
+The C# and C++ fixtures also check byte lengths around page boundaries,
+including an aligned two-page file that previously reserved an extra page.
+They verify explicit minimum reservations and check that overflow leaves the
+file intact. To run just the C++ reservation cases, use
+`MappedFileFixture check-reservation DIRECTORY` with an empty directory.
+
+The C++ fixture checks growth, shrinkage, zero capacity and byte-sized reopen.
+It also forces a replacement mapping failure on Linux and a truncation failure
+on Windows and checks that the original bytes remain accessible.
 
 Initialize the Rust submodule and build the three fixture executables from the
 repository root. The C++ build uses the dependencies from `cpp/conanfile.txt`.

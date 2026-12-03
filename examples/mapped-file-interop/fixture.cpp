@@ -1,9 +1,15 @@
 #include <Platform.Memory.h>
 
 #include <cstdint>
+#include <fstream>
 #include <iostream>
 #include <limits>
+#include <optional>
 #include <string_view>
+
+#ifdef __linux__
+#include <sys/resource.h>
+#endif
 
 using Platform::Memory::FileMappedResizableDirectMemory;
 
@@ -55,69 +61,168 @@ void Read(const std::filesystem::path& path, std::size_t count, std::size_t rese
     }
 }
 
-void CheckReservations(const std::filesystem::path& directory)
+void CheckReservations(const std::filesystem::path& directory, std::size_t page)
 {
-    const auto page = FileMappedResizableDirectMemory::MinimumCapacity;
+    const auto path = directory / "reservation.bin";
     struct ReservationCase
     {
         std::size_t length;
-        std::size_t minimum;
-        std::size_t expected;
+        std::optional<std::size_t> minimum;
+        std::size_t reservation;
     };
     const ReservationCase cases[] = {
-        {2 * page, page, 2 * page},
+        {2 * page, std::nullopt, 2 * page},
+        {0, std::nullopt, page},
+        {1, std::nullopt, page},
+        {page - 1, std::nullopt, page},
+        {page, std::nullopt, page},
+        {page + 1, std::nullopt, 2 * page},
         {0, 0, page},
-        {page - 1, 1, page},
-        {page + 1, page, 2 * page},
         {0, 2 * page, 2 * page},
         {page, page + 1, 2 * page},
-        {2 * page + 1, page + 1, 3 * page}
+        {2 * page, page + 1, 2 * page},
+        {3 * page + 1, page + 1, 4 * page}
     };
-
     for (const auto& testCase : cases)
     {
-        const auto name = "reservation-" + std::to_string(testCase.length)
-            + "-" + std::to_string(testCase.minimum) + ".bin";
-        const auto path = directory / name;
         std::ofstream(path, std::ios::binary).close();
         std::filesystem::resize_file(path, testCase.length);
-        FileMappedResizableDirectMemory memory(path.string(), testCase.minimum);
+        auto memory = testCase.minimum
+            ? FileMappedResizableDirectMemory(path.string(), *testCase.minimum)
+            : FileMappedResizableDirectMemory(path.string());
         Check(memory.UsedCapacity() == testCase.length, path, "unexpected logical length");
-        Check(memory.ReservedCapacity() == testCase.expected, path, "unexpected reservation");
-        Check(std::filesystem::file_size(path) == testCase.expected, path, "unexpected open file length");
+        if (memory.ReservedCapacity() != testCase.reservation)
+        {
+            throw std::runtime_error(
+                "Expected " + std::to_string(testCase.reservation) + " reserved bytes, got "
+                + std::to_string(memory.ReservedCapacity()) + " for " + std::to_string(testCase.length)
+                + " bytes with minimum " + (testCase.minimum ? std::to_string(*testCase.minimum) : "default"));
+        }
+        Check(std::filesystem::file_size(path) == testCase.reservation, path, "unexpected open file length");
         memory.Close();
         Check(std::filesystem::file_size(path) == testCase.length, path, "unexpected closed file length");
     }
 
-    const auto path = directory / "reservation-overflow.bin";
-    std::ofstream(path, std::ios::binary).put('x');
+    std::ofstream(path, std::ios::binary).put('Z');
     bool overflowRejected = false;
     try
     {
-        FileMappedResizableDirectMemory memory(path.string(), std::numeric_limits<std::size_t>::max());
+        FileMappedResizableDirectMemory memory(path.string(), (std::numeric_limits<std::size_t>::max)());
     }
     catch (const std::length_error&)
     {
         overflowRejected = true;
     }
     Check(overflowRejected, path, "overflowing reservation was accepted");
-    Check(std::filesystem::file_size(path) == 1, path, "overflow changed file length");
+    Check(std::filesystem::file_size(path) == 1 && std::ifstream(path, std::ios::binary).get() == 'Z',
+        path, "overflow changed file contents");
+    std::filesystem::remove(path);
+}
+
+void CheckResize(const std::filesystem::path& path)
+{
+    FileMappedResizableDirectMemory memory(path.string());
+    const auto page = FileMappedResizableDirectMemory::MinimumCapacity;
+    constexpr std::size_t used = 3;
+    memory.UsedCapacity(used);
+    auto* original = static_cast<unsigned char*>(memory.Pointer());
+    original[0] = 42;
+    original[used - 1] = 17;
+
+#ifdef __linux__
+    // Let file growth succeed but deny the replacement mmap and any attempt
+    // to recreate the old view. The process keeps its existing mappings.
+    rlimit previousLimit{};
+    Check(::getrlimit(RLIMIT_AS, &previousLimit) == 0, path, "could not read address-space limit");
+    const rlimit limited{1, previousLimit.rlim_max};
+    Check(::setrlimit(RLIMIT_AS, &limited) == 0, path, "could not limit address space");
+    std::error_code resizeError;
+    try
+    {
+        memory.ReservedCapacity(2 * page);
+    }
+    catch (const std::system_error& error)
+    {
+        resizeError = error.code();
+    }
+    catch (...)
+    {
+        ::setrlimit(RLIMIT_AS, &previousLimit);
+        throw;
+    }
+    Check(::setrlimit(RLIMIT_AS, &previousLimit) == 0, path, "could not restore address-space limit");
+    Check(resizeError == std::errc::not_enough_memory, path, "replacement mmap did not fail as expected");
+    Check(memory.Pointer() == original, path, "failed remap lost the original pointer");
+#elif defined(_WIN32)
+    // An independent mapping prevents Windows from truncating the file.
+    std::error_code mappingError;
+    auto otherView = mio::make_mmap_sink(path.native(), 0, page, mappingError);
+    Check(!mappingError, path, "could not map independent view");
+    bool shrinkFailed = false;
+    try
+    {
+        // The temporary-file adapter can pass an old reservation of zero
+        // while the underlying file already has a live view.
+        memory.OnReservedCapacityChanged(0, used);
+    }
+    catch (const std::system_error&)
+    {
+        shrinkFailed = true;
+    }
+    Check(shrinkFailed, path, "truncation succeeded with another live view");
+    otherView.unmap();
+#endif
+
+    Check(memory.Pointer() != nullptr, path, "failed resize left no mapping");
+    Check(memory.ReservedCapacity() == page, path, "failed resize changed the reservation");
+    Check(memory.UsedCapacity() == used, path, "failed resize changed the used length");
+    Check(std::filesystem::file_size(path) == page, path, "failed resize changed the file length");
+    auto* bytes = static_cast<unsigned char*>(memory.Pointer());
+    Check(bytes[0] == 42 && bytes[used - 1] == 17, path, "failed resize lost data");
+    bytes[1] = 23;
+
+    memory.ReservedCapacity(2 * page + 1);
+    Check(std::filesystem::file_size(path) == 2 * page + 1, path, "growth ignored the reservation");
+    bytes = static_cast<unsigned char*>(memory.Pointer());
+    bytes[2 * page] = 99;
+    memory.ReservedCapacity(used + 1);
+    Check(memory.ReservedCapacity() == used + 1, path, "shrink ignored the reservation");
+    Check(std::filesystem::file_size(path) == used + 1, path, "shrink left the file too long");
+    memory.Close();
+    Check(std::filesystem::file_size(path) == used, path, "close left the file too long");
+
+    FileMappedResizableDirectMemory reopened(path.string());
+    Check(reopened.UsedCapacity() == used, path, "reopen lost the used length");
+    bytes = static_cast<unsigned char*>(reopened.Pointer());
+    Check(bytes[0] == 42 && bytes[1] == 23 && bytes[used - 1] == 17, path, "reopen lost resized data");
+    reopened.UsedCapacity(0);
+    reopened.ReservedCapacity(0);
+    Check(reopened.Pointer() == nullptr, path, "zero capacity left a mapped pointer");
+    Check(std::filesystem::file_size(path) == 0, path, "zero capacity left a nonempty file");
+    reopened.ReservedCapacity(1);
+    Check(reopened.Pointer() != nullptr, path, "growth from zero left no view");
+    Check(std::filesystem::file_size(path) == 1, path, "growth from zero changed the requested length");
 }
 
 int main(int argc, const char* argv[])
 {
-    const auto mode = argc == 3 ? std::string_view(argv[1]) : std::string_view{};
-    if (mode != "write" && mode != "read" && mode != "check-reservation")
+    const auto action = argc == 3 ? std::string_view(argv[1]) : std::string_view{};
+    if (action != "write" && action != "read" && action != "check-reservation" && action != "verify-resize")
     {
-        std::cerr << "Expected write|read|check-reservation DIRECTORY\n";
+        std::cerr << "Expected write|read|check-reservation|verify-resize DIRECTORY\n";
         return 1;
     }
     const auto page = FileMappedResizableDirectMemory::MinimumCapacity;
     try
     {
-        if (mode == "check-reservation")
+        if (action == "verify-resize")
         {
-            CheckReservations(argv[2]);
+            CheckResize(std::filesystem::path(argv[2]) / "resize.bin");
+            return 0;
+        }
+        if (action == "check-reservation")
+        {
+            CheckReservations(argv[2], page);
             return 0;
         }
         for (std::size_t count : {std::size_t{0}, std::size_t{3}, page / 8, page / 8 + 1})
@@ -125,7 +230,7 @@ int main(int argc, const char* argv[])
             const auto path = std::filesystem::path(argv[2]) / (std::to_string(count) + ".bin");
             const auto length = count * sizeof(std::uint64_t);
             const auto reservation = std::max(page, (length + page - 1) / page * page);
-            if (mode == "write")
+            if (action == "write")
             {
                 Write(path, count, reservation + page);
             }

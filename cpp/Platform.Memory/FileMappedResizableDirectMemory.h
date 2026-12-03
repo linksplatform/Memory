@@ -1,9 +1,31 @@
-﻿#include <algorithm>
+﻿#pragma once
+
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
+#include <exception>
+#include <filesystem>
 #include <limits>
+#include <locale>
+#include <memory>
 #include <stdexcept>
+#include <string>
 #include <system_error>
 #include <utility>
+
+#include <gsl/gsl>
+#include <mio/mmap.hpp>
+
+#include "ResizableDirectMemoryBase.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <cerrno>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 namespace Platform::Memory
 {
@@ -12,125 +34,313 @@ namespace Platform::Memory
         using base = ResizableDirectMemoryBase;
         protected: using base::capacity_t;
 
-        private: mio::mmap_sink _file;
-        private: bool _open = false;
+        public: std::filesystem::path Path;
+
+        private:
+#ifdef _WIN32
+        using file_handle_t = HANDLE;
+        using file_offset_t = LONGLONG;
+        inline static const file_handle_t InvalidHandle = INVALID_HANDLE_VALUE;
+
+        struct CloseSection
+        {
+            void operator()(HANDLE handle) const noexcept { ::CloseHandle(handle); }
+        };
+
+        struct UnmapView
+        {
+            void operator()(void* data) const noexcept { ::UnmapViewOfFile(data); }
+        };
+        struct mapping_t
+        {
+            std::unique_ptr<void, UnmapView> View;
+            capacity_t Capacity = 0;
+        };
+#else
+        using file_handle_t = int;
+        using file_offset_t = off_t;
+        static constexpr file_handle_t InvalidHandle = -1;
+        using mapping_t = mio::mmap_sink;
+#endif
+
+        struct FileHandle
+        {
+            file_handle_t Value = InvalidHandle;
+
+            FileHandle() = default;
+            FileHandle(FileHandle&& other) noexcept : Value(std::exchange(other.Value, InvalidHandle)) { }
+
+            void Close() noexcept
+            {
+                if (Value != InvalidHandle)
+                {
+#ifdef _WIN32
+                    ::CloseHandle(Value);
+#else
+                    ::close(Value);
+#endif
+                    Value = InvalidHandle;
+                }
+            }
+
+            ~FileHandle() { Close(); }
+        };
+
+        FileHandle _file;
+        mapping_t _mapping;
 
         public:
         FileMappedResizableDirectMemory(const FileMappedResizableDirectMemory&) = delete;
         FileMappedResizableDirectMemory& operator=(const FileMappedResizableDirectMemory&) = delete;
 
         FileMappedResizableDirectMemory(FileMappedResizableDirectMemory&& other)
-            : base(std::move(other)), _file(std::move(other._file)),
-              _open(std::exchange(other._open, false)), Path(std::move(other.Path))
+            : base(std::move(other)), Path(std::move(other.Path)),
+              _file(std::move(other._file)), _mapping(std::move(other._mapping))
         {
             other.Pointer() = nullptr;
         }
 
         public: FileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity) : Path(path)
         {
-            using namespace Platform::Collections;
-            Expects(!IsWhiteSpace(path));
-            if (!std::filesystem::exists(Path))
-            {
-                std::ofstream file{Path, std::ios::binary | std::ios::app};
-            }
-            const auto size = std::filesystem::file_size(Path);
-            const auto capacity = InitialReservedCapacity(size, minimumReservedCapacity);
-            _open = true;
-            ReservedCapacity(capacity);
+            const std::locale locale;
+            const auto& ctype = std::use_facet<std::ctype<wchar_t>>(locale);
+            Expects(std::ranges::any_of(path, [&ctype](char c) { return !ctype.is(std::ctype_base::space, c); }));
+            OpenFile();
+            const auto size = FileSize();
+            ReservedCapacity(InitialReservedCapacity(size, minimumReservedCapacity));
             UsedCapacity(static_cast<capacity_t>(size));
         }
 
-        public: void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) final
+        public: explicit FileMappedResizableDirectMemory(const std::string& path) : FileMappedResizableDirectMemory(path, MinimumCapacity) { }
+
+        public: void OnReservedCapacityChanged(capacity_t, capacity_t newReservedCapacity) final
         {
-            if (!_open)
+            if (_file.Value == InvalidHandle)
             {
                 throw std::logic_error("Cannot resize a closed mapped file");
             }
-            const auto oldFileSize = std::filesystem::file_size(Path);
-            bool resized = false;
-            UnmapFile();
-            try
+            if (newReservedCapacity > static_cast<std::uintmax_t>((std::numeric_limits<file_offset_t>::max)()) ||
+                newReservedCapacity > static_cast<capacity_t>((std::numeric_limits<std::ptrdiff_t>::max)()))
             {
-                if (newReservedCapacity != oldFileSize)
-                {
-                    std::filesystem::resize_file(Path, newReservedCapacity);
-                    resized = true;
-                }
-                MapFile(newReservedCapacity);
+                throw std::length_error("Mapped file exceeds the maximum reserved capacity");
             }
-            catch (...)
+            const auto oldFileSize = FileSize();
+#ifdef _WIN32
+            // CreateFileMapping can extend a live file. Truncation requires
+            // releasing every view first.
+            if (newReservedCapacity < oldFileSize)
             {
-                std::error_code error;
-                if (resized)
+                const auto oldAddress = _mapping.View.get();
+                const auto oldCapacity = _mapping.Capacity;
+                SetMapping({});
+                try
                 {
-                    std::filesystem::resize_file(Path, oldFileSize, error);
+                    ResizeFile(newReservedCapacity);
+                    SetMapping(MapFile(newReservedCapacity, oldAddress));
                 }
-                if (!error)
+                catch (...)
                 {
-                    try { MapFile(oldReservedCapacity); }
-                    catch (...) { }
+                    RestoreMapping(oldCapacity, oldFileSize, oldAddress);
+                    throw;
                 }
-                throw;
+                return;
             }
-        }
+            SetMapping(MapFile(newReservedCapacity));
+#else
+            if (newReservedCapacity > oldFileSize)
+            {
+                ResizeFile(newReservedCapacity);
+                try
+                {
+                    SetMapping(MapFile(newReservedCapacity));
+                }
+                catch (...)
+                {
+                    ResizeFile(oldFileSize);
+                    throw;
+                }
+                return;
+            }
 
-        public: std::filesystem::path Path;
-        public: explicit FileMappedResizableDirectMemory(const std::string& path) : FileMappedResizableDirectMemory(path, MinimumCapacity) { }
+            // Prepare the shorter view before truncating so a failed mmap
+            // or truncate leaves the old view and its bytes intact.
+            auto replacement = MapFile(newReservedCapacity);
+            if (newReservedCapacity < oldFileSize)
+            {
+                ResizeFile(newReservedCapacity);
+            }
+            SetMapping(std::move(replacement));
+#endif
+        }
 
         private: static capacity_t InitialReservedCapacity(std::uintmax_t fileSize, capacity_t minimumReservedCapacity)
         {
-            const auto required = std::max({
-                fileSize, std::uintmax_t{minimumReservedCapacity}, std::uintmax_t{MinimumCapacity}
-            });
-            const auto remainder = required % MinimumCapacity;
-            const auto padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
-            if (required > std::numeric_limits<capacity_t>::max() - padding)
+            const auto pageSize = std::uintmax_t{MinimumCapacity};
+            const auto required = (std::max)({fileSize, std::uintmax_t{minimumReservedCapacity}, pageSize});
+            const auto remainder = required % pageSize;
+            const auto padding = remainder == 0 ? 0 : pageSize - remainder;
+            const auto maxCapacity = (std::numeric_limits<capacity_t>::max)();
+            if (required > maxCapacity - padding)
             {
                 throw std::length_error("Mapped file exceeds the maximum reserved capacity");
             }
             return static_cast<capacity_t>(required + padding);
         }
 
-        private: void MapFile(capacity_t capacity)
+        private: [[noreturn]] void ThrowFileError(const char* operation) const
+        {
+#ifdef _WIN32
+            const auto error = static_cast<int>(::GetLastError());
+#else
+            const auto error = errno;
+#endif
+            throw std::filesystem::filesystem_error(operation, Path, {error, std::system_category()});
+        }
+
+        private: void OpenFile()
+        {
+#ifdef _WIN32
+            _file.Value = ::CreateFileW(Path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+#else
+            _file.Value = ::open(Path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0666);
+#endif
+            if (_file.Value == InvalidHandle)
+            {
+                ThrowFileError("Could not open mapped file");
+            }
+        }
+
+        private: std::uintmax_t FileSize() const
+        {
+#ifdef _WIN32
+            LARGE_INTEGER status;
+            if (!::GetFileSizeEx(_file.Value, &status))
+#else
+            struct stat status;
+            if (::fstat(_file.Value, &status) != 0)
+#endif
+            {
+                ThrowFileError("Could not get mapped file size");
+            }
+#ifdef _WIN32
+            return status.QuadPart;
+#else
+            return status.st_size;
+#endif
+        }
+
+        private: void ResizeFile(std::uintmax_t capacity)
+        {
+#ifdef _WIN32
+            FILE_END_OF_FILE_INFO endOfFile{};
+            endOfFile.EndOfFile.QuadPart = static_cast<file_offset_t>(capacity);
+            if (!::SetFileInformationByHandle(_file.Value, FileEndOfFileInfo, &endOfFile, sizeof(endOfFile)))
+#else
+            if (::ftruncate(_file.Value, static_cast<file_offset_t>(capacity)) != 0)
+#endif
+            {
+                ThrowFileError("Could not resize mapped file");
+            }
+        }
+
+#ifdef _WIN32
+        private: void RestoreMapping(capacity_t oldCapacity, std::uintmax_t oldFileSize, void* oldAddress)
+        {
+            try
+            {
+                if (FileSize() != oldFileSize)
+                {
+                    ResizeFile(oldFileSize);
+                }
+                SetMapping(MapFile(oldCapacity, oldAddress));
+            }
+            catch (...)
+            {
+                std::throw_with_nested(std::runtime_error("Could not restore the previous mapped view"));
+            }
+        }
+
+        private: mapping_t MapFile(capacity_t capacity, void* address = nullptr)
         {
             if (capacity == 0)
             {
-                return;
+                return {};
             }
+            const auto length = static_cast<std::uint64_t>(capacity);
+            std::unique_ptr<void, CloseSection> section(::CreateFileMappingW(_file.Value, nullptr, PAGE_READWRITE,
+                static_cast<DWORD>(length >> 32), static_cast<DWORD>(length), nullptr));
+            if (!section)
+            {
+                ThrowFileError("Could not create file mapping");
+            }
+            std::unique_ptr<void, UnmapView> view(::MapViewOfFileEx(section.get(), FILE_MAP_WRITE, 0, 0, capacity, address));
+            if (!view && address)
+            {
+                view.reset(::MapViewOfFile(section.get(), FILE_MAP_WRITE, 0, 0, capacity));
+            }
+            if (!view)
+            {
+                ThrowFileError("Could not map file");
+            }
+            return {std::move(view), capacity};
+        }
+#else
+        private: mapping_t MapFile(capacity_t capacity)
+        {
+            if (capacity == 0)
+            {
+                return {};
+            }
+            mapping_t view;
             std::error_code error;
-            _file.map(Path.native(), 0, capacity, error);
+            view.map(_file.Value, 0, capacity, error);
             if (error)
             {
-                throw std::system_error(error, "Could not map file");
+                throw std::filesystem::filesystem_error("Could not map file", Path, error);
             }
-            Pointer() = _file.data();
+            return view;
         }
+#endif
 
-        private: void UnmapFile()
+        private: void SetMapping(mapping_t view)
         {
-            _file.unmap();
-            Pointer() = nullptr;
+            _mapping = std::move(view);
+#ifdef _WIN32
+            Pointer() = _mapping.View.get();
+#else
+            Pointer() = _mapping.data();
+#endif
         }
 
         public: void Close()
         {
-            if (!_open)
+            if (_file.Value == InvalidHandle)
             {
                 return;
             }
-            if (_file.is_mapped())
+#ifdef _WIN32
+            if (_mapping.View && (!::FlushViewOfFile(_mapping.View.get(), 0) || !::FlushFileBuffers(_file.Value)))
+            {
+                ThrowFileError("Could not flush mapped file");
+            }
+#else
+            if (_mapping.is_mapped())
             {
                 std::error_code error;
-                _file.sync(error);
+                _mapping.sync(error);
                 if (error)
                 {
-                    throw std::system_error(error, "Could not flush mapped file");
+                    throw std::filesystem::filesystem_error("Could not flush mapped file", Path, error);
                 }
             }
-            UnmapFile();
-            std::filesystem::resize_file(Path, UsedCapacity());
-            _open = false;
+#endif
+            SetMapping({});
+            if (UsedCapacity() != FileSize())
+            {
+                ResizeFile(UsedCapacity());
+            }
+            _file.Close();
         }
 
         public: ~FileMappedResizableDirectMemory() final

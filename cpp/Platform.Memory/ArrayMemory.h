@@ -1,11 +1,18 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+#include <vector>
+
+#include "IArrayMemory.h"
+
+namespace Platform::Memory
 {
     template <typename ...> class ArrayMemory;
     template <typename TElement> class ArrayMemory<TElement> : public IArrayMemory<TElement>
     {
         private: std::vector<TElement> _array{};
 
-        public: size_t Size()
+        public: std::size_t Size()
         {
             return _array.size();
         }

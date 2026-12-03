@@ -14,6 +14,9 @@ executables=("$@")
 "$2" check-reservation "$fixtures"
 echo "C++ initial reservation checks passed"
 
+mkdir "$fixtures/cpp-resize"
+"$2" verify-resize "$fixtures/cpp-resize"
+
 for writer in "${!languages[@]}"; do
     origin="$fixtures/${languages[writer]}"
     mkdir "$origin"

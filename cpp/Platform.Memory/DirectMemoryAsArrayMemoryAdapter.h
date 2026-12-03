@@ -1,5 +1,22 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+#include <stdexcept>
+
+#include "IArrayMemory.h"
+#include "IDirectMemory.h"
+
+namespace Platform::Memory
 {
+    template<typename T>
+    struct PropertySetup
+    {
+        PropertySetup() = default;
+        PropertySetup(const PropertySetup&) = delete;
+        PropertySetup(PropertySetup&&) = delete;
+        auto&& self() { return reinterpret_cast<T&>(*this); }
+    };
+
     template <typename ...> class DirectMemoryAsArrayMemoryAdapter;
     template <typename TElement> class DirectMemoryAsArrayMemoryAdapter<TElement> :
         public IArrayMemory<TElement>, public IDirectMemory
@@ -48,13 +65,10 @@
         public: DirectMemoryAsArrayMemoryAdapter(IDirectMemory &memory)
             :_memory(memory)
         {
-            using namespace Platform::Exceptions::Ensure;
-            Always::ArgumentMeetsCriteria(
-                memory,
-                [](auto& m) { return (m.Size() % sizeof(TElement)) == 0; },
-                "memory",
-                "Memory is not aligned to element size."
-            );
+            if (memory.Size() % sizeof(TElement) != 0)
+            {
+                throw std::invalid_argument("Invalid memory argument: Memory is not aligned to element size.");
+            }
         }
     };
 }
