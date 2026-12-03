@@ -189,7 +189,7 @@
 [codacy]: https://app.codacy.com/gh/linksplatform/Memory/pull-requests/157
 [new-main]: https://github.com/linksplatform/Memory/pull/143
 [sanitizer-main]: https://github.com/linksplatform/Memory/pull/136
-[merged-checks]: https://github.com/linksplatform/Memory/pull/157/checks?sha=ab92d9abe50da8b0e936705207b359b3c553e108
+[merged-checks]: https://github.com/linksplatform/Memory/pull/157/checks?sha=ab9…108
 [current-cpp]: https://github.com/linksplatform/Memory/actions/runs/47123629851
 [current-deploy]: https://github.com/linksplatform/Memory/actions/runs/47123629941
 [merge-cpp]: https://github.com/linksplatform/Memory/actions/runs/47120674777
