@@ -4,7 +4,7 @@
     <Description>LinksPlatform's Platform.Memory Class Library</Description>
     <Copyright>Konstantin Diachenko</Copyright>
     <AssemblyTitle>Platform.Memory</AssemblyTitle>
-    <VersionPrefix>0.5.1</VersionPrefix>
+    <VersionPrefix>0.5.2</VersionPrefix>
     <Authors>Konstantin Diachenko</Authors>
     <TargetFramework>net8</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -24,7 +24,7 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <LangVersion>latest</LangVersion>
-    <PackageReleaseNotes>Document capacity validation and clarify memory allocation and disposal behavior.</PackageReleaseNotes>
+    <PackageReleaseNotes>Clarify whole-page mapped-file reservations on open and verify page boundaries, custom minimums, and overflow.</PackageReleaseNotes>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
