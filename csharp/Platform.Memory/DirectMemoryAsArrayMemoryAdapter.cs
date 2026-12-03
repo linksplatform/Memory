@@ -32,6 +32,13 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
+        public long Length
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Size / Structure<TElement>.Size;
+        }
+
+        /// <inheritdoc/>
         public IntPtr Pointer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -40,13 +47,18 @@ namespace Platform.Memory
 
         /// <inheritdoc/>
         /// <remarks>
-        /// <para>The caller must supply an index within the bounds of the underlying memory.</para>
-        /// <para>Вызывающий код должен передать индекс в пределах блока памяти.</para>
+        /// <para>When writing, the caller must supply an index within the allocated bounds of the underlying memory.</para>
+        /// <para>При записи вызывающий код должен передать индекс в пределах выделенного блока памяти.</para>
         /// </remarks>
         public TElement this[long index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Pointer.ReadElementValue<TElement>(index);
+            get
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Length);
+                return Pointer.ReadElementValue<TElement>(index);
+            }
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set => Pointer.WriteElementValue(index, value);
         }

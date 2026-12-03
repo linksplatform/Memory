@@ -7,10 +7,6 @@ namespace Platform.Memory
     /// <para>Represents a memory block interface with direct access (via unmanaged pointers).</para>
     /// <para>Представляет интерфейс блока памяти с прямым доступом (через неуправляемые указатели).</para>
     /// </summary>
-    /// <remarks>
-    /// <para><see cref="IMemory.Size"/> is measured in bytes.</para>
-    /// <para><see cref="IMemory.Size"/> измеряется в байтах.</para>
-    /// </remarks>
     public interface IDirectMemory : IMemory, IDisposable
     {
         /// <summary>

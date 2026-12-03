@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Platform.Disposables;
@@ -32,22 +33,37 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <remarks>
-        /// <para>A read returns the default value of <typeparamref name="TElement"/> if fewer than one element's worth of bytes can be read at the given index. A write beyond the end of the file extends it.</para>
-        /// <para>При чтении возвращается значение типа <typeparamref name="TElement"/> по умолчанию, если по заданному индексу прочитано меньше байтов, чем требуется для одного элемента. Запись за концом файла увеличивает его длину.</para>
-        /// </remarks>
+        public long Length
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Size / Structure<TElement>.Size;
+        }
+
+        /// <inheritdoc/>
+        /// <remarks><para>Writing at or beyond <see cref="Length"/> extends the file.</para><para>Запись по индексу, равному или превышающему <see cref="Length"/>, увеличивает размер файла.</para></remarks>
         public TElement this[long index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                _file.Seek(Structure<TElement>.Size * index, SeekOrigin.Begin);
-                return _file.ReadOrDefault<TElement>();
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Length);
+                var elementSize = Structure<TElement>.Size;
+                _file.Seek(index * elementSize, SeekOrigin.Begin);
+                var buffer = new byte[elementSize];
+                if (_file.ReadAtLeast(buffer, elementSize, throwOnEndOfStream: false) < elementSize)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(index));
+                }
+                return buffer.ToStructure<TElement>();
             }
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
-                _file.Seek(Structure<TElement>.Size * index, SeekOrigin.Begin);
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                var elementSize = Structure<TElement>.Size;
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, long.MaxValue / elementSize);
+                _file.Seek(index * elementSize, SeekOrigin.Begin);
                 _file.Write(value);
             }
         }
