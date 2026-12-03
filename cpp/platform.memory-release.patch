@@ -7,13 +7,54 @@
 +from conan.tools.files import copy
  from conan.errors import ConanInvalidConfiguration
  from conan.tools.layout import basic_layout
-@@ -18,4 +18,5 @@
+@@ -7,5 +7,5 @@
+ import os
+
+-required_conan_version = ">=2.0"
++required_conan_version = ">=2.35"
+
+ class PlatformMemoryConan(ConanFile):
+@@ -15,7 +15,8 @@
+     url = "https://github.com/conan-io/conan-center-index"
+     description = """The Platform.Memory library, as implemented in C++, provides a robust and comprehensive set of tools for memory management, including direct memory, array memory, and resizable direct memory functionalities. By incorporating system-level, standard, and third-party libraries, it offers a versatile platform for handling complex memory-related tasks, making it an essential resource for high-performance, memory-intensive C++ applications."""
+-    topics = ("linksplatform", "cpp20", "exceptions", "any", "ranges", "native")
++    topics = ("linksplatform", "cpp23", "exceptions", "any", "ranges", "native")
      settings = "os", "arch", "compiler", "build_type"
      no_copy_source = True
 +    exports_sources = "src/*"
 
      @property
-@@ -58,11 +59,7 @@
+@@ -25,14 +26,13 @@
+     @property
+     def _min_cppstd(self):
+-        return "20"
++        return "23"
+
+     @property
+     def _compilers_minimum_version(self):
+         return {
+-            "gcc": "10",
+-            "Visual Studio": "16",
+-            "msvc": "193",
+-            "clang": "11",
+-            "apple-clang": "12"
++            "gcc": "13",
++            "msvc": "194",
++            "clang": "17",
++            "apple-clang": "15"
+         }
+
+@@ -44,9 +44,4 @@
+
+     def validate(self):
+-        if self.settings.compiler == "apple-clang" and Version(self.settings.compiler.version) < "12":
+-            raise ConanInvalidConfiguration("platform.exceptions/{} requires C++{}, "
+-                                            "which is not supported by apple-clang {}.".format(
+-                self.version, self._min_cppstd, self.settings.compiler.version))
+-
+         if self.settings.compiler.get_safe("cppstd"):
+             check_min_cppstd(self, self._min_cppstd)
+@@ -58,11 +53,7 @@
                  self.name, self.version, self._min_cppstd, self.settings.compiler, self.settings.compiler.version))
 
 -    def build_requirements(self):
@@ -25,10 +66,10 @@
 -        get(self, **self.conan_data["sources"][self.version]["source"], strip_root=True)
 +    def requirements(self):
 +        self.requires("mio/cci.20230303", transitive_headers=True)
-+        self.requires("ms-gsl/4.0.0", transitive_headers=True)
++        self.requires("ms-gsl/5.0.1", transitive_headers=True)
 
      def package(self):
-@@ -85,5 +82,10 @@
+@@ -85,10 +76,13 @@
                  src=self.source_folder,
              )
 -        copy(self, pattern="LICENSE", dst="licenses", src=self.source_folder)
@@ -40,3 +81,22 @@
 +        )
      def package_info(self):
          self.cpp_info.bindirs = []
+         self.cpp_info.libdirs = []
+         self.cpp_info.set_property("cmake_file_name", "Platform.Memory")
+         self.cpp_info.set_property("cmake_target_name", "Platform.Memory::Platform.Memory")
+-        self.cpp_info.names["cmake_find_package"] = "Platform.Memory"
+-        self.cpp_info.names["cmake_find_package_multi"] = "Platform.Memory"
+\ No newline at end of file
+--- a/test_package/CMakeLists.txt
++++ b/test_package/CMakeLists.txt
+@@ -1,3 +1,3 @@
+-cmake_minimum_required(VERSION 3.8)
++cmake_minimum_required(VERSION 4.5)
+ project(test_package CXX)
+
+@@ -6,3 +6,3 @@
+ add_executable(${PROJECT_NAME} test_package.cpp)
+ target_link_libraries(${PROJECT_NAME} PRIVATE Platform.Memory::Platform.Memory)
+-set_target_properties(${PROJECT_NAME} PROPERTIES CXX_STANDARD 20)
+\ No newline at end of file
++set_target_properties(${PROJECT_NAME} PROPERTIES CXX_STANDARD 23)

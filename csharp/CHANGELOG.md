@@ -1,6 +1,11 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.6.0
+
+- Target .NET 11 and use the framework memory-mapping and SDK Source Link support.
+- Package the NuGet icon with the assembly.
+
 ## 0.5.2
 
 - Document how `FileMappedResizableDirectMemory` reserves whole system pages

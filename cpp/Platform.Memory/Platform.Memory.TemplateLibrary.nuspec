@@ -5,14 +5,15 @@
     <title>LinksPlatform's Platform.Memory Template Library</title>
     <summary>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping.</summary>
     <description>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping. Use Platform.Memory.h file to include the library.</description>
-    <releaseNotes>Free resizable heap memory with the allocator that reserved it.</releaseNotes>
-    <version>0.2.6</version>
+    <releaseNotes>Update the C++23 builds and Conan dependencies. Include the temporary mapped-file and heap deallocation fixes.</releaseNotes>
+    <version>0.3.0</version>
     <authors>konard</authors>
     <owners>konard</owners>
     <copyright>konard</copyright>
     <projectUrl>https://linksplatform.github.io/Memory</projectUrl>
     <repository type="git" url="https://github.com/linksplatform/Memory" />
     <icon>images/icon.png</icon>
+    <readme>README.md</readme>
     <tags>C++ Memory Files</tags>
     <license type="expression">Unlicense</license>
     <requireLicenseAcceptance>true</requireLicenseAcceptance>
@@ -22,6 +23,7 @@
   </metadata>
   <files>
     <file src="icon.png" target="images/icon.png" />
+    <file src="README.md" target="" />
     <file src="Platform.Memory.TemplateLibrary.targets" target="build/native" />
     <file src="*.h" target="lib/native/include" />
     <file src="*.hpp" target="lib/native/include" />
