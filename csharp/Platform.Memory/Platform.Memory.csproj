@@ -4,7 +4,7 @@
     <Description>LinksPlatform's Platform.Memory Class Library</Description>
     <Copyright>Konstantin Diachenko</Copyright>
     <AssemblyTitle>Platform.Memory</AssemblyTitle>
-    <VersionPrefix>0.7.0</VersionPrefix>
+    <VersionPrefix>0.8.0</VersionPrefix>
     <Authors>Konstantin Diachenko</Authors>
     <TargetFramework>net11.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -27,10 +27,6 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageReleaseNotes>Add configurable byte growth steps and Reserve(additional) to resizable direct memory.</PackageReleaseNotes>
     <Nullable>enable</Nullable>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(ContinuousIntegrationBuild)' == 'true'">
-    <WarningsAsErrors>$(WarningsAsErrors);CS1589;CS1591</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <limits>
 #include <stdexcept>
@@ -22,6 +23,62 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(memory.ReservedCapacity(), temporary.MinimumCapacity);
         EXPECT_EQ(memory.UsedCapacity(), 0u);
         EXPECT_EQ(memory.Size(), 0u);
+    }
+
+    TEST(TemporaryFileMappedResizableDirectMemory, ReservationCallbacksReportCommittedChanges)
+    {
+        DynamicTemporaryMemory temporary;
+        IResizableDirectMemory& memory = temporary;
+        const auto initialCapacity = memory.ReservedCapacity();
+        const auto initialAddress = reinterpret_cast<std::uintptr_t>(memory.Pointer());
+        int pointerChanges = 0;
+        int capacityChanges = 0;
+        memory.SetPointerChangedCallback([&](void* oldPointer, void* newPointer)
+        {
+            EXPECT_EQ(memory.Pointer(), newPointer);
+            EXPECT_EQ(pointerChanges, capacityChanges);
+            if (pointerChanges == 0)
+            {
+                EXPECT_EQ(initialAddress, reinterpret_cast<std::uintptr_t>(oldPointer));
+                EXPECT_EQ(nullptr, newPointer);
+                EXPECT_EQ(0u, memory.ReservedCapacity());
+            }
+            else
+            {
+                EXPECT_EQ(nullptr, oldPointer);
+                EXPECT_NE(nullptr, newPointer);
+                EXPECT_EQ(initialCapacity, memory.ReservedCapacity());
+            }
+            ++pointerChanges;
+        });
+        memory.SetCapacityChangedCallback([&](std::size_t oldCapacity, std::size_t newCapacity)
+        {
+            EXPECT_EQ(memory.ReservedCapacity(), newCapacity);
+            EXPECT_EQ(capacityChanges == 1 ? 0u : initialCapacity, oldCapacity);
+            EXPECT_EQ(capacityChanges == 1 ? initialCapacity : 0u, newCapacity);
+            ++capacityChanges;
+        });
+
+        memory.UsedCapacity(1);
+        memory.ReservedCapacity(initialCapacity);
+        EXPECT_THROW(memory.ReservedCapacity(0), std::invalid_argument);
+        memory.UsedCapacity(0);
+        EXPECT_EQ(0, pointerChanges);
+        EXPECT_EQ(0, capacityChanges);
+
+        memory.ReservedCapacity(0);
+        memory.ReservedCapacity(initialCapacity);
+        EXPECT_EQ(2, pointerChanges);
+        EXPECT_EQ(2, capacityChanges);
+
+        memory.SetPointerChangedCallback({});
+        memory.ReservedCapacity(0);
+        EXPECT_EQ(2, pointerChanges);
+        EXPECT_EQ(3, capacityChanges);
+
+        EXPECT_THROW(memory.ReservedCapacity((std::numeric_limits<std::size_t>::max)()), std::length_error);
+        EXPECT_EQ(0u, memory.ReservedCapacity());
+        EXPECT_EQ(3, capacityChanges);
     }
 
     TEST(TemporaryFileMappedResizableDirectMemory, ResizingPreservesUsedBytes)
@@ -58,9 +115,19 @@ namespace Platform::Memory::Tests
         ASSERT_EQ(9u, memory.ReservedCapacity());
         static_cast<std::byte*>(memory.Pointer())[2] = std::byte{42};
 
+        int changes = 0;
+        memory.SetCapacityChangedCallback([&](std::size_t oldCapacity, std::size_t newCapacity)
+        {
+            EXPECT_EQ(9u, oldCapacity);
+            EXPECT_EQ(21u, newCapacity);
+            EXPECT_EQ(newCapacity, memory.ReservedCapacity());
+            ++changes;
+        });
+        memory.Reserve(6);
         memory.Reserve(15);
 
         ASSERT_EQ(21u, memory.ReservedCapacity());
+        EXPECT_EQ(1, changes);
         EXPECT_EQ(3u, memory.UsedCapacity());
         EXPECT_EQ(21u, std::filesystem::file_size(temporary.Path));
         EXPECT_EQ(std::byte{42}, static_cast<std::byte*>(memory.Pointer())[2]);

@@ -31,6 +31,12 @@ namespace Platform.Memory
 
         #endregion
 
+        /// <inheritdoc/>
+        public event Action<IntPtr, IntPtr>? PointerChanged;
+
+        /// <inheritdoc/>
+        public event Action<long, long>? CapacityChanged;
+
         #region Properties
 
         /// <summary>
@@ -99,8 +105,20 @@ namespace Platform.Memory
                             value = checked(value + (_growthStep - remainder));
                         }
                     }
-                    OnReservedCapacityChanged(_reservedCapacity, value);
+
+                    var pointerChanged = PointerChanged;
+                    var capacityChanged = CapacityChanged;
+                    var oldPointer = pointerChanged is null ? IntPtr.Zero : _pointer;
+                    var oldCapacity = _reservedCapacity;
+
+                    OnReservedCapacityChanged(oldCapacity, value);
                     _reservedCapacity = value;
+
+                    if (pointerChanged is not null && oldPointer != _pointer)
+                    {
+                        pointerChanged(oldPointer, _pointer);
+                    }
+                    capacityChanged?.Invoke(oldCapacity, value);
                 }
             }
         }

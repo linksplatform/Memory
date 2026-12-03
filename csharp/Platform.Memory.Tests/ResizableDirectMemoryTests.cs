@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -9,21 +10,10 @@ namespace Platform.Memory.Tests
 {
     public class ResizableDirectMemoryTests
     {
-        private sealed class CapacityOnlyMemory : ResizableDirectMemoryBase
-        {
-            public (long OldCapacity, long NewCapacity) LastResize { get; private set; }
-            protected override string ObjectName => nameof(CapacityOnlyMemory);
-            protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
-                => LastResize = (oldReservedCapacity, newReservedCapacity);
-
-            protected override void DisposePointer(IntPtr pointer, long usedCapacity)
-                => throw new InvalidOperationException($"Capacity-only memory unexpectedly owned {usedCapacity} bytes at {pointer}.");
-        }
-
         [Fact]
         public void ReserveUsesSpareCapacityAndDefaultsToExactGrowth()
         {
-            using var memory = new CapacityOnlyMemory { ReservedCapacity = 9, UsedCapacity = 3 };
+            using var memory = new TestResizableMemory { FailResize = false, ReservedCapacity = 9, UsedCapacity = 3 };
             Assert.Equal(1, memory.GrowthStep);
 
             memory.Reserve(0);
@@ -63,8 +53,12 @@ namespace Platform.Memory.Tests
                     Marshal.WriteByte(memory.Pointer, 2, 42);
 
                     IResizableDirectMemory resizable = memory;
+                    var changes = new List<(long Old, long New)>();
+                    resizable.CapacityChanged += (oldCapacity, newCapacity) => changes.Add((oldCapacity, newCapacity));
+                    resizable.Reserve(6);
                     resizable.Reserve(15);
                     Assert.Equal(21, memory.ReservedCapacity);
+                    Assert.Equal((9L, 21L), Assert.Single(changes));
                     memory.ReservedCapacity = 25;
                     Assert.Equal(25, memory.ReservedCapacity);
                     memory.ReservedCapacity = 26;
@@ -94,7 +88,13 @@ namespace Platform.Memory.Tests
         [Fact]
         public void InvalidGrowthRequestsDoNotResize()
         {
-            using var memory = new CapacityOnlyMemory { ReservedCapacity = 9, UsedCapacity = 3, GrowthStep = long.MaxValue };
+            using var memory = new TestResizableMemory
+            {
+                FailResize = false,
+                ReservedCapacity = 9,
+                UsedCapacity = 3,
+                GrowthStep = long.MaxValue
+            };
 
             Assert.Throws<ArgumentOutOfRangeException>(() => memory.GrowthStep = 0);
             Assert.Throws<ArgumentOutOfRangeException>(() => memory.GrowthStep = -1);
@@ -106,6 +106,88 @@ namespace Platform.Memory.Tests
             Assert.Equal(9, memory.ReservedCapacity);
             Assert.Equal(3, memory.UsedCapacity);
             Assert.Equal((0L, 9L), memory.LastResize);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ReservationNotificationsReportCommittedChanges(bool useFileMapping)
+        {
+            using IResizableDirectMemory memory = useFileMapping
+                ? new TemporaryFileMappedResizableDirectMemory()
+                : new HeapResizableDirectMemory();
+            var originalPointer = memory.Pointer;
+            var originalCapacity = memory.ReservedCapacity;
+            var pointers = new List<(IntPtr Old, IntPtr New)>();
+            var capacities = new List<(long Old, long New)>();
+            Action<IntPtr, IntPtr> pointerChanged = (oldPointer, newPointer) =>
+            {
+                Assert.Equal(memory.Pointer, newPointer);
+                Assert.Equal(pointers.Count, capacities.Count);
+                Assert.Equal(pointers.Count == 0 ? 0 : originalCapacity, memory.ReservedCapacity);
+                pointers.Add((oldPointer, newPointer));
+            };
+            memory.PointerChanged += pointerChanged;
+            memory.CapacityChanged += (oldCapacity, newCapacity) =>
+            {
+                Assert.Equal(memory.ReservedCapacity, newCapacity);
+                capacities.Add((oldCapacity, newCapacity));
+            };
+
+            memory.UsedCapacity = 1;
+            memory.ReservedCapacity = originalCapacity;
+            Assert.Throws<ArgumentOutOfRangeException>(() => { memory.ReservedCapacity = 0; });
+            memory.UsedCapacity = 0;
+            Assert.Empty(pointers);
+            Assert.Empty(capacities);
+
+            memory.ReservedCapacity = 0;
+            memory.ReservedCapacity = originalCapacity;
+            var newPointer = memory.Pointer;
+            Assert.NotEqual(IntPtr.Zero, newPointer);
+            Assert.Equal(new[] { (originalPointer, IntPtr.Zero), (IntPtr.Zero, newPointer) }, pointers);
+            Assert.Equal(new[] { (originalCapacity, 0L), (0L, originalCapacity) }, capacities);
+
+            memory.PointerChanged -= pointerChanged;
+            memory.ReservedCapacity = 0;
+            Assert.Equal(2, pointers.Count);
+            Assert.Equal((originalCapacity, 0L), capacities[2]);
+        }
+
+        [Fact]
+        public void ReservationNotificationsHandleInPlaceAndFailedResizes()
+        {
+            using var memory = new TestResizableMemory();
+            memory.PointerChanged += (_, _) => Assert.Fail("The address did not change.");
+            var capacities = new List<(long Old, long New)>();
+            memory.CapacityChanged += (oldCapacity, newCapacity) => capacities.Add((oldCapacity, newCapacity));
+
+            Assert.Throws<IOException>(() => { memory.ReservedCapacity = 1; });
+            Assert.Equal(0, memory.ReservedCapacity);
+            Assert.Empty(capacities);
+
+            memory.FailResize = false;
+            memory.ReservedCapacity = 1;
+            Assert.Equal((0L, 1L), Assert.Single(capacities));
+        }
+
+        private sealed class TestResizableMemory : ResizableDirectMemoryBase
+        {
+            public bool FailResize { get; set; } = true;
+            public (long OldCapacity, long NewCapacity) LastResize { get; private set; }
+            protected override string ObjectName => nameof(TestResizableMemory);
+
+            protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
+            {
+                if (FailResize)
+                {
+                    throw new IOException($"Simulated storage resize failure from {oldReservedCapacity} to {newReservedCapacity} bytes.");
+                }
+                LastResize = (oldReservedCapacity, newReservedCapacity);
+            }
+
+            protected override void DisposePointer(IntPtr pointer, long usedCapacity) =>
+                throw new InvalidOperationException($"Unexpected disposal of {usedCapacity} bytes at {pointer}.");
         }
 
         [Fact]
