@@ -89,6 +89,10 @@
   REST-backed download path. A local probe exercised 404 followed by 200,
   persistent 404, and immediate 403. The round trips still check the
   digest and compare the extracted contents. [C# failed run][late-pack]
+  On `dc76ff0`, the C# and native round trips both passed. The logs show the
+  exact artifact ID and expected SHA-256 digest at lines 288 and 1254,
+  respectively, and the archive comparisons pass at lines 301 and 1267.
+  [C# verified run][ready-csharp] [Native verified run][ready-deploy]
 - Local C# validation on SDK 11.0.100 passed all 13 tests and emitted Cobertura.
   Strict DocFX generation and the existing API link checks passed. Typst
   generated a 17-page PDF. Local C++ configure, compile, CTest and Conan
@@ -110,8 +114,8 @@
   and update advisory ranges. None matched. Newer releases of those packages
   need an updated upstream DocFX tool bundle. [Registry inventory](registry.md)
 - pip-audit 2.10.1 found no known vulnerabilities in the pinned Python graph.
-  GitHub's advisory database did not identify affected pins among the
-  Actions in use. The download-artifact advisory affects releases from
+  The GitHub advisory scan found zero matching action pins.
+  The download-artifact advisory affects releases from
   4.0.0 up to 4.1.3. [GitHub advisory][artifact-advisory]
 - Cargo audit 0.23.0 shows no active vulnerability in the Memory workspace
   lock. The direct upstream test dependency `paste` 1.0.15 is unmaintained
@@ -195,6 +199,8 @@
 [fixed-csharp]: https://github.com/linksplatform/Memory/actions/runs/47121995887
 [fixed-deploy]: https://github.com/linksplatform/Memory/actions/runs/47121996051
 [late-pack]: https://github.com/linksplatform/Memory/actions/runs/47124654239/job/144317594174
+[ready-csharp]: https://github.com/linksplatform/Memory/actions/runs/47125471415
+[ready-deploy]: https://github.com/linksplatform/Memory/actions/runs/47125471423
 [main-deploy]: https://github.com/linksplatform/Memory/actions/runs/47121582483
 [artifact-advisory]: https://github.com/advisories/GHSA-cxww-7g56-2vh6
 [conan-audit]: https://docs.conan.io/2/reference/commands/audit.html

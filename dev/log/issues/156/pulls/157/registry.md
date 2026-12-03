@@ -266,7 +266,7 @@ The upstream compiler patch and runner packages ship on separate schedules.
 | serde_json | 1.0.154 | 1.0.149 | 1.0.154 | — |
 | shlex | 2.0.1 | 1.3.0 | 2.0.1 | — |
 | slab | 0.4.12 | — | 0.4.12 | — |
-| syn | 2.0.119, 3.0.10 | 2.0.117 | 3.0.10 | Some proc macros use 2.x; other macros use the current 3.x. |
+| syn | 2.0.119, 3.0.10 | 2.0.117 | 3.0.10 | The proc macros resolve across two major versions. |
 | sysctl | 0.6.0 | 0.6.0 | 0.7.1 | Current compatible ranges from mmap-rs. |
 | tempfile | 3.27.0 | 3.27.0 | 3.27.0 | — |
 | thiserror | 1.0.69, 2.0.21 | 1.0.69, 2.0.18 | 2.0.21 | mmap-rs still requires the 1.x API for one resolution. |

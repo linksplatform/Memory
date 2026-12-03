@@ -39,51 +39,51 @@ inventory, migration, lock and advisory checks below.
   NuGet.org upload returned HTTP 403 at lines 1022–1024. The v7 download action
   warned about `Buffer()` at lines 989–990 and 1071–1072.
 - C# also failed on `79a49ee` and `4cad4b7`. The failed step on `92e21cf` reads
-  an existing repository secret and was independent of `setup-dotnet`; C++
-  reproduces the same registry response before either merge. The repository has
+  an existing repository secret. C++ reproduced the same registry response
+  before either action merge. The repository has
   an existing action-level instruction to rotate the secret. Registry
   authorization cannot be established from a successful package build.
 - `Test cpp` [run 47114992190][source-11] compiled the tests. Its [pinned shared
-  workflow][source-12] stops after `cmake --build`; its green status does not
-  show successful CTest execution.
+  workflow][source-12] stops after `cmake --build`. The green status verifies
+  compilation alone.
 
 ## .NET and tools registry inventory
 
 | Dependency | At start | Latest stable on 2026-12-03 | Source and direction |
 | --- | --- | --- | --- |
-| .NET SDK, runtime and C# | SDK `8.0.x` and `10.0.x`; all projects `net8.0` equivalent; C# `latest` | SDK `11.0.100`, runtime `11.0.0` and SDK-default C# 15 | [Release metadata][source-13], [.NET 11 compatibility][source-14]. |
-| Microsoft.NET.Test.Sdk | 17.1.0 | 18.12.0 | [VSTest release][source-15]; upgrade or replace with the modern integrated runner. |
+| .NET SDK, runtime and C# | SDK `8.0.x` and `10.0.x`, projects `net8.0` equivalent, C# `latest` | SDK `11.0.100`, runtime `11.0.0` and SDK-default C# 15 | [Release metadata][source-13], [.NET 11 compatibility][source-14]. |
+| Microsoft.NET.Test.Sdk | 17.1.0 | 18.12.0 | Upgrade or replace with the modern integrated runner. [VSTest release][source-15] |
 | xunit | 2.4.1 | 2.9.3 for legacy package, 4.0.3 for xunit.v3 | [v2 package][source-16], [v2 to v3 migration][source-17], [v3 release][source-18]. |
-| xunit.runner.visualstudio | 2.4.3 | 4.0.1 | [Adapter package][source-19]; needed only on the VSTest path. |
-| coverlet.collector | 3.1.2 | 10.1.1 | [Coverlet release][source-20]; `coverlet.MTP` 10.1.1 is the native runner equivalent. |
-| Microsoft.SourceLink.GitHub | 1.1.1 | 11.0.100 | [NuGet metadata][source-21]; the SDK includes the GitHub provider. |
-| System.IO.MemoryMappedFiles | 4.3.0 | 4.3.0 | [NuGet metadata][source-22]; use the .NET runtime assembly to remove the obsolete compatibility graph. |
-| Platform.IO | 0.5.1 | 0.5.1 | [NuGet metadata][source-23]; report or pin transitive drift if applicable. |
-| DocFX | 2.81.0 | 2.81.0 | [NuGet metadata][source-24]; keep docs validation. |
+| xunit.runner.visualstudio | 2.4.3 | 4.0.1 | The VSTest path needs the adapter. [Adapter package][source-19] |
+| coverlet.collector | 3.1.2 | 10.1.1 | `coverlet.MTP` 10.1.1 is the native runner equivalent. [Coverlet release][source-20] |
+| Microsoft.SourceLink.GitHub | 1.1.1 | 11.0.100 | The SDK includes the GitHub provider. [NuGet metadata][source-21] |
+| System.IO.MemoryMappedFiles | 4.3.0 | 4.3.0 | Use the .NET runtime assembly to remove the obsolete compatibility graph. [NuGet metadata][source-22] |
+| Platform.IO | 0.5.1 | 0.5.1 | Report or pin any transitive version drift. [NuGet metadata][source-23] |
+| DocFX | 2.81.0 | 2.81.0 | Keep docs validation. [NuGet metadata][source-24] |
 
 ## Actions and infrastructure inventory
 
 | Dependency | At start | Latest stable or selected upstream revision | Source and direction |
 | --- | --- | --- | --- |
-| actions/checkout | 7.0.1 | 7.0.1 | [v7 release][source-25]; preserve #152. |
-| actions/setup-dotnet | 6.1.0 | 6.1.0 | [v6 release][source-26]; preserve #151 and use `global-json-file`. |
-| actions/setup-python | 5.6.0 | 7.1.0 | [v7 release][source-27]; use the current runtime and Python registry version. |
+| actions/checkout | 7.0.1 | 7.0.1 | Preserve #152. [v7 release][source-25] |
+| actions/setup-dotnet | 6.1.0 | 6.1.0 | Preserve #151 and use `global-json-file`. [v6 release][source-26] |
+| actions/setup-python | 5.6.0 | 7.1.0 | Use the current runtime and Python registry version. [v7 release][source-27] |
 | actions/upload-artifact | 4.6.2 and 6.0.0 | 7.0.2 | [v7 release][source-28]. |
-| actions/download-artifact | 4.3.0 and 7.0.0 | 8.0.2 | [v8 release][source-29]; check [Buffer deprecation][source-30] on the new pin. |
-| ahmadnassri/action-dependabot-auto-merge | 2.6.6 | 2.6.6 | [Upstream release][source-31]; retain the Dependabot-only guard. |
-| linksplatform/Workflows | `06a7067` | `06a7067` (unreleased main head) | [Pinned workflow][source-12]; replace with repository-owned CTest steps for [upstream #9][source-32]. |
-| LinksPlatform Scripts | floating `main` | `56123b0` (unreleased main head) | [Source][source-33]; use built-in package tooling and pin any retained PDF steps. |
+| actions/download-artifact | 4.3.0 and 7.0.0 | 8.0.2 | Check for the Buffer deprecation on the new pin. [v8 release][source-29], [deprecation report][source-30] |
+| ahmadnassri/action-dependabot-auto-merge | 2.6.6 | 2.6.6 | Retain the Dependabot-only guard. [Upstream release][source-31] |
+| linksplatform/Workflows | `06a7067` | `06a7067` (unreleased main head) | Run CTest in this repository. [Pinned workflow][source-12], [upstream #9][source-32] |
+| LinksPlatform Scripts | floating `main` | `56123b0` (unreleased main head) | Use built-in package tooling and pin any retained PDF steps. [Source][source-33] |
 | LinksPlatform Conan index recipe | `435ad91` | `435ad91` (unreleased default branch head) | [Source][source-34]. |
-| Shared NuGet icon | `18469f4` | `18469f4` for the file | [Asset history][source-35]; embed it to address NU5048. |
+| Shared NuGet icon | `18469f4` | `18469f4` for the file | Embed the icon to address NU5048. [Asset history][source-35] |
 | Native NuGet MSBuild targets | `ed0dc70` | `ed0dc70` for the file | [Asset history][source-36]. |
 | Rust submodule | `3fe056d` | `v0.8.0` / `022921f` | [Release and behavior changes][source-37]. |
 | Rust compiler/Cargo | floating runner stable | 1.100.1 | [Rust stable channel manifest][source-38]. |
-| Python | Windows 3.12 and Linux runner default | 3.15.2 | [Python release tags][source-39]; matching hosted runner distribution checked separately. |
-| CMake | build minimum 3.13, hosted runner executable | 4.5.1 | [Kitware release][source-40]; remove the CMake compatibility override if all builds pass without it. |
-| C++ dialect | C++20 | C++23 published standard | [ISO/IEC 14882:2024][source-41]; verify Linux and Windows hosted compilers. |
+| Python | Windows 3.12 and Linux runner default | 3.15.2 | Check the hosted runner distribution separately. [Python release tags][source-39] |
+| CMake | build minimum 3.13, hosted runner executable | 4.5.1 | Confirm all builds pass without the compatibility override before removing it. [Kitware release][source-40] |
+| C++ dialect | C++20 | C++23 published standard | Verify Linux and Windows hosted compilers. [ISO/IEC 14882:2024][source-41] |
 | Conan CLI | unpinned and `>=2,<3` | 2.35.0 | [PyPI package][source-42]. |
 | Conan GoogleTest | `cci.20210126` | 1.18.0 | [Conan Center][source-43], [GoogleTest release][source-44]. |
-| Conan mio | `cci.20201220` | `cci.20230303` | [Conan Center][source-45]; same version required by the release recipe. |
+| Conan mio | `cci.20201220` | `cci.20230303` | The release recipe requires this version. [Conan Center][source-45] |
 | Conan ms-gsl | 4.0.0 | 5.0.1 | [Conan Center][source-46], [GSL 5 release history][source-47]. |
 
 NuGet versions were read from its v3 flat-container registry. GitHub Actions,
