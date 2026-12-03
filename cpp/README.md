@@ -28,10 +28,16 @@ instance externally.
 
 ## Conan package
 
-Download `platform.memory_<version>.zip` from the corresponding [C++ GitHub
-release](https://github.com/linksplatform/Memory/releases) and extract it. With
-Conan 2 and a C++20 profile, create the package from the extracted recipe.
-Use the version from the archive filename.
+Download `platform.memory_<version>.conan.tgz` from the corresponding C++
+release and restore it with Conan 2. Use the version from the archive filename.
+[C++ releases](https://github.com/linksplatform/Memory/releases)
+
+```sh
+conan cache restore platform.memory_0.2.2.conan.tgz
+```
+
+The source ZIP also includes the recipe. To create the package from source,
+extract the ZIP and use a C++20 Conan profile.
 
 ```sh
 conan create Platform.Memory --version 0.2.2 -s compiler.cppstd=20 --build=missing
