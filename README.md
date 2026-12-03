@@ -26,7 +26,8 @@ NuGet package: [Platform.Memory](https://www.nuget.org/packages/Platform.Memory)
 
 The Rust implementation lives in [mem-rs](https://github.com/linksplatform/mem-rs)
 and is published on crates.io as [`platform-mem`](https://crates.io/crates/platform-mem).
-To check out the version used by this repository, run `git submodule update --init rust`.
+To check out the version used by this repository, run
+`git submodule update --init rust`.
 The current pin includes the exact-length mapped-file exchange API added after
 `v0.8.0`. The [Rust submodule workflow](.github/workflows/update-rust-submodule.yml)
 checks for new upstream releases weekly and opens a pull request for updates.
