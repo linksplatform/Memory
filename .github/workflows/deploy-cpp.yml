@@ -1,16 +1,129 @@
 name: Deploy new cpp version
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cpp/**/*.nuspec'
+      - '.github/workflows/deploy-cpp.yml'
   push:
-    branches: main 
+    branches: [main]
     paths:
       - 'cpp/**/*.nuspec'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified package from main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: deploy-cpp-${{ github.ref }}
 
 jobs:
-  main:
-    uses: linksplatform/Workflows/.github/workflows/deploy-cpp.yml@06a7067ca2f68b088cc4a016313243f1b2a419cd # main
-    with:
-      recipe_folder: "platform.delegates"
-    secrets:
-        NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
+  verify-cpp:
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/cpp-test.yml
+
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: '10.0.x'
+      - name: Pack C++ headers
+        id: package
+        working-directory: cpp
+        run: |
+          project=Platform.Memory
+          pack_dir="$RUNNER_TEMP/cpp-nuget"
+          artifact_dir="$RUNNER_TEMP/cpp-release"
+          mkdir -p "$pack_dir" "$artifact_dir"
+          cp "$project/"* "$pack_dir"
+          curl --fail --silent --show-error --retry 3 \
+            https://raw.githubusercontent.com/linksplatform/Documentation/18469f4d033ee9a5b7b84caab9c585acab2ac519/doc/Avatar-rainbow-icon-64x64.png \
+            -o "$pack_dir/icon.png"
+          curl --fail --silent --show-error --retry 3 \
+            https://raw.githubusercontent.com/linksplatform/Files/ed0dc702f52d56d80ea2f19c93df5cf2fdcbccbf/TemplateLibrary.targets \
+            -o "$pack_dir/Platform.Memory.TemplateLibrary.targets"
+          nuspec="$pack_dir/Platform.Memory.TemplateLibrary.nuspec"
+          version=$(sed -n 's/.*<version>\([^<]*\)<\/version>.*/\1/p' "$nuspec")
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          sed -n 's/.*<releaseNotes>\([^<]*\)<\/releaseNotes>.*/\1/p' "$nuspec" > "$artifact_dir/release-notes.txt"
+          dotnet pack "$nuspec" --output "$artifact_dir"
+          zip -q -r "$artifact_dir/platform.memory_$version.zip" "$project"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cpp-release
+          path: ${{ runner.temp }}/cpp-release
+          if-no-files-found: error
+
+  publish-release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    needs: [verify-cpp, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cpp-release
+          path: cpp-release
+      - name: Publish C++ source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          tag="cpp_$VERSION"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null; then
+            {
+              printf 'https://www.nuget.org/packages/Platform.Memory.TemplateLibrary/%s\n\n' "$VERSION"
+              cat cpp-release/release-notes.txt
+            } > "$RUNNER_TEMP/release-notes.md"
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "[C++] $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" \
+              "cpp-release/platform.memory_$VERSION.zip"
+          fi
+
+  publish-nuget:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    needs: [verify-cpp, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: cpp-release
+          path: cpp-release
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish C++ package to NuGet.org
+        env:
+          NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          package_url="https://api.nuget.org/v3-flatcontainer/platform.memory.templatelibrary/$VERSION/platform.memory.templatelibrary.$VERSION.nupkg"
+          if curl --fail --silent --head "$package_url" > /dev/null; then
+            echo "Platform.Memory.TemplateLibrary $VERSION already exists on NuGet.org."
+            exit 0
+          fi
+          if [[ -z "$NUGET_TOKEN" ]]; then
+            echo '::error::Set the NUGET_TOKEN repository secret to an API key authorized to publish Platform.Memory.TemplateLibrary on NuGet.org.'
+            exit 1
+          fi
+          if ! dotnet nuget push 'cpp-release/*.nupkg' --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate --api-key "$NUGET_TOKEN"; then
+            echo '::error::NuGet.org publishing failed. For HTTP 401 or 403, update the NUGET_TOKEN repository secret with a key authorized to publish Platform.Memory.TemplateLibrary.'
+            exit 1
+          fi

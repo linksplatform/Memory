@@ -1,6 +1,7 @@
 name: Test cpp
 
 on:
+  workflow_call:
   pull_request:
     branches: [main]
     paths:
@@ -60,6 +61,7 @@ jobs:
           conan install . --output-folder=build --build=missing \
             -s:a compiler.cppstd=20 -s:h build_type="$BUILD_TYPE" -c tools.build:jobs=2
           cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
+            -DCMAKE_POLICY_DEFAULT_CMP0091=NEW \
             -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DLINKS_PLATFORM_TESTS=ON \
             -DCMAKE_CXX_FLAGS="$SANITIZER_FLAGS"
       - name: Build C++ tests
