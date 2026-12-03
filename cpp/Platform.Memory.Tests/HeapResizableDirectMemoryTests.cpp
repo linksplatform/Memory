@@ -15,6 +15,7 @@
     TEST(HeapResizableDirectMemory, DestroysAllocatedMemory)
     {
         HeapResizableDirectMemory heapMemory{4096};
+        ASSERT_NE(heapMemory.Pointer(), nullptr);
         heapMemory.UsedCapacity(1);
         *static_cast<std::byte*>(heapMemory.Pointer()) = std::byte{42};
     }
