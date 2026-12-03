@@ -10,6 +10,26 @@ namespace Platform.Memory
     public interface IResizableDirectMemory : IDirectMemory
     {
         /// <summary>
+        /// <para>Occurs when a successful change to <see cref="ReservedCapacity"/> changes the pointer. The arguments are the old and new addresses.</para>
+        /// <para>Возникает, когда успешное изменение <see cref="ReservedCapacity"/> меняет указатель. Аргументы содержат старый и новый адреса.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>The new reservation is already in effect when the event runs. Treat the old address only as a value for comparison.</para>
+        /// <para>К моменту события новая ёмкость уже установлена. Старый адрес можно использовать только для сравнения.</para>
+        /// </remarks>
+        event Action<IntPtr, IntPtr>? PointerChanged;
+
+        /// <summary>
+        /// <para>Occurs after a successful change to <see cref="ReservedCapacity"/>, with the old and new reserved capacities in bytes.</para>
+        /// <para>Возникает после успешного изменения <see cref="ReservedCapacity"/> и передаёт старую и новую зарезервированные ёмкости в байтах.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>When both events occur, <see cref="PointerChanged"/> runs first.</para>
+        /// <para>Если возникают оба события, первым вызывается <see cref="PointerChanged"/>.</para>
+        /// </remarks>
+        event Action<long, long>? CapacityChanged;
+
+        /// <summary>
         /// <para>Gets or sets the reserved capacity in bytes of this memory block.</para>
         /// <para>Возвращает или устанавливает зарезервированную ёмкость блока памяти в байтах.</para>
         /// </summary>

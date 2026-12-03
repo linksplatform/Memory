@@ -30,6 +30,12 @@ namespace Platform.Memory
 
         #endregion
 
+        /// <inheritdoc/>
+        public event Action<IntPtr, IntPtr>? PointerChanged;
+
+        /// <inheritdoc/>
+        public event Action<long, long>? CapacityChanged;
+
         #region Properties
 
         /// <summary>
@@ -86,8 +92,19 @@ namespace Platform.Memory
                 if (value != _reservedCapacity)
                 {
                     Ensure.Always.ArgumentInRange(value, new Range<long>(_usedCapacity, long.MaxValue));
-                    OnReservedCapacityChanged(_reservedCapacity, value);
+                    var pointerChanged = PointerChanged;
+                    var capacityChanged = CapacityChanged;
+                    var oldPointer = pointerChanged is null ? IntPtr.Zero : _pointer;
+                    var oldCapacity = _reservedCapacity;
+
+                    OnReservedCapacityChanged(oldCapacity, value);
                     _reservedCapacity = value;
+
+                    if (pointerChanged is not null && oldPointer != _pointer)
+                    {
+                        pointerChanged(oldPointer, _pointer);
+                    }
+                    capacityChanged?.Invoke(oldCapacity, value);
                 }
             }
         }
