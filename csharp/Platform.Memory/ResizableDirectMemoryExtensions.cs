@@ -25,7 +25,12 @@ namespace Platform.Memory
         {
             ArgumentNullException.ThrowIfNull(memory);
             ArgumentOutOfRangeException.ThrowIfNegative(additional);
-            var requiredCapacity = checked(memory.UsedCapacity + additional);
+            var usedCapacity = memory.UsedCapacity;
+            if (additional > long.MaxValue - usedCapacity)
+            {
+                throw new OverflowException("Required capacity exceeds the maximum reserved capacity.");
+            }
+            var requiredCapacity = usedCapacity + additional;
             if (requiredCapacity > memory.ReservedCapacity)
             {
                 memory.ReservedCapacity = requiredCapacity;

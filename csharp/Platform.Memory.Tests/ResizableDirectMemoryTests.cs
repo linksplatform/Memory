@@ -11,10 +11,13 @@ namespace Platform.Memory.Tests
     {
         private sealed class CapacityOnlyMemory : ResizableDirectMemoryBase
         {
-            public int Resizes { get; private set; }
+            public (long OldCapacity, long NewCapacity) LastResize { get; private set; }
             protected override string ObjectName => nameof(CapacityOnlyMemory);
-            protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity) => Resizes++;
-            protected override void DisposePointer(IntPtr pointer, long usedCapacity) { }
+            protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
+                => LastResize = (oldReservedCapacity, newReservedCapacity);
+
+            protected override void DisposePointer(IntPtr pointer, long usedCapacity)
+                => throw new InvalidOperationException($"Capacity-only memory unexpectedly owned {usedCapacity} bytes at {pointer}.");
         }
 
         [Fact]
@@ -26,12 +29,12 @@ namespace Platform.Memory.Tests
             memory.Reserve(0);
             memory.Reserve(6);
             Assert.Equal(9, memory.ReservedCapacity);
-            Assert.Equal(1, memory.Resizes);
+            Assert.Equal((0L, 9L), memory.LastResize);
 
             memory.Reserve(7);
             Assert.Equal(10, memory.ReservedCapacity);
             Assert.Equal(3, memory.UsedCapacity);
-            Assert.Equal(2, memory.Resizes);
+            Assert.Equal((9L, 10L), memory.LastResize);
         }
 
         [Theory]
@@ -102,7 +105,7 @@ namespace Platform.Memory.Tests
             Assert.Equal(long.MaxValue, memory.GrowthStep);
             Assert.Equal(9, memory.ReservedCapacity);
             Assert.Equal(3, memory.UsedCapacity);
-            Assert.Equal(1, memory.Resizes);
+            Assert.Equal((0L, 9L), memory.LastResize);
         }
 
         [Fact]
