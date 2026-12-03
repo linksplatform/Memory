@@ -81,11 +81,12 @@ namespace Platform.Memory.Tests
             {
                 if (FailResize)
                 {
-                    throw new IOException("Simulated storage resize failure.");
+                    throw new IOException($"Simulated storage resize failure from {oldReservedCapacity} to {newReservedCapacity} bytes.");
                 }
             }
 
-            protected override void DisposePointer(IntPtr pointer, long usedCapacity) { }
+            protected override void DisposePointer(IntPtr pointer, long usedCapacity) =>
+                throw new InvalidOperationException($"Unexpected disposal of {usedCapacity} bytes at {pointer}.");
         }
 
         [Fact]
