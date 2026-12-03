@@ -26,23 +26,14 @@ Reading past the end or encountering a partial element throws
 read and write with random access. Synchronize concurrent access to the same
 instance externally.
 
-## Conan package
+## Conan releases
 
-Download `platform.memory_<version>.conan.tgz` from the corresponding C++
-release and restore it with Conan 2. Use the version from the archive filename.
-[C++ releases](https://github.com/linksplatform/Memory/releases)
+C++ releases starting with 0.2.2 include `platform.memory_<version>.conan.tgz`
+alongside the source ZIP. Restore the package with Conan 2 using
+`conan cache restore platform.memory_<version>.conan.tgz`. Add
+`platform.memory/<version>` to your Conan requirements, install with a C++20
+Conan profile, and link the CMake target `Platform.Memory::Platform.Memory`.
 
-```sh
-conan cache restore platform.memory_0.2.2.conan.tgz
-```
-
-The source ZIP also includes the recipe. To create the package from source,
-extract the ZIP and use a C++20 Conan profile.
-
-```sh
-conan create Platform.Memory --version 0.2.2 -s compiler.cppstd=20 --build=missing
-```
-
-Add `platform.memory/<version>` to your Conan requirements and link the
-`Platform.Memory::Platform.Memory` CMake target. The recipe declares GSL and
-mio as public dependencies.
+The **Deploy new cpp version** workflow can build and test these artifacts via
+manual dispatch on a branch. Publication runs on version bumps pushed to `main`
+or on a manual run from `main` with **publish** selected.
