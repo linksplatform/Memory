@@ -121,7 +121,8 @@ jobs:
           wget "$SCRIPTS_BASE_URL/publish-csharp-release.sh"
           bash ./publish-csharp-release.sh
   generatePdfWithCode:
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04's latexminted package fails under Python 3.14.
+    runs-on: ubuntu-24.04
     needs: test
     timeout-minutes: 15
     steps:
@@ -152,6 +153,7 @@ jobs:
         sed -i '/^wget .*\/fvextra\.sty$/d; s/python2/python3/g' format-csharp-document.sh
         sed -i 's/python-pygments/python3-pygments/g' generate-csharp-pdf.sh
         bash ./generate-csharp-pdf.sh
+        test -s "_site/Platform.$REPOSITORY_NAME.pdf"
   publishDocumentation:
     runs-on: ubuntu-latest
     needs: [test, docs]
