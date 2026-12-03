@@ -22,15 +22,16 @@ For Conan setup, see the
 
 ```sh
 git submodule update --init rust
-dotnet build examples/mapped-file-interop/Fixture.csproj -c Release
+dotnet restore examples/mapped-file-interop/Fixture.csproj --locked-mode
+dotnet build examples/mapped-file-interop/Fixture.csproj -c Release --no-restore
+bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
 cmake -S cpp -B build/cpp \
-  -DCMAKE_TOOLCHAIN_FILE="$PWD/cpp/conan_toolchain.cmake" \
+  -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
   -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
 cmake --build build/cpp --target MappedFileFixture
-cargo build --locked --manifest-path rust/Cargo.toml \
-  --example mapped_file_fixture
+cargo build --locked --manifest-path examples/mapped-file-interop/rust-fixture/Cargo.toml
 bash examples/mapped-file-interop/check.sh \
-  "$PWD/examples/mapped-file-interop/bin/Release/net8.0/Fixture" \
+  "$PWD/examples/mapped-file-interop/bin/Release/net11.0/Fixture" \
   "$PWD/build/cpp/bin/MappedFileFixture" \
-  "$PWD/rust/target/debug/examples/mapped_file_fixture"
+  "$PWD/examples/mapped-file-interop/rust-fixture/target/debug/mapped_file_fixture"
 ```
