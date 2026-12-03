@@ -2,15 +2,150 @@ name: Deploy new cpp version
 
 on:
   push:
-    branches: main 
+    branches: [main]
     paths:
       - 'cpp/**/*.nuspec'
+  pull_request:
+    paths:
+      - '.github/workflows/deploy-cpp.yml'
+      - 'cpp/**/*.nuspec'
+      - 'cpp/*conan*'
+      - 'cpp/platform.memory-release.patch'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified packages from main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-cpp-${{ github.ref }}
 
 jobs:
-  main:
-    uses: linksplatform/Workflows/.github/workflows/deploy-cpp.yml@06a7067ca2f68b088cc4a016313243f1b2a419cd # main
-    with:
-      recipe_folder: "platform.delegates"
-    secrets:
-        NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RECIPE_FOLDER: recipes/platform.memory
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      release_notes: ${{ steps.metadata.outputs.release_notes }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          repository: linksplatform/conan-center-index
+          ref: 435ad91f44d2fd40c4e4be366163f97333013d65
+          path: conan-center-index
+          sparse-checkout: recipes/platform.memory
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Read package version and release notes
+        id: metadata
+        run: |
+          nuspec=cpp/Platform.Memory/Platform.Memory.TemplateLibrary.nuspec
+          {
+            echo "version=$(sed -n 's/.*<version>\([^<]*\)<\/version>.*/\1/p' "$nuspec")"
+            echo "release_notes=$(sed -n 's/.*<releaseNotes>\([^<]*\)<\/releaseNotes>.*/\1/p' "$nuspec")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install Conan dependencies
+        run: |
+          pipx install 'conan>=2,<3'
+          conan profile detect
+          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
+          conan install cpp --build=missing --output-folder "$RUNNER_TEMP/cpp-build"
+
+      - name: Build and run C++ tests
+        run: |
+          cmake -S cpp -B "$RUNNER_TEMP/cpp-build" \
+            -DCMAKE_TOOLCHAIN_FILE="$RUNNER_TEMP/cpp-build/conan_toolchain.cmake" \
+            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
+          cmake --build "$RUNNER_TEMP/cpp-build" --parallel 2
+          ctest --test-dir "$RUNNER_TEMP/cpp-build" --output-on-failure
+
+      - name: Create and test the Platform.Memory Conan package
+        env:
+          VERSION: ${{ steps.metadata.outputs.version }}
+        run: bash cpp/package-conan.sh "conan-center-index/$RECIPE_FOLDER" "$VERSION" "$RUNNER_TEMP/cpp-release"
+
+      - name: Pack the native NuGet package
+        run: |
+          pack_dir="$RUNNER_TEMP/cpp-nuget"
+          mkdir -p "$pack_dir"
+          cp cpp/Platform.Memory/* "$pack_dir"
+          curl --fail --silent --show-error --retry 3 \
+            https://raw.githubusercontent.com/linksplatform/Documentation/18469f4d033ee9a5b7b84caab9c585acab2ac519/doc/Avatar-rainbow-icon-64x64.png \
+            -o "$pack_dir/icon.png"
+          curl --fail --silent --show-error --retry 3 \
+            https://raw.githubusercontent.com/linksplatform/Files/ed0dc702f52d56d80ea2f19c93df5cf2fdcbccbf/TemplateLibrary.targets \
+            -o "$pack_dir/Platform.Memory.TemplateLibrary.targets"
+          dotnet pack "$pack_dir/Platform.Memory.TemplateLibrary.nuspec" --output "$RUNNER_TEMP/cpp-release"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: cpp-release
+          path: ${{ runner.temp }}/cpp-release
+          if-no-files-found: error
+
+  publish-release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: cpp-release
+          path: ${{ runner.temp }}/cpp-release
+      - name: Publish Conan and source archives to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          RELEASE_NOTES: ${{ needs.build.outputs.release_notes }}
+        run: |
+          tag="cpp_$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $tag already exists."
+            exit 0
+          fi
+          notes="https://www.nuget.org/packages/Platform.Memory.TemplateLibrary/$VERSION"$'\n\n'"$RELEASE_NOTES"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "[C++] $VERSION" --notes "$notes" \
+            "$RUNNER_TEMP/cpp-release/platform.memory_$VERSION.zip" \
+            "$RUNNER_TEMP/cpp-release/platform.memory_$VERSION.conan.tgz"
+
+  publish-nuget:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: cpp-release
+          path: ${{ runner.temp }}/cpp-release
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Push the package to NuGet.org
+        env:
+          NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
+        run: |
+          if [[ -z "$NUGET_TOKEN" ]]; then
+            echo '::error::Set the NUGET_TOKEN repository secret to publish the C++ package to NuGet.org.'
+            exit 1
+          fi
+          dotnet nuget push "$RUNNER_TEMP/cpp-release/"*.nupkg --skip-duplicate \
+            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_TOKEN"
