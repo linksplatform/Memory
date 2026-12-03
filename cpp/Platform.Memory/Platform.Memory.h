@@ -1,8 +1,12 @@
 #pragma once
 
+#if defined(_WIN32) && !defined(NOMINMAX)
+    #define NOMINMAX
+#endif
+
 #include <Platform.Collections.h>
 
-#ifdef WIN32
+#if defined(_WIN32)
     #include <windows.h>
     #include <sysinfoapi.h>
 #endif

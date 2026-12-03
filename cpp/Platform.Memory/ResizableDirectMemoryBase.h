@@ -5,7 +5,7 @@
         std::size_t page_size() noexcept
         {
             std::size_t page_size;
-        #if defined(WIN32)
+        #if defined(_WIN32)
             SYSTEM_INFO sSysInfo;
             GetSystemInfo(&sSysInfo);
             page_size = sSysInfo.dwPageSize;

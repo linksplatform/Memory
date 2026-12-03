@@ -1,17 +1,72 @@
 ﻿#include <algorithm>
+#include <array>
+#include <cerrno>
 #include <cstdint>
+#include <cstdlib>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 #include <system_error>
 #include <utility>
 
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
+
 namespace Platform::Memory
 {
-    class FileMappedResizableDirectMemory final : public ResizableDirectMemoryBase
+    class FileMappedResizableDirectMemory : public ResizableDirectMemoryBase
     {
         using base = ResizableDirectMemoryBase;
         protected: using base::capacity_t;
 
+        private: class TemporaryFile
+        {
+        #if defined(_WIN32)
+            std::array<wchar_t, MAX_PATH> _name{};
+        #else
+            std::string _name;
+        #endif
+
+        public:
+            TemporaryFile()
+            {
+                const auto directory = std::filesystem::absolute(std::filesystem::temp_directory_path());
+            #if defined(_WIN32)
+                if (::GetTempFileNameW(directory.c_str(), L"lpm", 0, _name.data()) == 0)
+                {
+                    throw std::system_error(::GetLastError(), std::system_category(), "Could not create temporary file");
+                }
+            #else
+                _name = (directory / "lpm-XXXXXX").native();
+                const int descriptor = ::mkstemp(_name.data());
+                if (descriptor == -1)
+                {
+                    throw std::system_error(errno, std::generic_category(), "Could not create temporary file");
+                }
+                ::close(descriptor);
+            #endif
+            }
+
+            TemporaryFile(const TemporaryFile&) = delete;
+            TemporaryFile& operator=(const TemporaryFile&) = delete;
+
+            const std::filesystem::path::value_type* Name() const noexcept { return _name.data(); }
+
+            ~TemporaryFile()
+            {
+            #if defined(_WIN32)
+                ::DeleteFileW(Name());
+            #else
+                ::unlink(Name());
+            #endif
+            }
+        };
+
+        // Release the mapping before deleting its temporary file, even if Close fails.
+        private: std::unique_ptr<TemporaryFile> _temporaryFile;
         private: mio::mmap_sink _file;
         private: bool _open = false;
 
@@ -20,7 +75,7 @@ namespace Platform::Memory
         FileMappedResizableDirectMemory& operator=(const FileMappedResizableDirectMemory&) = delete;
 
         FileMappedResizableDirectMemory(FileMappedResizableDirectMemory&& other)
-            : base(std::move(other)), _file(std::move(other._file)),
+            : base(std::move(other)), _temporaryFile(std::move(other._temporaryFile)), _file(std::move(other._file)),
               _open(std::exchange(other._open, false)), Path(std::move(other.Path))
         {
             other.Pointer() = nullptr;
@@ -34,6 +89,17 @@ namespace Platform::Memory
             {
                 std::ofstream file{Path, std::ios::binary | std::ios::app};
             }
+            Open(minimumReservedCapacity);
+        }
+
+        protected: explicit FileMappedResizableDirectMemory(capacity_t minimumReservedCapacity)
+            : _temporaryFile(std::make_unique<TemporaryFile>()), Path(_temporaryFile->Name())
+        {
+            Open(minimumReservedCapacity);
+        }
+
+        private: void Open(capacity_t minimumReservedCapacity)
+        {
             auto size = std::filesystem::file_size(Path);
             auto capacity = std::max(size, static_cast<std::uintmax_t>(minimumReservedCapacity));
             capacity = std::max(capacity, static_cast<std::uintmax_t>(MinimumCapacity));
@@ -126,7 +192,7 @@ namespace Platform::Memory
             _open = false;
         }
 
-        public: ~FileMappedResizableDirectMemory() final
+        public: ~FileMappedResizableDirectMemory() override
         {
             try { Close(); }
             catch (...) { }

@@ -16,11 +16,14 @@ target_link_libraries(${PROJECT_NAME}.Library INTERFACE Platform.Collections::Pl
 target_link_libraries(${PROJECT_NAME}.Library INTERFACE mio::mio)
 
 if(${LINKS_PLATFORM_TESTS})
+    enable_testing()
     add_executable(${PROJECT_NAME}.Tests ${PROJECT_NAME}.Tests/AllTests.cpp)
     set_target_properties(${PROJECT_NAME}.Tests PROPERTIES CXX_STANDARD 20)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest_main)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE ${PROJECT_NAME}.Library)
+    add_test(NAME ${PROJECT_NAME}.Tests COMMAND ${PROJECT_NAME}.Tests)
+    set_tests_properties(${PROJECT_NAME}.Tests PROPERTIES TIMEOUT 30)
 
     add_executable(MappedFileFixture ../examples/mapped-file-interop/fixture.cpp)
     set_target_properties(MappedFileFixture PROPERTIES CXX_STANDARD 20)
