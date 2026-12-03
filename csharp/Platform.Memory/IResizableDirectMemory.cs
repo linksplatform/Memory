@@ -10,12 +10,12 @@ namespace Platform.Memory
     public interface IResizableDirectMemory : IDirectMemory
     {
         /// <summary>
-        /// <para>Occurs when a successful change to <see cref="ReservedCapacity"/> changes the pointer. The arguments are the old and new addresses.</para>
-        /// <para>Возникает, когда успешное изменение <see cref="ReservedCapacity"/> меняет указатель. Аргументы содержат старый и новый адреса.</para>
+        /// <para>Occurs when a change to <see cref="ReservedCapacity"/> changes the pointer. The arguments are the old and new addresses.</para>
+        /// <para>Возникает, когда изменение <see cref="ReservedCapacity"/> меняет указатель. Аргументы содержат старый и новый адреса.</para>
         /// </summary>
         /// <remarks>
-        /// <para>The new reservation is already in effect when the event runs. Treat the old address only as a value for comparison.</para>
-        /// <para>К моменту события новая ёмкость уже установлена. Старый адрес можно использовать только для сравнения.</para>
+        /// <para>After a successful change, the new reservation is already in effect when the event runs. If the change fails but the block still moves, the event runs with the old reservation before the exception propagates. Treat the old address only as a value for comparison.</para>
+        /// <para>После успешного изменения к моменту события новая ёмкость уже установлена. Если изменение не удалось, но блок всё же переместился, событие вызывается с прежней ёмкостью до распространения исключения. Старый адрес можно использовать только для сравнения.</para>
         /// </remarks>
         event Action<IntPtr, IntPtr>? PointerChanged;
 

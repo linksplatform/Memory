@@ -170,7 +170,11 @@ The callbacks run synchronously after a successful change to
 callback runs first when the address changes. Treat the old address only as a
 value for comparison. Each setter replaces its registration and accepts an
 empty callback to clear it. Registrations stay with the instance during copy
-and move. Callback exceptions propagate after the resize has committed.
+and move. Callback exceptions propagate after the resize has committed. If a
+failed resize still moves the block, for example when Windows restores a view
+at another address, the pointer callback runs before the resize error
+propagates and the capacity callback does not run. An exception from that
+pointer callback propagates instead of the resize error.
 
 ## File arrays
 

@@ -7,6 +7,17 @@
   memory. Use `Reserve(additional)` to make room beyond the used byte count
   before adding data.
 
+## 0.7.1
+
+- A failed `ReservedCapacity` change no longer leaves
+  `FileMappedResizableDirectMemory` unmapped. The memory keeps its previous
+  capacity, file length, and mapping, so `Pointer` stays usable. After a failed
+  truncation on Windows, read `Pointer` again because the restored view can
+  have a different address.
+- `PointerChanged` also runs when a failed `ReservedCapacity` change leaves the
+  block at another address, before the exception propagates. If that handler
+  throws, an `AggregateException` contains both exceptions.
+
 ## 0.7.0
 
 - `IResizableDirectMemory` exposes `PointerChanged` and `CapacityChanged`
