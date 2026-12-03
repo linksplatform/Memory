@@ -32,6 +32,7 @@ namespace Platform::Memory::Tests
     static_assert(CArrayMemory<IArrayMemory<std::int64_t>, std::int64_t>);
 
     static_assert(CResizableDirectMemory<HeapResizableDirectMemory>);
+    static_assert(CResizableDirectMemory<ConfigurableHeapResizableDirectMemory<>>);
     static_assert(CResizableDirectMemory<FileMappedResizableDirectMemory>);
     static_assert(CResizableDirectMemory<TemporaryFileMappedResizableDirectMemory>);
     static_assert(CDirectMemory<DirectMemoryAsArrayMemoryAdapter<std::int64_t, HeapResizableDirectMemory>>);
@@ -65,6 +66,7 @@ namespace Platform::Memory::Tests
 
     // Listing an interface in TBase opts in to dynamic polymorphism through that interface.
     static_assert(std::is_base_of_v<IResizableDirectMemory, BasicHeapResizableDirectMemory<IResizableDirectMemory>>);
+    static_assert(!std::is_abstract_v<ConfigurableHeapResizableDirectMemory<IResizableDirectMemory>>);
     static_assert(std::is_base_of_v<IResizableDirectMemory, BasicFileMappedResizableDirectMemory<IResizableDirectMemory>>);
     static_assert(std::is_base_of_v<IResizableDirectMemory, BasicTemporaryFileMappedResizableDirectMemory<IResizableDirectMemory>>);
     static_assert(std::is_base_of_v<IArrayMemory<std::int64_t>, ArrayMemory<std::int64_t, IArrayMemory<std::int64_t>>>);

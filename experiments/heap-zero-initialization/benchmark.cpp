@@ -12,7 +12,7 @@
 namespace
 {
     using Platform::Memory::HeapMemoryInitialization;
-    using Platform::Memory::HeapResizableDirectMemory;
+    using Heap = Platform::Memory::ConfigurableHeapResizableDirectMemory<>;
     using Clock = std::chrono::steady_clock;
 
     // Keep an optimizing compiler from eliminating the overwrite as a dead store.
@@ -20,8 +20,8 @@ namespace
 
     double Measure(std::size_t byteCount, bool grow, bool overwrite, HeapMemoryInitialization initialization)
     {
-        std::optional<HeapResizableDirectMemory> memory;
-        const auto oldCapacity = grow ? HeapResizableDirectMemory::MinimumCapacity : 0;
+        std::optional<Heap> memory;
+        const auto oldCapacity = grow ? Heap::MinimumCapacity : 0;
         if (grow)
         {
             memory.emplace(oldCapacity, initialization);

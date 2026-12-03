@@ -32,12 +32,13 @@ elements. See the [fixture check](../examples/mapped-file-interop/README.md).
 ## Heap memory initialization
 
 `HeapResizableDirectMemory` clears the initial reservation and newly reserved
-bytes when the reservation grows. For a caller that overwrites these bytes,
-pass `HeapMemoryInitialization::Uninitialized` to skip clearing.
+bytes when the reservation grows. Use `ConfigurableHeapResizableDirectMemory<>`
+to select the setting per instance. It also clears by default. Pass
+`HeapMemoryInitialization::Uninitialized` for a caller that writes the new bytes.
 
 ```cpp
 using namespace Platform::Memory;
-HeapResizableDirectMemory memory{4096, HeapMemoryInitialization::Uninitialized};
+ConfigurableHeapResizableDirectMemory<> memory{4096, HeapMemoryInitialization::Uninitialized};
 ```
 
 With clearing disabled, new bytes may contain stale data from a previous
@@ -47,6 +48,8 @@ or exposing it. Changing `UsedCapacity()` only updates the byte count.
 Copies reserve the same capacity and copy the used bytes. Copies and moves
 carry the source's initialization setting. Moving transfers the block and
 leaves the source empty with its original setting, ready to be resized.
+The configurable type accepts the same optional interfaces and callback
+support as the default heap type.
 
 ## Array memories
 

@@ -6,7 +6,7 @@
 #include <format>
 #include <new>
 #include <string>
-#include <utility>
+#include <type_traits>
 
 #include "ResizableDirectMemoryBase.h"
 
@@ -20,6 +20,15 @@ namespace Platform::Memory
         Uninitialized
     };
 
+    namespace Internal
+    {
+        // Only configurable heap types store an initialization setting.
+        class HeapMemoryInitializationOption
+        {
+            protected: HeapMemoryInitialization _heapInitialization = HeapMemoryInitialization::Zero;
+        };
+    }
+
     // Resizable direct memory stored in a heap block. TBase is the optional list of interfaces to
     // implement (issue #75): HeapResizableDirectMemory derives from no interface and is used through
     // the CResizableDirectMemory concept, and BasicHeapResizableDirectMemory<IResizableDirectMemory>
@@ -32,31 +41,31 @@ namespace Platform::Memory
         friend base;
         using typename base::capacity_t;
 
-        private: HeapMemoryInitialization _initialization;
+        using InitializationOption = Internal::HeapMemoryInitializationOption;
+        static constexpr bool HasInitializationOption = (std::is_same_v<TBase, InitializationOption> || ...);
 
         public: using base::MinimumCapacity;
         public: using base::Pointer;
         public: using base::ReservedCapacity;
         public: using base::UsedCapacity;
 
-        public: BasicHeapResizableDirectMemory(
-            capacity_t minimumReservedCapacity = MinimumCapacity,
-            HeapMemoryInitialization initialization = HeapMemoryInitialization::Zero)
-            : _initialization(initialization)
+        public: BasicHeapResizableDirectMemory(capacity_t minimumReservedCapacity = MinimumCapacity)
         {
-            if (minimumReservedCapacity < MinimumCapacity)
-            {
-                minimumReservedCapacity = MinimumCapacity;
-            }
-            ReservedCapacity(minimumReservedCapacity);
-            UsedCapacity(0);
+            ReserveInitialCapacity(minimumReservedCapacity);
+        }
+
+        public: BasicHeapResizableDirectMemory(capacity_t minimumReservedCapacity, HeapMemoryInitialization initialization)
+            requires HasInitializationOption
+        {
+            SetInitialization(initialization);
+            ReserveInitialCapacity(minimumReservedCapacity);
         }
 
         // Deep copy: allocates a block with the same reserved capacity and copies the used bytes.
         // The new block uses the source's initialization policy.
         public: BasicHeapResizableDirectMemory(const BasicHeapResizableDirectMemory& other)
-            : _initialization(other._initialization)
         {
+            SetInitialization(other.Initialization());
             ReservedCapacity(other.ReservedCapacity());
             if (other.UsedCapacity() > 0)
             {
@@ -68,8 +77,8 @@ namespace Platform::Memory
         // Takes ownership of the block; the moved-from object is left empty (no block, zero
         // capacities) and can still be resized with its original initialization policy.
         public: BasicHeapResizableDirectMemory(BasicHeapResizableDirectMemory&& other) noexcept
-            : _initialization(other._initialization)
         {
+            SetInitialization(other.Initialization());
             this->Swap(other);
         }
 
@@ -78,7 +87,7 @@ namespace Platform::Memory
         public: BasicHeapResizableDirectMemory& operator=(BasicHeapResizableDirectMemory other) noexcept
         {
             this->Swap(other);
-            std::swap(_initialization, other._initialization);
+            SetInitialization(other.Initialization());
             return *this;
         }
 
@@ -86,6 +95,32 @@ namespace Platform::Memory
         public: std::string ObjectName() const
         {
             return std::format("Heap stored memory block at {} address.", static_cast<const void*>(Pointer()));
+        }
+
+        private: void ReserveInitialCapacity(capacity_t minimumReservedCapacity)
+        {
+            if (minimumReservedCapacity < MinimumCapacity)
+            {
+                minimumReservedCapacity = MinimumCapacity;
+            }
+            ReservedCapacity(minimumReservedCapacity);
+        }
+
+        private: HeapMemoryInitialization Initialization() const noexcept
+        {
+            if constexpr (HasInitializationOption)
+            {
+                return this->_heapInitialization;
+            }
+            return HeapMemoryInitialization::Zero;
+        }
+
+        private: void SetInitialization(HeapMemoryInitialization initialization) noexcept
+        {
+            if constexpr (HasInitializationOption)
+            {
+                this->_heapInitialization = initialization;
+            }
         }
 
         private: void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity)
@@ -102,7 +137,7 @@ namespace Platform::Memory
             {
                 throw std::bad_alloc{};
             }
-            if (_initialization == HeapMemoryInitialization::Zero && newReservedCapacity > oldReservedCapacity)
+            if (newReservedCapacity > oldReservedCapacity && Initialization() != HeapMemoryInitialization::Uninitialized)
             {
                 std::memset(static_cast<std::byte*>(pointer) + oldReservedCapacity, 0, newReservedCapacity - oldReservedCapacity);
             }
@@ -116,4 +151,8 @@ namespace Platform::Memory
     };
 
     using HeapResizableDirectMemory = BasicHeapResizableDirectMemory<>;
+
+    template <typename... TBase>
+    using ConfigurableHeapResizableDirectMemory =
+        BasicHeapResizableDirectMemory<Internal::HeapMemoryInitializationOption, TBase...>;
 }
