@@ -25,12 +25,18 @@ concurrency:
   group: deploy-cpp-${{ github.ref }}
 
 jobs:
+  sanitizers:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    uses: ./.github/workflows/cpp-sanitizers.yml
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       RECIPE_FOLDER: recipes/platform.memory
       CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+      CC: clang
+      CXX: clang++
     outputs:
       version: ${{ steps.metadata.outputs.version }}
       release_notes: ${{ steps.metadata.outputs.release_notes }}
@@ -73,9 +79,12 @@ jobs:
           cmake --build "$RUNNER_TEMP/cpp-build" --parallel 2
           ctest --test-dir "$RUNNER_TEMP/cpp-build" --output-on-failure
 
-      - name: Create and test the Platform.Memory Conan package
+      - name: Create and test the Platform.Memory Conan package with ASan and UBSan
         env:
           VERSION: ${{ steps.metadata.outputs.version }}
+          CXXFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer
+          ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: bash cpp/package-conan.sh "conan-center-index/$RECIPE_FOLDER" "$VERSION" "$RUNNER_TEMP/cpp-release"
 
       - name: Pack the native NuGet package
@@ -99,7 +108,7 @@ jobs:
 
   publish-release:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
-    needs: build
+    needs: [build, sanitizers]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -128,7 +137,7 @@ jobs:
 
   publish-nuget:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
-    needs: build
+    needs: [build, sanitizers]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -144,8 +153,11 @@ jobs:
           NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
         run: |
           if [[ -z "$NUGET_TOKEN" ]]; then
-            echo '::error::Set the NUGET_TOKEN repository secret to publish the C++ package to NuGet.org.'
+            echo '::error::Set the NUGET_TOKEN repository secret to a NuGet.org key scoped to Platform.Memory.TemplateLibrary.'
             exit 1
           fi
-          dotnet nuget push "$RUNNER_TEMP/cpp-release/"*.nupkg --skip-duplicate \
-            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_TOKEN"
+          if ! dotnet nuget push "$RUNNER_TEMP/cpp-release/"*.nupkg --skip-duplicate \
+            --source https://api.nuget.org/v3/index.json --api-key "$NUGET_TOKEN"; then
+            echo '::error::NuGet.org publication failed. For HTTP 401 or 403, replace NUGET_TOKEN with an authorized key for Platform.Memory.TemplateLibrary.'
+            exit 1
+          fi
