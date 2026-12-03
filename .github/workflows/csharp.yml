@@ -2,13 +2,15 @@ name: csharp
 
 on:
   push:
-    branches: main 
+    branches: main
     paths:
       - 'csharp/**'
       - '.github/workflows/csharp.yml'
+      - 'scripts/check-csharp-changes.sh'
+permissions:
+  contents: read
+
 env:
-  NUGETTOKEN: ${{ secrets.NUGET_TOKEN }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   SCRIPTS_BASE_URL: https://raw.githubusercontent.com/linksplatform/Scripts/main/MultiProjectRepository
   
 defaults:
@@ -19,7 +21,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: true
       - name: Test
@@ -28,22 +30,27 @@ jobs:
   pushNuGetPackageToGitHubPackageRegistry:
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: true
-      - uses: nuget/setup-nuget@v1
+      - uses: nuget/setup-nuget@296fd3ccf8528660c91106efefe2364482f86d6f # v1.2.0
       - name: Publish NuGet package to GitHub Package Registry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           dotnet build -c Release
           dotnet pack -c Release
-          nuget source Add -Name "GitHub" -Source "https://nuget.pkg.github.com/linksplatform/index.json" -UserName linksplatform -Password ${{ secrets.GITHUB_TOKEN }}
+          nuget source Add -Name "GitHub" -Source "https://nuget.pkg.github.com/linksplatform/index.json" -UserName linksplatform -Password "$GITHUB_TOKEN"
           nuget push **/*.nupkg -Source "GitHub" -SkipDuplicate
   pusnToNuget:
     runs-on: ubuntu-latest
     needs: test
     steps:
-    - uses: actions/checkout@v1
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
         submodules: true
     - name: Read project information
@@ -52,6 +59,8 @@ jobs:
         wget "$SCRIPTS_BASE_URL/read_csharp_package_info.sh"
         bash ./read_csharp_package_info.sh
     - name: Publish NuGet package
+      env:
+        NUGETTOKEN: ${{ secrets.NUGET_TOKEN }}
       run: |
         export REPOSITORY_NAME=$(basename ${{ github.repository }})
         wget "$SCRIPTS_BASE_URL/push-csharp-nuget.sh"
@@ -59,8 +68,10 @@ jobs:
   publiseRelease:
     runs-on: ubuntu-latest
     needs: test
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: true
       - name: Read project information
@@ -70,6 +81,8 @@ jobs:
           wget "$SCRIPTS_BASE_URL/read_csharp_package_info.sh"
           bash ./read_csharp_package_info.sh
       - name: Publish release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           export REPOSITORY_NAME=$(basename ${{ github.repository }})
           wget "$SCRIPTS_BASE_URL/publish-release.sh"
@@ -80,34 +93,24 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     outputs:
-      isCsFilesChanged: ${{ steps.setIsCsFilesChangedOutput.outputs.isCsFilesChanged }}
+      isCsFilesChanged: ${{ steps.changed-files.outputs.isCsFilesChanged }}
     steps:
-    - uses: actions/checkout@v3
-      with:
-       fetch-depth: 0
-    - name: Get changed files using defaults
-      id: changed-files
-      uses: tj-actions/changed-files@v21
-    - name: Set output isCsFilesChanged
-      id: setIsCsFilesChangedOutput
-      run: |
-        isCsFilesChanged='false'
-        echo "Changed files: ${{ steps.changed-files.outputs.all_changed_files }}"
-        for changedFile in ${{ steps.changed-files.outputs.all_changed_files }}; do
-          if [[ $changedFile == *.cs ]]
-          then
-            echo "isCsFilesChanged='true'"
-            isCsFilesChanged='true'
-          fi
-        done
-        echo "::set-output name=isCsFilesChanged::${isCsFilesChanged}"
-        echo "isCsFilesChanged: ${isCsFilesChanged}"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Check for changed C# source files
+        id: changed-files
+        working-directory: .
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: bash scripts/check-csharp-changes.sh "$BEFORE_SHA" "$AFTER_SHA"
   generatePdfWithCode:
     runs-on: ubuntu-latest
     needs: [findChangedCsFiles]
     if: ${{ needs.findChangedCsFiles.outputs.isCsFilesChanged == 'true' }}
     steps:
-    - uses: actions/checkout@v1
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
         submodules: true
     - name: Generate PDF with code
@@ -121,11 +124,15 @@ jobs:
     runs-on: ubuntu-latest
     needs: [findChangedCsFiles]
     if: ${{ needs.findChangedCsFiles.outputs.isCsFilesChanged == 'true' }}
+    permissions:
+      contents: write
     steps:
-    - uses: actions/checkout@v1
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
         submodules: true
     - name: Publish documentation to gh-pages branch
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         export REPOSITORY_NAME=$(basename ${{ github.repository }})
         wget "$SCRIPTS_BASE_URL/docfx.json"
