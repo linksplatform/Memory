@@ -9,7 +9,9 @@ on:
       - '.python-version'
       - '.github/actions/setup-cpp/**'
       - '.github/workflows/cpp-test.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
   pull_request:
+    types: [opened, edited, synchronize, reopened]
     branches: [main]
     paths:
       - 'cpp/**'
@@ -17,6 +19,8 @@ on:
       - '.python-version'
       - '.github/actions/setup-cpp/**'
       - '.github/workflows/cpp-test.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
+      - '.github/workflows/deploy-cpp.yml'
 
 permissions:
   contents: read
@@ -41,3 +45,5 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
           cmake --build build/cpp --config Release --parallel 2
           ctest --test-dir build/cpp -C Release --output-on-failure --no-tests=error
+  sanitizers:
+    uses: ./.github/workflows/cpp-sanitizers.yml
