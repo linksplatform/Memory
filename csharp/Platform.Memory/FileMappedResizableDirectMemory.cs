@@ -20,8 +20,8 @@ namespace Platform.Memory
     public unsafe class FileMappedResizableDirectMemory : ResizableDirectMemoryBase
     {
         #region Fields
-        private MemoryMappedFile _file;
-        private MemoryMappedViewAccessor _accessor;
+        private MemoryMappedFile? _file;
+        private MemoryMappedViewAccessor? _accessor;
 
         /// <summary>
         /// <para>The path to the memory-mapped file.</para>

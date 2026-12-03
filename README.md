@@ -62,7 +62,7 @@ writer and reader combination.
 [PDF file](https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf) with code for e-readers.
 
 ## Depend on
-*   [System.IO.MemoryMappedFiles](https://www.nuget.org/packages/System.IO.MemoryMappedFiles)
+*   [.NET 11](https://dotnet.microsoft.com/download/dotnet/11.0) provides the memory-mapping APIs.
 *   [Platform.IO](https://github.com/linksplatform/IO)
 
 ## Dependent libraries
