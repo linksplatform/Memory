@@ -2,6 +2,7 @@
 #include <Platform.Memory.h>
 #include "HeapResizableDirectMemoryTests.cpp"
 #include "TemporaryFileMappedResizableDirectMemoryTests.cpp"
+#include "ArrayMemoryTests.cpp"
 
 namespace Platform::Memory::Tests
 {

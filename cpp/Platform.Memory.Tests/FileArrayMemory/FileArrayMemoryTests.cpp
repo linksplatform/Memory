@@ -67,12 +67,12 @@ namespace
 
         {
             FileArrayMemory<Element> memory(file.Path);
-            Expect(memory.Size() == 4, "A 32-byte uint64_t file must contain four elements");
+            Expect(memory.Size() == 32 && memory.Length() == 4, "A 32-byte uint64_t file must report 32 bytes and four elements");
             Expect(static_cast<Element>(memory[1]) == initial[1], "Binary reads must preserve LF, CR and Ctrl-Z");
             const auto overwritten = memory[2];
             memory[2] = 7;
             Expect(static_cast<Element>(overwritten) == 7, "The overwritten element must be readable immediately");
-            Expect(memory.Size() == 4, "Overwriting an element must preserve the element count");
+            Expect(memory.Size() == 32 && memory.Length() == 4, "Overwriting an element must preserve the file size");
         }
 
         constexpr std::array<Element, 4> expected{initial[0], initial[1], 7, initial[3]};
@@ -90,7 +90,8 @@ namespace
         constexpr Element binaryValue = 0x1122330A0D1A4455;
         {
             FileArrayMemory<Element> memory(file.Path);
-            Expect(std::filesystem::exists(file.Path) && memory.Size() == 0, "Opening a missing file must create it empty");
+            Expect(std::filesystem::exists(file.Path) && memory.Size() == 0 && memory.Length() == 0,
+                   "Opening a missing file must create it empty");
 
             const auto first = memory[0];
             auto second = memory[1];
@@ -104,12 +105,13 @@ namespace
             memory[2] = memory[1];
             Expect(static_cast<Element>(third) == 17, "Proxy assignment must copy the element value");
             memory[1] = binaryValue;
-            Expect(memory.Size() == 3, "Writes extending the file must update the element count");
+            Expect(memory.Length() == 3 && memory.Size() == 3 * sizeof(Element),
+                   "Writes extending the file must update the element count");
         }
 
         std::fstream stream(file.Path, std::ios::in | std::ios::out | std::ios::binary);
         FileArrayMemory<Element> reopened(std::move(stream), file.Path);
-        Expect(reopened.size() == 3 && static_cast<Element>(reopened[0]) == 17 &&
+        Expect(reopened.length() == 3 && reopened.size() == 3 * sizeof(Element) && static_cast<Element>(reopened[0]) == 17 &&
                    static_cast<Element>(reopened[1]) == binaryValue && static_cast<Element>(reopened[2]) == 17,
                "A supplied binary stream must read all persisted elements after reopening");
         Expect(std::filesystem::file_size(file.Path) == 3 * sizeof(Element),
@@ -128,13 +130,16 @@ namespace
         }
 
         FileArrayMemory<Element> memory(file.Path);
-        Expect(memory.Size() == 1, "A trailing byte must not count as a complete element");
-        ExpectException<std::ios_base::failure>([&] { static_cast<void>(static_cast<Element>(memory[1])); },
-                                                "A short read must fail");
+        Expect(memory.Size() == sizeof(Element) + 1 && memory.Length() == 1,
+               "A trailing byte must count in Size but not as a complete element");
+        ExpectException<std::out_of_range>([&] { static_cast<void>(static_cast<Element>(memory[1])); },
+                                           "Reading an incomplete element must throw std::out_of_range");
+        ExpectException<std::out_of_range>([&] { static_cast<void>(memory.Get(1)); },
+                                           "Get must reject an incomplete element");
         Expect(static_cast<Element>(memory[0]) == initial, "A failed read must leave subsequent reads usable");
-        ExpectException<std::ios_base::failure>([&] { static_cast<void>(static_cast<Element>(memory[2])); },
-                                                "A read past the end must fail");
-        Expect(memory.Size() == 1, "A failed read must leave Size usable");
+        ExpectException<std::out_of_range>([&] { static_cast<void>(static_cast<Element>(memory[2])); },
+                                           "A read past the end must throw std::out_of_range");
+        Expect(memory.Length() == 1, "A failed read must leave Length usable");
 
         // This is the first index whose complete element would exceed the stream offset range.
         constexpr auto unrepresentableIndex = static_cast<std::uintmax_t>((std::numeric_limits<std::streamoff>::max)()) /
@@ -145,8 +150,22 @@ namespace
                                                "A write with an unrepresentable byte range must fail before seeking");
         }
         memory[1] = 29;
-        Expect(memory.Size() == 2 && static_cast<Element>(memory[0]) == initial && static_cast<Element>(memory[1]) == 29,
+        Expect(memory.Length() == 2 && memory.Get(0) == initial && static_cast<Element>(memory[1]) == 29,
                "Writing after failed access must preserve the first element and complete the second one");
+    }
+
+    void AccessThroughInterface()
+    {
+        const TestFile file("interface.bin");
+        using Element = std::uint32_t;
+        FileArrayMemory<Element> memory(file.Path);
+        Platform::Memory::IArrayMemory<Element>& array = memory;
+        array.Set(0, 5);
+        array.Set(1, 6);
+        Expect(array.Length() == 2 && array.Size() == 2 * sizeof(Element), "Set must extend the file through the interface");
+        Expect(array.Get(0) == 5 && array.Get(1) == 6, "Get must read the values written by Set");
+        ExpectException<std::out_of_range>([&] { static_cast<void>(array.Get(2)); },
+                                           "Get must reject an index equal to Length()");
     }
 
     void RejectInvalidPath()
@@ -164,6 +183,7 @@ int main()
         OverwriteExistingElements();
         CreateFileAndKeepProxiesIndependent();
         RejectUnrepresentableAndIncompleteReads();
+        AccessThroughInterface();
         RejectInvalidPath();
         return 0;
     }

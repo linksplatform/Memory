@@ -80,6 +80,10 @@ namespace Platform::Memory
 
         TElement Read(std::size_t index)
         {
+            if (index >= Length())
+            {
+                throw std::out_of_range("File array index must be less than Length().");
+            }
             std::array<std::byte, sizeof(TElement)> bytes;
             _file.clear();
             if (!_file.seekg(ByteOffset(index), std::ios::beg).read(reinterpret_cast<char*>(bytes.data()), sizeof(TElement)))
@@ -115,6 +119,7 @@ namespace Platform::Memory
         FileArrayMemory(const FileArrayMemory&) = delete;
         FileArrayMemory& operator=(const FileArrayMemory&) = delete;
 
+        // The file length in bytes, including a trailing incomplete element if there is one.
         std::size_t Size() final
         {
             _file.clear();
@@ -124,12 +129,29 @@ namespace Platform::Memory
             {
                 FileFailure("Cannot determine file array size for ");
             }
-            const auto count = static_cast<std::uintmax_t>(bytes) / sizeof(TElement);
-            if (count > (std::numeric_limits<std::size_t>::max)())
+            if (static_cast<std::uintmax_t>(bytes) > (std::numeric_limits<std::size_t>::max)())
             {
-                throw std::overflow_error("File array has more elements than can be represented by std::size_t.");
+                throw std::overflow_error("File array is larger than can be represented by std::size_t.");
             }
-            return static_cast<std::size_t>(count);
+            return static_cast<std::size_t>(bytes);
+        }
+
+        // The number of complete elements stored in the file.
+        std::size_t Length() final
+        {
+            return Size() / sizeof(TElement);
+        }
+
+        // Throws std::out_of_range when index >= Length().
+        TElement Get(std::size_t index) final
+        {
+            return Read(index);
+        }
+
+        // Writing at or past Length() extends the file, as in the C# FileArrayMemory.
+        void Set(std::size_t index, TElement value) final
+        {
+            Write(index, value);
         }
 
         Index operator[](std::size_t index) noexcept
