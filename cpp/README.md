@@ -91,7 +91,7 @@ address.` The file-backed classes include it in their error messages.
 The concepts `CMemory<T>`, `CDirectMemory<T>`, `CResizableDirectMemory<T>` and
 `CArrayMemory<T, TElement>` describe the same members as the `I*` interfaces.
 Generic code that takes a constrained template parameter calls members without
-virtual dispatch. Every class in this library and every interface satisfies
+virtual dispatch. Every memory class and interface in this library satisfies
 its concept.
 
 ```cpp
@@ -139,6 +139,32 @@ for resizable memories. It uses the curiously recurring template pattern: when
 the reserved capacity changes it calls `TSelf::OnReservedCapacityChanged(old,
 new)` without virtual dispatch. A derived class passes itself as `TSelf` and
 can keep the hook private by declaring the base a friend.
+
+## Reservation callbacks
+
+`IResizableDirectMemory` provides `SetPointerChangedCallback` and
+`SetCapacityChangedCallback`. For static dispatch, pass
+`ResizableDirectMemoryNotifications` as a base. The default concrete
+aliases compile out callback storage and dispatch.
+
+```cpp
+using namespace Platform::Memory;
+
+BasicHeapResizableDirectMemory<ResizableDirectMemoryNotifications> memory;
+auto* cached = static_cast<std::byte*>(memory.Pointer());
+memory.SetPointerChangedCallback([&cached](void*, void* current)
+{
+    cached = static_cast<std::byte*>(current);
+});
+memory.ReservedCapacity(0);
+```
+
+The callbacks run synchronously after a successful change to
+`ReservedCapacity()`. Each receives the old and new values. The pointer
+callback runs first when the address changes. Treat the old address only as a
+value for comparison. Each setter replaces its registration and accepts an
+empty callback to clear it. Registrations stay with the instance during copy
+and move. Callback exceptions propagate after the resize has committed.
 
 ## File arrays
 

@@ -28,6 +28,23 @@ With clearing disabled, new bytes may contain stale data from a previous
 allocation or uninitialized values. Write each byte before reading, copying,
 or exposing it. Changing `UsedCapacity` only updates the byte count.
 
+## Reservation events
+
+`IResizableDirectMemory.PointerChanged` lets callers refresh cached
+addresses when a successful change to `ReservedCapacity` moves the block.
+`CapacityChanged` reports every successful change to the reservation in
+bytes. Both events carry the old and new values and run synchronously after
+the resize commits. The pointer event runs first when the address changes.
+Treat the old address only as a value for comparison. Handler exceptions
+propagate after the resize has committed.
+
+```csharp
+using IResizableDirectMemory memory = new HeapResizableDirectMemory();
+var cached = memory.Pointer;
+memory.PointerChanged += (_, current) => cached = current;
+memory.ReservedCapacity = 0;
+```
+
 ## Array memory
 
 `IArrayMemory<T>.Length` counts complete elements and is the bound for

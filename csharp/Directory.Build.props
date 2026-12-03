@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- CI builds set ContinuousIntegrationBuild=true, so every compiler and
+       MSBuild warning (including missing or broken XML docs, CS1589/CS1591)
+       fails the C# test and package jobs. Local builds keep warnings as
+       warnings. -->
+  <PropertyGroup Condition="'$(ContinuousIntegrationBuild)' == 'true'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

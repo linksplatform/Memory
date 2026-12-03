@@ -1,10 +1,16 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.7.0
+## 0.8.0
 
 - Add a heap constructor option to skip zero-initialization on allocation and
   reservation growth. Existing constructors keep clearing new bytes.
+
+## 0.7.0
+
+- `IResizableDirectMemory` exposes `PointerChanged` and `CapacityChanged`
+  events. Custom implementations must declare both events. Implementations
+  that derive from `ResizableDirectMemoryBase` inherit them.
 
 ## 0.6.1
 
