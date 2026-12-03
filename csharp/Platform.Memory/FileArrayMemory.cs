@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Platform.Disposables;
@@ -21,8 +22,10 @@ namespace Platform.Memory
 
         #region Properties
 
-        /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IMemory.Size"]/*'/>
+        /// <summary>
+        /// <para>Gets the current file length in bytes.</para>
+        /// <para>Возвращает текущую длину файла в байтах.</para>
+        /// </summary>
         public long Size
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -30,19 +33,37 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IArrayMemory`1.Item(System.Int64)"]/*'/>
+        public long Length
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Size / Structure<TElement>.Size;
+        }
+
+        /// <inheritdoc/>
+        /// <remarks><para>Writing at or beyond <see cref="Length"/> extends the file.</para><para>Запись по индексу, равному или превышающему <see cref="Length"/>, увеличивает размер файла.</para></remarks>
         public TElement this[long index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
-                _file.Seek(Structure<TElement>.Size * index, SeekOrigin.Begin);
-                return _file.ReadOrDefault<TElement>();
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Length);
+                var elementSize = Structure<TElement>.Size;
+                _file.Seek(index * elementSize, SeekOrigin.Begin);
+                var buffer = new byte[elementSize];
+                if (_file.ReadAtLeast(buffer, elementSize, throwOnEndOfStream: false) < elementSize)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(index));
+                }
+                return buffer.ToStructure<TElement>();
             }
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set
             {
-                _file.Seek(Structure<TElement>.Size * index, SeekOrigin.Begin);
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                var elementSize = Structure<TElement>.Size;
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, long.MaxValue / elementSize);
+                _file.Seek(index * elementSize, SeekOrigin.Begin);
                 _file.Write(value);
             }
         }
@@ -66,7 +87,10 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="FileArrayMemory{TElement}"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="FileArrayMemory{TElement}"/>.</para>
         /// </summary>
-        /// <param name="file"><para>File stream.</para><para>Файловый поток.</para></param>
+        /// <param name="file">
+        /// <para>The file stream to use. It is disposed with this memory block.</para>
+        /// <para>Файловый поток, который высвобождается вместе с блоком памяти.</para>
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileArrayMemory(FileStream file) => _file = file;
 
@@ -74,7 +98,7 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="FileArrayMemory{TElement}"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="FileArrayMemory{TElement}"/>.</para>
         /// </summary>
-        /// <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
+        /// <param name="path"><para>The path of the file to open or create.</para><para>Путь к открываемому или создаваемому файлу.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileArrayMemory(string path) : this(File.Open(path, FileMode.OpenOrCreate)) { }
 

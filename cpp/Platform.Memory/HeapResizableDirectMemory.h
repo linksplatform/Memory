@@ -1,25 +1,16 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+#include <cstdlib>
+#include <cstring>
+#include <format>
+#include <new>
+#include <string>
+
+#include "ResizableDirectMemoryBase.h"
+
+namespace Platform::Memory
 {
-    namespace Internal
-    {
-        auto as_bytes(void* raw_pointer, std::size_t capacity)
-        {
-            auto pointer = static_cast<std::byte*>(raw_pointer);
-            return std::ranges::subrange(pointer, pointer + capacity);
-        }
-
-        void ZeroBlock(void* unsafe_pointer, std::size_t capacity)
-        {
-            auto range = as_bytes(unsafe_pointer, capacity);
-            std::for_each(
-                std::execution::par_unseq,
-                range.begin(), range.end(),
-            [](auto&& byte) {
-                byte = std::byte{0};
-            });
-        }
-    }
-
     class HeapResizableDirectMemory final : public ResizableDirectMemoryBase
     {
         using ResizableDirectMemoryBase::capacity_t;
@@ -33,36 +24,63 @@
             UsedCapacity(0);
         }
 
-        HeapResizableDirectMemory(const HeapResizableDirectMemory& other)
+        // Deep copy: allocates a block with the same reserved capacity and copies the used bytes.
+        // The unused tail of the new block is zero-filled by OnReservedCapacityChanged.
+        public: HeapResizableDirectMemory(const HeapResizableDirectMemory& other)
         {
-            auto mem = Internal::as_bytes(other.Pointer(), other.UsedCapacity());
-            Pointer() = std::copy(
-                std::execution::par_unseq,
-                mem.begin(), mem.end(),
-                static_cast<std::byte*>(Pointer())
-            );
             ReservedCapacity(other.ReservedCapacity());
+            if (other.UsedCapacity() > 0)
+            {
+                std::memcpy(Pointer(), other.Pointer(), other.UsedCapacity());
+            }
             UsedCapacity(other.UsedCapacity());
+        }
+
+        // Takes ownership of the block; the moved-from object is left empty (no block, zero
+        // capacities) and can still be resized or destroyed.
+        public: HeapResizableDirectMemory(HeapResizableDirectMemory&& other) noexcept
+        {
+            Swap(other);
+        }
+
+        // Copy-and-swap: copy assignment allocates before releasing the old block, so a failed
+        // allocation leaves this object unchanged.
+        public: HeapResizableDirectMemory& operator=(HeapResizableDirectMemory other) noexcept
+        {
+            Swap(other);
+            return *this;
+        }
+
+        // Description for diagnostics, like ObjectName in the C# class.
+        public: std::string ObjectName() const
+        {
+            return std::format("Heap stored memory block at {} address.", static_cast<const void*>(Pointer()));
         }
 
         protected: void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) final
         {
-            if (Pointer() == nullptr)
+            if (newReservedCapacity == 0)
             {
-                Pointer() = std::malloc(newReservedCapacity);
-                Internal::ZeroBlock(Pointer(), newReservedCapacity);
+                std::free(Pointer());
+                Pointer() = nullptr;
+                return;
             }
-            else
+
+            auto* pointer = std::realloc(Pointer(), newReservedCapacity);
+            if (pointer == nullptr)
             {
-                Pointer() = std::realloc(Pointer(), newReservedCapacity);
-                auto pointer = static_cast<std::byte*>(Pointer()) + oldReservedCapacity;
-                Internal::ZeroBlock(pointer, newReservedCapacity - oldReservedCapacity);
+                throw std::bad_alloc{};
             }
+            if (newReservedCapacity > oldReservedCapacity)
+            {
+                std::memset(static_cast<std::byte*>(pointer) + oldReservedCapacity, 0, newReservedCapacity - oldReservedCapacity);
+            }
+            Pointer() = pointer;
         }
 
         public: ~HeapResizableDirectMemory() final
         {
-            delete static_cast<std::byte*>(Pointer());
+            std::free(Pointer());
         }
     };
 }
