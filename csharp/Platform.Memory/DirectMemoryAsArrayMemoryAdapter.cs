@@ -29,6 +29,13 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
+        public long Length
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Size / Structure<TElement>.Size;
+        }
+
+        /// <inheritdoc/>
         public IntPtr Pointer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -39,7 +46,12 @@ namespace Platform.Memory
         public TElement this[long index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Pointer.ReadElementValue<TElement>(index);
+            get
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(index);
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, Length);
+                return Pointer.ReadElementValue<TElement>(index);
+            }
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set => Pointer.WriteElementValue(index, value);
         }
