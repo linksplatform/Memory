@@ -7,6 +7,10 @@ namespace Platform.Memory
     /// <para>Represents a memory block stored as a temporary file on disk.</para>
     /// <para>Представляет блок памяти, хранящийся в виде временного файла на диске.</para>
     /// </summary>
+    /// <remarks>
+    /// <para>Disposing the memory block deletes the temporary file.</para>
+    /// <para>При высвобождении блока памяти временный файл удаляется.</para>
+    /// </remarks>
     public class TemporaryFileMappedResizableDirectMemory : FileMappedResizableDirectMemory
     {
         #region DisposableBase Properties
@@ -26,7 +30,10 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="TemporaryFileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="TemporaryFileMappedResizableDirectMemory"/>.</para>
         /// </summary>
-        /// <param name="minimumReservedCapacity"><para>Minimum file size in bytes.</para><para>Минимальный размер файла в байтах.</para></param>
+        /// <param name="minimumReservedCapacity">
+        /// <para>The requested minimum initial reservation in bytes, rounded up to whole pages with a minimum of one page.</para>
+        /// <para>Запрошенная минимальная начальная ёмкость в байтах, округлённая вверх до целых страниц, минимум до одной страницы.</para>
+        /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity) : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity) { }
 

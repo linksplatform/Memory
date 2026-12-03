@@ -1,14 +1,24 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdlib>
+#include <execution>
+#include <ranges>
+
+#include "ResizableDirectMemoryBase.h"
+
+namespace Platform::Memory
 {
     namespace Internal
     {
-        auto as_bytes(void* raw_pointer, std::size_t capacity)
+        inline auto as_bytes(void* raw_pointer, std::size_t capacity)
         {
             auto pointer = static_cast<std::byte*>(raw_pointer);
             return std::ranges::subrange(pointer, pointer + capacity);
         }
 
-        void ZeroBlock(void* unsafe_pointer, std::size_t capacity)
+        inline void ZeroBlock(void* unsafe_pointer, std::size_t capacity)
         {
             auto range = as_bytes(unsafe_pointer, capacity);
             std::for_each(
@@ -62,7 +72,7 @@
 
         public: ~HeapResizableDirectMemory() final
         {
-            delete static_cast<std::byte*>(Pointer());
+            std::free(Pointer());
         }
     };
 }
