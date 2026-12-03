@@ -2,6 +2,7 @@ import hashlib
 import io
 import os
 from pathlib import Path
+from secrets import token_hex
 import subprocess  # nosec B404: runs the fixed verifier shipped in this checkout.
 import tempfile
 import threading
@@ -39,9 +40,6 @@ class VerifyArtifactTest(unittest.TestCase):
                 else:
                     self.send_error(400)
 
-            def log_message(self, message_format, *args):
-                pass
-
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
             source = temp / "staged"
@@ -68,7 +66,7 @@ class VerifyArtifactTest(unittest.TestCase):
                             "PATH": f"{temp}:{os.environ['PATH']}",
                             "GITHUB_API_URL": address,
                             "GITHUB_REPOSITORY": "example/memory",
-                            "GH_TOKEN": "",
+                            "GH_TOKEN": token_hex(),
                             "ARTIFACT_ID": "123",
                             "ARTIFACT_DIGEST": digest,
                             "SOURCE": str(source),

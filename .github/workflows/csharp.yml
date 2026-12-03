@@ -9,7 +9,6 @@ on:
       - 'global.json'
       - '.config/dotnet-tools.json'
       - '.github/actions/publish-nuget/**'
-      - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
       - 'scripts/check-csharp-changes.sh'
   pull_request:
