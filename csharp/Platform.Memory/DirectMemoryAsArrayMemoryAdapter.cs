@@ -21,8 +21,10 @@ namespace Platform.Memory
 
         #region Properties
 
-        /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IMemory.Size"]/*'/>
+        /// <summary>
+        /// <para>Gets the size in bytes reported by the underlying direct memory.</para>
+        /// <para>Возвращает размер в байтах, сообщаемый блоком памяти с прямым доступом.</para>
+        /// </summary>
         public long Size
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -30,7 +32,6 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IDirectMemory.Pointer"]/*'/>
         public IntPtr Pointer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -38,7 +39,10 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IArrayMemory`1.Item(System.Int64)"]/*'/>
+        /// <remarks>
+        /// <para>The caller must supply an index within the bounds of the underlying memory.</para>
+        /// <para>Вызывающий код должен передать индекс в пределах блока памяти.</para>
+        /// </remarks>
         public TElement this[long index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -66,7 +70,14 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="DirectMemoryAsArrayMemoryAdapter{TElement}"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="DirectMemoryAsArrayMemoryAdapter{TElement}"/>.</para>
         /// </summary>
-        /// <param name="memory"><para>An object implementing <see cref="IDirectMemory"/> interface.</para><para>Объект, реализующий интерфейс <see cref="IDirectMemory"/>.</para></param>
+        /// <param name="memory">
+        /// <para>The direct memory to wrap. Its size must be a multiple of the element size.</para>
+        /// <para>Блок памяти с прямым доступом. Его размер должен быть кратен размеру элемента.</para>
+        /// </param>
+        /// <remarks>
+        /// <para>Disposing the adapter also disposes the underlying memory.</para>
+        /// <para>При высвобождении адаптера также высвобождается блок памяти.</para>
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public DirectMemoryAsArrayMemoryAdapter(IDirectMemory memory)
         {

@@ -16,8 +16,10 @@ namespace Platform.Memory
 
         #region Properties
 
-        /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IMemory.Size"]/*'/>
+        /// <summary>
+        /// <para>Gets the number of elements in the array.</para>
+        /// <para>Возвращает количество элементов в массиве.</para>
+        /// </summary>
         public long Size
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -25,7 +27,6 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IArrayMemory`1.Item(System.Int64)"]/*'/>
         public TElement this[long index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -42,7 +43,7 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="ArrayMemory{TElement}"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="ArrayMemory{TElement}"/>.</para>
         /// </summary>
-        /// <param name="size"><para>Size in bytes.</para><para>Размер в байтах.</para></param>
+        /// <param name="size"><para>The number of elements to allocate.</para><para>Количество элементов для выделения.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public ArrayMemory(long size) => _array = new TElement[size];
 

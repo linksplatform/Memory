@@ -13,12 +13,20 @@ namespace Platform.Memory
     /// <para>Represents a memory block stored as a file on disk.</para>
     /// <para>Представляет блок памяти, хранящийся в виде файла на диске.</para>
     /// </summary>
+    /// <remarks>
+    /// <para>On open, <see cref="ResizableDirectMemoryBase.UsedCapacity"/> equals the original file length. On disposal, the file is truncated to the used capacity.</para>
+    /// <para>При открытии значение <see cref="ResizableDirectMemoryBase.UsedCapacity"/> равно исходной длине файла. При высвобождении блока файл усекается до используемой ёмкости.</para>
+    /// </remarks>
     public unsafe class FileMappedResizableDirectMemory : ResizableDirectMemoryBase
     {
         #region Fields
         private MemoryMappedFile _file;
         private MemoryMappedViewAccessor _accessor;
 
+        /// <summary>
+        /// <para>The path to the backing file.</para>
+        /// <para>Путь к файлу, в котором хранится блок памяти.</para>
+        /// </summary>
         protected readonly string Path;
 
         #endregion
@@ -40,8 +48,15 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="FileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="FileMappedResizableDirectMemory"/>.</para>
         /// </summary>
-        /// <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
-        /// <param name="minimumReservedCapacity"><para>Minimum file size in bytes.</para><para>Минимальный размер файла в байтах.</para></param>
+        /// <param name="path"><para>The path of the file to open or create.</para><para>Путь к открываемому или создаваемому файлу.</para></param>
+        /// <param name="minimumReservedCapacity">
+        /// <para>The requested minimum initial reservation in bytes. The reservation is at least the existing file length and is rounded up to whole pages, with a minimum of one page.</para>
+        /// <para>Запрошенная минимальная начальная ёмкость в байтах. Она не меньше существующей длины файла и округляется вверх до целых страниц, минимум до одной страницы.</para>
+        /// </param>
+        /// <exception cref="OverflowException">
+        /// <para>Rounding the initial reservation to a whole page would exceed <see cref="long.MaxValue"/>.</para>
+        /// <para>При округлении начальной ёмкости до целой страницы результат превысил бы <see cref="long.MaxValue"/>.</para>
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity)
         {
@@ -63,7 +78,7 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="FileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="FileMappedResizableDirectMemory"/>.</para>
         /// </summary>
-        /// <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
+        /// <param name="path"><para>The path of the file to open or create.</para><para>Путь к открываемому или создаваемому файлу.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path) : this(path, MinimumCapacity) { }
 
@@ -112,7 +127,6 @@ namespace Platform.Memory
         #region ResizableDirectMemoryBase Methods
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="M:Platform.Memory.ResizableDirectMemoryBase.OnReservedCapacityChanged(System.Int64,System.Int64)"]/*'/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
         {
@@ -125,7 +139,6 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="M:Platform.Memory.ResizableDirectMemoryBase.DisposePointer(System.IntPtr,System.Int64)"]/*'/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void DisposePointer(IntPtr pointer, long usedCapacity)
         {
