@@ -61,7 +61,7 @@ jobs:
           cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
           cmake --build build --config Release --target Platform.Memory.Tests --parallel 2
-          ctest --test-dir build -C Release --output-on-failure
+          ctest --test-dir build -C Release --output-on-failure -R '^Platform\.Memory\.Tests$'
       - name: Build C++ fixture
         if: runner.os == 'Linux'
         working-directory: cpp

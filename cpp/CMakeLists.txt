@@ -17,6 +17,8 @@ target_link_libraries(${PROJECT_NAME}.Library INTERFACE mio::mio)
 
 if(${LINKS_PLATFORM_TESTS})
     enable_testing()
+    add_subdirectory(${PROJECT_NAME}.Tests/FileArrayMemory)
+
     add_executable(${PROJECT_NAME}.Tests ${PROJECT_NAME}.Tests/AllTests.cpp)
     set_target_properties(${PROJECT_NAME}.Tests PROPERTIES CXX_STANDARD 20)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest)
