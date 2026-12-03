@@ -23,4 +23,16 @@
 
         ASSERT_NE(&value1, &value2);
     }
+
+    TEST(HeapResizableDirectMemory, RejectsInvalidCapacities)
+    {
+        auto heapMemory = HeapResizableDirectMemory();
+        const auto reserved = heapMemory.ReservedCapacity();
+        heapMemory.UsedCapacity(reserved);
+
+        EXPECT_THROW(heapMemory.ReservedCapacity(reserved - 1), std::invalid_argument);
+        EXPECT_THROW(heapMemory.UsedCapacity(reserved + 1), std::invalid_argument);
+        EXPECT_EQ(reserved, heapMemory.ReservedCapacity());
+        EXPECT_EQ(reserved, heapMemory.UsedCapacity());
+    }
 }

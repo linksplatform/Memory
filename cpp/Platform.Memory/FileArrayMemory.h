@@ -1,14 +1,15 @@
-﻿namespace Platform::Memory
-{
-    template<typename T>
-    struct PropertySetup
-    {
-        PropertySetup() = default;
-        PropertySetup(const PropertySetup&) = delete;
-        PropertySetup(PropertySetup&&) = delete;
-        auto&& self() { return reinterpret_cast<T&>(*this); }
-    };
+﻿#pragma once
 
+#include <cstddef>
+#include <filesystem>
+#include <fstream>
+#include <utility>
+
+#include "IArrayMemory.h"
+#include "PropertySetup.h"
+
+namespace Platform::Memory
+{
     template <typename ...> class FileArrayMemory;
     template <typename TElement> class FileArrayMemory<TElement> final : public IArrayMemory<TElement>
     {
