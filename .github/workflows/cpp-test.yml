@@ -1,25 +1,71 @@
 name: Test cpp
 
 on:
-  push:
-    branches:
-      - 'main'
-    paths:
-      - 'cpp/**.h'
-      - 'cpp/**.cpp'
-      - 'cpp/CMakeLists.txt'
-      - 'cpp/conanfile.txt'
   pull_request:
-    types:
-      - edited
-    branches:
-      - 'main'
+    branches: [main]
     paths:
-      - 'cpp/**.h'
-      - 'cpp/**.cpp'
-      - 'cpp/CMakeLists.txt'
-      - 'cpp/conanfile.txt'
-      
+      - 'cpp/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - '.github/workflows/cpp-test.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'cpp/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - '.github/workflows/cpp-test.yml'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: cpp
+    shell: bash
+
 jobs:
-  main:
-    uses: linksplatform/Workflows/.github/workflows/cpp-test.yml@06a7067ca2f68b088cc4a016313243f1b2a419cd # main
+  test:
+    name: C++ tests (${{ matrix.name || matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+          - os: windows-latest
+          - os: macos-latest
+          - os: ubuntu-latest
+            name: ubuntu-latest, ASan and UBSan
+            sanitizer-flags: -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer
+            sanitizer-build-type: Debug
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: '3.5'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Configure C++ tests
+        env:
+          SANITIZER_FLAGS: ${{ matrix.sanitizer-flags }}
+          BUILD_TYPE: ${{ matrix.sanitizer-build-type || 'Release' }}
+        run: |
+          if [[ -n "$SANITIZER_FLAGS" ]]; then
+            export CC=clang CXX=clang++
+          fi
+          python -m pip install conan==2.35.0
+          conan profile detect
+          conan install . --output-folder=build --build=missing \
+            -s:a compiler.cppstd=20 -s:h build_type="$BUILD_TYPE" -c tools.build:jobs=2
+          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
+            -DCMAKE_BUILD_TYPE="$BUILD_TYPE" -DLINKS_PLATFORM_TESTS=ON \
+            -DCMAKE_CXX_FLAGS="$SANITIZER_FLAGS"
+      - name: Build C++ tests
+        run: cmake --build build --config "${{ matrix.sanitizer-build-type || 'Release' }}" --parallel 2
+      - name: Run C++ tests
+        env:
+          ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: ctest --test-dir build -C "${{ matrix.sanitizer-build-type || 'Release' }}" --output-on-failure --no-tests=error
