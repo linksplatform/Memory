@@ -7,6 +7,11 @@ on:
       - 'csharp/**'
       - '.github/workflows/csharp.yml'
       - 'scripts/check-csharp-changes.sh'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'csharp/**'
+      - '.github/workflows/csharp.yml'
 permissions:
   contents: read
 
@@ -20,14 +25,20 @@ defaults:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: '8.0.x'
       - name: Test
         run: |
           dotnet test -c Release -f net8
   pushNuGetPackageToGitHubPackageRegistry:
+    if: github.event_name == 'push'
     needs: test
     runs-on: ubuntu-latest
     permissions:
@@ -37,16 +48,17 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: true
-      - uses: nuget/setup-nuget@296fd3ccf8528660c91106efefe2364482f86d6f # v1.2.0
       - name: Publish NuGet package to GitHub Package Registry
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          dotnet build -c Release
-          dotnet pack -c Release
-          nuget source Add -Name "GitHub" -Source "https://nuget.pkg.github.com/linksplatform/index.json" -UserName linksplatform -Password "$GITHUB_TOKEN"
-          nuget push **/*.nupkg -Source "GitHub" -SkipDuplicate
+          dotnet pack Platform.Memory/Platform.Memory.csproj -c Release -o "$RUNNER_TEMP/csharp-nuget"
+          dotnet nuget add source "https://nuget.pkg.github.com/linksplatform/index.json" \
+            --name github --username "$GITHUB_ACTOR" --password "$GITHUB_TOKEN" --store-password-in-clear-text
+          dotnet nuget push "$RUNNER_TEMP/csharp-nuget/*.nupkg" \
+            --source github --skip-duplicate --api-key "$GITHUB_TOKEN"
   pusnToNuget:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     needs: test
     steps:
@@ -64,8 +76,12 @@ jobs:
       run: |
         export REPOSITORY_NAME=$(basename ${{ github.repository }})
         wget "$SCRIPTS_BASE_URL/push-csharp-nuget.sh"
-        bash ./push-csharp-nuget.sh
+        if ! bash ./push-csharp-nuget.sh; then
+          echo '::error::NuGet.org publishing failed. For an authentication error, set the NUGET_TOKEN repository secret to a valid API key authorized to publish Platform.Memory.'
+          exit 1
+        fi
   publiseRelease:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     needs: test
     permissions:
@@ -75,7 +91,6 @@ jobs:
         with:
           submodules: true
       - name: Read project information
-        if: ${{ github.event_name == 'push' }}
         run: |
           export REPOSITORY_NAME=$(basename ${{ github.repository }})
           wget "$SCRIPTS_BASE_URL/read_csharp_package_info.sh"
@@ -90,6 +105,7 @@ jobs:
           wget "$SCRIPTS_BASE_URL/publish-csharp-release.sh"
           bash ./publish-csharp-release.sh
   findChangedCsFiles:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     needs: test
     outputs:
