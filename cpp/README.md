@@ -50,8 +50,8 @@ at or past `Length()`.
 `DirectMemoryAsArrayMemoryAdapter<T>` views an `IDirectMemory` block as an
 array of trivially copyable `T`. Like `where TElement : struct` in C#, the
 template is constrained with `requires std::is_trivially_copyable_v<T>`, so
-other element types do not compile. It does not own the block, which must outlive
-the adapter. `Size()` and `Length()` follow the block's current
+other element types do not compile. It does not own the block, which must
+outlive the adapter. `Size()` and `Length()` follow the block's current
 `UsedCapacity()`, so trailing bytes of an incomplete element are not counted.
 The constructor throws `std::invalid_argument` unless the size at that moment
 is a whole number of elements. `Get` and `Set` check the index and copy bytes
@@ -80,15 +80,18 @@ need dynamic dispatch.
 
 ```cpp
 template <Platform::Memory::CResizableDirectMemory TMemory>
-void Grow(TMemory& memory) { memory.ReservedCapacity(memory.ReservedCapacity() * 2); }
+void Grow(TMemory& memory)
+{
+    memory.ReservedCapacity(memory.ReservedCapacity() * 2);
+}
 ```
 
 ## File arrays
 
 `FileArrayMemory<T>` opens or creates a binary file of trivially copyable `T`
 values in their native representation. It is constrained to trivially
-copyable `T` in the same way as the adapter. `Size()` is the file length in bytes.
-`Length()` counts complete elements, so a trailing partial element is
+copyable `T` in the same way as the adapter. `Size()` is the file length in
+bytes. `Length()` counts complete elements, so a trailing partial element is
 excluded. Assigning to `memory[index]` or calling `Set(index, value)` writes at
 `index * sizeof(T)` and can extend the file. An index proxy refers to its
 element for as long as the array is alive. On a `const` array, `memory[index]`

@@ -175,8 +175,8 @@ namespace
         const TestFile file("const.bin");
         using Element = std::uint16_t;
         FileArrayMemory<Element> memory(file.Path);
-        memory[0] = 7;
-        memory[1] = 8;
+        memory.Set(0, 7);
+        memory.Set(1, 8);
 
         const Platform::Memory::IArrayMemory<Element>& array = memory;
         const FileArrayMemory<Element>& constMemory = memory;

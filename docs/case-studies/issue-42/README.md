@@ -1,7 +1,7 @@
 # Case study: issue #42, "Translate the code from C# to C++"
 
-Issue: https://github.com/linksplatform/Memory/issues/42 ·
-Pull request: https://github.com/linksplatform/Memory/pull/139
+Issue: [#42](https://github.com/linksplatform/Memory/issues/42) ·
+Pull request: [#139](https://github.com/linksplatform/Memory/pull/139)
 
 ## 1. Summary
 
@@ -174,8 +174,8 @@ The insecure `tmpnam` temporary file (CWE-377, #122) was already fixed on
 
 ### R5 to R8
 
-This folder holds the data (R5) and this analysis (R6, R7). Everything is in
-#139 (R8).
+This folder holds the data (R5) and this analysis (R6, R7). Everything is
+done in pull request #139 (R8).
 
 ### R9: #121, heap copy
 
