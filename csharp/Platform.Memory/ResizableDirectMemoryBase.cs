@@ -16,8 +16,8 @@ namespace Platform.Memory
         #region Constants
 
         /// <summary>
-        /// <para>Gets minimum capacity in bytes.</para>
-        /// <para>Возвращает минимальную емкость в байтах.</para>
+        /// <para>The system page size in bytes, used as the minimum initial reservation by the built-in implementations.</para>
+        /// <para>Размер системной страницы в байтах, который встроенные реализации используют как минимальную начальную ёмкость.</para>
         /// </summary>
         public static readonly long MinimumCapacity = Environment.SystemPageSize;
 
@@ -32,8 +32,10 @@ namespace Platform.Memory
 
         #region Properties
 
-        /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IMemory.Size"]/*'/>
+        /// <summary>
+        /// <para>Gets the used capacity in bytes. This is the value of <see cref="UsedCapacity"/>.</para>
+        /// <para>Возвращает используемую ёмкость в байтах. Она равна значению <see cref="UsedCapacity"/>.</para>
+        /// </summary>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
         public long Size
         {
@@ -46,7 +48,6 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IDirectMemory.Pointer"]/*'/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
         public IntPtr Pointer
         {
@@ -65,9 +66,11 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IResizableDirectMemory.ReservedCapacity"]/*'/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
-        /// <exception cref="ArgumentOutOfRangeException"><para>Attempted to set the reserved capacity to a value that is less than the used capacity.</para><para>Была выполнена попытка установить зарезервированную емкость на значение, которое меньше используемой емкости.</para></exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <para>The assigned value is negative or less than <see cref="UsedCapacity"/>.</para>
+        /// <para>Заданное значение меньше нуля или меньше <see cref="UsedCapacity"/>.</para>
+        /// </exception>
         public long ReservedCapacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -90,9 +93,11 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IResizableDirectMemory.UsedCapacity"]/*'/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
-        /// <exception cref="ArgumentOutOfRangeException"><para>Attempted to set the used capacity to a value that is greater than the reserved capacity or less than zero.</para><para>Была выполнена попытка установить используемую емкость на значение, которое больше, чем зарезервированная емкость или меньше нуля.</para></exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// <para>The assigned value is negative or greater than <see cref="ReservedCapacity"/>.</para>
+        /// <para>Заданное значение меньше нуля или больше <see cref="ReservedCapacity"/>.</para>
+        /// </exception>
         public long UsedCapacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -129,9 +134,13 @@ namespace Platform.Memory
         #region Methods
 
         /// <summary>
-        /// <para>Executed on the event of change for <see cref="ReservedCapacity"/> property.</para>
-        /// <para>Выполняется в случае изменения свойства <see cref="ReservedCapacity"/>.</para>
+        /// <para>Resizes the underlying storage before the new <see cref="ReservedCapacity"/> value is stored.</para>
+        /// <para>Изменяет размер хранилища перед сохранением нового значения <see cref="ReservedCapacity"/>.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>If this method throws, <see cref="ReservedCapacity"/> keeps its old value. Implementations should leave <see cref="Pointer"/> and the storage usable at the old capacity.</para>
+        /// <para>Если метод выбрасывает исключение, <see cref="ReservedCapacity"/> сохраняет прежнее значение. Реализации должны оставлять <see cref="Pointer"/> и хранилище пригодными для использования с прежней ёмкостью.</para>
+        /// </remarks>
         /// <param name="oldReservedCapacity"><para>The old reserved capacity of the memory block in bytes.</para><para>Старая зарезервированная емкость блока памяти в байтах.</para></param>
         /// <param name="newReservedCapacity"><para>The new reserved capacity of the memory block in bytes.</para><para>Новая зарезервированная емкость блока памяти в байтах.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

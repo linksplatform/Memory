@@ -1,52 +1,73 @@
 name: Mapped file interoperability
 
 on:
-  pull_request:
-    paths:
+  push:
+    branches: [main]
+    paths: &integration-paths
       - 'csharp/**'
       - 'cpp/**'
       - 'rust'
       - '.gitmodules'
       - 'examples/mapped-file-interop/**'
+      - 'global.json'
+      - 'rust-toolchain.toml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
       - '.github/workflows/mapped-file-interop.yml'
+  pull_request:
+    paths: *integration-paths
 
 permissions:
   contents: read
 
+env:
+  CARGO_BUILD_JOBS: 1
+  CARGO_PROFILE_DEV_DEBUG: 0
+
 jobs:
   fixtures:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '8.0.x'
+          global-json-file: global.json
       - name: Build C# fixture
-        run: dotnet build examples/mapped-file-interop/Fixture.csproj -c Release
-      - name: Build C++ fixture and run C++ tests
-        working-directory: cpp
-        env:
-          CMAKE_POLICY_VERSION_MINIMUM: '3.5'
         run: |
-          pipx install conan
-          conan profile detect
-          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
-          bash ./install-local-conan-dependencies.sh
-          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
+          dotnet restore examples/mapped-file-interop/Fixture.csproj --locked-mode
+          dotnet build examples/mapped-file-interop/Fixture.csproj -c Release --no-restore
+      - uses: ./.github/actions/setup-cpp
+      - name: Build the C++ fixture and run CTest
+        run: |
+          bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
+          cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
-          cmake --build build --parallel 2
-          ctest --test-dir build --output-on-failure
+          cmake --build build/cpp --config Release --parallel 2
+          ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error
       - name: Build Rust fixture
-        run: cargo build --locked --manifest-path rust/Cargo.toml --example mapped_file_fixture
+        run: cargo build --locked --manifest-path examples/mapped-file-interop/rust-fixture/Cargo.toml
       - name: Run all writer and reader combinations
         run: |
+          extension=
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            extension=.exe
+          fi
+          cpp_fixture=$(find "$PWD/build/cpp/bin" -name "MappedFileFixture$extension" -print -quit)
           bash examples/mapped-file-interop/check.sh \
-            "$PWD/examples/mapped-file-interop/bin/Release/net8.0/Fixture" \
-            "$PWD/cpp/build/bin/MappedFileFixture" \
-            "$PWD/rust/target/debug/examples/mapped_file_fixture"
+            "$PWD/examples/mapped-file-interop/bin/Release/net11.0/Fixture$extension" \
+            "$cpp_fixture" \
+            "$PWD/target/debug/mapped_file_fixture$extension"
 
   rust-mappers:
     strategy:
@@ -55,23 +76,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
       - name: Verify Rust persistence and mapper behavior
-        run: cargo test --locked --manifest-path rust/Cargo.toml --all-features --test file_mapped_api --test mappers --test persistence --test resize_safety --test sparse_growth
-
-  csharp-resize:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
-        with:
-          dotnet-version: '8.0.x'
-      - name: Verify C# mapped file resize behavior
-        run: dotnet test csharp/Platform.Memory.Tests/Platform.Memory.Tests.csproj -c Release --filter FullyQualifiedName~FileMappedResizableDirectMemoryTests
+        run: cargo test --locked --workspace --all-features

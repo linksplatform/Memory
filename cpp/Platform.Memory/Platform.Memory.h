@@ -1,5 +1,10 @@
 #pragma once
 
+#include "CMemory.h"
+#include "CDirectMemory.h"
+#include "CArrayMemory.h"
+#include "CResizableDirectMemory.h"
+
 #include "IMemory.h"
 #include "IDirectMemory.h"
 #include "IArrayMemory.h"
