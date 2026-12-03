@@ -12,6 +12,7 @@ on:
       - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
       - 'scripts/check-csharp-changes.sh'
+      - 'scripts/check-csharp-warnings-as-errors.sh'
   pull_request:
     branches: [main]
     paths:
@@ -23,6 +24,7 @@ on:
       - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
       - 'scripts/check-csharp-changes.sh'
+      - 'scripts/check-csharp-warnings-as-errors.sh'
 
 permissions:
   contents: read
@@ -89,6 +91,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      - name: Verify that CI builds fail on C# warnings
+        run: bash ../scripts/check-csharp-warnings-as-errors.sh
       - name: Pack and verify the C# NuGet package
         id: pack
         run: |
