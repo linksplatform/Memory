@@ -11,6 +11,8 @@ on:
       - 'examples/mapped-file-interop/**'
       - 'global.json'
       - 'rust-toolchain.toml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
       - '.github/workflows/mapped-file-interop.yml'
@@ -53,7 +55,7 @@ jobs:
           bash examples/mapped-file-interop/check.sh \
             "$PWD/examples/mapped-file-interop/bin/Release/net11.0/Fixture" \
             "$PWD/build/cpp/bin/MappedFileFixture" \
-            "$PWD/examples/mapped-file-interop/rust-fixture/target/debug/mapped_file_fixture"
+            "$PWD/target/debug/mapped_file_fixture"
 
   cpp-windows:
     runs-on: windows-latest
@@ -89,4 +91,4 @@ jobs:
         with:
           submodules: true
       - name: Verify Rust persistence and mapper behavior
-        run: cargo test --locked --manifest-path rust/Cargo.toml --all-features
+        run: cargo test --locked --workspace --all-features

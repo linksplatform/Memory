@@ -22,6 +22,6 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: cargo
-    directory: '/examples/mapped-file-interop/rust-fixture'
+    directory: '/'
     schedule:
       interval: weekly

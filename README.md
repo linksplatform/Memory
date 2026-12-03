@@ -38,12 +38,12 @@ length before doing so. Rust `open` and `adopt_stored` return an invalid-data
 error for an incomplete element. A byte-oriented reader can access all bytes.
 
 The default working file reservation is page-rounded. C# and C++ permit
-explicit byte-sized reservations, and Rust's low-level `remap` APIs permit
-explicit file lengths. After a successful close, the file ends at the last
-stored byte. C# uses `Dispose`, C++ uses `Close` or its destructor, and Rust
-uses `close` or `Drop`. Rust's lower-level `from_path` and `new` preserve
-existing stored bytes even when the caller adopts only a prefix. Use explicit
-close in C++ or Rust when the caller needs to handle an I/O error.
+explicit byte-sized reservations. C# `Dispose` and C++ `Close` or destruction
+trim the file to the last stored byte. With Rust `FileMapped<T>` 0.8, call
+`remap(used_byte_length, used_byte_length)` before `close` or `Drop` to trim
+the file for exchange. Its `close` preserves the current file length. Rust's
+lower-level `from_path` and `new` preserve existing stored bytes when the
+caller adopts a prefix. Use explicit close in C++ or Rust to handle I/O errors.
 
 Give the active writer exclusive control of the file and release separate
 mappings before closing. Read or exchange files after closing the writer. A
@@ -62,7 +62,9 @@ writer and reader combination.
 [PDF file](https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf) with code for e-readers.
 
 ## Depend on
-*   [.NET 11](https://dotnet.microsoft.com/download/dotnet/11.0) provides the memory-mapping APIs.
+*   [.NET 11][dotnet-11] provides the memory-mapping APIs.
+
+[dotnet-11]: https://dotnet.microsoft.com/download/dotnet/11.0
 *   [Platform.IO](https://github.com/linksplatform/IO)
 
 ## Dependent libraries
