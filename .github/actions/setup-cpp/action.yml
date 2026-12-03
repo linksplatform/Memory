@@ -1,8 +1,45 @@
 name: Set up C++ tools
 description: Install the pinned CMake and Conan tools and detect a Conan profile
+inputs:
+  compiler:
+    description: Linux compiler to use
+    default: gcc
 runs:
   using: composite
   steps:
+    - name: Set up GCC on Linux
+      if: runner.os == 'Linux' && inputs.compiler == 'gcc'
+      shell: bash
+      run: |
+        brew=/home/linuxbrew/.linuxbrew/bin/brew
+        "$brew" install gcc
+        gcc_prefix=$("$brew" --prefix gcc)
+        gcc_version=$("$brew" list --versions gcc | awk '{print $NF}')
+        gcc_major=${gcc_version%%.*}
+        {
+          echo "CC=$gcc_prefix/bin/gcc-$gcc_major"
+          echo "CXX=$gcc_prefix/bin/g++-$gcc_major"
+        } >> "$GITHUB_ENV"
+        "$gcc_prefix/bin/g++-$gcc_major" --version
+    - name: Set up Clang and its sanitizer runtime on Linux
+      if: runner.os == 'Linux' && inputs.compiler == 'clang'
+      shell: bash
+      run: |
+        . /etc/os-release
+        curl --fail --silent --show-error --retry 3 https://apt.llvm.org/llvm-snapshot.gpg.key \
+          -o "$RUNNER_TEMP/llvm.asc"
+        fingerprint=$(gpg --show-keys --with-colons "$RUNNER_TEMP/llvm.asc" | awk -F: '$1 == "fpr" && !seen++ {print $10}')
+        test "$fingerprint" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421
+        sudo install -m 0644 "$RUNNER_TEMP/llvm.asc" /etc/apt/keyrings/llvm.asc
+        echo "deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/$VERSION_CODENAME/ llvm-toolchain-$VERSION_CODENAME-23 main" \
+          | sudo tee /etc/apt/sources.list.d/llvm.list
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends clang-23 libclang-rt-23-dev
+        {
+          echo CC=clang-23
+          echo CXX=clang++-23
+        } >> "$GITHUB_ENV"
+        clang++-23 --version
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version-file: .python-version

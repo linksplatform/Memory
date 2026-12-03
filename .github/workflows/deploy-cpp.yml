@@ -39,8 +39,6 @@ jobs:
     timeout-minutes: 15
     env:
       RECIPE_FOLDER: recipes/platform.memory
-      CC: clang
-      CXX: clang++
     outputs:
       version: ${{ steps.metadata.outputs.version }}
       release_notes: ${{ steps.metadata.outputs.release_notes }}
@@ -69,6 +67,8 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/setup-cpp
+        with:
+          compiler: clang
       - name: Install Conan dependencies
         run: bash cpp/install-local-conan-dependencies.sh --output-folder "$RUNNER_TEMP/cpp-build"
 
