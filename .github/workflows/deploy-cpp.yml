@@ -84,6 +84,7 @@ jobs:
           pack_dir="$RUNNER_TEMP/cpp-nuget"
           mkdir -p "$pack_dir"
           cp cpp/Platform.Memory/* "$pack_dir"
+          cp cpp/README.md "$pack_dir"
           curl --fail --silent --show-error --retry 3 \
             https://raw.githubusercontent.com/linksplatform/Documentation/18469f4d033ee9a5b7b84caab9c585acab2ac519/doc/Avatar-rainbow-icon-64x64.png \
             -o "$pack_dir/icon.png"
@@ -99,12 +100,17 @@ jobs:
           if-no-files-found: error
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: github.event_name == 'pull_request'
+        env:
+          NODE_OPTIONS: --throw-deprecation
         with:
           name: cpp-release
-          path: ${{ runner.temp }}/downloaded-cpp-release
+          path: ${{ runner.temp }}/cpp-release-zip
+          skip-decompress: true
       - name: Verify the archived packages
         if: github.event_name == 'pull_request'
-        run: diff -r "$RUNNER_TEMP/cpp-release" "$RUNNER_TEMP/downloaded-cpp-release"
+        run: |
+          unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/downloaded-cpp-release"
+          diff -r "$RUNNER_TEMP/cpp-release" "$RUNNER_TEMP/downloaded-cpp-release"
 
   publish-release:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
@@ -114,10 +120,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - &download-cpp-release
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cpp-release
-          path: ${{ runner.temp }}/cpp-release
+          path: ${{ runner.temp }}/cpp-release-zip
+          skip-decompress: true
+      - &extract-cpp-release
+        name: Extract the verified C++ release archive
+        run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
       - name: Publish Conan and source archives to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -144,10 +155,8 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: cpp-release
-          path: ${{ runner.temp }}/cpp-release
+      - *download-cpp-release
+      - *extract-cpp-release
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

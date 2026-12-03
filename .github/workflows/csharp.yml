@@ -105,12 +105,17 @@ jobs:
           if-no-files-found: error
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: github.event_name == 'pull_request'
+        env:
+          NODE_OPTIONS: --throw-deprecation
         with:
           name: csharp-package
-          path: ${{ runner.temp }}/downloaded-csharp-package
+          path: ${{ runner.temp }}/csharp-package-zip
+          skip-decompress: true
       - name: Verify the archived packages
         if: github.event_name == 'pull_request'
-        run: diff -r "$RUNNER_TEMP/csharp-package" "$RUNNER_TEMP/downloaded-csharp-package"
+        run: |
+          unzip -q "$RUNNER_TEMP/csharp-package-zip"/* -d "$RUNNER_TEMP/downloaded-csharp-package"
+          diff -r "$RUNNER_TEMP/csharp-package" "$RUNNER_TEMP/downloaded-csharp-package"
 
   publish-github-package:
     needs: [test, pack]
@@ -126,10 +131,15 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - &download-csharp-package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: csharp-package
-          path: ${{ runner.temp }}/csharp-package
+          path: ${{ runner.temp }}/csharp-package-zip
+          skip-decompress: true
+      - &extract-csharp-package
+        name: Extract the verified C# package archive
+        run: unzip -q "$RUNNER_TEMP/csharp-package-zip"/* -d "$RUNNER_TEMP/csharp-package"
       - name: Publish to GitHub Packages
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -154,10 +164,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: csharp-package
-          path: ${{ runner.temp }}/csharp-package
+      - *download-csharp-package
+      - *extract-csharp-package
       - uses: ./.github/actions/publish-nuget
         with:
           package: ${{ runner.temp }}/csharp-package/Platform.Memory.${{ needs.pack.outputs.version }}.nupkg
@@ -241,12 +249,23 @@ jobs:
     - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: csharp-docs
-        path: csharp-docs
+        path: ${{ runner.temp }}/csharp-docs-zip
+        skip-decompress: true
     - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       if: needs.generatePdfWithCode.outputs.generated == 'true'
       with:
         name: csharp-source-pdf
-        path: csharp-docs
+        path: ${{ runner.temp }}/csharp-source-pdf-zip
+        skip-decompress: true
+    - name: Extract the verified documentation archives
+      working-directory: .
+      env:
+        PDF_GENERATED: ${{ needs.generatePdfWithCode.outputs.generated }}
+      run: |
+        unzip -q "$RUNNER_TEMP/csharp-docs-zip"/* -d csharp-docs
+        if [[ "$PDF_GENERATED" == true ]]; then
+          unzip -q "$RUNNER_TEMP/csharp-source-pdf-zip"/* -d csharp-docs
+        fi
     - name: Publish documentation to gh-pages branch
       working-directory: gh-pages
       env:
