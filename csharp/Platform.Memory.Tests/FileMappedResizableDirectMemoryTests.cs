@@ -9,9 +9,25 @@ namespace Platform.Memory.Tests
     public class FileMappedResizableDirectMemoryTests
     {
         [Fact]
-        public void FailedGrowthKeepsTheOriginalPointer()
+        public void FailedGrowthKeepsTheOriginalPointer() => AssertFailedGrowthKeepsTheOriginalPointer(Path.GetTempFileName());
+
+        [Fact]
+        public void FailedMappingAfterGrowthRestoresTheFileLength()
         {
-            var path = Path.GetTempFileName();
+            // tmpfs accepts a sparse length of long.MaxValue / 2, so the view creation fails after the file grows.
+            const string tmpfs = "/dev/shm";
+            if (!OperatingSystem.IsLinux() || !Directory.Exists(tmpfs))
+            {
+                return;
+            }
+
+            var path = Path.Combine(tmpfs, $"{nameof(FileMappedResizableDirectMemoryTests)}-{Guid.NewGuid():N}");
+            File.WriteAllBytes(path, Array.Empty<byte>());
+            AssertFailedGrowthKeepsTheOriginalPointer(path);
+        }
+
+        private static void AssertFailedGrowthKeepsTheOriginalPointer(string path)
+        {
             try
             {
                 using var memory = new FileMappedResizableDirectMemory(path);
