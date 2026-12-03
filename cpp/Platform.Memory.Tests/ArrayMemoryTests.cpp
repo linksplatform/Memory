@@ -13,7 +13,13 @@ namespace Platform::Memory::Tests
 {
     using Int64 = std::int64_t;
 
-    void AssertArrayContract(IArrayMemory<Int64>& memory)
+    // Memories with IArrayMemory<Int64> in their optional TBase list, for the interface tests.
+    using DynamicArrayMemory = ArrayMemory<Int64, IArrayMemory<Int64>>;
+    using DynamicAdapter = DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory, IArrayMemory<Int64>>;
+
+    // Generic over CArrayMemory, so the same checks run with and without virtual dispatch.
+    template <CArrayMemory<Int64> TMemory>
+    void AssertArrayContract(TMemory& memory)
     {
         ASSERT_EQ(24u, memory.Size());
         ASSERT_EQ(3u, memory.Length());
@@ -48,7 +54,8 @@ namespace Platform::Memory::Tests
         EXPECT_THROW(static_cast<void>(constMemory[3]), std::out_of_range);
     }
 
-    void AssertEmpty(IArrayMemory<Int64>& memory)
+    template <CArrayMemory<Int64> TMemory>
+    void AssertEmpty(TMemory& memory)
     {
         EXPECT_EQ(0u, memory.Size());
         EXPECT_EQ(0u, memory.Length());
@@ -58,7 +65,12 @@ namespace Platform::Memory::Tests
     TEST(ArrayMemory, ReportsSizeInBytes)
     {
         ArrayMemory<Int64> memory(3);
-        IMemory& asMemory = memory;
+        EXPECT_EQ(24u, memory.Size());
+        EXPECT_EQ(24u, memory.size());
+        EXPECT_EQ(3u, memory.length());
+
+        DynamicArrayMemory dynamic(3);
+        IMemory& asMemory = dynamic;
         EXPECT_EQ(24u, asMemory.Size());
         EXPECT_EQ(24u, asMemory.size());
 
@@ -75,11 +87,18 @@ namespace Platform::Memory::Tests
         AssertEmpty(empty);
         ArrayMemory<Int64> zeroLength(0);
         AssertEmpty(zeroLength);
+
+        DynamicArrayMemory dynamic(3);
+        IArrayMemory<Int64>& asInterface = dynamic;
+        AssertArrayContract(asInterface);
+        DynamicArrayMemory dynamicEmpty;
+        IArrayMemory<Int64>& emptyInterface = dynamicEmpty;
+        AssertEmpty(emptyInterface);
     }
 
     TEST(ArrayMemory, SupportsSubscriptAndConstReadsThroughInterface)
     {
-        ArrayMemory<Int64> memory(3);
+        DynamicArrayMemory memory(3);
         AssertInterfaceSubscript(memory);
         EXPECT_EQ(5, memory[1]);
     }
@@ -118,7 +137,7 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, UsesCurrentElementLengthAndChecksReads)
     {
         HeapResizableDirectMemory heapMemory;
-        DirectMemoryAsArrayMemoryAdapter<Int64> memory(heapMemory);
+        DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory> memory(heapMemory);
         AssertEmpty(memory);
 
         heapMemory.UsedCapacity(24);
@@ -136,7 +155,7 @@ namespace Platform::Memory::Tests
     {
         HeapResizableDirectMemory heapMemory;
         heapMemory.UsedCapacity(24);
-        DirectMemoryAsArrayMemoryAdapter<Int64> memory(heapMemory);
+        DynamicAdapter memory(heapMemory);
         AssertInterfaceSubscript(memory);
         EXPECT_EQ(5, memory[1]);
         const auto& constMemory = memory;
@@ -146,14 +165,14 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, DescribesItselfWithObjectName)
     {
         HeapResizableDirectMemory heapMemory;
-        const DirectMemoryAsArrayMemoryAdapter<std::byte> memory(heapMemory);
+        const DirectMemoryAsArrayMemoryAdapter<std::byte, HeapResizableDirectMemory> memory(heapMemory);
         EXPECT_EQ(std::format("Array as memory block at '{}' address.", static_cast<const void*>(heapMemory.Pointer())),
                   memory.ObjectName());
     }
 
     // TElement must be trivially copyable, like `where TElement : struct` in C# (issue #132).
     template <typename TElement>
-    concept AdapterElement = requires { sizeof(DirectMemoryAsArrayMemoryAdapter<TElement>); };
+    concept AdapterElement = requires { sizeof(DirectMemoryAsArrayMemoryAdapter<TElement, HeapResizableDirectMemory>); };
     static_assert(AdapterElement<Int64>);
     static_assert(AdapterElement<std::array<std::byte, 3>>);
     static_assert(!AdapterElement<std::string>);
@@ -167,9 +186,10 @@ namespace Platform::Memory::Tests
     {
         HeapResizableDirectMemory heapMemory;
         heapMemory.UsedCapacity(17);
-        EXPECT_THROW(DirectMemoryAsArrayMemoryAdapter<Int64>{heapMemory}, std::invalid_argument);
+        using Adapter = DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory>;
+        EXPECT_THROW(Adapter{heapMemory}, std::invalid_argument);
         heapMemory.UsedCapacity(16);
-        EXPECT_NO_THROW(DirectMemoryAsArrayMemoryAdapter<Int64>{heapMemory});
+        EXPECT_NO_THROW(Adapter{heapMemory});
     }
 
     TEST(DirectMemoryAsArrayMemoryAdapter, SharesTheWrappedBlock)
@@ -177,7 +197,7 @@ namespace Platform::Memory::Tests
         // Scenario from the simple_test.cpp of PR #82.
         HeapResizableDirectMemory heapMemory;
         heapMemory.UsedCapacity(1024);
-        DirectMemoryAsArrayMemoryAdapter<std::byte> adapter(heapMemory);
+        DirectMemoryAsArrayMemoryAdapter<std::byte, HeapResizableDirectMemory> adapter(heapMemory);
         EXPECT_EQ(1024u, adapter.Size());
         EXPECT_EQ(1024u, adapter.Length());
         EXPECT_EQ(heapMemory.Pointer(), adapter.Pointer());
@@ -196,7 +216,7 @@ namespace Platform::Memory::Tests
     {
         HeapResizableDirectMemory heapMemory;
         heapMemory.UsedCapacity(sizeof(Int64));
-        DirectMemoryAsArrayMemoryAdapter<Int64> adapter(heapMemory);
+        DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory> adapter(heapMemory);
         adapter.Set(0, 0x0102030405060708);
 
         heapMemory.ReservedCapacity(heapMemory.ReservedCapacity() * 4);
@@ -206,5 +226,22 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(2u, adapter.Length());
         EXPECT_EQ(0x0102030405060708, adapter.Get(0));
         EXPECT_EQ(0, adapter.Get(1));
+    }
+
+    // With TMemory = IDirectMemory the adapter wraps any memory that implements that interface,
+    // and with both interfaces in TBase it can be used through either of them, like the C# class.
+    TEST(DirectMemoryAsArrayMemoryAdapter, WrapsAnyDirectMemoryThroughTheInterface)
+    {
+        BasicHeapResizableDirectMemory<IResizableDirectMemory> heapMemory;
+        heapMemory.UsedCapacity(24);
+        IDirectMemory& directMemory = heapMemory;
+        DirectMemoryAsArrayMemoryAdapter<Int64, IDirectMemory, IArrayMemory<Int64>, IDirectMemory> adapter(directMemory);
+
+        IArrayMemory<Int64>& asArray = adapter;
+        AssertArrayContract(asArray);
+        IDirectMemory& asDirect = adapter;
+        EXPECT_EQ(heapMemory.Pointer(), asDirect.Pointer());
+        EXPECT_EQ(24u, asDirect.Size());
+        EXPECT_EQ(12, static_cast<const Int64*>(asDirect.Pointer())[2]);
     }
 }

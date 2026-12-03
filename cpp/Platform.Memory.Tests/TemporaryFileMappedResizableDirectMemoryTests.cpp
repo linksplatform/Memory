@@ -10,9 +10,12 @@
 
 namespace Platform::Memory::Tests
 {
+    // Opts in to IResizableDirectMemory so the tests below also check the interface overrides.
+    using DynamicTemporaryMemory = BasicTemporaryFileMappedResizableDirectMemory<IResizableDirectMemory>;
+
     TEST(TemporaryFileMappedResizableDirectMemory, ReportsInitialCapacity)
     {
-        TemporaryFileMappedResizableDirectMemory temporary;
+        DynamicTemporaryMemory temporary;
         IResizableDirectMemory& memory = temporary;
 
         EXPECT_NE(memory.Pointer(), nullptr);
@@ -24,7 +27,7 @@ namespace Platform::Memory::Tests
     TEST(TemporaryFileMappedResizableDirectMemory, ResizingPreservesUsedBytes)
     {
         const auto page = TemporaryFileMappedResizableDirectMemory::MinimumCapacity;
-        TemporaryFileMappedResizableDirectMemory temporary(page + 1);
+        DynamicTemporaryMemory temporary(page + 1);
         IResizableDirectMemory& memory = temporary;
 
         ASSERT_EQ(memory.ReservedCapacity(), 2 * page);

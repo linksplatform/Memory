@@ -32,10 +32,23 @@
 
 namespace Platform::Memory
 {
-    class FileMappedResizableDirectMemory : public ResizableDirectMemoryBase
+    // Resizable direct memory stored in a memory-mapped file. TBase is the optional list of
+    // interfaces to implement (issue #75): FileMappedResizableDirectMemory derives from no
+    // interface and is used through the CResizableDirectMemory concept, and
+    // BasicFileMappedResizableDirectMemory<IResizableDirectMemory> can also be used through an
+    // IResizableDirectMemory reference.
+    template <typename... TBase>
+    class BasicFileMappedResizableDirectMemory
+        : public ResizableDirectMemoryBase<BasicFileMappedResizableDirectMemory<TBase...>, TBase...>
     {
-        using base = ResizableDirectMemoryBase;
-        protected: using base::capacity_t;
+        using base = ResizableDirectMemoryBase<BasicFileMappedResizableDirectMemory<TBase...>, TBase...>;
+        friend base;
+        protected: using typename base::capacity_t;
+
+        public: using base::MinimumCapacity;
+        public: using base::Pointer;
+        public: using base::ReservedCapacity;
+        public: using base::UsedCapacity;
 
         public: std::filesystem::path Path;
 
@@ -152,21 +165,26 @@ namespace Platform::Memory
 
         // Release the mapping and file handle before deleting the temporary file.
         std::unique_ptr<TemporaryFile> _temporaryFile;
+
+        // Set only by the constructor used by TemporaryFileMappedResizableDirectMemory, so
+        // ObjectName() describes the object's type without a virtual call. A memory move-constructed
+        // from a temporary one is a plain file-mapped memory, as in C#.
+        bool _isTemporary = false;
         FileHandle _file;
         mapping_t _mapping;
 
         public:
-        FileMappedResizableDirectMemory(const FileMappedResizableDirectMemory&) = delete;
-        FileMappedResizableDirectMemory& operator=(const FileMappedResizableDirectMemory&) = delete;
+        BasicFileMappedResizableDirectMemory(const BasicFileMappedResizableDirectMemory&) = delete;
+        BasicFileMappedResizableDirectMemory& operator=(const BasicFileMappedResizableDirectMemory&) = delete;
 
-        FileMappedResizableDirectMemory(FileMappedResizableDirectMemory&& other)
+        BasicFileMappedResizableDirectMemory(BasicFileMappedResizableDirectMemory&& other)
             : base(std::move(other)), Path(std::move(other.Path)), _temporaryFile(std::move(other._temporaryFile)),
               _file(std::move(other._file)), _mapping(std::move(other._mapping))
         {
             other.Pointer() = nullptr;
         }
 
-        public: FileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity) : Path(path)
+        public: BasicFileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity) : Path(path)
         {
             const std::locale locale;
             const auto& ctype = std::use_facet<std::ctype<wchar_t>>(locale);
@@ -175,8 +193,9 @@ namespace Platform::Memory
             InitializeCapacity(minimumReservedCapacity);
         }
 
-        protected: explicit FileMappedResizableDirectMemory(capacity_t minimumReservedCapacity)
+        protected: explicit BasicFileMappedResizableDirectMemory(capacity_t minimumReservedCapacity)
         {
+            _isTemporary = true;
             _temporaryFile = std::make_unique<TemporaryFile>(_file);
             Path = _temporaryFile->Name();
 #ifndef _WIN32
@@ -195,16 +214,21 @@ namespace Platform::Memory
             UsedCapacity(static_cast<capacity_t>(size));
         }
 
-        public: explicit FileMappedResizableDirectMemory(const std::string& path) : FileMappedResizableDirectMemory(path, MinimumCapacity) { }
+        public: explicit BasicFileMappedResizableDirectMemory(const std::string& path) : BasicFileMappedResizableDirectMemory(path, MinimumCapacity) { }
 
-        // Description used in error messages, like ObjectName in the C# class. During construction
-        // a virtual call resolves to this version, which is still an accurate description.
-        public: virtual std::string ObjectName() const
+        // Description used in error messages, like ObjectName in the C# class.
+        public: std::string ObjectName() const
         {
+            if (_isTemporary)
+            {
+                return std::format("Temporary file stored memory block at '{}' path.", Path.string());
+            }
             return std::format("File stored memory block at '{}' path.", Path.string());
         }
 
-        public: void OnReservedCapacityChanged(capacity_t, capacity_t newReservedCapacity) final
+        // Public as before #75: callers may remap to a new reservation directly, as the
+        // mapped-file interoperability fixture does to check failed truncation on Windows.
+        public: void OnReservedCapacityChanged(capacity_t, capacity_t newReservedCapacity)
         {
             if (_file.Value == InvalidHandle)
             {
@@ -432,10 +456,14 @@ namespace Platform::Memory
             _file.Close();
         }
 
-        public: ~FileMappedResizableDirectMemory() override
+        // Not virtual unless an interface in TBase declares a virtual destructor, so delete a
+        // TemporaryFileMappedResizableDirectMemory through its own type or through such an interface.
+        public: ~BasicFileMappedResizableDirectMemory()
         {
             try { Close(); }
             catch (...) { }
         }
     };
+
+    using FileMappedResizableDirectMemory = BasicFileMappedResizableDirectMemory<>;
 }

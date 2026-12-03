@@ -7,8 +7,8 @@ without a header. See the [shared format](../README.md#mapped-file-format).
 On open, `UsedCapacity()` is the existing length in bytes. The initial
 reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
-If the rounded reservation exceeds the supported capacity, the constructor throws
-`std::length_error` before resizing the file.
+If the rounded reservation exceeds the supported capacity, the constructor
+throws `std::length_error` before resizing the file.
 Set `UsedCapacity(bytes)` to the number of initialized bytes before closing.
 `Close()` flushes and unmaps the view before truncating to that length.
 Closing again is harmless, and the destructor attempts the same operation
@@ -47,10 +47,13 @@ references, like `std::vector`, and `FileArrayMemory` returns a proxy.
 `ArrayMemory<T>` stores `T` values in a `std::vector<T>`. `Set` rejects indices
 at or past `Length()`.
 
-`DirectMemoryAsArrayMemoryAdapter<T>` views an `IDirectMemory` block as an
-array of trivially copyable `T`. Like `where TElement : struct` in C#, the
-template is constrained with `requires std::is_trivially_copyable_v<T>`, so
-other element types do not compile. It does not own the block, which must
+`DirectMemoryAsArrayMemoryAdapter<T, TMemory>` views a direct memory block of
+type `TMemory` as an array of trivially copyable `T`. `TMemory` is any
+`CDirectMemory` type, for example `HeapResizableDirectMemory`, or
+`IDirectMemory` to wrap any memory that implements that interface. Like
+`where TElement : struct` in C#, the template is constrained with
+`requires std::is_trivially_copyable_v<T>`, so other element types do not
+compile. It does not own the block, which must
 outlive the adapter. `Size()` and `Length()` follow the block's current
 `UsedCapacity()`, so trailing bytes of an incomplete element are not counted.
 The constructor throws `std::invalid_argument` unless the size at that moment
@@ -73,10 +76,8 @@ address.` The file-backed classes include it in their error messages.
 The concepts `CMemory<T>`, `CDirectMemory<T>`, `CResizableDirectMemory<T>` and
 `CArrayMemory<T, TElement>` describe the same members as the `I*` interfaces.
 Generic code that takes a constrained template parameter calls members without
-virtual dispatch. A type can satisfy a concept without deriving from the
-matching interface. Every class in this library and every interface satisfies
-its concept, so the same template also accepts an interface reference when you
-need dynamic dispatch.
+virtual dispatch. Every class in this library and every interface satisfies
+its concept.
 
 ```cpp
 template <Platform::Memory::CResizableDirectMemory TMemory>
@@ -85,6 +86,44 @@ void Grow(TMemory& memory)
     memory.ReservedCapacity(memory.ReservedCapacity() * 2);
 }
 ```
+
+Dynamic polymorphism is optional. Each class takes a trailing list of base
+interfaces, `TBase...`, and derives from exactly those. By default the list
+is empty, so the classes have no virtual members and no vtable pointer:
+
+- `HeapResizableDirectMemory`, `FileMappedResizableDirectMemory` and
+  `TemporaryFileMappedResizableDirectMemory` are aliases of
+  `BasicHeapResizableDirectMemory<>`, `BasicFileMappedResizableDirectMemory<>`
+  and `BasicTemporaryFileMappedResizableDirectMemory<>`. Pass
+  `IResizableDirectMemory` to opt in, for example
+  `BasicHeapResizableDirectMemory<IResizableDirectMemory>`.
+- `ArrayMemory<T, TBase...>` and `FileArrayMemory<T, TBase...>` opt in with
+  `IArrayMemory<T>`, for example `ArrayMemory<T, IArrayMemory<T>>`.
+- `DirectMemoryAsArrayMemoryAdapter<T, TMemory, TBase...>` opts in with
+  `IArrayMemory<T>` and `IDirectMemory`.
+
+Pass an interface when you need to store memories of different types behind
+one reference or pointer:
+
+```cpp
+using namespace Platform::Memory;
+
+std::unique_ptr<IResizableDirectMemory> memory =
+    std::make_unique<BasicHeapResizableDirectMemory<IResizableDirectMemory>>();
+Grow(*memory); // TMemory = IResizableDirectMemory, so calls are virtual.
+```
+
+The interfaces declare a virtual destructor, so deleting through them is safe.
+Without an interface in `TBase`, the classes do not convert to interface
+references and their destructors are not virtual: delete a
+`TemporaryFileMappedResizableDirectMemory` through its own type, not through a
+`FileMappedResizableDirectMemory` pointer.
+
+`ResizableDirectMemoryBase<TSelf, TBase...>` stores the pointer and capacities
+for resizable memories. It uses the curiously recurring template pattern: when
+the reserved capacity changes it calls `TSelf::OnReservedCapacityChanged(old,
+new)` without virtual dispatch. A derived class passes itself as `TSelf` and
+can keep the hook private by declaring the base a friend.
 
 ## File arrays
 

@@ -241,6 +241,29 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(2u, target.UsedCapacity());
     }
 
+    TEST(HeapResizableDirectMemory, SelfAssignmentKeepsBlockAndContents)
+    {
+        HeapResizableDirectMemory memory{4096};
+        memory.UsedCapacity(2);
+        auto* block = memory.Pointer();
+        const auto reserved = memory.ReservedCapacity();
+        static_cast<std::byte*>(block)[1] = std::byte{0x44};
+
+        auto& self = memory;
+        memory = std::move(self);
+
+        EXPECT_EQ(block, memory.Pointer());
+        EXPECT_EQ(reserved, memory.ReservedCapacity());
+        EXPECT_EQ(2u, memory.UsedCapacity());
+        EXPECT_EQ(std::byte{0x44}, static_cast<std::byte*>(memory.Pointer())[1]);
+
+        memory = self;
+
+        EXPECT_EQ(reserved, memory.ReservedCapacity());
+        EXPECT_EQ(2u, memory.UsedCapacity());
+        EXPECT_EQ(std::byte{0x44}, static_cast<std::byte*>(memory.Pointer())[1]);
+    }
+
     TEST(HeapResizableDirectMemory, DescribesItselfWithObjectName)
     {
         const HeapResizableDirectMemory memory;

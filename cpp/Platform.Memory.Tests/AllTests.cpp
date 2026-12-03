@@ -7,9 +7,10 @@
 
 namespace Platform::Memory::Tests
 {
-    class TestResizableMemory final : public ResizableDirectMemoryBase
+    class TestResizableMemory final : public ResizableDirectMemoryBase<TestResizableMemory>
     {
-        void OnReservedCapacityChanged(capacity_t, capacity_t) override {}
+        friend ResizableDirectMemoryBase<TestResizableMemory>;
+        void OnReservedCapacityChanged(capacity_t, capacity_t) {}
     };
 
     TEST(ResizableDirectMemoryBase, RejectsInvalidCapacities)

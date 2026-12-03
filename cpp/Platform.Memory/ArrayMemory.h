@@ -9,8 +9,12 @@
 
 namespace Platform::Memory
 {
+    // An in-memory array of TElement values. TBase is the optional list of interfaces to implement
+    // (issue #75): ArrayMemory<TElement> derives from no interface and is used through the
+    // CArrayMemory concept, and ArrayMemory<TElement, IArrayMemory<TElement>> can also be used
+    // through an IArrayMemory<TElement> reference.
     template <typename ...> class ArrayMemory;
-    template <typename TElement> class ArrayMemory<TElement> : public IArrayMemory<TElement>
+    template <typename TElement, typename... TBase> class ArrayMemory<TElement, TBase...> : public TBase...
     {
         private: std::vector<TElement> _array{};
 
@@ -22,23 +26,27 @@ namespace Platform::Memory
             }
         }
 
-        public: std::size_t Size() const override
+        public: std::size_t Size() const
         {
             return _array.size() * sizeof(TElement);
         }
 
-        public: std::size_t Length() const override
+        public: std::size_t size() const { return Size(); }
+
+        public: std::size_t Length() const
         {
             return _array.size();
         }
 
-        public: TElement Get(std::size_t index) const override
+        public: std::size_t length() const { return Length(); }
+
+        public: TElement Get(std::size_t index) const
         {
             EnsureIndex(index);
             return _array[index];
         }
 
-        public: void Set(std::size_t index, TElement value) override
+        public: void Set(std::size_t index, TElement value)
         {
             EnsureIndex(index);
             _array[index] = std::move(value);
