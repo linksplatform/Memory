@@ -32,7 +32,19 @@ namespace Platform::Memory::Tests
         return std::all_of(pointer, pointer + size, [value](auto byte) { return byte == value; });
     }
 
-    TEST(HeapResizableDirectMemory, ShrinkPreservesRetainedBytes)
+    class BoundedHeapResize : public testing::Test
+    {
+    protected:
+        void SetUp() override
+        {
+            if (std::getenv("PLATFORM_MEMORY_TEST_BOUNDED_ALLOCATOR") == nullptr)
+            {
+                GTEST_SKIP() << "Requires ASan with max_allocation_size_mb=64 and allocator_may_return_null=1.";
+            }
+        }
+    };
+
+    TEST_F(BoundedHeapResize, ShrinkPreservesRetainedBytes)
     {
         for (const auto usedCapacity : {0u, 1024u})
         {
@@ -97,7 +109,7 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(std::byte{0x5a}, static_cast<std::byte*>(memory.Pointer())[1024]);
     }
 
-    TEST(HeapResizableDirectMemory, ZeroReservationCanGrowAgain)
+    TEST_F(BoundedHeapResize, ZeroReservationCanGrowAgain)
     {
         HeapResizableDirectMemory memory{4096};
         *static_cast<std::byte*>(memory.Pointer()) = std::byte{0x5a};
@@ -114,13 +126,8 @@ namespace Platform::Memory::Tests
         EXPECT_TRUE(IsFilledWith(static_cast<std::byte*>(memory.Pointer()), 1024, std::byte{0}));
     }
 
-    TEST(HeapResizableDirectMemory, AllocationFailureKeepsOriginalAllocation)
+    TEST_F(BoundedHeapResize, AllocationFailureKeepsOriginalAllocation)
     {
-        if (std::getenv("PLATFORM_MEMORY_TEST_BOUNDED_ALLOCATOR") == nullptr)
-        {
-            GTEST_SKIP() << "Requires ASan with a 64 MiB allocation limit and allocator_may_return_null=1.";
-        }
-
         HeapResizableDirectMemory memory{4096};
         const auto originalCapacity = memory.ReservedCapacity();
         auto* pointer = static_cast<std::byte*>(memory.Pointer());
