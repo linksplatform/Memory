@@ -6,61 +6,44 @@ on:
     paths:
       - 'cpp/**'
       - 'examples/mapped-file-interop/fixture.cpp'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
       - '.github/workflows/cpp-test.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
   pull_request:
+    types: [opened, edited, synchronize, reopened]
     branches: [main]
     paths:
       - 'cpp/**'
       - 'examples/mapped-file-interop/fixture.cpp'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
       - '.github/workflows/cpp-test.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
+      - '.github/workflows/deploy-cpp.yml'
 
 permissions:
   contents: read
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
     strategy:
-      fail-fast: false
       matrix:
-        include:
-          - name: GCC
-            cc: gcc
-            cxx: g++
-            release_flags: -O3 -DNDEBUG
-          - name: Clang with ASan and UBSan
-            cc: clang
-            cxx: clang++
-            release_flags: >-
-              -O0 -gline-tables-only -fno-omit-frame-pointer
-              -fsanitize=address,undefined -fno-sanitize-recover=undefined
-    name: ${{ matrix.name }}
-    defaults:
-      run:
-        working-directory: cpp
-    env:
-      CC: ${{ matrix.cc }}
-      CXX: ${{ matrix.cxx }}
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - name: Install C++ dependencies
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-cpp
+      - name: Configure, build and test
+        shell: bash
         run: |
-          pipx install conan
-          conan profile detect
-          sed -i 's/^compiler.cppstd=.*/compiler.cppstd=20/' "$(conan profile path default)"
-          bash ./install-local-conan-dependencies.sh
-      - name: Configure C++ tests
-        env:
-          RELEASE_FLAGS: ${{ matrix.release_flags }}
-        run: |
-          cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$PWD/conan_toolchain.cmake" \
-            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON \
-            -DCMAKE_CXX_FLAGS_RELEASE="$RELEASE_FLAGS"
-      - name: Build C++ tests
-        run: cmake --build build --parallel 2
-      - name: Run C++ tests
-        env:
-          ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1
-          UBSAN_OPTIONS: print_stacktrace=1
-        run: ctest --test-dir build --output-on-failure --no-tests=error
+          bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
+          cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
+            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
+          cmake --build build/cpp --config Release --parallel 2
+          ctest --test-dir build/cpp -C Release --output-on-failure --no-tests=error
+  sanitizers:
+    uses: ./.github/workflows/cpp-sanitizers.yml

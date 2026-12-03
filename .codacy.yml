@@ -1,0 +1,6 @@
+---
+# Codacy configuration: https://docs.codacy.com/repositories-configure/codacy-configuration-file/
+exclude_paths:
+  # Case studies archive collected evidence (issue and pull request JSON, diffs)
+  # and long reference tables, not code or user documentation.
+  - "docs/case-studies/**"

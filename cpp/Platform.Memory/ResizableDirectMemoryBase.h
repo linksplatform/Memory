@@ -1,11 +1,26 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+#include <stdexcept>
+#include <utility>
+
+// Lets IResizableDirectMemory be passed as TBase after including any resizable memory header.
+#include "IResizableDirectMemory.h"
+
+#if defined(_WIN32)
+    #include <windows.h>
+#else
+    #include <unistd.h>
+#endif
+
+namespace Platform::Memory
 {
     namespace Internal
     {
-        std::size_t page_size() noexcept
+        inline std::size_t page_size() noexcept
         {
             std::size_t page_size;
-        #if defined(WIN32)
+        #if defined(_WIN32)
             SYSTEM_INFO sSysInfo;
             GetSystemInfo(&sSysInfo);
             page_size = sSysInfo.dwPageSize;
@@ -17,23 +32,36 @@
             return page_size;
         }
 
-        auto PageSize = page_size();
+        inline auto PageSize = page_size();
     }
 
-    class ResizableDirectMemoryBase : public IResizableDirectMemory
+    // Shared capacity bookkeeping for resizable direct memories. TSelf is the derived class
+    // (CRTP): ReservedCapacity(value) calls TSelf::OnReservedCapacityChanged without virtual
+    // dispatch. TBase is the optional list of interfaces to implement (issue #75): with no TBase
+    // the class has no virtual functions and is used through the CResizableDirectMemory concept;
+    // with IResizableDirectMemory in TBase the same members also override the interface.
+    template <typename TSelf, typename... TBase>
+    class ResizableDirectMemoryBase : public TBase...
     {
-        protected: using IResizableDirectMemory::pointer_t;
-        protected: using IResizableDirectMemory::capacity_t;
+        protected: using pointer_t = void*;
+        protected: using capacity_t = std::size_t;
 
-        public: inline static const std::size_t MinimumCapacity = Internal::PageSize;
+        // Read from the system directly rather than from Internal::PageSize: static members of
+        // class templates have no initialization order relative to other variables.
+        public: inline static const std::size_t MinimumCapacity = Internal::page_size();
 
         private: pointer_t _pointer = nullptr;
         private: capacity_t _reservedCapacity = 0;
         private: capacity_t _usedCapacity = 0;
 
-        public: std::size_t Size()
+        public: std::size_t Size() const
         {
             return UsedCapacity();
+        }
+
+        public: std::size_t size() const
+        {
+            return Size();
         }
 
         public: pointer_t& Pointer()
@@ -53,13 +81,13 @@
 
         public: void ReservedCapacity(capacity_t value)
         {
-            using namespace Platform::Ranges;
-            using namespace Platform::Exceptions;
-
+            if (value < _usedCapacity)
+            {
+                throw std::invalid_argument("Reserved capacity cannot be less than used capacity.");
+            }
             if (value != _reservedCapacity)
             {
-                Ranges::Ensure::Always::ArgumentInRange(value, Range{_usedCapacity, std::numeric_limits<capacity_t>::max()});
-                OnReservedCapacityChanged(_reservedCapacity, value);
+                static_cast<TSelf&>(*this).OnReservedCapacityChanged(_reservedCapacity, value);
                 _reservedCapacity = value;
             }
         }
@@ -71,17 +99,23 @@
 
         public: void UsedCapacity(capacity_t value)
         {
-            using namespace Platform::Ranges;
-
-            if (value != _usedCapacity)
+            if (value > _reservedCapacity)
             {
-                Ensure::Always::ArgumentInRange(value, Range(0, _reservedCapacity));
-                _usedCapacity = value;
+                throw std::invalid_argument("Used capacity cannot exceed reserved capacity.");
             }
+            _usedCapacity = value;
         }
 
-        protected: virtual void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) = 0;
+        // Exchanges the block and both capacities with another instance. Derived classes that own
+        // their block use this to implement move construction and copy-and-swap assignment.
+        protected: void Swap(ResizableDirectMemoryBase& other) noexcept
+        {
+            std::swap(_pointer, other._pointer);
+            std::swap(_reservedCapacity, other._reservedCapacity);
+            std::swap(_usedCapacity, other._usedCapacity);
+        }
 
-        protected: virtual ~ResizableDirectMemoryBase() = default;
+        // The destructor is virtual only when an interface in TBase declares a virtual destructor.
+        protected: ~ResizableDirectMemoryBase() = default;
     };
 }

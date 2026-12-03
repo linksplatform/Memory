@@ -1,9 +1,9 @@
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 4.5)
 project(Platform.Memory.FileArrayMemory.Tests LANGUAGES CXX)
 
 enable_testing()
 add_executable(FileArrayMemoryTests FileArrayMemoryTests.cpp)
-target_compile_features(FileArrayMemoryTests PRIVATE cxx_std_20)
+target_compile_features(FileArrayMemoryTests PRIVATE cxx_std_23)
 target_include_directories(FileArrayMemoryTests PRIVATE ../../Platform.Memory)
 
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/test-data")

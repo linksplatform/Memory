@@ -5,11 +5,15 @@ on:
     branches: [main]
     paths:
       - 'cpp/**'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
       - '.github/workflows/file-array-memory.yml'
   push:
     branches: [main]
     paths:
       - 'cpp/**'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
       - '.github/workflows/file-array-memory.yml'
 
 permissions:
@@ -23,10 +27,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-cpp
       - name: Configure focused test
         run: cmake -S cpp/Platform.Memory.Tests/FileArrayMemory -B build/file-array
       - name: Build focused test
         run: cmake --build build/file-array --config Release
       - name: Run file array regression
-        run: ctest --test-dir build/file-array -C Release --output-on-failure
+        run: ctest --test-dir build/file-array -C Release --output-on-failure --no-tests=error
