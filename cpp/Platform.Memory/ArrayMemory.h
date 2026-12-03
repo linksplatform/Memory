@@ -22,17 +22,17 @@ namespace Platform::Memory
             }
         }
 
-        public: std::size_t Size() override
+        public: std::size_t Size() const override
         {
             return _array.size() * sizeof(TElement);
         }
 
-        public: std::size_t Length() override
+        public: std::size_t Length() const override
         {
             return _array.size();
         }
 
-        public: TElement Get(std::size_t index) override
+        public: TElement Get(std::size_t index) const override
         {
             EnsureIndex(index);
             return _array[index];

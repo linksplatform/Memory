@@ -45,27 +45,27 @@ namespace Platform::Memory
         private: capacity_t _reservedCapacity = 0;
         private: capacity_t _usedCapacity = 0;
 
-        public: std::size_t Size()
+        public: std::size_t Size() const override
         {
             return UsedCapacity();
         }
 
-        public: pointer_t& Pointer()
+        public: pointer_t& Pointer() override
         {
             return _pointer;
         }
 
-        public: const pointer_t& Pointer() const
+        public: const pointer_t& Pointer() const override
         {
             return _pointer;
         }
 
-        public: capacity_t ReservedCapacity() const
+        public: capacity_t ReservedCapacity() const override
         {
             return _reservedCapacity;
         }
 
-        public: void ReservedCapacity(capacity_t value)
+        public: void ReservedCapacity(capacity_t value) override
         {
             if (value < _usedCapacity)
             {
@@ -78,12 +78,12 @@ namespace Platform::Memory
             }
         }
 
-        public: capacity_t UsedCapacity() const
+        public: capacity_t UsedCapacity() const override
         {
             return _usedCapacity;
         }
 
-        public: void UsedCapacity(capacity_t value)
+        public: void UsedCapacity(capacity_t value) override
         {
             if (value > _reservedCapacity)
             {

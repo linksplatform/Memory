@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <limits>
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 #include <gtest/gtest.h>
@@ -90,6 +91,29 @@ namespace Platform::Memory::Tests
     {
         EXPECT_THROW(TemporaryFileMappedResizableDirectMemory{(std::numeric_limits<std::size_t>::max)()},
                      std::length_error);
+    }
+
+    TEST(TemporaryFileMappedResizableDirectMemory, DescribesItselfWithObjectName)
+    {
+        TemporaryFileMappedResizableDirectMemory temporary;
+        const FileMappedResizableDirectMemory& memory = temporary;
+        EXPECT_EQ("Temporary file stored memory block at '" + temporary.Path.string() + "' path.", memory.ObjectName());
+
+        // After a move the object is a plain FileMappedResizableDirectMemory with the C# file text,
+        // and errors about it include that description.
+        FileMappedResizableDirectMemory moved(std::move(temporary));
+        const auto expected = "File stored memory block at '" + moved.Path.string() + "' path.";
+        EXPECT_EQ(expected, moved.ObjectName());
+        moved.Close();
+        try
+        {
+            moved.ReservedCapacity(2 * moved.ReservedCapacity());
+            ADD_FAILURE() << "Resizing a closed mapped file must throw";
+        }
+        catch (const std::logic_error& error)
+        {
+            EXPECT_NE(std::string(error.what()).find(expected), std::string::npos) << error.what();
+        }
     }
 
     TEST(TemporaryFileMappedResizableDirectMemory, DestructionIsSilent)

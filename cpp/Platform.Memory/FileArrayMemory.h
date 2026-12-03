@@ -7,8 +7,10 @@
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <format>
 #include <memory>
 #include <stdexcept>
+#include <string>
 #include <type_traits>
 #include <utility>
 
@@ -17,11 +19,17 @@
 namespace Platform::Memory
 {
     template <typename ...> class FileArrayMemory;
-    template <typename TElement> class FileArrayMemory<TElement> final : public IArrayMemory<TElement>
-    {
-        static_assert(std::is_trivially_copyable_v<TElement>, "FileArrayMemory requires trivially copyable elements.");
 
-        std::fstream _file;
+    // The C# class is constrained with `where TElement : struct`. Elements are stored as raw bytes,
+    // so in C++ TElement must be trivially copyable; other types select the undefined primary
+    // template and fail to compile.
+    template <typename TElement>
+        requires std::is_trivially_copyable_v<TElement>
+    class FileArrayMemory<TElement> final : public IArrayMemory<TElement>
+    {
+
+        // Reading moves the stream position, so const reads need a mutable stream.
+        mutable std::fstream _file;
         std::filesystem::path _path;
 
         class Index
@@ -75,10 +83,10 @@ namespace Platform::Memory
 
         [[noreturn]] void FileFailure(const char* operation) const
         {
-            throw std::ios_base::failure(operation + _path.string());
+            throw std::ios_base::failure(std::string(operation) + ObjectName());
         }
 
-        TElement Read(std::size_t index)
+        TElement Read(std::size_t index) const
         {
             if (index >= Length())
             {
@@ -88,7 +96,7 @@ namespace Platform::Memory
             _file.clear();
             if (!_file.seekg(ByteOffset(index), std::ios::beg).read(reinterpret_cast<char*>(bytes.data()), sizeof(TElement)))
             {
-                FileFailure("Cannot read file array element from ");
+                FileFailure("Cannot read file array element: ");
             }
             return std::bit_cast<TElement>(bytes);
         }
@@ -100,7 +108,7 @@ namespace Platform::Memory
                      .write(reinterpret_cast<const char*>(std::addressof(value)), sizeof(TElement))
                      .flush())
             {
-                FileFailure("Cannot write file array element to ");
+                FileFailure("Cannot write file array element: ");
             }
         }
 
@@ -110,7 +118,7 @@ namespace Platform::Memory
         {
             if (!_file.is_open())
             {
-                FileFailure("Cannot open file array at ");
+                FileFailure("Cannot open file array: ");
             }
         }
 
@@ -119,15 +127,21 @@ namespace Platform::Memory
         FileArrayMemory(const FileArrayMemory&) = delete;
         FileArrayMemory& operator=(const FileArrayMemory&) = delete;
 
+        // Description used in error messages, like ObjectName in the C# class.
+        std::string ObjectName() const
+        {
+            return std::format("File stored memory block at '{}' path.", _path.string());
+        }
+
         // The file length in bytes, including a trailing incomplete element if there is one.
-        std::size_t Size() final
+        std::size_t Size() const final
         {
             _file.clear();
             _file.seekg(0, std::ios::end);
             const std::streamoff bytes = _file.tellg();
             if (bytes < 0)
             {
-                FileFailure("Cannot determine file array size for ");
+                FileFailure("Cannot determine file array size: ");
             }
             if (static_cast<std::uintmax_t>(bytes) > (std::numeric_limits<std::size_t>::max)())
             {
@@ -137,13 +151,13 @@ namespace Platform::Memory
         }
 
         // The number of complete elements stored in the file.
-        std::size_t Length() final
+        std::size_t Length() const final
         {
             return Size() / sizeof(TElement);
         }
 
         // Throws std::out_of_range when index >= Length().
-        TElement Get(std::size_t index) final
+        TElement Get(std::size_t index) const final
         {
             return Read(index);
         }
@@ -157,6 +171,12 @@ namespace Platform::Memory
         Index operator[](std::size_t index) noexcept
         {
             return Index(*this, index);
+        }
+
+        // Reads the element; throws std::out_of_range when index >= Length().
+        TElement operator[](std::size_t index) const
+        {
+            return Read(index);
         }
     };
 }

@@ -1,8 +1,11 @@
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 
 // Mirrors csharp/Platform.Memory.Tests/ArrayMemoryTests.cs: Size() reports bytes, Length() reports
 // complete elements, and checked reads (Get) reject indices at or past Length().
@@ -22,6 +25,27 @@ namespace Platform::Memory::Tests
 
         EXPECT_THROW(static_cast<void>(memory.Get(memory.Length())), std::out_of_range);
         EXPECT_THROW(static_cast<void>(memory.Get((std::numeric_limits<std::size_t>::max)())), std::out_of_range);
+    }
+
+    // const-correct reads and operator[] through the interface (issue #89).
+    void AssertInterfaceSubscript(IArrayMemory<Int64>& memory)
+    {
+        ASSERT_EQ(3u, memory.Length());
+        memory[0] = 5;
+        memory[1] = memory[0];
+        Int64 value = memory[1];
+        EXPECT_EQ(5, value);
+        EXPECT_THROW(memory[3] = 1, std::out_of_range);
+        EXPECT_THROW(static_cast<void>(static_cast<Int64>(memory[3])), std::out_of_range);
+
+        const IArrayMemory<Int64>& constMemory = memory;
+        EXPECT_EQ(24u, constMemory.Size());
+        EXPECT_EQ(24u, constMemory.size());
+        EXPECT_EQ(3u, constMemory.Length());
+        EXPECT_EQ(3u, constMemory.length());
+        EXPECT_EQ(5, constMemory.Get(1));
+        EXPECT_EQ(5, constMemory[0]);
+        EXPECT_THROW(static_cast<void>(constMemory[3]), std::out_of_range);
     }
 
     void AssertEmpty(IArrayMemory<Int64>& memory)
@@ -51,6 +75,13 @@ namespace Platform::Memory::Tests
         AssertEmpty(empty);
         ArrayMemory<Int64> zeroLength(0);
         AssertEmpty(zeroLength);
+    }
+
+    TEST(ArrayMemory, SupportsSubscriptAndConstReadsThroughInterface)
+    {
+        ArrayMemory<Int64> memory(3);
+        AssertInterfaceSubscript(memory);
+        EXPECT_EQ(5, memory[1]);
     }
 
     TEST(ArrayMemory, CheckedWritesRejectIndicesPastLength)
@@ -100,6 +131,37 @@ namespace Platform::Memory::Tests
         EXPECT_THROW(static_cast<void>(memory.Get(2)), std::out_of_range);
         EXPECT_THROW(memory.Set(2, 0), std::out_of_range);
     }
+
+    TEST(DirectMemoryAsArrayMemoryAdapter, SupportsSubscriptAndConstReadsThroughInterface)
+    {
+        HeapResizableDirectMemory heapMemory;
+        heapMemory.UsedCapacity(24);
+        DirectMemoryAsArrayMemoryAdapter<Int64> memory(heapMemory);
+        AssertInterfaceSubscript(memory);
+        EXPECT_EQ(5, memory[1]);
+        const auto& constMemory = memory;
+        EXPECT_EQ(heapMemory.Pointer(), constMemory.Pointer());
+    }
+
+    TEST(DirectMemoryAsArrayMemoryAdapter, DescribesItselfWithObjectName)
+    {
+        HeapResizableDirectMemory heapMemory;
+        const DirectMemoryAsArrayMemoryAdapter<std::byte> memory(heapMemory);
+        EXPECT_EQ(std::format("Array as memory block at '{}' address.", static_cast<const void*>(heapMemory.Pointer())),
+                  memory.ObjectName());
+    }
+
+    // TElement must be trivially copyable, like `where TElement : struct` in C# (issue #132).
+    template <typename TElement>
+    concept AdapterElement = requires { sizeof(DirectMemoryAsArrayMemoryAdapter<TElement>); };
+    static_assert(AdapterElement<Int64>);
+    static_assert(AdapterElement<std::array<std::byte, 3>>);
+    static_assert(!AdapterElement<std::string>);
+
+    template <typename TElement>
+    concept FileArrayElement = requires { sizeof(FileArrayMemory<TElement>); };
+    static_assert(FileArrayElement<Int64>);
+    static_assert(!FileArrayElement<std::string>);
 
     TEST(DirectMemoryAsArrayMemoryAdapter, RejectsMemoryNotAlignedToElementSize)
     {

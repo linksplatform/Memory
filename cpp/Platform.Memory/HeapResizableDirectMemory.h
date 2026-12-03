@@ -3,7 +3,9 @@
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
+#include <format>
 #include <new>
+#include <string>
 
 #include "ResizableDirectMemoryBase.h"
 
@@ -47,6 +49,12 @@ namespace Platform::Memory
         {
             Swap(other);
             return *this;
+        }
+
+        // Description for diagnostics, like ObjectName in the C# class.
+        public: std::string ObjectName() const
+        {
+            return std::format("Heap stored memory block at {} address.", static_cast<const void*>(Pointer()));
         }
 
         protected: void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) final

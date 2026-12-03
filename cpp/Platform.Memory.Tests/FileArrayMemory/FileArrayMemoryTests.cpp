@@ -6,6 +6,8 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <string>
+#include <type_traits>
 #include <utility>
 
 #include "IMemory.h"
@@ -168,12 +170,54 @@ namespace
                                            "Get must reject an index equal to Length()");
     }
 
+    void ReadThroughConstInterface()
+    {
+        const TestFile file("const.bin");
+        using Element = std::uint16_t;
+        FileArrayMemory<Element> memory(file.Path);
+        memory[0] = 7;
+        memory[1] = 8;
+
+        const Platform::Memory::IArrayMemory<Element>& array = memory;
+        const FileArrayMemory<Element>& constMemory = memory;
+        Expect(array.Size() == 2 * sizeof(Element) && array.length() == 2, "Size and Length must be callable on a const reference");
+        Expect(array.Get(1) == 8 && array[0] == 7 && constMemory[1] == 8, "Const reads must return the stored values");
+        ExpectException<std::out_of_range>([&] { static_cast<void>(constMemory[2]); },
+                                           "Const operator[] must reject an index equal to Length()");
+    }
+
     void RejectInvalidPath()
     {
         const TestFile file("missing-parent");
-        ExpectException<std::ios_base::failure>([&] { FileArrayMemory<std::uint64_t> memory(file.Path / "array.bin"); },
-                                                "Opening a file in a missing directory must report an error");
+        const auto path = file.Path / "array.bin";
+        try
+        {
+            FileArrayMemory<std::uint64_t> memory(path);
+        }
+        catch (const std::ios_base::failure& error)
+        {
+            const std::string expected = "File stored memory block at '" + path.string() + "' path.";
+            Expect(std::string(error.what()).find(expected) != std::string::npos,
+                   "The open error must describe the file with ObjectName");
+            return;
+        }
+        throw std::runtime_error("Opening a file in a missing directory must report an error");
     }
+
+    void DescribeFileWithObjectName()
+    {
+        const TestFile file("object-name.bin");
+        const FileArrayMemory<std::uint8_t> memory(file.Path);
+        Expect(memory.ObjectName() == "File stored memory block at '" + file.Path.string() + "' path.",
+               "ObjectName must match the C# FileArrayMemory text");
+    }
+
+    // TElement must be trivially copyable, like `where TElement : struct` in C#.
+    template <typename TElement>
+    concept FileArrayElement = requires { sizeof(FileArrayMemory<TElement>); };
+    static_assert(FileArrayElement<std::uint64_t>);
+    static_assert(FileArrayElement<std::array<std::byte, 3>>);
+    static_assert(!FileArrayElement<std::string>);
 }
 
 int main()
@@ -184,7 +228,9 @@ int main()
         CreateFileAndKeepProxiesIndependent();
         RejectUnrepresentableAndIncompleteReads();
         AccessThroughInterface();
+        ReadThroughConstInterface();
         RejectInvalidPath();
+        DescribeFileWithObjectName();
         return 0;
     }
     catch (const std::exception& error)

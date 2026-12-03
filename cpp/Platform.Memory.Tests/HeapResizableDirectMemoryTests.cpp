@@ -1,5 +1,6 @@
 ﻿#include <algorithm>
 #include <cstdlib>
+#include <format>
 #include <type_traits>
 #include <utility>
 
@@ -238,6 +239,13 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(block, target.Pointer());
         EXPECT_EQ(reserved, target.ReservedCapacity());
         EXPECT_EQ(2u, target.UsedCapacity());
+    }
+
+    TEST(HeapResizableDirectMemory, DescribesItselfWithObjectName)
+    {
+        const HeapResizableDirectMemory memory;
+        EXPECT_EQ(std::format("Heap stored memory block at {} address.", static_cast<const void*>(memory.Pointer())),
+                  memory.ObjectName());
     }
 
     static_assert(std::is_nothrow_move_constructible_v<HeapResizableDirectMemory>);

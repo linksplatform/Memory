@@ -32,16 +32,25 @@ elements. See the [fixture check](../examples/mapped-file-interop/README.md).
 ## Array memories
 
 `IArrayMemory<T>` mirrors the C# interface. `Size()` is the size in bytes and
-`Length()` is the number of complete elements. `Get(index)` throws
-`std::out_of_range` when `index >= Length()`. `Set(index, value)` follows each
-implementation's storage rules. Each class also has an unchecked
-`operator[]`, like `std::vector`.
+`Length()` is the number of complete elements. `Size()`, `Length()` and
+`Get(index)` are `const`, so a `const IArrayMemory<T>&` can be read but not
+written. `Get(index)` throws `std::out_of_range` when `index >= Length()`.
+`Set(index, value)` follows each implementation's storage rules.
+
+`operator[]` on the interface is the C# indexer. The `const` overload returns a
+copy of the element through `Get`. The non-`const` overload returns a proxy
+that reads through `Get` and writes through `Set`, so both are bounds-checked.
+The concrete classes hide these with an `operator[]` suited to their storage:
+`ArrayMemory` and `DirectMemoryAsArrayMemoryAdapter` return unchecked
+references, like `std::vector`, and `FileArrayMemory` returns a proxy.
 
 `ArrayMemory<T>` stores `T` values in a `std::vector<T>`. `Set` rejects indices
 at or past `Length()`.
 
 `DirectMemoryAsArrayMemoryAdapter<T>` views an `IDirectMemory` block as an
-array of trivially copyable `T`. It does not own the block, which must outlive
+array of trivially copyable `T`. Like `where TElement : struct` in C#, the
+template is constrained with `requires std::is_trivially_copyable_v<T>`, so
+other element types do not compile. It does not own the block, which must outlive
 the adapter. `Size()` and `Length()` follow the block's current
 `UsedCapacity()`, so trailing bytes of an incomplete element are not counted.
 The constructor throws `std::invalid_argument` unless the size at that moment
@@ -53,14 +62,22 @@ invalidated by any reallocation.
 and copies the used bytes. Moving transfers the block and leaves the source
 empty (no block and zero capacities). The source can still be resized.
 
+Like `ObjectName` in C#, the adapter, `FileArrayMemory`,
+`HeapResizableDirectMemory`, `FileMappedResizableDirectMemory` and
+`TemporaryFileMappedResizableDirectMemory` have an `ObjectName()` member that
+describes the object, for example `Heap stored memory block at 0x5600...
+address.` The file-backed classes include it in their error messages.
+
 ## File arrays
 
 `FileArrayMemory<T>` opens or creates a binary file of trivially copyable `T`
-values in their native representation. `Size()` is the file length in bytes.
+values in their native representation. It is constrained to trivially
+copyable `T` in the same way as the adapter. `Size()` is the file length in bytes.
 `Length()` counts complete elements, so a trailing partial element is
 excluded. Assigning to `memory[index]` or calling `Set(index, value)` writes at
 `index * sizeof(T)` and can extend the file. An index proxy refers to its
-element for as long as the array is alive. Reading at or past `Length()` throws
+element for as long as the array is alive. On a `const` array, `memory[index]`
+returns the element. Reading at or past `Length()` throws
 `std::out_of_range`. I/O errors throw `std::ios_base::failure`. A
 caller-supplied stream should be opened for binary read and write with random
 access. Synchronize concurrent access to the same instance externally.
