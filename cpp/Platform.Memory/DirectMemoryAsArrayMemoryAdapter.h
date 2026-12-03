@@ -1,4 +1,12 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+#include <stdexcept>
+
+#include "IArrayMemory.h"
+#include "IDirectMemory.h"
+
+namespace Platform::Memory
 {
     template<typename T>
     struct PropertySetup
@@ -57,13 +65,10 @@
         public: DirectMemoryAsArrayMemoryAdapter(IDirectMemory &memory)
             :_memory(memory)
         {
-            using namespace Platform::Exceptions::Ensure;
-            Always::ArgumentMeetsCriteria(
-                memory,
-                [](auto& m) { return (m.Size() % sizeof(TElement)) == 0; },
-                "memory",
-                "Memory is not aligned to element size."
-            );
+            if (memory.Size() % sizeof(TElement) != 0)
+            {
+                throw std::invalid_argument("Invalid memory argument: Memory is not aligned to element size.");
+            }
         }
     };
 }
