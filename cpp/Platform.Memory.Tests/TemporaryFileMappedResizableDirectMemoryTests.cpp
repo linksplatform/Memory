@@ -1,3 +1,12 @@
+#include <cstddef>
+#include <filesystem>
+#include <limits>
+#include <stdexcept>
+#include <utility>
+
+#include <gtest/gtest.h>
+#include <TemporaryFileMappedResizableDirectMemory.h>
+
 namespace Platform::Memory::Tests
 {
     TEST(TemporaryFileMappedResizableDirectMemory, ReportsInitialCapacity)
@@ -28,7 +37,7 @@ namespace Platform::Memory::Tests
         ASSERT_NE(memory.Pointer(), nullptr);
         EXPECT_EQ(static_cast<const std::byte*>(memory.Pointer())[page], std::byte{42});
 
-        EXPECT_ANY_THROW(memory.ReservedCapacity(page));
+        EXPECT_THROW(memory.ReservedCapacity(page), std::invalid_argument);
         memory.UsedCapacity(page);
         memory.ReservedCapacity(page);
         EXPECT_EQ(memory.ReservedCapacity(), page);
@@ -79,7 +88,7 @@ namespace Platform::Memory::Tests
 
     TEST(TemporaryFileMappedResizableDirectMemory, RejectsCapacityThatCannotBeRoundedUp)
     {
-        EXPECT_THROW(TemporaryFileMappedResizableDirectMemory(std::numeric_limits<std::size_t>::max()),
+        EXPECT_THROW(TemporaryFileMappedResizableDirectMemory((std::numeric_limits<std::size_t>::max)()),
                      std::length_error);
     }
 

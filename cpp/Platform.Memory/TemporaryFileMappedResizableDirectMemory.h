@@ -1,4 +1,10 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+
+#include "FileMappedResizableDirectMemory.h"
+
+namespace Platform::Memory
 {
     class TemporaryFileMappedResizableDirectMemory final : public FileMappedResizableDirectMemory
     {

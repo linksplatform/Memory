@@ -8,19 +8,21 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 find_package(GTest)
 find_package(mio)
-find_package(Platform.Collections)
+find_package(Microsoft.GSL REQUIRED)
 
 add_library(${PROJECT_NAME}.Library INTERFACE)
 target_include_directories(${PROJECT_NAME}.Library INTERFACE ${PROJECT_NAME})
-target_link_libraries(${PROJECT_NAME}.Library INTERFACE Platform.Collections::Platform.Collections)
+target_link_libraries(${PROJECT_NAME}.Library INTERFACE Microsoft.GSL::GSL)
 target_link_libraries(${PROJECT_NAME}.Library INTERFACE mio::mio)
 
 if(${LINKS_PLATFORM_TESTS})
     enable_testing()
     add_subdirectory(${PROJECT_NAME}.Tests/FileArrayMemory)
 
-    add_executable(${PROJECT_NAME}.Tests ${PROJECT_NAME}.Tests/AllTests.cpp)
-    set_target_properties(${PROJECT_NAME}.Tests PROPERTIES CXX_STANDARD 20)
+    add_executable(${PROJECT_NAME}.Tests
+        ${PROJECT_NAME}.Tests/AllTests.cpp
+        ${PROJECT_NAME}.Tests/HeaderLinkageTests.cpp)
+    set_target_properties(${PROJECT_NAME}.Tests PROPERTIES CXX_STANDARD 20 UNITY_BUILD OFF)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest_main)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE ${PROJECT_NAME}.Library)
