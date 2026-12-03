@@ -1,6 +1,6 @@
 {
-  "homepages": [],
-  "source_base_path": "/home/runner/work/Memory/Memory",
+  "docfx_version": "2.81.0+ba844df625370a6bd7c1ecab0d0ec4d1d9128ac4",
+  "source_base_path": "/home/runner/work/Memory/Memory/csharp",
   "xrefmap": "xrefmap.yml",
   "files": [
     {
@@ -9,237 +9,213 @@
         "resource": {
           "relative_path": "index.json"
         }
-      },
-      "is_incremental": false
+      }
     },
     {
       "type": "Conceptual",
       "source_relative_path": "README.md",
       "output": {
         ".html": {
-          "relative_path": "README.html",
-          "hash": "lktBrmPNQtZAMT3Zuql5NA=="
+          "relative_path": "README.html"
         }
       },
-      "is_incremental": false,
       "version": ""
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.ArrayMemory-1.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.ArrayMemory-1.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.ArrayMemory-1.html",
-          "hash": "49K2udnMNKDfgGq4OgiYXQ=="
+          "relative_path": "api/Platform.Memory.ArrayMemory-1.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.ArrayMemory<TElement>",
+      "Summary": "<p>Represents a memory block with access via indexer.</p>\n<p>Представляет блок памяти с доступом через индексатор.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html",
-          "hash": "J3hsMrEKEuZzg/wzdIO9vw=="
+          "relative_path": "api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.DirectMemoryAsArrayMemoryAdapter<TElement>",
+      "Summary": "<p>Represents adapter to a memory block with access via indexer.</p>\n<p>Представляет адаптер к блоку памяти с доступом через индексатор.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.FileArrayMemory-1.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.FileArrayMemory-1.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.FileArrayMemory-1.html",
-          "hash": "sg1Pn4nbnCAdYh2HnspHmw=="
+          "relative_path": "api/Platform.Memory.FileArrayMemory-1.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.FileArrayMemory<TElement>",
+      "Summary": "<p>Represents a memory block with access via indexer and stored as file on disk.</p>\n<p>Представляет блок памяти с доступом через индексатор и хранящийся в виде файла на диске.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.FileMappedResizableDirectMemory.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.FileMappedResizableDirectMemory.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.FileMappedResizableDirectMemory.html",
-          "hash": "mhqZwcpG32qT5mZ87PJc7A=="
+          "relative_path": "api/Platform.Memory.FileMappedResizableDirectMemory.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.FileMappedResizableDirectMemory",
+      "Summary": "<p>Represents a memory block stored as a file on disk.</p>\n<p>Представляет блок памяти, хранящийся в виде файла на диске.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.HeapResizableDirectMemory.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.HeapResizableDirectMemory.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.HeapResizableDirectMemory.html",
-          "hash": "4WBhvSHzuUzar6u6h8JuXw=="
+          "relative_path": "api/Platform.Memory.HeapResizableDirectMemory.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.HeapResizableDirectMemory",
+      "Summary": "<p>Represents a memory block allocated in Heap.</p>\n<p>Представляет блок памяти, выделенный в \"куче\".</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.IArrayMemory-1.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.IArrayMemory-1.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.IArrayMemory-1.html",
-          "hash": "wdA18KGvVI8KfjCqeYRDUw=="
+          "relative_path": "api/Platform.Memory.IArrayMemory-1.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.IArrayMemory<TElement>",
+      "Summary": "<p>Represents a memory block interface with access via indexer.</p>\n<p>Представляет интерфейс блока памяти с доступом через индексатор.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.IDirectMemory.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.IDirectMemory.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.IDirectMemory.html",
-          "hash": "3+iNv2AoDY5t53fnuYXJ8w=="
+          "relative_path": "api/Platform.Memory.IDirectMemory.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.IDirectMemory",
+      "Summary": "<p>Represents a memory block interface with direct access (via unmanaged pointers).</p>\n<p>Представляет интерфейс блока памяти с прямым доступом (через неуправляемые указатели).</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.IMemory.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.IMemory.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.IMemory.html",
-          "hash": "pM7JDD4cO3qwTKVIwfrEeQ=="
+          "relative_path": "api/Platform.Memory.IMemory.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.IMemory",
+      "Summary": "<p>Represents a memory block interface with size in bytes.</p>\n<p>Представляет интерфейс блока памяти с размером в байтах.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.IResizableDirectMemory.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.IResizableDirectMemory.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.IResizableDirectMemory.html",
-          "hash": "e1BRCu0kXc1NI0H2QnemWQ=="
+          "relative_path": "api/Platform.Memory.IResizableDirectMemory.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.IResizableDirectMemory",
+      "Summary": "<p>Represents a resizable memory block interface with direct access (via unmanaged pointers).</p>\n<p>Представляет интерфейс блока памяти c изменяемым размером и прямым доступом (через неуправляемые указатели).</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.ResizableDirectMemoryBase.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.ResizableDirectMemoryBase.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.ResizableDirectMemoryBase.html",
-          "hash": "vfDnPq95LRrOJa6c/zbb8Q=="
+          "relative_path": "api/Platform.Memory.ResizableDirectMemoryBase.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.ResizableDirectMemoryBase",
+      "Summary": "<p>Provides a base implementation for the resizable memory block with direct access (via unmanaged pointers).</p>\n<p>Предоставляет базовую реализацию для блока памяти c изменяемым размером и прямым доступом (через неуправляемые указатели).</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html",
-          "hash": "ReRf/dTY5wp0eOExe/IqzQ=="
+          "relative_path": "api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.TemporaryFileMappedResizableDirectMemory",
+      "Summary": "<p>Represents a memory block stored as a temporary file on disk.</p>\n<p>Представляет блок памяти, хранящийся в виде временного файла на диске.</p>\n"
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "obj/api/Platform.Memory.yml",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Platform.Memory.html",
-          "hash": "PFeb/tQYoh+f0GrS8fPDsw=="
+          "relative_path": "api/Platform.Memory.html"
         }
       },
-      "is_incremental": false,
-      "version": ""
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory",
+      "Summary": null
     },
     {
       "type": "Toc",
-      "source_relative_path": "obj/api/toc.yml",
+      "source_relative_path": "obj/docfx/api/toc.yml",
       "output": {
         ".html": {
-          "relative_path": "api/toc.html",
-          "hash": "QXV/jbTt36GraOBcquKu7A=="
+          "relative_path": "api/toc.html"
+        },
+        ".json": {
+          "relative_path": "api/toc.json"
         }
       },
-      "is_incremental": false,
       "version": ""
     },
     {
-      "log_codes": [
-        "InvalidFileLink"
-      ],
       "type": "Toc",
       "source_relative_path": "toc.yml",
       "output": {
         ".html": {
-          "relative_path": "toc.html",
-          "hash": "F2kXO1a2Sk3htRYO0ZFGOg=="
+          "relative_path": "toc.html"
+        },
+        ".json": {
+          "relative_path": "toc.json"
         }
       },
-      "is_incremental": false,
       "version": ""
     }
   ],
-  "incremental_info": [
-    {
-      "status": {
-        "can_incremental": false,
-        "details": "Cannot build incrementally because last build info is missing.",
-        "incrementalPhase": "build",
-        "total_file_count": 0,
-        "skipped_file_count": 0,
-        "full_build_reason_code": "NoAvailableBuildCache"
-      },
-      "processors": {
-        "ConceptualDocumentProcessor": {
-          "can_incremental": false,
-          "incrementalPhase": "build",
-          "total_file_count": 1,
-          "skipped_file_count": 0
-        },
-        "ManagedReferenceDocumentProcessor": {
-          "can_incremental": false,
-          "incrementalPhase": "build",
-          "total_file_count": 12,
-          "skipped_file_count": 0
-        },
-        "TocDocumentProcessor": {
-          "can_incremental": false,
-          "details": "Processor TocDocumentProcessor cannot support incremental build because the processor doesn't implement ISupportIncrementalDocumentProcessor interface.",
-          "incrementalPhase": "build",
-          "total_file_count": 0,
-          "skipped_file_count": 0
-        }
-      }
-    },
-    {
-      "status": {
-        "can_incremental": false,
-        "details": "Cannot support incremental post processing, the reason is: should not trace intermediate info.",
-        "incrementalPhase": "postProcessing",
-        "total_file_count": 0,
-        "skipped_file_count": 0
-      },
-      "processors": {}
-    }
-  ],
-  "version_info": {},
   "groups": [
     {
       "xrefmap": "xrefmap.yml"

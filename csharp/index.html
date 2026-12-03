@@ -1,21 +1,21 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if IE]><![endif]-->
 <html>
-  
+
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <title>Memory | LinksPlatform's Platform.Memory Library </title>
-    <meta name="viewport" content="width=device-width">
-    <meta name="title" content="Memory | LinksPlatform's Platform.Memory Library ">
-    <meta name="generator" content="docfx 2.51.0.0">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+      <title>C# mapped files | Platform.Memory </title>
+      <meta name="viewport" content="width=device-width">
+      <meta name="title" content="C# mapped files | Platform.Memory ">
     
-    <link rel="shortcut icon" href="favicon.ico">
-    <link rel="stylesheet" href="styles/docfx.vendor.css">
-    <link rel="stylesheet" href="styles/docfx.css">
-    <link rel="stylesheet" href="styles/main.css">
-    <meta property="docfx:navrel" content="toc.html">
-    <meta property="docfx:tocrel" content="toc.html">
+    
+      <link rel="shortcut icon" href="favicon.ico">
+      <link rel="stylesheet" href="styles/docfx.vendor.min.css">
+      <link rel="stylesheet" href="styles/docfx.css">
+      <link rel="stylesheet" href="styles/main.css">
+      <meta property="docfx:navrel" content="toc.html">
+      <meta property="docfx:tocrel" content="toc.html">
     
     <meta property="docfx:rel" content="">
     
@@ -23,7 +23,7 @@
   <body data-spy="scroll" data-target="#affix" data-offset="120">
     <div id="wrapper">
       <header>
-        
+
         <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
           <div class="container">
             <div class="navbar-header">
@@ -33,7 +33,7 @@
                 <span class="icon-bar"></span>
                 <span class="icon-bar"></span>
               </button>
-              
+
               <a class="navbar-brand" href="index.html">
                 <img id="logo" class="svg" src="logo.svg" alt="">
               </a>
@@ -47,7 +47,7 @@
             </div>
           </div>
         </nav>
-        
+
         <div class="subnav navbar navbar-default">
           <div class="container hide-when-search" id="breadcrumb">
             <ul class="breadcrumb">
@@ -57,71 +57,53 @@
         </div>
       </header>
       <div class="container body-content">
-        
+
         <div id="search-results">
-          <div class="search-list"></div>
+          <div class="search-list">Search Results for <span></span></div>
           <div class="sr-items">
             <p><i class="glyphicon glyphicon-refresh index-loading"></i></p>
           </div>
-          <ul id="pagination"></ul>
+          <ul id="pagination" data-first=First data-prev=Previous data-next=Next data-last=Last></ul>
         </div>
       </div>
       <div role="main" class="container body-content hide-when-search">
         <div class="article row grid">
           <div class="col-md-10">
             <article class="content wrap" id="_content" data-uid="">
+<h1 id="c-mapped-files">C# mapped files</h1>
+<!-- markdownlint-disable-next-line MD043 -->
 
-<p><a href="https://www.nuget.org/packages/Platform.Memory"><img src="https://buildstats.info/nuget/Platform.Memory" alt="NuGet Version and Downloads count"></a>
-<a href="https://github.com/linksplatform/Memory/actions?workflow=CD"><img src="https://github.com/linksplatform/Memory/workflows/CD/badge.svg" alt="Actions Status"></a>
-<a href="https://app.codacy.com/gh/linksplatform/Memory?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=linksplatform/Memory&amp;utm_campaign=Badge_Grade_Settings"><img src="https://api.codacy.com/project/badge/Grade/b50408b8bf1443c6900c4253449d9568" alt="Codacy Badge"></a>
-<a href="https://www.codefactor.io/repository/github/linksplatform/memory"><img src="https://www.codefactor.io/repository/github/linksplatform/memory/badge" alt="CodeFactor"></a></p>
-<h1 id="memory"><a href="https://github.com/linksplatform/Memory">Memory</a></h1>
-<p>LinksPlatform's Platform.Memory Class Library contains classes for memory management simplification. Here you can find multiple implementations of <a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IMemory.html">IMemory</a> interface.</p>
-<p>The data can be accessed using <a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IDirectMemory.html">the raw pointer</a> or <a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IArrayMemory-1.html">by element's index</a> and can be stored in volatile memory:</p>
-<ul>
-<li><a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.HeapResizableDirectMemory.html">HeapResizableDirect</a>,</li>
-<li><a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.ArrayMemory-1.html">ArrayMemory</a></li>
-</ul>
-<p>or in non-volatile memory:</p>
-<ul>
-<li><a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileMappedResizableDirectMemory.html">FileMappedResizableDirectMemory</a>,</li>
-<li><a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html">TemporaryFileMappedResizableDirectMemory</a>,</li>
-<li><a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileArrayMemory-1.html">FileArrayMemory</a>.</li>
-</ul>
-<p>Namespace: <a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.html">Platform.Memory</a></p>
-<p>Forked from: <a href="https://github.com/Konard/LinksPlatform/tree/1af617ce19994e78e7ed5c980075c18f8f6cf7f9/Platform/Platform.Memory">Konard/LinksPlatform/Platform/Platform.Memory</a></p>
-<p>NuGet package: <a href="https://www.nuget.org/packages/Platform.Memory">Platform.Memory</a></p>
-<h2 id="documentation"><a href="https://linksplatform.github.io/Memory/csharp">Documentation</a></h2>
-<p><a href="https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf">PDF file</a> with code for e-readers.</p>
-<h2 id="depend-on">Depend on</h2>
-<ul>
-<li><a href="https://www.nuget.org/packages/System.IO.MemoryMappedFiles">System.IO.MemoryMappedFiles</a></li>
-<li><a href="https://github.com/linksplatform/IO">Platform.IO</a></li>
-</ul>
-<h2 id="dependent-libraries">Dependent libraries</h2>
-<ul>
-<li><a href="https://github.com/linksplatform/Data.Doublets">Platform.Data.Doublets</a></li>
-</ul>
+<p><code>FileMappedResizableDirectMemory</code> stores the native-endian bytes of the values
+without a header. See the <a href="https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format">shared format</a>.</p>
+<p>On open, <code>UsedCapacity</code> is the existing length in bytes, and the default
+reservation rounds up to the system page size. Set <code>UsedCapacity</code> to the
+number of initialized bytes before calling <code>Dispose</code> or leaving the <code>using</code>
+block. The file is truncated to that length.</p>
+<p>For a typed array, compute the element count as <code>UsedCapacity / sizeof(T)</code>
+after checking for a whole number of elements. An empty file represents zero
+elements. See the <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">fixture check</a>.</p>
+
 </article>
           </div>
-          
+
           <div class="hidden-sm col-md-2" role="complementary">
             <div class="sideaffix">
               <div class="contribution">
                 <ul class="nav">
                   <li>
-                    <a href="https://github.com/linksplatform/Memory/blob/master/README.md/#L1" class="contribution-link">Improve this Doc</a>
+                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/README.md/#L1" class="contribution-link">Edit this page</a>
                   </li>
                 </ul>
               </div>
               <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
-              <!-- <p><a class="back-to-top" href="#top">Back to top</a><p> -->
+                <h5>In this article</h5>
+                <div></div>
               </nav>
             </div>
           </div>
         </div>
       </div>
-      
+
       <footer>
         <div class="grad-bottom"></div>
         <div class="footer">
@@ -129,14 +111,14 @@
             <span class="pull-right">
               <a href="#top">Back to top</a>
             </span>
-            
-            <span>Generated by <strong>DocFX</strong></span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
           </div>
         </div>
       </footer>
     </div>
-    
-    <script type="text/javascript" src="styles/docfx.vendor.js"></script>
+
+    <script type="text/javascript" src="styles/docfx.vendor.min.js"></script>
     <script type="text/javascript" src="styles/docfx.js"></script>
     <script type="text/javascript" src="styles/main.js"></script>
   </body>
