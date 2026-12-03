@@ -34,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          submodules: true
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
@@ -110,6 +111,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          submodules: true
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
@@ -118,7 +120,7 @@ jobs:
         id: package
         run: |
           project=Platform.Memory/Platform.Memory.csproj
-          dotnet pack "$project" -c Release -p:ContinuousIntegrationBuild=true -o packages
+          dotnet pack "$project" -c Release -warnaserror -p:ContinuousIntegrationBuild=true -o packages
           version=$(dotnet msbuild "$project" -nologo -getProperty:PackageVersion)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           dotnet msbuild "$project" -nologo -getProperty:PackageReleaseNotes > packages/release-notes.txt
@@ -149,9 +151,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          dotnet nuget push 'packages/*.nupkg' --no-symbols --skip-duplicate \
-            --source "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json" \
-            --api-key "$GH_TOKEN"
+          dotnet nuget add source --name github "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json"
+          export NuGetPackageSourceCredentials_github="Username=$GITHUB_ACTOR;Password=$GH_TOKEN;ValidAuthenticationTypes=Basic"
+          dotnet nuget push 'packages/*.nupkg' --source github --no-symbols --skip-duplicate
 
   publish-nuget:
     needs: [test, pack]
