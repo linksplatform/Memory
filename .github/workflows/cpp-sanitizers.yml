@@ -30,3 +30,9 @@ jobs:
           ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: ctest --test-dir build-sanitizers --output-on-failure --no-tests=error
+      - name: Run heap resize tests with bounded allocations
+        env:
+          ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1:allocator_may_return_null=1:max_allocation_size_mb=64
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+          PLATFORM_MEMORY_TEST_BOUNDED_ALLOCATOR: '1'
+        run: build-sanitizers/bin/Platform.Memory.Tests --gtest_filter='BoundedHeapResize.*'
