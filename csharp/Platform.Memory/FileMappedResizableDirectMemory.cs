@@ -19,6 +19,10 @@ namespace Platform.Memory
         private MemoryMappedFile _file;
         private MemoryMappedViewAccessor _accessor;
 
+        /// <summary>
+        /// <para>The path to the memory-mapped file.</para>
+        /// <para>Путь к файлу, отображённому в память.</para>
+        /// </summary>
         protected readonly string Path;
 
         #endregion
@@ -119,7 +123,6 @@ namespace Platform.Memory
         #region ResizableDirectMemoryBase Methods
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="M:Platform.Memory.ResizableDirectMemoryBase.OnReservedCapacityChanged(System.Int64,System.Int64)"]/*'/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
         {
@@ -132,7 +135,6 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="M:Platform.Memory.ResizableDirectMemoryBase.DisposePointer(System.IntPtr,System.Int64)"]/*'/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void DisposePointer(IntPtr pointer, long usedCapacity)
         {
