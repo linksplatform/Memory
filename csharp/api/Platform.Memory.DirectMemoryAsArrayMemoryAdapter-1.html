@@ -170,7 +170,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1__ctor_Platform_Memory_IDirectMemory_.md&amp;value=---%0Auid%3A%20Platform.Memory.DirectMemoryAsArrayMemoryAdapter%601.%23ctor(Platform.Memory.IDirectMemory)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L79">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L93">View Source</a>
   </span>
   <a id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1__ctor_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.#ctor*"></a>
   <h4 id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1__ctor_Platform_Memory_IDirectMemory_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.#ctor(Platform.Memory.IDirectMemory)">DirectMemoryAsArrayMemoryAdapter(IDirectMemory)</h4>
@@ -195,11 +195,16 @@
       <tr>
         <td><a class="xref" href="Platform.Memory.IDirectMemory.html">IDirectMemory</a></td>
         <td><span class="parametername">memory</span></td>
-        <td><p>An object implementing <a class="xref" href="Platform.Memory.IDirectMemory.html">IDirectMemory</a> interface.</p><p>Объект, реализующий интерфейс <a class="xref" href="Platform.Memory.IDirectMemory.html">IDirectMemory</a>.</p>
+        <td><p>The direct memory to wrap. Its size must be a multiple of the element size.</p>
+<p>Блок памяти с прямым доступом. Его размер должен быть кратен размеру элемента.</p>
 </td>
       </tr>
     </tbody>
   </table>
+  <h5 id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1__ctor_Platform_Memory_IDirectMemory__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Disposing the adapter also disposes the underlying memory.</p>
+<p>При высвобождении адаптера также высвобождается блок памяти.</p>
+</div>
   <h3 id="properties">Properties
 </h3>
   <span class="small pull-right mobile-hide">
@@ -207,7 +212,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Item_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.DirectMemoryAsArrayMemoryAdapter%601.Item(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L46">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L53">View Source</a>
   </span>
   <a id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Item_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Item*"></a>
   <h4 id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Item_System_Int64_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Item(System.Int64)">this[long]</h4>
@@ -252,6 +257,10 @@
       </tr>
     </tbody>
   </table>
+  <h5 id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Item_System_Int64__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>When writing, the caller must supply an index within the allocated bounds of the underlying memory.</p>
+<p>При записи вызывающий код должен передать индекс в пределах выделенного блока памяти.</p>
+</div>
   <h5 class="exceptions">Exceptions</h5>
   <table class="table table-bordered table-condensed">
     <thead>
@@ -273,7 +282,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Length.md&amp;value=---%0Auid%3A%20Platform.Memory.DirectMemoryAsArrayMemoryAdapter%601.Length%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L32">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L35">View Source</a>
   </span>
   <a id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Length_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Length*"></a>
   <h4 id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Length" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Length">Length</h4>
@@ -305,7 +314,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_ObjectName.md&amp;value=---%0Auid%3A%20Platform.Memory.DirectMemoryAsArrayMemoryAdapter%601.ObjectName%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L64">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L71">View Source</a>
   </span>
   <a id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_ObjectName_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.ObjectName*"></a>
   <h4 id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_ObjectName" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.ObjectName">ObjectName</h4>
@@ -339,7 +348,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Pointer.md&amp;value=---%0Auid%3A%20Platform.Memory.DirectMemoryAsArrayMemoryAdapter%601.Pointer%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L39">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L42">View Source</a>
   </span>
   <a id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Pointer_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Pointer*"></a>
   <h4 id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Pointer" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Pointer">Pointer</h4>
@@ -371,12 +380,12 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Size.md&amp;value=---%0Auid%3A%20Platform.Memory.DirectMemoryAsArrayMemoryAdapter%601.Size%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L25">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L28">View Source</a>
   </span>
   <a id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Size_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Size*"></a>
   <h4 id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Size" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Size">Size</h4>
-  <div class="markdown level1 summary"><p>Gets the size in bytes of this memory block.</p>
-<p>Возвращает размер блока памяти в байтах.</p>
+  <div class="markdown level1 summary"><p>Gets the size in bytes reported by the underlying direct memory.</p>
+<p>Возвращает размер в байтах, сообщаемый блоком памяти с прямым доступом.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -405,7 +414,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Dispose_System_Boolean_System_Boolean_.md&amp;value=---%0Auid%3A%20Platform.Memory.DirectMemoryAsArrayMemoryAdapter%601.Dispose(System.Boolean%2CSystem.Boolean)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L92">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DirectMemoryAsArrayMemoryAdapter.cs/#L106">View Source</a>
   </span>
   <a id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Dispose_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Dispose*"></a>
   <h4 id="Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Dispose_System_Boolean_System_Boolean_" data-uid="Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Dispose(System.Boolean,System.Boolean)">Dispose(bool, bool)</h4>

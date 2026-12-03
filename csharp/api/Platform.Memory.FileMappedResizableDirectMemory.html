@@ -167,6 +167,10 @@
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">public class FileMappedResizableDirectMemory : ResizableDirectMemoryBase, IDisposable, IResizableDirectMemory, IDirectMemory, IMemory, IDisposable</code></pre>
   </div>
+  <h5 id="Platform_Memory_FileMappedResizableDirectMemory_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>On open, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_UsedCapacity">UsedCapacity</a> equals the original file length. On disposal, the file is truncated to the used capacity.</p>
+<p>При открытии значение <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_UsedCapacity">UsedCapacity</a> равно исходной длине файла. При высвобождении блока файл усекается до используемой ёмкости.</p>
+</div>
   <h3 id="constructors">Constructors
 </h3>
   <span class="small pull-right mobile-hide">
@@ -174,7 +178,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.%23ctor(System.String)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L71">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L82">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory__ctor_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.#ctor*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String)">FileMappedResizableDirectMemory(string)</h4>
@@ -199,7 +203,7 @@
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
         <td><span class="parametername">path</span></td>
-        <td><p>An path to file.</p><p>Путь к файлу.</p>
+        <td><p>The path of the file to open or create.</p><p>Путь к открываемому или создаваемому файлу.</p>
 </td>
       </tr>
     </tbody>
@@ -209,7 +213,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.%23ctor(System.String%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L49">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L60">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory__ctor_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.#ctor*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_System_Int64_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.Int64)">FileMappedResizableDirectMemory(string, long)</h4>
@@ -234,13 +238,31 @@
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
         <td><span class="parametername">path</span></td>
-        <td><p>An path to file.</p><p>Путь к файлу.</p>
+        <td><p>The path of the file to open or create.</p><p>Путь к открываемому или создаваемому файлу.</p>
 </td>
       </tr>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
         <td><span class="parametername">minimumReservedCapacity</span></td>
-        <td><p>Minimum file size in bytes.</p><p>Минимальный размер файла в байтах.</p>
+        <td><p>The requested minimum initial reservation in bytes. The reservation is at least the existing file length and is rounded up to whole pages, with a minimum of one page.</p>
+<p>Запрошенная минимальная начальная ёмкость в байтах. Она не меньше существующей длины файла и округляется вверх до целых страниц, минимум до одной страницы.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.overflowexception">OverflowException</a></td>
+        <td><p>Rounding the initial reservation to a whole page would exceed <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64.maxvalue">MaxValue</a>.</p>
+<p>При округлении начальной ёмкости до целой страницы результат превысил бы <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64.maxvalue">MaxValue</a>.</p>
 </td>
       </tr>
     </tbody>
@@ -252,7 +274,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_Path.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.Path%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L26">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L30">View Source</a>
   </span>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory_Path" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Path">Path</h4>
   <div class="markdown level1 summary"><p>The path to the memory-mapped file.</p>
@@ -285,7 +307,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_ObjectName.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.ObjectName%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L33">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L37">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory_ObjectName_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.ObjectName*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory_ObjectName" data-uid="Platform.Memory.FileMappedResizableDirectMemory.ObjectName">ObjectName</h4>
@@ -321,7 +343,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_DisposePointer_System_IntPtr_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.DisposePointer(System.IntPtr%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L131">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L142">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory_DisposePointer_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.DisposePointer*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory_DisposePointer_System_IntPtr_System_Int64_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.DisposePointer(System.IntPtr,System.Int64)">DisposePointer(nint, long)</h4>
@@ -364,12 +386,12 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_OnReservedCapacityChanged_System_Int64_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.OnReservedCapacityChanged(System.Int64%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L119">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L130">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory_OnReservedCapacityChanged_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.OnReservedCapacityChanged*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory_OnReservedCapacityChanged_System_Int64_System_Int64_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.OnReservedCapacityChanged(System.Int64,System.Int64)">OnReservedCapacityChanged(long, long)</h4>
-  <div class="markdown level1 summary"><p>Executed on the event of change for <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> property.</p>
-<p>Выполняется в случае изменения свойства <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a>.</p>
+  <div class="markdown level1 summary"><p>Resizes the underlying storage before the new <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> value is stored.</p>
+<p>Изменяет размер хранилища перед сохранением нового значения <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a>.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -430,7 +452,7 @@
                     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Edit this page</a>
                   </li>
                   <li>
-                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L16" class="contribution-link">View Source</a>
+                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L20" class="contribution-link">View Source</a>
                   </li>
                 </ul>
               </div>
