@@ -42,12 +42,13 @@ jobs:
           dotnet restore examples/mapped-file-interop/Fixture.csproj --locked-mode
           dotnet build examples/mapped-file-interop/Fixture.csproj -c Release --no-restore
       - uses: ./.github/actions/setup-cpp
-      - name: Build C++ fixture
+      - name: Build the C++ fixture and run CTest
         run: |
           bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
           cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
-          cmake --build build/cpp --target MappedFileFixture --parallel 2
+          cmake --build build/cpp --parallel 2
+          ctest --test-dir build/cpp --output-on-failure --no-tests=error
       - name: Build Rust fixture
         run: cargo build --locked --manifest-path examples/mapped-file-interop/rust-fixture/Cargo.toml
       - name: Run all writer and reader combinations
@@ -66,11 +67,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-cpp
-      - name: Build C++ fixture
+      - name: Build the C++ fixture and run CTest
         run: |
           bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
           cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DLINKS_PLATFORM_TESTS=ON
-          cmake --build build/cpp --target MappedFileFixture --config Release --parallel 2
+          cmake --build build/cpp --config Release --parallel 2
+          ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error
       - name: Check C++ resize and persistence
         run: |
           fixture=$(find build/cpp/bin -name MappedFileFixture.exe -print -quit)
