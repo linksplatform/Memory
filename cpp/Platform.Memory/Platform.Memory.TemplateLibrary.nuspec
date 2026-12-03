@@ -5,8 +5,8 @@
     <title>LinksPlatform's Platform.Memory Template Library</title>
     <summary>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping.</summary>
     <description>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping. Use Platform.Memory.h file to include the library.</description>
-    <releaseNotes>Initial realise</releaseNotes>
-    <version>0.1.0</version>
+    <releaseNotes>Fix C++ heap memory copying, moving, and recovery from allocation failure.</releaseNotes>
+    <version>0.1.1</version>
     <authors>konard</authors>
     <owners>konard</owners>
     <copyright>konard</copyright>
