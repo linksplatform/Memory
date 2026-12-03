@@ -1,0 +1,28 @@
+name: C# source change detection
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/csharp*.yml'
+      - 'scripts/check-csharp-changes.sh'
+      - 'experiments/csharp-change-detection/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/csharp*.yml'
+      - 'scripts/check-csharp-changes.sh'
+      - 'experiments/csharp-change-detection/**'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Test C# change detection
+        run: bash experiments/csharp-change-detection/check.sh
