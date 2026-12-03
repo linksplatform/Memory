@@ -110,7 +110,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_ReservedCapacity.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.ReservedCapacity%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L20">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L40">View Source</a>
   </span>
   <a id="Platform_Memory_IResizableDirectMemory_ReservedCapacity_" data-uid="Platform.Memory.IResizableDirectMemory.ReservedCapacity*"></a>
   <h4 id="Platform_Memory_IResizableDirectMemory_ReservedCapacity" data-uid="Platform.Memory.IResizableDirectMemory.ReservedCapacity">ReservedCapacity</h4>
@@ -159,7 +159,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_UsedCapacity.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.UsedCapacity%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L36">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L56">View Source</a>
   </span>
   <a id="Platform_Memory_IResizableDirectMemory_UsedCapacity_" data-uid="Platform.Memory.IResizableDirectMemory.UsedCapacity*"></a>
   <h4 id="Platform_Memory_IResizableDirectMemory_UsedCapacity" data-uid="Platform.Memory.IResizableDirectMemory.UsedCapacity">UsedCapacity</h4>
@@ -203,6 +203,78 @@
       </tr>
     </tbody>
   </table>
+  <h3 id="events">Events
+</h3>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_CapacityChanged.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.CapacityChanged%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L30">View Source</a>
+  </span>
+  <h4 id="Platform_Memory_IResizableDirectMemory_CapacityChanged" data-uid="Platform.Memory.IResizableDirectMemory.CapacityChanged">CapacityChanged</h4>
+  <div class="markdown level1 summary"><p>Occurs after a successful change to <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a>, with the old and new reserved capacities in bytes.</p>
+<p>Возникает после успешного изменения <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a> и передаёт старую и новую зарезервированные ёмкости в байтах.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">event Action&lt;long, long&gt;? CapacityChanged</code></pre>
+  </div>
+  <h5 class="eventType">Event Type</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-2">Action</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a>&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_IResizableDirectMemory_CapacityChanged_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>When both events occur, <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_PointerChanged">PointerChanged</a> runs first.</p>
+<p>Если возникают оба события, первым вызывается <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_PointerChanged">PointerChanged</a>.</p>
+</div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_PointerChanged.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.PointerChanged%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L20">View Source</a>
+  </span>
+  <h4 id="Platform_Memory_IResizableDirectMemory_PointerChanged" data-uid="Platform.Memory.IResizableDirectMemory.PointerChanged">PointerChanged</h4>
+  <div class="markdown level1 summary"><p>Occurs when a successful change to <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a> changes the pointer. The arguments are the old and new addresses.</p>
+<p>Возникает, когда успешное изменение <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a> меняет указатель. Аргументы содержат старый и новый адреса.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">event Action&lt;nint, nint&gt;? PointerChanged</code></pre>
+  </div>
+  <h5 class="eventType">Event Type</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-2">Action</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a>&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_IResizableDirectMemory_PointerChanged_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The new reservation is already in effect when the event runs. Treat the old address only as a value for comparison.</p>
+<p>К моменту события новая ёмкость уже установлена. Старый адрес можно использовать только для сравнения.</p>
+</div>
 
 </article>
           </div>

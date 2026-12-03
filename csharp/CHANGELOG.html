@@ -73,6 +73,12 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="070">0.7.0</h2>
+<ul>
+<li><code>IResizableDirectMemory</code> exposes <code>PointerChanged</code> and <code>CapacityChanged</code>
+events. Custom implementations must declare both events. Implementations
+that derive from <code>ResizableDirectMemoryBase</code> inherit them.</li>
+</ul>
 <h2 id="061">0.6.1</h2>
 <ul>
 <li>Shrinking a <code>HeapResizableDirectMemory</code> reservation to or above

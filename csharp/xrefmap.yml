@@ -599,6 +599,18 @@ references:
   commentId: T:Platform.Memory.IResizableDirectMemory
   fullName: Platform.Memory.IResizableDirectMemory
   nameWithType: IResizableDirectMemory
+- uid: Platform.Memory.IResizableDirectMemory.CapacityChanged
+  name: CapacityChanged
+  href: api/Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_CapacityChanged
+  commentId: E:Platform.Memory.IResizableDirectMemory.CapacityChanged
+  fullName: Platform.Memory.IResizableDirectMemory.CapacityChanged
+  nameWithType: IResizableDirectMemory.CapacityChanged
+- uid: Platform.Memory.IResizableDirectMemory.PointerChanged
+  name: PointerChanged
+  href: api/Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_PointerChanged
+  commentId: E:Platform.Memory.IResizableDirectMemory.PointerChanged
+  fullName: Platform.Memory.IResizableDirectMemory.PointerChanged
+  nameWithType: IResizableDirectMemory.PointerChanged
 - uid: Platform.Memory.IResizableDirectMemory.ReservedCapacity
   name: ReservedCapacity
   href: api/Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity
@@ -644,6 +656,12 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.ResizableDirectMemoryBase.AllowMultipleDisposeCalls
   nameWithType: ResizableDirectMemoryBase.AllowMultipleDisposeCalls
+- uid: Platform.Memory.ResizableDirectMemoryBase.CapacityChanged
+  name: CapacityChanged
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_CapacityChanged
+  commentId: E:Platform.Memory.ResizableDirectMemoryBase.CapacityChanged
+  fullName: Platform.Memory.ResizableDirectMemoryBase.CapacityChanged
+  nameWithType: ResizableDirectMemoryBase.CapacityChanged
 - uid: Platform.Memory.ResizableDirectMemoryBase.Dispose(System.Boolean,System.Boolean)
   name: Dispose(bool, bool)
   href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Dispose_System_Boolean_System_Boolean_
@@ -711,6 +729,12 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.ResizableDirectMemoryBase.Pointer
   nameWithType: ResizableDirectMemoryBase.Pointer
+- uid: Platform.Memory.ResizableDirectMemoryBase.PointerChanged
+  name: PointerChanged
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged
+  commentId: E:Platform.Memory.ResizableDirectMemoryBase.PointerChanged
+  fullName: Platform.Memory.ResizableDirectMemoryBase.PointerChanged
+  nameWithType: ResizableDirectMemoryBase.PointerChanged
 - uid: Platform.Memory.ResizableDirectMemoryBase.ReservedCapacity
   name: ReservedCapacity
   href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity
