@@ -24,6 +24,7 @@ static void CheckReservations(string directory, int page)
         (0, 0, page),
         (0, 2 * page, 2 * page),
         (page, page + 1, 2 * page),
+        (2 * page, page + 1, 2 * page),
         (3 * page + 1, page + 1, 4 * page)
     };
     foreach (var (length, minimum, reservation) in cases)
