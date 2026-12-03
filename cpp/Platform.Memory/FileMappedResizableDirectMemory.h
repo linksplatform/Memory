@@ -1,9 +1,20 @@
-﻿#include <algorithm>
+﻿#pragma once
+
+#include <algorithm>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <limits>
+#include <locale>
 #include <stdexcept>
+#include <string>
 #include <system_error>
 #include <utility>
+
+#include <gsl/gsl>
+#include <mio/mmap.hpp>
+
+#include "ResizableDirectMemoryBase.h"
 
 namespace Platform::Memory
 {
@@ -28,18 +39,19 @@ namespace Platform::Memory
 
         public: FileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity) : Path(path)
         {
-            using namespace Platform::Collections;
-            Expects(!IsWhiteSpace(path));
+            const std::locale locale;
+            const auto& ctype = std::use_facet<std::ctype<wchar_t>>(locale);
+            Expects(std::ranges::any_of(path, [&ctype](char c) { return !ctype.is(std::ctype_base::space, c); }));
             if (!std::filesystem::exists(Path))
             {
                 std::ofstream file{Path, std::ios::binary | std::ios::app};
             }
             auto size = std::filesystem::file_size(Path);
-            auto capacity = std::max(size, static_cast<std::uintmax_t>(minimumReservedCapacity));
-            capacity = std::max(capacity, static_cast<std::uintmax_t>(MinimumCapacity));
+            auto capacity = (std::max)(size, static_cast<std::uintmax_t>(minimumReservedCapacity));
+            capacity = (std::max)(capacity, static_cast<std::uintmax_t>(MinimumCapacity));
             const auto remainder = capacity % MinimumCapacity;
             const auto padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
-            if (capacity > std::numeric_limits<capacity_t>::max() - padding)
+            if (capacity > (std::numeric_limits<capacity_t>::max)() - padding)
             {
                 throw std::length_error("Mapped file exceeds the maximum reserved capacity");
             }
