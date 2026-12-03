@@ -158,6 +158,6 @@ jobs:
           fi
           if ! dotnet nuget push "$RUNNER_TEMP/cpp-release/"*.nupkg --skip-duplicate \
             --source https://api.nuget.org/v3/index.json --api-key "$NUGET_TOKEN"; then
-            echo '::error::NuGet.org publication failed. For HTTP 401 or 403, replace NUGET_TOKEN with an authorized key for Platform.Memory.TemplateLibrary.'
+            echo '::error::NuGet publishing failed. For HTTP 401 or 403, update the NUGET_TOKEN repository secret with a key that can publish Platform.Memory.TemplateLibrary.'
             exit 1
           fi

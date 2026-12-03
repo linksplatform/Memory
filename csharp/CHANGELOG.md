@@ -1,6 +1,13 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.5.1
+
+- Document when the `ReservedCapacity` and `UsedCapacity` setters throw
+  `ArgumentOutOfRangeException`.
+- Clarify initial heap and mapped-file reservations, backing storage disposal,
+  and index bounds for writes to direct memory through the array adapter.
+
 ## 0.5.0
 
 - `IArrayMemory<T>.Length` reports the number of complete elements for
