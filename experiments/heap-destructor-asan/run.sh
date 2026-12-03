@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds reproduce.cpp under ASan/UBSan against the header from a git revision
-# with the destructor bug (default: cpp_0.2.4) and against the working tree.
+# with the destructor bug (default: cpp_0.2.5) and against the working tree.
 # Exits 0 only when the old header reports the mismatch and the fix exits cleanly.
 # Usage: experiments/heap-destructor-asan/run.sh [before-revision]
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
-before=${1:-cpp_0.2.4}
+before=${1:-cpp_0.2.5}
 cxx=${CXX:-clang++}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
