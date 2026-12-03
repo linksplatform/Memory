@@ -1,0 +1,42 @@
+--- a/conanfile.py
++++ b/conanfile.py
+@@ -1,5 +1,5 @@
+ from conan import ConanFile
+ from conan.tools.build import check_min_cppstd
+-from conan.tools.files import get, copy
++from conan.tools.files import copy
+ from conan.errors import ConanInvalidConfiguration
+ from conan.tools.layout import basic_layout
+@@ -18,4 +18,5 @@
+     settings = "os", "arch", "compiler", "build_type"
+     no_copy_source = True
++    exports_sources = "src/*"
+
+     @property
+@@ -58,11 +59,7 @@
+                 self.name, self.version, self._min_cppstd, self.settings.compiler, self.settings.compiler.version))
+
+-    def build_requirements(self):
+-        self.requires('platform.collections/0.2.1')
+-        self.requires('mio/cci.20201220')
+-
+-
+-    def source(self):
+-        get(self, **self.conan_data["sources"][self.version]["source"], strip_root=True)
++    def requirements(self):
++        self.requires("mio/cci.20230303", transitive_headers=True)
++        self.requires("ms-gsl/4.0.0", transitive_headers=True)
+
+     def package(self):
+@@ -85,5 +82,10 @@
+                 src=self.source_folder,
+             )
+-        copy(self, pattern="LICENSE", dst="licenses", src=self.source_folder)
++        copy(
++            self,
++            pattern="LICENSE",
++            dst=os.path.join(self.package_folder, "licenses"),
++            src=self.source_folder,
++        )
+     def package_info(self):
+         self.cpp_info.bindirs = []
