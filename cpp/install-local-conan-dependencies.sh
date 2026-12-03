@@ -9,6 +9,9 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 git clone https://github.com/linksplatform/conan-center-index
 cd conan-center-index && cd recipes
+# These recipes use the Conan 1 warning API when validating MSVC.
+sed -i 's/self\.output\.warn(/self.output.warning(/g' \
+    platform.converters/all/conanfile.py platform.hashing/all/conanfile.py
 conan create platform.interfaces/all --version 0.3.41 --build=missing
 conan create platform.delegates/all --version 0.3.7 --build=missing
 conan create platform.exceptions/all --version 0.3.2 --build=missing
