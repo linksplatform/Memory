@@ -17,6 +17,10 @@ runs:
       uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
       with:
         user: ${{ inputs.nuget-user }}
+    - name: Explain a failed Trusted Publishing login
+      if: failure() && steps.login.outcome == 'failure'
+      shell: bash
+      run: echo '::error::Verify the NuGet.org Trusted Publishing policy for this repository and workflow and set NUGET_USER to the matching package-owner account. To use an API key instead, remove NUGET_USER and set NUGET_TOKEN.'
     - name: Push package
       shell: bash
       env:
@@ -29,6 +33,6 @@ runs:
         fi
         if ! dotnet nuget push "$NUGET_PACKAGE" --skip-duplicate \
           --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"; then
-          echo '::error::NuGet.org publication failed. For HTTP 401 or 403, verify the Trusted Publishing policy or rotate NUGET_TOKEN with access to this package.'
+          echo '::error::NuGet.org publication failed. For HTTP 401 or 403, verify the Trusted Publishing policy and NUGET_USER, or replace NUGET_TOKEN with an API key scoped to publish this package.'
           exit 1
         fi

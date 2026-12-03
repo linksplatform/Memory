@@ -9,6 +9,7 @@ on:
       - 'global.json'
       - '.config/dotnet-tools.json'
       - '.github/actions/publish-nuget/**'
+      - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
       - 'scripts/check-csharp-changes.sh'
   pull_request:
@@ -109,11 +110,14 @@ jobs:
           path: ${{ runner.temp }}/csharp-package
           if-no-files-found: error
       - name: Verify the archived packages
-        if: github.event_name == 'pull_request'
         uses: ./.github/actions/verify-artifact
         with:
           artifact-id: ${{ steps.upload-package.outputs.artifact-id }}
+          artifact-digest: ${{ steps.upload-package.outputs.artifact-digest }}
           source: ${{ runner.temp }}/csharp-package
+      - name: Explain the NuGet.org publication skip
+        if: github.event_name == 'pull_request'
+        run: echo "NuGet.org publication requires a main-branch release with authorized credentials."
 
   publish-github-package:
     needs: [test, pack]
