@@ -11,6 +11,10 @@ including an aligned two-page file that previously reserved an extra page.
 They verify explicit minimum reservations and check that overflow leaves the
 file intact.
 
+The C++ fixture checks growth, shrinkage, zero capacity and byte-sized reopen.
+It also forces a replacement mapping failure on Linux and a truncation failure
+on Windows and checks that the original bytes remain accessible.
+
 Initialize the Rust submodule and build the three fixture executables from the
 repository root. The C++ build uses the dependencies from `cpp/conanfile.txt`.
 For Conan setup, see the

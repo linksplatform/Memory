@@ -13,6 +13,10 @@ namespace Platform.Memory
     /// <para>Represents a memory block stored as a file on disk.</para>
     /// <para>Представляет блок памяти, хранящийся в виде файла на диске.</para>
     /// </summary>
+    /// <remarks>
+    /// <para>On open, <see cref="ResizableDirectMemoryBase.UsedCapacity"/> equals the original file length. On disposal, the file is truncated to the used capacity.</para>
+    /// <para>При открытии значение <see cref="ResizableDirectMemoryBase.UsedCapacity"/> равно исходной длине файла. При высвобождении блока файл усекается до используемой ёмкости.</para>
+    /// </remarks>
     public unsafe class FileMappedResizableDirectMemory : ResizableDirectMemoryBase
     {
         #region Fields
@@ -44,14 +48,14 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="FileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="FileMappedResizableDirectMemory"/>.</para>
         /// </summary>
-        /// <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
+        /// <param name="path"><para>The path of the file to open or create.</para><para>Путь к открываемому или создаваемому файлу.</para></param>
         /// <param name="minimumReservedCapacity">
-        /// <para>Minimum initial reservation in bytes, rounded up to a system page boundary.</para>
-        /// <para>Минимальный начальный резерв в байтах, округляемый вверх до границы системной страницы.</para>
+        /// <para>The requested minimum initial reservation in bytes. The reservation is at least the existing file length and is rounded up to whole pages, with a minimum of one page.</para>
+        /// <para>Запрошенная минимальная начальная ёмкость в байтах. Она не меньше существующей длины файла и округляется вверх до целых страниц, минимум до одной страницы.</para>
         /// </param>
         /// <exception cref="OverflowException">
-        /// <para>The initial reservation exceeds the maximum capacity after rounding.</para>
-        /// <para>После округления начальный резерв превышает максимальную ёмкость.</para>
+        /// <para>Rounding the initial reservation to a whole page would exceed <see cref="long.MaxValue"/>.</para>
+        /// <para>При округлении начальной ёмкости до целой страницы результат превысил бы <see cref="long.MaxValue"/>.</para>
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity)
@@ -74,7 +78,7 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="FileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="FileMappedResizableDirectMemory"/>.</para>
         /// </summary>
-        /// <param name="path"><para>An path to file.</para><para>Путь к файлу.</para></param>
+        /// <param name="path"><para>The path of the file to open or create.</para><para>Путь к открываемому или создаваемому файлу.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path) : this(path, MinimumCapacity) { }
 
