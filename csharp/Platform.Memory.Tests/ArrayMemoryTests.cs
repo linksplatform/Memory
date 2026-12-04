@@ -98,6 +98,20 @@ namespace Platform.Memory.Tests
             Assert.Throws<ArgumentOutOfRangeException>("index", () => memory[2]);
         }
 
+        [Fact]
+        public void DirectMemoryAdapterOwnsItsBackingMemory()
+        {
+            using var heap = new HeapResizableDirectMemory();
+            using (var memory = new DirectMemoryAsArrayMemoryAdapter<long>(heap))
+            {
+                heap.UsedCapacity = sizeof(long);
+                memory[0] = 42;
+                Assert.Equal(42L, memory[0]);
+            }
+
+            Assert.Throws<ObjectDisposedException>(() => heap.Pointer);
+        }
+
         private static void AssertArrayContract(IArrayMemory<long> memory)
         {
             Assert.Equal(24L, memory.Size);

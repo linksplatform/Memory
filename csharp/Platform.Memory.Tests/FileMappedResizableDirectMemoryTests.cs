@@ -10,6 +10,35 @@ namespace Platform.Memory.Tests
 {
     public class FileMappedResizableDirectMemoryTests
     {
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ReopeningAPageAlignedFileDoesNotReserveAnExtraPage(bool native)
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                var contents = new byte[2 * Environment.SystemPageSize];
+                contents[0] = 17;
+                contents[^1] = 42;
+                File.WriteAllBytes(path, contents);
+
+                using (var memory = new FileMappedResizableDirectMemory(path, FileMappingTests.CreateMapper(native), FileAccess.ReadWrite))
+                {
+                    Assert.Equal(contents.Length, memory.UsedCapacity);
+                    Assert.Equal(contents.Length, memory.ReservedCapacity);
+                    Assert.Equal(contents.Length, new FileInfo(path).Length);
+                    Assert.Equal(contents, memory.AsReadOnlySpan<byte>().ToArray());
+                }
+
+                Assert.Equal(contents, File.ReadAllBytes(path));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
         [Fact]
         public void InitialReservationOverflowLeavesTheFileUntouched()
         {
@@ -117,6 +146,8 @@ namespace Platform.Memory.Tests
                     : new FileMappedResizableDirectMemory(path) { FlushOnDispose = false })
                 {
                     Assert.Equal(flushOnDispose, memory.FlushOnDispose);
+                    Assert.Equal(Environment.SystemPageSize, memory.ReservedCapacity);
+                    Assert.Equal(memory.ReservedCapacity, new FileInfo(path).Length);
                     memory.UsedCapacity = 1;
                     Marshal.WriteByte(memory.Pointer, 42);
                 }
@@ -124,7 +155,9 @@ namespace Platform.Memory.Tests
                 Assert.Equal(1, new FileInfo(path).Length);
                 if (flushOnDispose)
                 {
-                    Assert.Equal(new byte[] { 42 }, File.ReadAllBytes(path));
+                    using var reopened = new FileMappedResizableDirectMemory(path, FileAccess.Read);
+                    Assert.Equal(1, reopened.UsedCapacity);
+                    Assert.Equal(new byte[] { 42 }, reopened.AsReadOnlySpan<byte>().ToArray());
                 }
             }
             finally

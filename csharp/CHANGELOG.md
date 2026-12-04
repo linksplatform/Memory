@@ -1,6 +1,12 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.17.1
+
+- Add C# model-based tests for memory backends and regression coverage for
+  mapped-file reopen and temporary-file cleanup. CI publishes Cobertura reports.
+- Add a runnable C# example that writes and verifies a persistent mapped file.
+
 ## 0.17.0
 
 - Add `IRawMemory<T>` and `AsRawMemory<T>()` for writable typed spans,

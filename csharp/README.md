@@ -24,6 +24,9 @@ Use the [typed view](#typed-resizable-memory) to work with elements in a writabl
 mapping. An empty file represents zero elements. The interop fixture uses the
 same byte layout. [Mapped-file fixture](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme)
 
+The runnable [C# persistence example](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-persistence#readme)
+writes values, closes the file, and verifies the data after reopening it.
+
 ## Read-only mappings
 
 `FileAccess.Read` opens an existing file for reading. Both capacities equal
