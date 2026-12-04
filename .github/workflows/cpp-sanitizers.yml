@@ -2,6 +2,9 @@ name: C++ sanitizers
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        type: string
 
 permissions:
   contents: read
@@ -13,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
       - uses: ./.github/actions/setup-cpp
         with:
