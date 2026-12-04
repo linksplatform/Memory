@@ -61,8 +61,8 @@ namespace Platform.Memory
         /// <para>Запрошенная минимальная начальная ёмкость в байтах. Она не меньше существующей длины файла и округляется вверх до целых страниц, минимум до одной страницы.</para>
         /// </param>
         /// <exception cref="CapacityOverflowException">
-        /// <para>The page-rounded initial reservation exceeds the supported maximum.</para>
-        /// <para>Округлённая до целых страниц начальная ёмкость превышает поддерживаемый максимум.</para>
+        /// <para>The page-rounded initial reservation exceeds the supported maximum for the mapping or backing file.</para>
+        /// <para>Округлённая до целых страниц начальная ёмкость превышает предел отображения или файла.</para>
         /// </exception>
         /// <exception cref="AllocationException">
         /// <para>An I/O or memory allocation error occurred while opening or mapping the file.</para>
@@ -259,6 +259,11 @@ namespace Platform.Memory
                 {
                     ResizeKeepingView(fileHandle, fileLength, newReservedCapacity);
                 }
+            }
+            catch (ArgumentOutOfRangeException error)
+            {
+                // The runtime can report native file-size limits as a range error for a valid byte count.
+                throw new CapacityOverflowException(newReservedCapacity, error);
             }
             finally
             {

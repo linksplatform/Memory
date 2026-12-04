@@ -65,7 +65,7 @@ namespace Platform.Memory.Tests
 
                 var exception = Record.Exception(() => memory.ReservedCapacity = long.MaxValue / 2);
 
-                Assert.True(exception is IOException or ArgumentOutOfRangeException, exception?.ToString());
+                Assert.True(exception is AllocationException or CapacityOverflowException, exception?.ToString());
                 Assert.Equal(capacity, memory.ReservedCapacity);
                 Assert.Equal(1, memory.UsedCapacity);
                 Assert.Equal(capacity, new FileInfo(path).Length);

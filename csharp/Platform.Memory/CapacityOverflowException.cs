@@ -16,5 +16,8 @@ namespace Platform.Memory
         /// <param name="requestedValue"><para>The supplied argument value.</para><para>Переданное значение аргумента.</para></param>
         public CapacityOverflowException(string paramName, long requestedValue)
             : base(paramName, requestedValue, "The resulting capacity exceeds the supported maximum.") { }
+
+        internal CapacityOverflowException(long capacity, ArgumentOutOfRangeException innerException)
+            : base($"The resulting capacity of {capacity} bytes exceeds the supported maximum.", innerException) { }
     }
 }

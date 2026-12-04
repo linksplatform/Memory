@@ -61,7 +61,7 @@ the storage. Setting `UsedCapacity` still requires enough reserved space.
 
 | Exception | When it occurs |
 | --- | --- |
-| `CapacityOverflowException` | The byte count, rounded reservation, or native capacity exceeds the supported maximum. |
+| `CapacityOverflowException` | The byte count or rounded reservation exceeds an arithmetic, native, or backing-file limit. |
 | `OverGrowException` | Setting `UsedCapacity` would exceed the reservation. `ToGrow` is the requested increase and `Available` is the spare capacity, both in bytes. |
 | `CapacityBelowUsedException` | A nonnegative reservation would discard used bytes. `RequestedCapacity` and `UsedCapacity` give the two byte counts. |
 | `AllocationException` | A heap or backing-file operation fails with an `OutOfMemoryException` or `IOException`. `InnerException` exposes the original failure. |
