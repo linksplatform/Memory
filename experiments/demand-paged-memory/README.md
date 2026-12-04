@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # Measure first access to anonymous memory on Linux
 
 From the repository root, use a C++20 compiler and Linux headers that

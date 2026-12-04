@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # Automatic growth on memory access
 
 [Issue #129](https://github.com/linksplatform/Memory/issues/129) asks whether
@@ -23,14 +24,17 @@ separate resizable virtual-memory backend.
 
 ## Platform behavior
 
-| Platform | Address range | When pages become available |
-| --- | --- | --- |
-| Windows | `VirtualAlloc(MEM_RESERVE)` | Checked access calls `MEM_COMMIT` for the pages intersecting the requested bytes. The kernel supplies physical backing when the pages are touched. |
-| Linux | Private anonymous writable `mmap` | On first touch, the kernel supplies zero-filled pages. The process's overcommit policy governs accounting and may charge the whole mapping. |
-| macOS | Private anonymous writable `mmap` | On first touch, the VM system handles demand-zero faults for the mapping. |
-
-[Windows VirtualAlloc][virtual-alloc] · [POSIX mmap][mmap] ·
-[Linux overcommit accounting][overcommit] · [Apple virtual memory][apple-vm]
+- **Windows.** `VirtualAlloc(MEM_RESERVE)` acquires the address range.
+  Checked access calls `MEM_COMMIT` for the pages intersecting the requested
+  bytes. The kernel supplies physical backing when the pages are touched.
+  [Windows VirtualAlloc][virtual-alloc]
+- **Linux.** A private anonymous writable `mmap` acquires the range, and the
+  kernel supplies zero-filled pages on first touch. The process's overcommit
+  policy governs accounting and may charge the whole mapping.
+  [POSIX mmap][mmap] · [Linux overcommit accounting][overcommit]
+- **macOS.** A private anonymous writable `mmap` acquires the range, and the
+  VM system handles demand-zero faults on first touch.
+  [Apple virtual memory][apple-vm]
 
 Windows needs the range request before a pointer touches a reserved page.
 A commit failure is reported before exposing the new span, and already
