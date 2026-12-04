@@ -17,8 +17,6 @@ namespace Platform.Memory
         private const int ProtWrite = 0x02;
         private const int MapShared = 0x01;
         private const int MremapMayMove = 0x01;
-        private const int LinuxMsSync = 0x04;
-        private const int MacOsMsSync = 0x10;
 
         /// <inheritdoc/>
         /// <exception cref="PlatformNotSupportedException">The operating system is not Windows, Linux, or macOS.</exception>
@@ -81,23 +79,14 @@ namespace Platform.Memory
         public void Flush(SafeBuffer view)
         {
             var nativeView = GetView(view);
-            ObjectDisposedException.ThrowIf(nativeView.IsClosed, nativeView);
-            if (nativeView.Access == FileAccess.Read)
-            {
-                return;
-            }
+            FileMapping.FlushRange(nativeView, 0, (long)nativeView.ByteLength, nativeView.Access == FileAccess.ReadWrite);
+        }
 
-            if (OperatingSystem.IsWindows())
-            {
-                if (FlushViewOfFile(nativeView, (nuint)nativeView.ByteLength) == 0)
-                {
-                    throw MappingError("FlushViewOfFile");
-                }
-            }
-            else if (MSync(nativeView, (nuint)nativeView.ByteLength, OperatingSystem.IsMacOS() ? MacOsMsSync : LinuxMsSync) != 0)
-            {
-                throw MappingError("msync");
-            }
+        /// <inheritdoc/>
+        public void Flush(SafeBuffer view, long offset, long length)
+        {
+            var nativeView = GetView(view);
+            FileMapping.FlushRange(nativeView, offset, length, nativeView.Access == FileAccess.ReadWrite);
         }
 
         internal static bool TryGrow(SafeBuffer view, long capacity) => OperatingSystem.IsLinux() && GetView(view).TryGrow(capacity);
@@ -147,17 +136,17 @@ namespace Platform.Memory
         }
 
         [LibraryImport("kernel32.dll", EntryPoint = "CreateFileMappingW", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         private static partial SafeMemoryMappedFileHandle CreateFileMapping(SafeFileHandle file,
             IntPtr attributes, uint protection, uint sizeHigh, uint sizeLow, IntPtr name);
 
         [LibraryImport("kernel32.dll", SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         private static partial IntPtr MapViewOfFile(SafeMemoryMappedFileHandle mapping, uint access,
             uint offsetHigh, uint offsetLow, nuint length);
 
-        [LibraryImport("kernel32.dll", SetLastError = true)]
-        private static partial int FlushViewOfFile(SafeBuffer address, nuint length);
-
         [LibraryImport("kernel32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         private static partial int UnmapViewOfFile(IntPtr address);
 
         [LibraryImport("libc", EntryPoint = "mmap", SetLastError = true)]
@@ -165,9 +154,6 @@ namespace Platform.Memory
 
         [LibraryImport("libc", EntryPoint = "mremap")]
         private static partial IntPtr MRemap(SafeBuffer address, nuint oldLength, nuint newLength, int flags);
-
-        [LibraryImport("libc", EntryPoint = "msync", SetLastError = true)]
-        private static partial int MSync(SafeBuffer address, nuint length, int flags);
 
         [LibraryImport("libc", EntryPoint = "munmap")]
         private static partial int MUnmap(IntPtr address, nuint length);

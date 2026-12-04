@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
@@ -23,7 +22,7 @@ namespace Platform.Memory
         SafeBuffer Map(SafeFileHandle fileHandle, long capacity, FileAccess access);
 
         /// <summary>Closes the view and releases its address range without changing the file length.</summary>
-        /// <remarks>Unmapping a view returned by this mapper must be safe to repeat and must not throw.</remarks>
+        /// <remarks>Unmapping a view returned by this mapper must be safe to repeat and must not throw or explicitly flush it.</remarks>
         /// <param name="view">A buffer returned by this mapper.</param>
         void Unmap(SafeBuffer view);
 
@@ -31,38 +30,18 @@ namespace Platform.Memory
         /// <remarks>Flushing a view alone does not guarantee durable storage of file data and metadata.</remarks>
         /// <param name="view">A live buffer returned by this mapper.</param>
         void Flush(SafeBuffer view);
-    }
 
-    internal static class FileMapping
-    {
-        internal static void ValidateAccess(FileAccess access)
+        /// <summary>Flushes a byte range of a writable view.</summary>
+        /// <remarks>A backend may flush the entire view if it does not support range flushing.</remarks>
+        /// <param name="view">A live buffer returned by this mapper.</param>
+        /// <param name="offset">The byte offset from the beginning of the view.</param>
+        /// <param name="length">The number of bytes to flush.</param>
+        void Flush(SafeBuffer view, long offset, long length)
         {
-            if (access is not (FileAccess.Read or FileAccess.ReadWrite))
+            if (FileMapping.HasFlushRange(view, offset, length))
             {
-                throw new ArgumentOutOfRangeException(nameof(access), "A file mapping requires read or read/write access.");
+                Flush(view);
             }
-        }
-
-        internal static void ValidateCapacity(long capacity)
-        {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
-            if ((ulong)capacity >= (ulong)nuint.MaxValue)
-            {
-                throw new ArgumentOutOfRangeException(nameof(capacity), "The view exceeds the process address space.");
-            }
-        }
-
-        internal static long GetFileLength(SafeFileHandle fileHandle, long capacity, FileAccess access)
-        {
-            ArgumentNullException.ThrowIfNull(fileHandle);
-            ValidateCapacity(capacity);
-            ValidateAccess(access);
-            var fileLength = RandomAccess.GetLength(fileHandle);
-            if (capacity > fileLength && !(OperatingSystem.IsWindows() && access == FileAccess.ReadWrite))
-            {
-                throw new ArgumentOutOfRangeException(nameof(capacity), "The view exceeds the length of the file.");
-            }
-            return fileLength;
         }
     }
 }

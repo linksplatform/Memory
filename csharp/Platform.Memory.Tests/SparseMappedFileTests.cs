@@ -11,8 +11,10 @@ namespace Platform.Memory.Tests
 {
     public class SparseMappedFileTests
     {
-        [Fact]
-        public unsafe void InitialReservationAndRepeatedGrowthLeaveTheZeroTailSparse()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public unsafe void InitialReservationAndRepeatedGrowthLeaveTheZeroTailSparse(bool native)
         {
             const int initialCapacity = 16 * 1024 * 1024;
             const int finalCapacity = 2 * initialCapacity;
@@ -24,7 +26,8 @@ namespace Platform.Memory.Tests
                 var writtenOffset = prefix.Length;
                 File.WriteAllBytes(path, prefix);
 
-                using (var memory = new FileMappedResizableDirectMemory(path, initialCapacity))
+                var mapper = FileMappingTests.CreateMapper(native);
+                using (var memory = new FileMappedResizableDirectMemory(path, initialCapacity, mapper))
                 {
                     Assert.Equal(prefix.Length, memory.UsedCapacity);
                     Assert.Equal(initialCapacity, new FileInfo(path).Length);
@@ -54,7 +57,7 @@ namespace Platform.Memory.Tests
                     }
                 }
 
-                using var reopened = new FileMappedResizableDirectMemory(path);
+                using var reopened = new FileMappedResizableDirectMemory(path, FileAccess.Read, mapper);
                 Assert.Equal(finalCapacity, reopened.UsedCapacity);
                 var persisted = new ReadOnlySpan<byte>((void*)reopened.Pointer, finalCapacity);
                 Assert.True(persisted[..prefix.Length].SequenceEqual(prefix));

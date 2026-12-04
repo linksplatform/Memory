@@ -52,6 +52,9 @@ namespace Platform.Memory.Tests
                     Assert.Throws<ArgumentOutOfRangeException>(() => memory.AsReadOnlySpan<byte>(-1, 1));
                     Assert.Throws<NotSupportedException>(() => storage.ReservedCapacity++);
                     Assert.Throws<NotSupportedException>(() => storage.UsedCapacity--);
+                    memory.Flush();
+                    memory.Flush(1, 1);
+                    memory.Sync();
                     Assert.Equal(contents.Length, new FileInfo(path).Length);
 
                     using var adapter = new DirectMemoryAsArrayMemoryAdapter<byte>(storage);
@@ -93,6 +96,7 @@ namespace Platform.Memory.Tests
                     Assert.True(empty.AsReadOnlySpan<byte>().IsEmpty);
                     Assert.Throws<NotSupportedException>(() => empty.ReservedCapacity = 1);
                     empty.Flush();
+                    empty.Sync();
                 }
                 Assert.Throws<ObjectDisposedException>(() => empty.AsReadOnlySpan<byte>());
                 Assert.Equal(0, new FileInfo(path).Length);
@@ -180,6 +184,7 @@ namespace Platform.Memory.Tests
                     Assert.Equal(1, mapper.Flushes);
                 }
                 Assert.Equal(mapper.MapAttempts - 1, mapper.Unmaps);
+                Assert.Equal(2, mapper.Flushes);
                 Assert.Equal(new byte[] { 43 }, File.ReadAllBytes(path));
             }
             finally

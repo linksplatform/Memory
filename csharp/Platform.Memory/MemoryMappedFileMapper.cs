@@ -35,6 +35,13 @@ namespace Platform.Memory
         /// <inheritdoc/>
         public void Flush(SafeBuffer view) => GetView(view).Flush();
 
+        /// <inheritdoc/>
+        public void Flush(SafeBuffer view, long offset, long length)
+        {
+            var mappedView = GetView(view);
+            FileMapping.FlushRange(mappedView, offset, length, mappedView.CanWrite);
+        }
+
         private static View GetView(SafeBuffer view) => view as View ??
             throw new ArgumentException("The view belongs to a different mapping backend.", nameof(view));
 
@@ -60,10 +67,15 @@ namespace Platform.Memory
                 }
             }
 
+            internal bool CanWrite => _accessor.CanWrite;
+
             protected override bool ReleaseHandle()
             {
                 var accessor = _accessor;
-                accessor.SafeMemoryMappedViewHandle.ReleasePointer();
+                var view = accessor.SafeMemoryMappedViewHandle;
+                // Close the handle first to skip the accessor's implicit flush.
+                view.Dispose();
+                view.ReleasePointer();
                 Disposable.TryDisposeAndResetToDefault(ref accessor);
                 return true;
             }

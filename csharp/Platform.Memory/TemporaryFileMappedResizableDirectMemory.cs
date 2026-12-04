@@ -8,8 +8,8 @@ namespace Platform.Memory
     /// <para>Представляет блок памяти, хранящийся в виде временного файла на диске.</para>
     /// </summary>
     /// <remarks>
-    /// <para>Disposing the memory block deletes the temporary file.</para>
-    /// <para>При высвобождении блока памяти временный файл удаляется.</para>
+    /// <para>Disposing the memory block deletes the temporary file. <see cref="FileMappedResizableDirectMemory.FlushOnDispose"/> defaults to <see langword="false"/>.</para>
+    /// <para>При высвобождении блока памяти временный файл удаляется. Значение <see cref="FileMappedResizableDirectMemory.FlushOnDispose"/> по умолчанию равно <see langword="false"/>.</para>
     /// </remarks>
     public class TemporaryFileMappedResizableDirectMemory : FileMappedResizableDirectMemory
     {
@@ -35,13 +35,19 @@ namespace Platform.Memory
         /// <para>Запрошенная минимальная начальная ёмкость в байтах, округлённая вверх до целых страниц, минимум до одной страницы.</para>
         /// </param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity) : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity) { }
+        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity) : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity)
+        {
+            FlushOnDispose = false;
+        }
 
         /// <summary>Creates a temporary writable file mapping using the supplied backend.</summary>
         /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes.</param>
         /// <param name="mapper">The backend that creates and releases views.</param>
         public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity, IMapper mapper)
-            : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity, mapper) { }
+            : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity, mapper)
+        {
+            FlushOnDispose = false;
+        }
 
         /// <summary>
         /// <para>Initializes a new instance of the <see cref="TemporaryFileMappedResizableDirectMemory"/> class.</para>
@@ -58,10 +64,16 @@ namespace Platform.Memory
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void Dispose(bool manual, bool wasDisposed)
         {
-            base.Dispose(manual, wasDisposed);
-            if (!wasDisposed)
+            try
             {
-                File.Delete(Path);
+                base.Dispose(manual, wasDisposed);
+            }
+            finally
+            {
+                if (!wasDisposed)
+                {
+                    File.Delete(Path);
+                }
             }
         }
 
