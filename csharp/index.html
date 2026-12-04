@@ -91,6 +91,32 @@ truncation, because the restored view can have a different address.
 <p>For a typed array, compute the element count as <code>UsedCapacity / sizeof(T)</code>
 after checking for a whole number of elements. An empty file represents zero
 elements. See the <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">fixture check</a>.</p>
+<h2 id="mapped-file-durability">Mapped-file durability</h2>
+<p><code>Flush()</code> flushes the whole mapped view. <code>Flush(offset, length)</code> flushes
+the pages intersecting a byte range of <code>ReservedCapacity</code>, including
+unaligned ranges. An empty range is a no-op, including at the end of the
+reservation. On Windows, a view flush can return before the hardware cache
+is written and does not flush file metadata.
+<a href="https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-flushviewoffile">Windows view flush documentation</a></p>
+<p>Use <code>Sync()</code> to flush the view and ask the operating system to persist
+file data and metadata. The file keeps its current reserved length until
+it is resized or disposed. The durability guarantee depends on the file
+system and storage device honoring flush requests. A newly created file's
+directory entry may require a separate directory sync on Unix.
+<a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux file sync documentation</a></p>
+<p>Explicit disposal flushes the view, unmaps it, truncates the file to
+<code>UsedCapacity</code>, and syncs the final file length. I/O errors can propagate
+from <code>Dispose()</code>. To skip the explicit flush and sync while keeping the
+truncation, set <code>FlushOnDispose = false</code> when constructing the mapping.
+Temporary mapped files skip the disposal flush by default because they
+are deleted on disposal.</p>
+<p><code>FlushAsync()</code> runs a view flush on the thread pool. Use
+<code>FlushPeriodicallyAsync(interval, cancellationToken)</code> to start one
+periodic view flush per mapping. The returned task reports flush errors
+and stops on cancellation or disposal. Cancellation can prevent a flush
+from starting. A native flush that has started runs to completion.
+Coordinate writes through <code>Pointer</code> with flushes when you need a specific
+set of writes to reach disk.</p>
 <h2 id="heap-memory-initialization">Heap memory initialization</h2>
 <p><code>HeapResizableDirectMemory</code> clears the initial reservation and newly reserved
 bytes when the reservation grows. For a caller that overwrites these bytes,

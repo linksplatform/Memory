@@ -73,6 +73,15 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="0110">0.11.0</h2>
+<ul>
+<li>Add whole-view, byte-range, asynchronous, and periodic flushing to
+<code>FileMappedResizableDirectMemory</code>. Call <code>Sync()</code> to also persist file
+data and metadata.</li>
+<li>Explicit disposal flushes persistent mappings and syncs the final file
+length by default. Set <code>FlushOnDispose = false</code> to skip this step.
+Temporary mapped files default to skipping it because disposal deletes them.</li>
+</ul>
 <h2 id="0100">0.10.0</h2>
 <ul>
 <li>Growing a file-mapped reservation leaves the new region sparse on file

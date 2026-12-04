@@ -131,16 +131,10 @@
       <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_AllowMultipleDisposeCalls">ResizableDirectMemoryBase.AllowMultipleDisposeCalls</a>
     </div>
     <div>
-      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Dispose_System_Boolean_System_Boolean_">ResizableDirectMemoryBase.Dispose(bool, bool)</a>
-    </div>
-    <div>
       <span class="xref">DisposableBase.Dispose()</span>
     </div>
     <div>
       <span class="xref">DisposableBase.Destruct()</span>
-    </div>
-    <div>
-      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">DisposableBase.Dispose(bool)</a>
     </div>
     <div>
       <span class="xref">DisposableBase.IsDisposed</span>
@@ -189,7 +183,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.%23ctor(System.String)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L89">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L102">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory__ctor_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.#ctor*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String)">FileMappedResizableDirectMemory(string)</h4>
@@ -224,7 +218,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.%23ctor(System.String%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L67">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L80">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory__ctor_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.#ctor*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_System_Int64_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.Int64)">FileMappedResizableDirectMemory(string, long)</h4>
@@ -285,7 +279,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_Path.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.Path%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L37">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L44">View Source</a>
   </span>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory_Path" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Path">Path</h4>
   <div class="markdown level1 summary"><p>The path to the memory-mapped file.</p>
@@ -316,10 +310,42 @@ protected readonly string Path</code></pre>
 </h3>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_FlushOnDispose.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.FlushOnDispose%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L52">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_FlushOnDispose_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushOnDispose*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_FlushOnDispose" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushOnDispose">FlushOnDispose</h4>
+  <div class="markdown level1 summary"><p>Gets whether explicit disposal flushes the view and syncs the file after truncation. Defaults to <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a>.</p>
+<p>Указывает, сбрасывает ли явное высвобождение представление и синхронизирует ли файл после усечения. По умолчанию <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool FlushOnDispose { get; init; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_ObjectName.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.ObjectName%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L44">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L57">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory_ObjectName_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.ObjectName*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory_ObjectName" data-uid="Platform.Memory.FileMappedResizableDirectMemory.ObjectName">ObjectName</h4>
@@ -352,10 +378,93 @@ protected readonly string Path</code></pre>
 </h3>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_Dispose_System_Boolean_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.Dispose(System.Boolean)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L456">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_Dispose_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Dispose*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_Dispose_System_Boolean_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Dispose(System.Boolean)">Dispose(bool)</h4>
+  <div class="markdown level1 summary"><p>Disposes unmanaged resources.</p>
+<p>Высвобождает неуправляемые ресурсы.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void Dispose(bool manual)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><span class="parametername">manual</span></td>
+        <td><p>A value that determines whether the disposal was triggered manually (by the developer's code) or was executed automatically without an explicit indication from a developer.</p>
+<p>Значение определяющие было ли высвобождение вызвано вручную (кодом разработчика) или же выполнилось автоматически без явного указания со стороны разработчика.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">DisposableBase.Dispose(bool)</a></div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_Dispose_System_Boolean_System_Boolean_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.Dispose(System.Boolean%2CSystem.Boolean)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L465">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_Dispose_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Dispose*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_Dispose_System_Boolean_System_Boolean_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Dispose(System.Boolean,System.Boolean)">Dispose(bool, bool)</h4>
+  <div class="markdown level1 summary"><p>Disposes unmanaged resources.</p>
+<p>Высвобождает неуправляемые ресурсы.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void Dispose(bool manual, bool wasDisposed)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><span class="parametername">manual</span></td>
+        <td><p>A value that determines whether the disposal was triggered manually (by the developer's code) or was executed automatically without an explicit indication from a developer.</p>
+<p>Значение определяющие было ли высвобождение вызвано вручную (кодом разработчика) или же выполнилось автоматически без явного указания со стороны разработчика.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><span class="parametername">wasDisposed</span></td>
+        <td><p>A value that determines whether the object was released before calling this method.</p>
+<p>Значение определяющие был ли высвобожден объект до вызова этого метода.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Dispose_System_Boolean_System_Boolean_">ResizableDirectMemoryBase.Dispose(bool, bool)</a></div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_DisposePointer_System_IntPtr_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.DisposePointer(System.IntPtr%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L261">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L478">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory_DisposePointer_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.DisposePointer*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory_DisposePointer_System_IntPtr_System_Int64_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.DisposePointer(System.IntPtr,System.Int64)">DisposePointer(nint, long)</h4>
@@ -395,10 +504,322 @@ protected readonly string Path</code></pre>
   <div><a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_DisposePointer_System_IntPtr_System_Int64_">ResizableDirectMemoryBase.DisposePointer(nint, long)</a></div>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_Flush.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.Flush%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L118">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_Flush_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Flush*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_Flush" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Flush">Flush()</h4>
+  <div class="markdown level1 summary"><p>Flushes the entire mapped view, including the unused part of the reservation.</p>
+<p>Сбрасывает всё отображение, включая неиспользуемую часть зарезервированной ёмкости.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Flush()</code></pre>
+  </div>
+  <h5 id="Platform_Memory_FileMappedResizableDirectMemory_Flush_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Use <a class="xref" href="Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Sync">Sync()</a> for file data and metadata durability.</p>
+<p>Для надёжного сохранения данных и метаданных файла используйте <a class="xref" href="Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Sync">Sync()</a>.</p>
+</div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></td>
+        <td><p>The memory block is disposed.</p><p>Блок памяти уже высвобожден.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_Flush_System_Int64_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.Flush(System.Int64%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L135">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_Flush_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Flush*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_Flush_System_Int64_System_Int64_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Flush(System.Int64,System.Int64)">Flush(long, long)</h4>
+  <div class="markdown level1 summary"><p>Flushes the pages intersecting a byte range of the mapped view.</p>
+<p>Сбрасывает страницы, пересекающие диапазон байтов отображения.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Flush(long offset, long length)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">offset</span></td>
+        <td><p>The byte offset from the beginning of the mapping.</p><p>Смещение в байтах от начала отображения.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">length</span></td>
+        <td><p>The number of bytes to flush. An empty range is allowed at any valid offset, including the end.</p><p>Количество сбрасываемых байтов. Пустой диапазон допустим при любом допустимом смещении, включая конец отображения.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></td>
+        <td><p>The memory block is disposed.</p><p>Блок памяти уже высвобожден.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>The byte range is outside the reserved capacity.</p><p>Диапазон байтов выходит за пределы зарезервированной ёмкости.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_FlushAsync.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.FlushAsync%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L172">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_FlushAsync_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushAsync*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_FlushAsync" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushAsync">FlushAsync()</h4>
+  <div class="markdown level1 summary"><p>Runs <a class="xref" href="Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Flush">Flush()</a> on the thread pool and completes when the view flush finishes.</p>
+<p>Выполняет <a class="xref" href="Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Flush">Flush()</a> в пуле потоков и завершается после сброса отображения.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task FlushAsync()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></td>
+        <td><p>A task representing the view flush.</p><p>Задача сброса отображения.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_FlushAsync_System_Threading_CancellationToken_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.FlushAsync(System.Threading.CancellationToken)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L180">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_FlushAsync_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushAsync*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_FlushAsync_System_Threading_CancellationToken_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushAsync(System.Threading.CancellationToken)">FlushAsync(CancellationToken)</h4>
+  <div class="markdown level1 summary"><p>Runs <a class="xref" href="Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Flush">Flush()</a> on the thread pool and completes when the view flush finishes.</p>
+<p>Выполняет <a class="xref" href="Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Flush">Flush()</a> в пуле потоков и завершается после сброса отображения.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task FlushAsync(CancellationToken cancellationToken)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></td>
+        <td><span class="parametername">cancellationToken</span></td>
+        <td><p>Cancels a flush that has yet to start.</p><p>Отменяет сброс до начала его выполнения.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></td>
+        <td><p>A task representing the view flush.</p><p>Задача сброса отображения.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_FlushPeriodicallyAsync_System_TimeSpan_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L189">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_FlushPeriodicallyAsync_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_FlushPeriodicallyAsync_System_TimeSpan_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan)">FlushPeriodicallyAsync(TimeSpan)</h4>
+  <div class="markdown level1 summary"><p>Flushes the view on each timer tick until the memory is disposed.</p>
+<p>Сбрасывает отображение при каждом срабатывании таймера до высвобождения памяти.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task FlushPeriodicallyAsync(TimeSpan interval)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan">TimeSpan</a></td>
+        <td><span class="parametername">interval</span></td>
+        <td><p>The interval between timer ticks.</p><p>Интервал между срабатываниями таймера.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></td>
+        <td><p>A task that completes when the periodic flush stops and reports any flush error.</p><p>Задача, которая завершается при остановке периодического сброса и сообщает об ошибках сброса.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_FlushPeriodicallyAsync_System_TimeSpan_System_Threading_CancellationToken_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan%2CSystem.Threading.CancellationToken)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L200">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_FlushPeriodicallyAsync_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_FlushPeriodicallyAsync_System_TimeSpan_System_Threading_CancellationToken_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan,System.Threading.CancellationToken)">FlushPeriodicallyAsync(TimeSpan, CancellationToken)</h4>
+  <div class="markdown level1 summary"><p>Flushes the view on each timer tick until canceled or the memory is disposed.</p>
+<p>Сбрасывает отображение при каждом срабатывании таймера до отмены или высвобождения памяти.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Task FlushPeriodicallyAsync(TimeSpan interval, CancellationToken cancellationToken)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.timespan">TimeSpan</a></td>
+        <td><span class="parametername">interval</span></td>
+        <td><p>The interval between timer ticks.</p><p>Интервал между срабатываниями таймера.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken">CancellationToken</a></td>
+        <td><span class="parametername">cancellationToken</span></td>
+        <td><p>Cancels the timer wait.</p><p>Отменяет ожидание таймера.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.task">Task</a></td>
+        <td><p>A task that completes when the periodic flush stops and reports any flush error.</p><p>Задача, которая завершается при остановке периодического сброса и сообщает об ошибках сброса.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></td>
+        <td><p>A periodic flush is already running.</p><p>Периодический сброс уже запущен.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></td>
+        <td><p>The memory block is disposed.</p><p>Блок памяти уже высвобожден.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_OnReservedCapacityChanged_System_Int64_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.OnReservedCapacityChanged(System.Int64%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L228">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L419">View Source</a>
   </span>
   <a id="Platform_Memory_FileMappedResizableDirectMemory_OnReservedCapacityChanged_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.OnReservedCapacityChanged*"></a>
   <h4 id="Platform_Memory_FileMappedResizableDirectMemory_OnReservedCapacityChanged_System_Int64_System_Int64_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.OnReservedCapacityChanged(System.Int64,System.Int64)">OnReservedCapacityChanged(long, long)</h4>
@@ -440,6 +861,39 @@ protected readonly string Path</code></pre>
   <div class="markdown level1 remarks"><p>If this method throws, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> keeps its old value. Implementations should leave <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a> and the storage usable at the old capacity. If the pointer still changes, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged">PointerChanged</a> reports it before the exception propagates.</p>
 <p>Если метод выбрасывает исключение, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> сохраняет прежнее значение. Реализации должны оставлять <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a> и хранилище пригодными для использования с прежней ёмкостью. Если указатель всё же изменился, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged">PointerChanged</a> сообщает об этом до распространения исключения.</p>
 </div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory_Sync.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory.Sync%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L157">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileMappedResizableDirectMemory_Sync_" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Sync*"></a>
+  <h4 id="Platform_Memory_FileMappedResizableDirectMemory_Sync" data-uid="Platform.Memory.FileMappedResizableDirectMemory.Sync">Sync()</h4>
+  <div class="markdown level1 summary"><p>Flushes the mapped view and requests that the operating system persist file data and metadata to disk.</p>
+<p>Сбрасывает отображение и запрашивает у операционной системы запись данных и метаданных файла на диск.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Sync()</code></pre>
+  </div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></td>
+        <td><p>The memory block is disposed.</p><p>Блок памяти уже высвобожден.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <h3 id="implements">Implements</h3>
   <div>
       <span class="xref">Platform.Disposables.IDisposable</span>
@@ -472,7 +926,7 @@ protected readonly string Path</code></pre>
                     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileMappedResizableDirectMemory.md&amp;value=---%0Auid%3A%20Platform.Memory.FileMappedResizableDirectMemory%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Edit this page</a>
                   </li>
                   <li>
-                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L24" class="contribution-link">View Source</a>
+                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileMappedResizableDirectMemory.cs/#L28" class="contribution-link">View Source</a>
                   </li>
                 </ul>
               </div>

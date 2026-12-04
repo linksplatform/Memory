@@ -380,6 +380,31 @@ references:
   fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New
   nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory
   nameWithType.vb: FileMappedResizableDirectMemory.New
+- uid: Platform.Memory.FileMappedResizableDirectMemory.Dispose(System.Boolean)
+  name: Dispose(bool)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Dispose_System_Boolean_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.Dispose(System.Boolean)
+  name.vb: Dispose(Boolean)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.Dispose(bool)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.Dispose(Boolean)
+  nameWithType: FileMappedResizableDirectMemory.Dispose(bool)
+  nameWithType.vb: FileMappedResizableDirectMemory.Dispose(Boolean)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.Dispose(System.Boolean,System.Boolean)
+  name: Dispose(bool, bool)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Dispose_System_Boolean_System_Boolean_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.Dispose(System.Boolean,System.Boolean)
+  name.vb: Dispose(Boolean, Boolean)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.Dispose(bool, bool)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.Dispose(Boolean, Boolean)
+  nameWithType: FileMappedResizableDirectMemory.Dispose(bool, bool)
+  nameWithType.vb: FileMappedResizableDirectMemory.Dispose(Boolean, Boolean)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.Dispose*
+  name: Dispose
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Dispose_
+  commentId: Overload:Platform.Memory.FileMappedResizableDirectMemory.Dispose
+  isSpec: "True"
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.Dispose
+  nameWithType: FileMappedResizableDirectMemory.Dispose
 - uid: Platform.Memory.FileMappedResizableDirectMemory.DisposePointer(System.IntPtr,System.Int64)
   name: DisposePointer(nint, long)
   href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_DisposePointer_System_IntPtr_System_Int64_
@@ -396,6 +421,79 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.FileMappedResizableDirectMemory.DisposePointer
   nameWithType: FileMappedResizableDirectMemory.DisposePointer
+- uid: Platform.Memory.FileMappedResizableDirectMemory.Flush
+  name: Flush()
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Flush
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.Flush
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.Flush()
+  nameWithType: FileMappedResizableDirectMemory.Flush()
+- uid: Platform.Memory.FileMappedResizableDirectMemory.Flush(System.Int64,System.Int64)
+  name: Flush(long, long)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Flush_System_Int64_System_Int64_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.Flush(System.Int64,System.Int64)
+  name.vb: Flush(Long, Long)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.Flush(long, long)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.Flush(Long, Long)
+  nameWithType: FileMappedResizableDirectMemory.Flush(long, long)
+  nameWithType.vb: FileMappedResizableDirectMemory.Flush(Long, Long)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.Flush*
+  name: Flush
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Flush_
+  commentId: Overload:Platform.Memory.FileMappedResizableDirectMemory.Flush
+  isSpec: "True"
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.Flush
+  nameWithType: FileMappedResizableDirectMemory.Flush
+- uid: Platform.Memory.FileMappedResizableDirectMemory.FlushAsync
+  name: FlushAsync()
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_FlushAsync
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.FlushAsync
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FlushAsync()
+  nameWithType: FileMappedResizableDirectMemory.FlushAsync()
+- uid: Platform.Memory.FileMappedResizableDirectMemory.FlushAsync(System.Threading.CancellationToken)
+  name: FlushAsync(CancellationToken)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_FlushAsync_System_Threading_CancellationToken_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.FlushAsync(System.Threading.CancellationToken)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FlushAsync(System.Threading.CancellationToken)
+  nameWithType: FileMappedResizableDirectMemory.FlushAsync(CancellationToken)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.FlushAsync*
+  name: FlushAsync
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_FlushAsync_
+  commentId: Overload:Platform.Memory.FileMappedResizableDirectMemory.FlushAsync
+  isSpec: "True"
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FlushAsync
+  nameWithType: FileMappedResizableDirectMemory.FlushAsync
+- uid: Platform.Memory.FileMappedResizableDirectMemory.FlushOnDispose
+  name: FlushOnDispose
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_FlushOnDispose
+  commentId: P:Platform.Memory.FileMappedResizableDirectMemory.FlushOnDispose
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FlushOnDispose
+  nameWithType: FileMappedResizableDirectMemory.FlushOnDispose
+- uid: Platform.Memory.FileMappedResizableDirectMemory.FlushOnDispose*
+  name: FlushOnDispose
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_FlushOnDispose_
+  commentId: Overload:Platform.Memory.FileMappedResizableDirectMemory.FlushOnDispose
+  isSpec: "True"
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FlushOnDispose
+  nameWithType: FileMappedResizableDirectMemory.FlushOnDispose
+- uid: Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan)
+  name: FlushPeriodicallyAsync(TimeSpan)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_FlushPeriodicallyAsync_System_TimeSpan_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan)
+  nameWithType: FileMappedResizableDirectMemory.FlushPeriodicallyAsync(TimeSpan)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan,System.Threading.CancellationToken)
+  name: FlushPeriodicallyAsync(TimeSpan, CancellationToken)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_FlushPeriodicallyAsync_System_TimeSpan_System_Threading_CancellationToken_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan,System.Threading.CancellationToken)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync(System.TimeSpan, System.Threading.CancellationToken)
+  nameWithType: FileMappedResizableDirectMemory.FlushPeriodicallyAsync(TimeSpan, CancellationToken)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync*
+  name: FlushPeriodicallyAsync
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_FlushPeriodicallyAsync_
+  commentId: Overload:Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync
+  isSpec: "True"
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FlushPeriodicallyAsync
+  nameWithType: FileMappedResizableDirectMemory.FlushPeriodicallyAsync
 - uid: Platform.Memory.FileMappedResizableDirectMemory.ObjectName
   name: ObjectName
   href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_ObjectName
@@ -431,6 +529,19 @@ references:
   commentId: F:Platform.Memory.FileMappedResizableDirectMemory.Path
   fullName: Platform.Memory.FileMappedResizableDirectMemory.Path
   nameWithType: FileMappedResizableDirectMemory.Path
+- uid: Platform.Memory.FileMappedResizableDirectMemory.Sync
+  name: Sync()
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Sync
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.Sync
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.Sync()
+  nameWithType: FileMappedResizableDirectMemory.Sync()
+- uid: Platform.Memory.FileMappedResizableDirectMemory.Sync*
+  name: Sync
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Sync_
+  commentId: Overload:Platform.Memory.FileMappedResizableDirectMemory.Sync
+  isSpec: "True"
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.Sync
+  nameWithType: FileMappedResizableDirectMemory.Sync
 - uid: Platform.Memory.HeapResizableDirectMemory
   name: HeapResizableDirectMemory
   href: api/Platform.Memory.HeapResizableDirectMemory.html
