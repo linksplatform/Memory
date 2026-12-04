@@ -120,6 +120,35 @@ Like `ObjectName` in C#, the adapter, `FileArrayMemory`,
 describes the object, for example `Heap stored memory block at 0x5600...
 address.` The file-backed classes include it in their error messages.
 
+## Distributed direct memory
+
+`DistributedDirectMemory<T>` stores one logical array in separately allocated
+segments. The constructor accepts a factory for new empty segments, including
+heap and custom backends. `CreateFileBacked` places files round-robin across
+directories on separate drives or writable file shares on different machines.
+
+```cpp
+using Memory = Platform::Memory::DistributedDirectMemory<int>;
+const std::vector<std::filesystem::path> paths{firstStorageDirectory, secondStorageDirectory};
+constexpr std::size_t segmentLength = 1024; // Elements per file.
+std::size_t length;
+{
+    auto values = Memory::CreateFileBacked(segmentLength, paths, "values");
+    values.GrowFilled(2000, 7);
+    values[1500] = 42;
+    length = values.Length();
+}
+auto reopened = Memory::OpenFiles(segmentLength, paths, "values", length);
+reopened.Push(19);
+```
+
+Save the length when closing the array, and use the original element type,
+segment length, directory order, and prefix when reopening. Keep one writer
+and use mounts that support writable mapping and file resizing. Use `Chunk`
+for a contiguous span in one segment and `Chunks` or `Elements` for traversal
+across the array. If growth fails, previously committed chunks remain usable.
+Reacquire references and spans after resizing.
+
 ## Static polymorphism
 
 The concepts `CMemory<T>`, `CDirectMemory<T>`, `CResizableDirectMemory<T>` and

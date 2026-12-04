@@ -10,6 +10,7 @@
 #include "TemporaryFileMappedResizableDirectMemoryTests.cpp"
 #include "ArrayMemoryTests.cpp"
 #include "ConceptsTests.cpp"
+#include "DistributedDirectMemoryTests.cpp"
 
 namespace Platform::Memory::Tests
 {
