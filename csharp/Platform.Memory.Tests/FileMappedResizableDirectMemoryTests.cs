@@ -57,8 +57,10 @@ namespace Platform.Memory.Tests
             }
         }
 
-        [Fact]
-        public void FailedWindowsTruncationRestoresAUsableView()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void FailedWindowsTruncationRestoresAUsableView(bool native)
         {
             if (!OperatingSystem.IsWindows())
             {
@@ -68,7 +70,8 @@ namespace Platform.Memory.Tests
             var path = Path.GetTempFileName();
             try
             {
-                using var memory = new FileMappedResizableDirectMemory(path, 2 * ResizableDirectMemoryBase.MinimumCapacity);
+                using var memory = new FileMappedResizableDirectMemory(path, 2 * ResizableDirectMemoryBase.MinimumCapacity,
+                    FileMappingTests.CreateMapper(native));
                 var capacity = memory.ReservedCapacity;
                 memory.UsedCapacity = 1;
                 Marshal.WriteByte(memory.Pointer, 42);
@@ -103,13 +106,15 @@ namespace Platform.Memory.Tests
             }
         }
 
-        [Fact]
-        public void ShrinkingToZeroAllowsRegrowthAndTruncationOnDispose()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ShrinkingToZeroAllowsRegrowthAndTruncationOnDispose(bool native)
         {
             var path = Path.GetTempFileName();
             try
             {
-                using (var memory = new FileMappedResizableDirectMemory(path))
+                using (var memory = new FileMappedResizableDirectMemory(path, FileAccess.ReadWrite, FileMappingTests.CreateMapper(native)))
                 {
                     var capacity = memory.ReservedCapacity;
                     Marshal.WriteByte(memory.Pointer, checked((int)capacity - 1), 23);

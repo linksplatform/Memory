@@ -37,6 +37,12 @@ namespace Platform.Memory
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity) : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity) { }
 
+        /// <summary>Creates a temporary writable file mapping using the supplied backend.</summary>
+        /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes.</param>
+        /// <param name="mapper">The backend that creates and releases views.</param>
+        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity, IMapper mapper)
+            : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity, mapper) { }
+
         /// <summary>
         /// <para>Initializes a new instance of the <see cref="TemporaryFileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="TemporaryFileMappedResizableDirectMemory"/>.</para>

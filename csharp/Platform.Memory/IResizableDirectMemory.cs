@@ -37,6 +37,7 @@ namespace Platform.Memory
         /// <para>When increasing the reservation, the implementation may reserve more than the requested capacity.</para>
         /// <para>При увеличении резервируемая ёмкость может превышать запрошенное значение.</para>
         /// </remarks>
+        /// <exception cref="NotSupportedException">The memory is read-only and the assignment would change its capacity.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
         /// <para>The assigned value is negative or less than <see cref="UsedCapacity"/>.</para>
         /// <para>Заданное значение меньше нуля или меньше <see cref="UsedCapacity"/>.</para>
@@ -53,6 +54,7 @@ namespace Platform.Memory
         /// <para>Gets or sets the used capacity in bytes of this memory block.</para>
         /// <para>Возвращает или устанавливает используемый размер в блоке памяти (в байтах).</para>
         /// </summary>
+        /// <exception cref="NotSupportedException">The memory is read-only and the assignment would change its capacity.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
         /// <para>The assigned value is negative or greater than <see cref="ReservedCapacity"/>.</para>
         /// <para>Заданное значение меньше нуля или больше <see cref="ReservedCapacity"/>.</para>

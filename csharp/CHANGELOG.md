@@ -1,6 +1,13 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.11.0
+
+- Add interchangeable .NET and native file-mapping backends. The native
+  backend uses `mremap` for reservation growth on Linux when available.
+- Open existing files with `FileAccess.Read` and read typed data through
+  `AsReadOnlySpan<T>()`.
+
 ## 0.10.0
 
 - Growing a file-mapped reservation leaves the new region sparse on file

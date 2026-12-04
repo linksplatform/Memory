@@ -4,7 +4,7 @@
 `FileMappedResizableDirectMemory` stores the native-endian bytes of the values
 without a header. See the [shared format](https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format).
 
-On open, `UsedCapacity` is the existing length in bytes. The initial
+On writable open, `UsedCapacity` is the existing length in bytes. The initial
 reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
 Set `UsedCapacity` to the number of initialized bytes before calling
@@ -16,13 +16,47 @@ regions.
 
 If setting `ReservedCapacity` throws, for example because the file system
 cannot hold the requested length, the capacity, the file length, and the
-mapping stay as they were. On Windows, read `Pointer` again after a failed
-truncation, because the restored view can have a different address.
+mapping remain usable. On Windows, read `Pointer` again after a failed
+resize, because the restored view can have a different address.
 `PointerChanged` reports that address before the exception propagates.
 
 For a typed array, compute the element count as `UsedCapacity / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme).
+
+## Read-only mappings
+
+`FileAccess.Read` opens an existing file for reading. Both capacities equal
+the exact file length, including zero for an empty file. Opening and disposing
+the mapping leave the file bytes and length intact. Assigning a different
+capacity throws `NotSupportedException`.
+
+```csharp
+using var memory = new FileMappedResizableDirectMemory(path, FileAccess.Read);
+ReadOnlySpan<int> values = memory.AsReadOnlySpan<int>();
+```
+
+Spans cover whole unmanaged elements in the used bytes in native byte order.
+Use `AsReadOnlySpan<T>(byteOffset, length)` to read a range, including from
+a file with more elements than one span can hold. Keep the mapping alive
+while using a span. Resizing, disposing, or truncating the backing file in
+another process can invalidate the span. Coordinate changes to the file while
+readers hold it open.
+
+## Mapping backends
+
+The default `MemoryMappedFileMapper` uses the .NET mapping APIs. Pass
+`new NativeMapper()` to select native file mappings on Windows, Linux, or
+macOS. Linux first attempts to grow the existing native view with `mremap`.
+The address may change, and `PointerChanged` reports any move. Supply an
+`IMapper` implementation to use a custom backend.
+
+```csharp
+using var memory = new FileMappedResizableDirectMemory(path, FileAccess.ReadWrite, new NativeMapper());
+```
+
+`Flush()` flushes the writable view to the backing file. Durable storage of
+file data and metadata requires an additional file sync.
 
 ## Heap memory initialization
 
