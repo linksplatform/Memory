@@ -106,6 +106,14 @@ namespace Platform::Memory
                     }
                     value += padding;
                 }
+                if constexpr (requires(TSelf& self) { self.AdjustReservedCapacity(_reservedCapacity, value); })
+                {
+                    value = static_cast<TSelf&>(*this).AdjustReservedCapacity(_reservedCapacity, value);
+                    if (value == _reservedCapacity)
+                    {
+                        return;
+                    }
+                }
                 if constexpr (std::is_base_of_v<ResizableDirectMemoryNotifications, ResizableDirectMemoryBase>)
                 {
                     this->ResizeAndNotify(_pointer, _reservedCapacity, value,
