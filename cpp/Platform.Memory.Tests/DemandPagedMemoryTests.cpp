@@ -1,0 +1,83 @@
+#include <limits>
+#include <gtest/gtest.h>
+#include <DemandPagedMemory.h>
+#include <ResizableDirectMemoryBase.h>
+
+namespace Platform::Memory::Tests
+{
+    TEST(DemandPagedMemory, AccessesUntouchedPagesAcrossAnUnalignedRange)
+    {
+        const auto page = Internal::PageSize;
+        DemandPagedMemory memory{4 * page + 1};
+        ASSERT_EQ(4 * page + 1, memory.Capacity());
+
+        auto first = memory.Bytes(page - 1, 2);
+        EXPECT_EQ(std::byte{0}, first[0]);
+        EXPECT_EQ(std::byte{0}, first[1]);
+        first[0] = std::byte{17};
+        first[1] = std::byte{42};
+
+        auto last = memory.Bytes(4 * page, 1);
+        EXPECT_EQ(std::byte{0}, last[0]);
+        last[0] = std::byte{99};
+        EXPECT_EQ(first.data(), memory.Bytes(page - 1, 2).data());
+        EXPECT_EQ(std::byte{17}, first[0]);
+        EXPECT_EQ(std::byte{42}, first[1]);
+        EXPECT_EQ(std::byte{99}, memory.Bytes(4 * page, 1)[0]);
+    }
+
+    TEST(DemandPagedMemory, ChecksExactBoundsWithoutAddingOffsetAndLength)
+    {
+        constexpr auto max = (std::numeric_limits<std::size_t>::max)();
+        EXPECT_THROW(DemandPagedMemory{0}, std::invalid_argument);
+        EXPECT_THROW(DemandPagedMemory{max}, std::length_error);
+        DemandPagedMemory memory{5};
+        EXPECT_TRUE(memory.Bytes(5, 0).empty());
+        EXPECT_THROW(memory.Bytes(4, 2), std::out_of_range);
+        EXPECT_THROW(memory.Bytes(5, max), std::out_of_range);
+        EXPECT_THROW(memory.Bytes(max, 1), std::out_of_range);
+    }
+
+#if defined(_WIN32)
+    TEST(DemandPagedMemory, WindowsCommitsOnlyPagesInTheRequestedRange)
+    {
+        const auto page = Internal::PageSize;
+        DemandPagedMemory memory{5 * page};
+        auto last = memory.Bytes(4 * page, 1);
+        MEMORY_BASIC_INFORMATION info{};
+        ASSERT_NE(0u, VirtualQuery(last.data(), &info, sizeof(info)));
+        EXPECT_EQ(MEM_COMMIT, info.State);
+        const auto* base = static_cast<const std::byte*>(info.AllocationBase);
+        ASSERT_NE(nullptr, base);
+        ASSERT_NE(0u, VirtualQuery(base, &info, sizeof(info)));
+        EXPECT_EQ(MEM_RESERVE, info.State);
+        EXPECT_EQ(4 * page, info.RegionSize);
+
+        memory.Bytes(page - 1, 2);
+        ASSERT_NE(0u, VirtualQuery(base, &info, sizeof(info)));
+        EXPECT_EQ(MEM_COMMIT, info.State);
+        EXPECT_EQ(2 * page, info.RegionSize);
+        ASSERT_NE(0u, VirtualQuery(base + 2 * page, &info, sizeof(info)));
+        EXPECT_EQ(MEM_RESERVE, info.State);
+        EXPECT_EQ(2 * page, info.RegionSize);
+    }
+#elif defined(__linux__)
+    TEST(DemandPagedMemory, LinuxSuppliesPhysicalPagesOnFirstAccess)
+    {
+        const auto page = Internal::PageSize;
+        DemandPagedMemory memory{3 * page};
+        auto bytes = memory.Bytes(0, 3 * page);
+        unsigned char resident[3]{};
+        ASSERT_EQ(0, mincore(bytes.data(), bytes.size(), resident));
+        for (const auto entry : resident)
+        {
+            EXPECT_EQ(0, entry & 1);
+        }
+
+        volatile std::byte* access = bytes.data();
+        access[2 * page] = std::byte{42};
+        ASSERT_EQ(0, mincore(bytes.data(), bytes.size(), resident));
+        EXPECT_EQ(1, resident[2] & 1);
+    }
+#endif
+}

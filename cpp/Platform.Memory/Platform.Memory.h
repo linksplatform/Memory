@@ -14,6 +14,7 @@
 #include "IResizableDirectMemory.h"
 #include "ResizableDirectMemoryBase.h"
 #include "HeapResizableDirectMemory.h"
+#include "DemandPagedMemory.h"
 
 #include "FileMappedResizableDirectMemory.h"
 #include "TemporaryFileMappedResizableDirectMemory.h"

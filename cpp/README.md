@@ -53,6 +53,23 @@ and the default growth step.
 The configurable type accepts the same optional interfaces and callback
 support as the default heap type.
 
+## Demand-paged memory
+
+`DemandPagedMemory` owns a volatile byte region of fixed `Capacity()`.
+Get a checked span with `Bytes(offset, length)`. The region stays at the
+same address during the owner's lifetime. Keep spans and pointers within
+their ranges and coordinate overlapping reads, writes, and destruction.
+
+```cpp
+Platform::Memory::DemandPagedMemory memory{16 * 1024 * 1024};
+memory.Bytes(8 * 1024 * 1024, 1)[0] = std::byte{42};
+```
+
+Untouched bytes read as zero. Windows commits the pages of the requested
+range before returning the span. Linux and macOS supply pages when they are
+touched. Choose a maximum capacity at construction. Use `Resize()` on a
+resizable memory type when the block needs a changeable size.
+
 ## Size and reservation
 
 Heap, file-mapped, and temporary-file memories have a positive byte

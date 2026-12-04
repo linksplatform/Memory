@@ -27,6 +27,15 @@ NuGet package: [Platform.Memory](https://www.nuget.org/packages/Platform.Memory)
 See the [changelog](CHANGELOG.md) for recent C# and C++ releases and the
 [fragment guide](changelog.d/README.md) when contributing a package change.
 
+## Demand-paged memory
+
+Use `DemandPagedMemory` in [C#](csharp/README.md#demand-paged-memory) or
+[C++](cpp/README.md#demand-paged-memory) when the upper bound is known and
+byte ranges should stay at stable addresses. The operating system supplies
+zero-filled pages as needed inside the fixed region.
+See the [automatic growth investigation](docs/automatic-memory-growth.md)
+for platform behavior and limits.
+
 ## Rust
 
 The Rust implementation lives in [mem-rs](https://github.com/linksplatform/mem-rs)
