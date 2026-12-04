@@ -112,15 +112,20 @@ namespace Platform.Memory.Tests
                 using (var memory = new FileMappedResizableDirectMemory(path))
                 {
                     var capacity = memory.ReservedCapacity;
+                    Marshal.WriteByte(memory.Pointer, checked((int)capacity - 1), 23);
                     memory.ReservedCapacity = capacity - 1;
                     Assert.Equal(capacity - 1, new FileInfo(path).Length);
                     Assert.NotEqual(IntPtr.Zero, memory.Pointer);
+
+                    memory.ReservedCapacity = capacity;
+                    Assert.Equal(0, Marshal.ReadByte(memory.Pointer, checked((int)capacity - 1)));
 
                     memory.ReservedCapacity = 0;
                     Assert.Equal(0, new FileInfo(path).Length);
                     Assert.Equal(IntPtr.Zero, memory.Pointer);
 
                     memory.ReservedCapacity = capacity;
+                    Assert.Equal(0, Marshal.ReadByte(memory.Pointer, checked((int)capacity - 1)));
                     memory.UsedCapacity = 1;
                     Marshal.WriteByte(memory.Pointer, 42);
                     Assert.Equal(capacity, new FileInfo(path).Length);

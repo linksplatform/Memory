@@ -10,6 +10,10 @@ existing file and the requested minimum, with at least one page reserved.
 Set `UsedCapacity` to the number of initialized bytes before calling
 `Dispose` or leaving the `using` block. The file is truncated to that length.
 
+Newly reserved space reads as zero. On file systems that support sparse files,
+such as NTFS, the file can grow without allocating disk space for untouched
+regions.
+
 If setting `ReservedCapacity` throws, for example because the file system
 cannot hold the requested length, the capacity, the file length, and the
 mapping stay as they were. On Windows, read `Pointer` again after a failed
