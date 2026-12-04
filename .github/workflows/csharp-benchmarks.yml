@@ -32,11 +32,16 @@ jobs:
           -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
       - name: Run benchmarks
         env:
-          BENCHMARK_JOB: ${{ github.event_name == 'pull_request' && 'Dry' || 'Default' }}
-        run: >-
-          dotnet run --project csharp/Platform.Memory.Benchmarks --configuration Release --no-restore
-          -p:ContinuousIntegrationBuild=true --
-          --job "$BENCHMARK_JOB" --filter '*' --artifacts "$RUNNER_TEMP/csharp-benchmarks"
+          BENCHMARK_EVENT: ${{ github.event_name }}
+        run: |
+          if [[ "$BENCHMARK_EVENT" == pull_request ]]; then
+            benchmark_options=(--job Dry)
+          else
+            benchmark_options=(--job Default --warmupCount 3 --iterationCount 15 --iterationTime 100)
+          fi
+          dotnet run --project csharp/Platform.Memory.Benchmarks --configuration Release --no-restore \
+            -p:ContinuousIntegrationBuild=true -- "${benchmark_options[@]}" \
+            --filter '*' --artifacts "$RUNNER_TEMP/csharp-benchmarks"
       - name: Upload benchmark reports and logs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

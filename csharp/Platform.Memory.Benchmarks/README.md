@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # C# memory benchmarks
 
 Run from the repository root with the SDK pinned by `global.json` and the
@@ -6,20 +7,24 @@ logs under `BenchmarkDotNet.Artifacts`.
 
 ```sh
 dotnet restore csharp/Platform.Memory.Benchmarks --locked-mode
-dotnet run -c Release --no-restore --project csharp/Platform.Memory.Benchmarks
+dotnet run -c Release --no-restore \
+  --project csharp/Platform.Memory.Benchmarks -- --filter '*' \
+  --job Default --warmupCount 3 --iterationCount 15 --iterationTime 100
 ```
 
 Add `-- --list flat` to list benchmark methods, or use a filter for a
 specific workload. The Dry job runs every selected case once for validation.
 
 ```sh
-dotnet run -c Release --no-restore --project csharp/Platform.Memory.Benchmarks -- \
+dotnet run -c Release --no-restore \
+  --project csharp/Platform.Memory.Benchmarks -- \
   --filter '*MemoryAccessBenchmarks*' --job Dry
 ```
 
 In GitHub's Actions tab, open **C# benchmarks**, choose **Run workflow**,
-and select a branch to measure on Ubuntu. Download `csharp-benchmark-results`
-from the completed run. The same workflow runs the Dry job on relevant pull
+and select a branch to measure on Ubuntu. The manual run uses the warmup and
+iteration settings shown above. Download `csharp-benchmark-results` from
+the completed run. The same workflow runs the Dry job on relevant pull
 requests and uploads its reports.
 
 ## Comparison with mem-rs
@@ -32,16 +37,20 @@ the Rust random-read cases as 1,000 elements per invocation, so use its time
 estimate for those comparisons. Sequential write visits the entire range.
 For file-backed cases, the operating system may cache data between calls.
 
-| Criterion group | BenchmarkDotNet case | Elements |
-| --- | --- | --- |
-| `sync_global_grow` | `HeapGrowthBenchmarks.ResizableHeap` | 100, 1,000, 10,000, 100,000 |
-| `sync_file_mapped_grow` | `FileGrowthBenchmarks.Mapped` | 100, 1,000, 10,000, 100,000 |
-| `sync_random_read` | `MemoryAccessBenchmarks.HeapRandomRead` | 1,000, 10,000, 100,000 |
-| `sync_sequential_write` | `MemoryAccessBenchmarks.HeapSequentialWrite` | 1,000, 10,000, 100,000 |
-| `sync_grow_shrink_cycle` | `GrowShrinkBenchmarks.ResizableHeap` | 100, 1,000, 10,000 |
-| `async_file_mem_grow` | `FileGrowthBenchmarks.AsyncMapped` | 100, 1,000, 10,000, 100,000 |
-| `async_random_read` | `MemoryAccessBenchmarks.AsyncMappedRandomRead` | 1,000, 10,000, 100,000 |
-| `compare_sync_async` | `PersistenceBenchmarks.Mapped` and `AsyncMapped` | 1,000, 10,000 |
+The corresponding BenchmarkDotNet cases are grouped by element counts.
+
+- 100, 1,000, 10,000, and 100,000 elements
+  - `sync_global_grow` → `HeapGrowthBenchmarks.ResizableHeap`
+  - `sync_file_mapped_grow` → `FileGrowthBenchmarks.Mapped`
+  - `async_file_mem_grow` → `FileGrowthBenchmarks.AsyncMapped`
+- 1,000, 10,000, and 100,000 elements
+  - `sync_random_read` → `MemoryAccessBenchmarks.HeapRandomRead`
+  - `sync_sequential_write` → `MemoryAccessBenchmarks.HeapSequentialWrite`
+  - `async_random_read` → `MemoryAccessBenchmarks.AsyncMappedRandomRead`
+- 100, 1,000, and 10,000 elements
+  - `sync_grow_shrink_cycle` → `GrowShrinkBenchmarks.ResizableHeap`
+- 1,000 and 10,000 elements
+  - `compare_sync_async` → `PersistenceBenchmarks.Mapped` and `AsyncMapped`
 
 To run the corresponding Criterion cases, run
 `cargo bench --bench memory_benchmarks --features async` from the `rust`
