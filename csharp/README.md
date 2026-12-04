@@ -124,6 +124,18 @@ With clearing disabled, new bytes may contain stale data from a previous
 allocation or uninitialized values. Write each byte before reading, copying,
 or exposing it. Changing `UsedCapacity` only updates the byte count.
 
+Pass a power-of-two byte alignment to request an aligned address, for example
+for SIMD. Alignment applies after growth, shrinking, and reallocation from
+zero capacity. `ReservedCapacity` still reports the logical byte count.
+
+```csharp
+using var memory = new HeapResizableDirectMemory(
+    4096, zeroInitialize: true, alignment: 64);
+```
+
+An allocation failure throws `OutOfMemoryException`. A failed heap resize
+keeps the previous pointer, capacities, and contents.
+
 ## Reservation growth
 
 Heap, file-mapped, and temporary-file memories have a positive byte
