@@ -157,11 +157,15 @@
     <tbody>
       <tr>
         <td><span class="parametername">TElement</span></td>
-        <td><p>Element type.</p><p>Тип элемента.</p>
+        <td><p>A value type containing no managed references.</p><p>Тип значения без управляемых ссылок.</p>
 </td>
       </tr>
     </tbody>
   </table>
+  <h5 id="Platform_Memory_FileArrayMemory_1_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>Reads and writes to disjoint ranges can run concurrently. Writes that extend the file are serialized within this instance. Callers must synchronize accesses to overlapping ranges if any access is a write.</p>
+<p>Чтение и запись непересекающихся диапазонов могут выполняться одновременно. Операции записи, увеличивающие размер файла, выполняются последовательно в пределах экземпляра. Доступ к пересекающимся диапазонам необходимо синхронизировать, если хотя бы одна операция выполняет запись.</p>
+</div>
   <h3 id="constructors">Constructors
 </h3>
   <span class="small pull-right mobile-hide">
@@ -169,7 +173,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1__ctor_System_IO_FileStream_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601.%23ctor(System.IO.FileStream)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L94">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L88">View Source</a>
   </span>
   <a id="Platform_Memory_FileArrayMemory_1__ctor_" data-uid="Platform.Memory.FileArrayMemory`1.#ctor*"></a>
   <h4 id="Platform_Memory_FileArrayMemory_1__ctor_System_IO_FileStream_" data-uid="Platform.Memory.FileArrayMemory`1.#ctor(System.IO.FileStream)">FileArrayMemory(FileStream)</h4>
@@ -194,8 +198,8 @@
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.filestream">FileStream</a></td>
         <td><span class="parametername">file</span></td>
-        <td><p>The file stream to use. It is disposed with this memory block.</p>
-<p>Файловый поток, который высвобождается вместе с блоком памяти.</p>
+        <td><p>The seekable file stream to take ownership of. Use this memory block for I/O after construction.</p>
+<p>Файловый поток с поддержкой поиска, передаваемый во владение блоку памяти. После создания используйте блок памяти для ввода-вывода.</p>
 </td>
       </tr>
     </tbody>
@@ -205,7 +209,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1__ctor_System_String_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601.%23ctor(System.String)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L102">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L101">View Source</a>
   </span>
   <a id="Platform_Memory_FileArrayMemory_1__ctor_" data-uid="Platform.Memory.FileArrayMemory`1.#ctor*"></a>
   <h4 id="Platform_Memory_FileArrayMemory_1__ctor_System_String_" data-uid="Platform.Memory.FileArrayMemory`1.#ctor(System.String)">FileArrayMemory(string)</h4>
@@ -242,7 +246,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1_Item_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601.Item(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L44">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L52">View Source</a>
   </span>
   <a id="Platform_Memory_FileArrayMemory_1_Item_" data-uid="Platform.Memory.FileArrayMemory`1.Item*"></a>
   <h4 id="Platform_Memory_FileArrayMemory_1_Item_System_Int64_" data-uid="Platform.Memory.FileArrayMemory`1.Item(System.Int64)">this[long]</h4>
@@ -311,7 +315,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1_Length.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601.Length%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L36">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L44">View Source</a>
   </span>
   <a id="Platform_Memory_FileArrayMemory_1_Length_" data-uid="Platform.Memory.FileArrayMemory`1.Length*"></a>
   <h4 id="Platform_Memory_FileArrayMemory_1_Length" data-uid="Platform.Memory.FileArrayMemory`1.Length">Length</h4>
@@ -343,7 +347,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1_ObjectName.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601.ObjectName%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L76">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L70">View Source</a>
   </span>
   <a id="Platform_Memory_FileArrayMemory_1_ObjectName_" data-uid="Platform.Memory.FileArrayMemory`1.ObjectName*"></a>
   <h4 id="Platform_Memory_FileArrayMemory_1_ObjectName" data-uid="Platform.Memory.FileArrayMemory`1.ObjectName">ObjectName</h4>
@@ -377,7 +381,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1_Size.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601.Size%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L29">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L37">View Source</a>
   </span>
   <a id="Platform_Memory_FileArrayMemory_1_Size_" data-uid="Platform.Memory.FileArrayMemory`1.Size*"></a>
   <h4 id="Platform_Memory_FileArrayMemory_1_Size" data-uid="Platform.Memory.FileArrayMemory`1.Size">Size</h4>
@@ -411,7 +415,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1_Dispose_System_Boolean_System_Boolean_.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601.Dispose(System.Boolean%2CSystem.Boolean)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L110">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L202">View Source</a>
   </span>
   <a id="Platform_Memory_FileArrayMemory_1_Dispose_" data-uid="Platform.Memory.FileArrayMemory`1.Dispose*"></a>
   <h4 id="Platform_Memory_FileArrayMemory_1_Dispose_System_Boolean_System_Boolean_" data-uid="Platform.Memory.FileArrayMemory`1.Dispose(System.Boolean,System.Boolean)">Dispose(bool, bool)</h4>
@@ -451,6 +455,120 @@
   </table>
   <h5 class="overrides">Overrides</h5>
   <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">DisposableBase.Dispose(bool, bool)</a></div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1_Read_System_Int64_System_Span__0__.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601.Read(System.Int64%2CSystem.Span%7B%600%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L118">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileArrayMemory_1_Read_" data-uid="Platform.Memory.FileArrayMemory`1.Read*"></a>
+  <h4 id="Platform_Memory_FileArrayMemory_1_Read_System_Int64_System_Span__0__" data-uid="Platform.Memory.FileArrayMemory`1.Read(System.Int64,System.Span{`0})">Read(long, Span&lt;TElement&gt;)</h4>
+  <div class="markdown level1 summary"><p>Reads consecutive elements into <code class="paramref">destination</code>.</p>
+<p>Считывает последовательные элементы в <code class="paramref">destination</code>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Read(long index, Span&lt;TElement&gt; destination)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">index</span></td>
+        <td><p>The starting element index. An empty span can start at <a class="xref" href="Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Length">Length</a>.</p><p>Индекс первого элемента. Для пустого диапазона допустим индекс <a class="xref" href="Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Length">Length</a>.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.span-1">Span</a>&lt;TElement&gt;</td>
+        <td><span class="parametername">destination</span></td>
+        <td><p>The span to fill.</p><p>Диапазон для заполнения.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>The requested range is outside the file's complete elements.</p><p>Запрошенный диапазон выходит за пределы полных элементов файла.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1_Write_System_Int64_System_ReadOnlySpan__0__.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601.Write(System.Int64%2CSystem.ReadOnlySpan%7B%600%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L154">View Source</a>
+  </span>
+  <a id="Platform_Memory_FileArrayMemory_1_Write_" data-uid="Platform.Memory.FileArrayMemory`1.Write*"></a>
+  <h4 id="Platform_Memory_FileArrayMemory_1_Write_System_Int64_System_ReadOnlySpan__0__" data-uid="Platform.Memory.FileArrayMemory`1.Write(System.Int64,System.ReadOnlySpan{`0})">Write(long, ReadOnlySpan&lt;TElement&gt;)</h4>
+  <div class="markdown level1 summary"><p>Writes consecutive elements from <code class="paramref">source</code>, extending the file if needed.</p>
+<p>Записывает последовательные элементы из <code class="paramref">source</code>, при необходимости увеличивая размер файла.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Write(long index, ReadOnlySpan&lt;TElement&gt; source)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">index</span></td>
+        <td><p>The starting element index.</p><p>Индекс первого элемента.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;TElement&gt;</td>
+        <td><span class="parametername">source</span></td>
+        <td><p>The elements to write. An empty span leaves the file unchanged.</p><p>Элементы для записи. Пустой диапазон оставляет файл без изменений.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>The index is negative or the byte range exceeds <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64.maxvalue">MaxValue</a>.</p><p>Индекс отрицателен или диапазон байтов превышает <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64.maxvalue">MaxValue</a>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <h3 id="implements">Implements</h3>
   <div>
       <span class="xref">Platform.Disposables.IDisposable</span>
@@ -476,7 +594,7 @@
                     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_FileArrayMemory_1.md&amp;value=---%0Auid%3A%20Platform.Memory.FileArrayMemory%601%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Edit this page</a>
                   </li>
                   <li>
-                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L15" class="contribution-link">View Source</a>
+                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/FileArrayMemory.cs/#L20" class="contribution-link">View Source</a>
                   </li>
                 </ul>
               </div>

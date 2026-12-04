@@ -183,6 +183,15 @@ element count as its constructor argument.</p>
 <p>Reading a negative index or an index at or beyond <code>Length</code> throws
 <code>ArgumentOutOfRangeException</code>. Writing to <code>FileArrayMemory&lt;T&gt;</code> at or beyond
 <code>Length</code> extends the file to hold the new element.</p>
+<p><code>FileArrayMemory&lt;T&gt;.Read(index, destination)</code> fills a <code>Span&lt;T&gt;</code> with consecutive
+elements and throws <code>ArgumentOutOfRangeException</code> if the range extends beyond
+<code>Length</code>. An empty read can start at <code>Length</code>. <code>Write(index, source)</code> writes a
+<code>ReadOnlySpan&lt;T&gt;</code> and extends the file as needed. An empty write leaves the file
+unchanged. Both methods use element indices and the same binary representation
+as the indexer, for value types without managed references.</p>
+<p>On a shared <code>FileArrayMemory&lt;T&gt;</code> instance, threads can access disjoint ranges
+concurrently. The instance serializes writes that extend the file. Synchronize
+overlapping ranges when any access is a write.</p>
 <p>See the <a href="CHANGELOG.html">C# changelog</a> for migration guidance.</p>
 
 </article>

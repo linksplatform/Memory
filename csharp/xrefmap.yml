@@ -329,6 +329,24 @@ references:
   fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).ObjectName
   nameWithType: FileArrayMemory<TElement>.ObjectName
   nameWithType.vb: FileArrayMemory(Of TElement).ObjectName
+- uid: Platform.Memory.FileArrayMemory`1.Read(System.Int64,System.Span{`0})
+  name: Read(long, Span<TElement>)
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Read_System_Int64_System_Span__0__
+  commentId: M:Platform.Memory.FileArrayMemory`1.Read(System.Int64,System.Span{`0})
+  name.vb: Read(Long, Span(Of TElement))
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Read(long, System.Span<TElement>)
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Read(Long, System.Span(Of TElement))
+  nameWithType: FileArrayMemory<TElement>.Read(long, Span<TElement>)
+  nameWithType.vb: FileArrayMemory(Of TElement).Read(Long, Span(Of TElement))
+- uid: Platform.Memory.FileArrayMemory`1.Read*
+  name: Read
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Read_
+  commentId: Overload:Platform.Memory.FileArrayMemory`1.Read
+  isSpec: "True"
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Read
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Read
+  nameWithType: FileArrayMemory<TElement>.Read
+  nameWithType.vb: FileArrayMemory(Of TElement).Read
 - uid: Platform.Memory.FileArrayMemory`1.Size
   name: Size
   href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Size
@@ -346,6 +364,24 @@ references:
   fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Size
   nameWithType: FileArrayMemory<TElement>.Size
   nameWithType.vb: FileArrayMemory(Of TElement).Size
+- uid: Platform.Memory.FileArrayMemory`1.Write(System.Int64,System.ReadOnlySpan{`0})
+  name: Write(long, ReadOnlySpan<TElement>)
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Write_System_Int64_System_ReadOnlySpan__0__
+  commentId: M:Platform.Memory.FileArrayMemory`1.Write(System.Int64,System.ReadOnlySpan{`0})
+  name.vb: Write(Long, ReadOnlySpan(Of TElement))
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Write(long, System.ReadOnlySpan<TElement>)
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Write(Long, System.ReadOnlySpan(Of TElement))
+  nameWithType: FileArrayMemory<TElement>.Write(long, ReadOnlySpan<TElement>)
+  nameWithType.vb: FileArrayMemory(Of TElement).Write(Long, ReadOnlySpan(Of TElement))
+- uid: Platform.Memory.FileArrayMemory`1.Write*
+  name: Write
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Write_
+  commentId: Overload:Platform.Memory.FileArrayMemory`1.Write
+  isSpec: "True"
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Write
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Write
+  nameWithType: FileArrayMemory<TElement>.Write
+  nameWithType.vb: FileArrayMemory(Of TElement).Write
 - uid: Platform.Memory.FileMappedResizableDirectMemory
   name: FileMappedResizableDirectMemory
   href: api/Platform.Memory.FileMappedResizableDirectMemory.html

@@ -73,6 +73,12 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="0140">0.14.0</h2>
+<ul>
+<li><code>FileArrayMemory&lt;T&gt;</code> uses positional I/O for its indexer and exposes
+<code>Read(long, Span&lt;T&gt;)</code> and <code>Write(long, ReadOnlySpan&lt;T&gt;)</code>. Disjoint ranges can
+be accessed concurrently, and writes that grow the file are serialized.</li>
+</ul>
 <h2 id="0130">0.13.0</h2>
 <ul>
 <li>Use <code>NativeMemory</code> for heap reservations. The default initial allocation
