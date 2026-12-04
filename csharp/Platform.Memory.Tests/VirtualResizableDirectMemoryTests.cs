@@ -176,6 +176,22 @@ namespace Platform.Memory.Tests
             Assert.True(empty.AsSpan().IsEmpty);
         }
 
+        [Fact]
+        public void VirtualArrayCanGrowWithinItsFixedElementCapacity()
+        {
+            using var array = new VirtualArrayMemory<uint>(3, 0);
+            Assert.Equal(0, array.Length);
+            Assert.Equal(3, array.Capacity);
+            array.Resize(3, 7);
+            Assert.Equal(new uint[] { 7, 7, 7 }, array.AsSpan().ToArray());
+            array.Resize(1);
+            Assert.Throws<ArgumentOutOfRangeException>(() => array[1]);
+            array.Resize(2);
+            Assert.Equal(new uint[] { 7, 0 }, array.AsSpan().ToArray());
+            Assert.Throws<ArgumentOutOfRangeException>(() => array.Resize(4));
+            Assert.Equal(2, array.Length);
+        }
+
         private sealed class TrackingMapper : IVirtualMemoryMapper
         {
             internal bool FailCommit { get; set; }

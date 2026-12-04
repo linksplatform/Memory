@@ -184,4 +184,26 @@ namespace Platform::Memory::Tests
         VirtualArrayMemory<std::uint32_t> empty;
         EXPECT_EQ(0u, empty.Length());
     }
+
+    TEST(VirtualArrayMemoryTests, GrowsWithinItsFixedElementCapacity)
+    {
+        VirtualArrayMemory<std::uint32_t> array(3, 0);
+        EXPECT_EQ(0u, array.Length());
+        EXPECT_EQ(3u, array.Capacity());
+        array.Resize(3, 7);
+        EXPECT_EQ(7u, array.Get(0));
+        EXPECT_EQ(7u, array.Get(2));
+        array.Resize(1);
+        EXPECT_THROW(array.Get(1), std::out_of_range);
+        array.Resize(2);
+        EXPECT_EQ(7u, array.Get(0));
+        EXPECT_EQ(0u, array.Get(1));
+        EXPECT_THROW(array.Resize(4), std::out_of_range);
+        EXPECT_EQ(2u, array.Length());
+
+        auto moved = std::move(array);
+        EXPECT_EQ(0u, array.Capacity());
+        EXPECT_EQ(3u, moved.Capacity());
+        EXPECT_EQ(7u, moved.Get(0));
+    }
 }

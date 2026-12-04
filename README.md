@@ -41,7 +41,7 @@ checks for new upstream releases weekly and opens a pull request for updates.
 ## Anonymous virtual memory
 
 C# and C++ provide `VirtualResizableDirectMemory` for growable byte storage
-and `VirtualArrayMemory<T>` for fixed-length element storage on Windows,
+and `VirtualArrayMemory<T>` for fixed-capacity element storage on Windows,
 Linux, and macOS. Their Rust counterparts are `VirtualMem` and `VirtualArray`.
 Both types use anonymous system pages. A new growable block maps pages on
 its first reservation. Growth commits zero-filled pages, and
@@ -61,6 +61,9 @@ the new pointer when the address changes.
 | Reserve and initialize elements | `memory.AsRawMemory<uint>()` | `Resize` and initialize bytes through `Pointer()` |
 | Own a fixed array | `new VirtualArrayMemory<uint>(count)` | `VirtualArrayMemory<std::uint32_t> array{count};` |
 | Select a mapping backend | `IVirtualMemoryMapper` | `MappedVirtualResizableDirectMemory` and `MappedVirtualArrayMemory` |
+
+Pass the capacity and an initial length of zero to start with an empty array.
+Use `Resize(length, fill)` to change the used length up to its fixed capacity.
 
 ## Mapped file format
 

@@ -2,27 +2,41 @@ using System;
 
 namespace Platform.Memory
 {
-    /// <summary>Owns a fixed-length, initially zero-filled array in anonymous virtual memory.</summary>
+    /// <summary>Owns a fixed-capacity array in anonymous virtual memory.</summary>
     /// <typeparam name="T">The unmanaged element type.</typeparam>
     public sealed unsafe class VirtualArrayMemory<T> : IArrayMemory<T>, IDisposable where T : unmanaged
     {
         private readonly VirtualResizableDirectMemory _memory;
+        private readonly RawMemory<T> _elements;
 
         /// <summary>Creates an anonymous array of the specified length.</summary>
         /// <param name="length">The number of elements.</param>
         /// <param name="mapper">The anonymous mapping backend, or null to use <see cref="NativeMapper"/>.</param>
-        public VirtualArrayMemory(long length, IVirtualMemoryMapper? mapper = null)
+        public VirtualArrayMemory(long length, IVirtualMemoryMapper? mapper = null) : this(length, length, mapper) { }
+
+        /// <summary>Creates a fixed-capacity array with the specified number of zero-filled elements.</summary>
+        /// <param name="capacity">The maximum number of elements.</param>
+        /// <param name="initialLength">The initial logical length in elements.</param>
+        /// <param name="mapper">The anonymous mapping backend, or null to use <see cref="NativeMapper"/>.</param>
+        public VirtualArrayMemory(long capacity, long initialLength, IVirtualMemoryMapper? mapper = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegative(length);
-            if (length > (long)nint.MaxValue / sizeof(T))
+            ArgumentOutOfRangeException.ThrowIfNegative(capacity);
+            ArgumentOutOfRangeException.ThrowIfNegative(initialLength);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(initialLength, capacity);
+            if (capacity > (long)nint.MaxValue / sizeof(T))
             {
-                throw new CapacityOverflowException(nameof(length), length);
+                throw new CapacityOverflowException(nameof(capacity), capacity);
             }
 
-            var bytes = length * sizeof(T);
+            Capacity = capacity;
+            var bytes = capacity * sizeof(T);
             _memory = new VirtualResizableDirectMemory(bytes, bytes == 0 ? null : bytes, mapper);
-            _memory.Resize(bytes);
+            _memory.Resize(initialLength * sizeof(T));
+            _elements = new RawMemory<T>(_memory);
         }
+
+        /// <summary>Gets the fixed capacity in elements.</summary>
+        public long Capacity { get; }
 
         /// <inheritdoc/>
         public long Size => _memory.Size;
@@ -37,8 +51,18 @@ namespace Platform.Memory
             set => *ElementAddress(index) = value;
         }
 
-        /// <summary>Gets a span over the array. Use the span only while the array is alive.</summary>
-        public Span<T> AsSpan() => new((void*)_memory.Pointer, checked((int)Length));
+        /// <summary>Gets a span over the used elements. Reacquire it after resizing and release it before disposal.</summary>
+        public Span<T> AsSpan() => _elements.AsSpan();
+
+        /// <summary>Changes the logical length within the fixed capacity and fills newly used elements.</summary>
+        /// <param name="length">The desired logical length in elements.</param>
+        /// <param name="fill">The value for new elements.</param>
+        public void Resize(long length, T fill = default)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(length);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(length, Capacity);
+            _elements.Resize(length, fill);
+        }
 
         /// <inheritdoc/>
         public void Dispose() => _memory.Dispose();

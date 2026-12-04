@@ -7,19 +7,30 @@
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 #include "IArrayMemory.h"
 #include "VirtualResizableDirectMemory.h"
 
 namespace Platform::Memory
 {
-    // A fixed-length, zero-filled anonymous array. Elements must be trivially copyable
+    // A fixed-capacity, initially zero-filled anonymous array. Elements must be trivially copyable
     // and have a valid all-zero representation. Get, Set and indexing check bounds.
     template <typename TElement, typename TReservation, typename... TBase>
         requires std::is_trivially_copyable_v<TElement>
     class MappedVirtualArrayMemory : public TBase...
     {
         MappedVirtualResizableDirectMemory<TReservation> _memory;
+        std::size_t _capacity;
+
+        private: static std::size_t CheckedCapacityBytes(std::size_t capacity, std::size_t initialLength)
+        {
+            if (initialLength > capacity)
+            {
+                throw std::invalid_argument("Initial virtual array length exceeds its capacity.");
+            }
+            return BytesFor(capacity);
+        }
 
         private: static std::size_t BytesFor(std::size_t length)
         {
@@ -58,16 +69,46 @@ namespace Platform::Memory
             }
         };
 
-        public: explicit MappedVirtualArrayMemory(std::size_t length = 0)
-            : _memory(BytesFor(length), length == 0 ? std::nullopt : std::optional{BytesFor(length)})
+        public: explicit MappedVirtualArrayMemory(std::size_t length = 0) : MappedVirtualArrayMemory(length, length) {}
+
+        public: MappedVirtualArrayMemory(std::size_t capacity, std::size_t initialLength)
+            : _memory(CheckedCapacityBytes(capacity, initialLength), capacity == 0 ? std::nullopt : std::optional{BytesFor(capacity)}),
+              _capacity(capacity)
         {
-            _memory.Resize(BytesFor(length));
+            _memory.Resize(BytesFor(initialLength));
+        }
+
+        public: MappedVirtualArrayMemory(const MappedVirtualArrayMemory&) = default;
+
+        public: MappedVirtualArrayMemory(MappedVirtualArrayMemory&& other) noexcept
+            : _memory(std::move(other._memory)), _capacity(std::exchange(other._capacity, 0)) {}
+
+        public: MappedVirtualArrayMemory& operator=(MappedVirtualArrayMemory other) noexcept
+        {
+            _memory = std::move(other._memory);
+            _capacity = other._capacity;
+            return *this;
         }
 
         public: std::size_t Size() const { return _memory.Size(); }
         public: std::size_t size() const { return Size(); }
         public: std::size_t Length() const { return Size() / sizeof(TElement); }
         public: std::size_t length() const { return Length(); }
+        public: std::size_t Capacity() const { return _capacity; }
+
+        public: void Resize(std::size_t length, TElement fill = {})
+        {
+            if (length > Capacity())
+            {
+                throw std::out_of_range("Virtual array length exceeds its capacity.");
+            }
+            auto* bytes = static_cast<std::byte*>(_memory.Pointer());
+            for (auto index = Length(); index < length; ++index)
+            {
+                std::memcpy(bytes + index * sizeof(TElement), &fill, sizeof(fill));
+            }
+            _memory.Resize(BytesFor(length));
+        }
 
         public: TElement Get(std::size_t index) const
         {
