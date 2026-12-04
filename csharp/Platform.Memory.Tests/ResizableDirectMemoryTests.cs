@@ -109,18 +109,41 @@ namespace Platform.Memory.Tests
             Assert.Equal(4, memory.ReservedCapacity);
         }
 
+#pragma warning disable CS0618 // Exercise the compatibility setters and their existing error contracts.
         private sealed class LegacyResizableMemory : IResizableDirectMemory
         {
-            public long ReservedCapacity { get; set; }
-            public long UsedCapacity { get; set; }
-            public long Size => UsedCapacity;
-            public IntPtr Pointer => IntPtr.Zero;
-            public event Action<IntPtr, IntPtr>? PointerChanged { add { } remove { } }
-            public event Action<long, long>? CapacityChanged { add { } remove { } }
-            public void Dispose() { }
+            private readonly TestResizableMemory _backing = new() { FailResize = false };
+
+            public long ReservedCapacity
+            {
+                get => _backing.ReservedCapacity;
+                set => _backing.ReservedCapacity = value;
+            }
+
+            public long UsedCapacity
+            {
+                get => _backing.UsedCapacity;
+                set => _backing.UsedCapacity = value;
+            }
+
+            public long Size => _backing.Size;
+            public IntPtr Pointer => _backing.Pointer;
+
+            public event Action<IntPtr, IntPtr>? PointerChanged
+            {
+                add => _backing.PointerChanged += value;
+                remove => _backing.PointerChanged -= value;
+            }
+
+            public event Action<long, long>? CapacityChanged
+            {
+                add => _backing.CapacityChanged += value;
+                remove => _backing.CapacityChanged -= value;
+            }
+
+            public void Dispose() => _backing.Dispose();
         }
 
-#pragma warning disable CS0618 // Exercise the compatibility setters and their existing error contracts.
         [Fact]
         public void ReserveUsesSpareCapacityAndDefaultsToExactGrowth()
         {
