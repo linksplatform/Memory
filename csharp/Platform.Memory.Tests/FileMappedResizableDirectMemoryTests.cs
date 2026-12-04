@@ -9,6 +9,33 @@ namespace Platform.Memory.Tests
     public class FileMappedResizableDirectMemoryTests
     {
         [Fact]
+        public void InitialReservationOverflowLeavesTheFileUntouched()
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllBytes(path, new byte[] { 42 });
+
+                Assert.Throws<CapacityOverflowException>("minimumReservedCapacity",
+                    () => new FileMappedResizableDirectMemory(path, long.MaxValue));
+                Assert.Equal(new byte[] { 42 }, File.ReadAllBytes(path));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void CannotOpenBackingFilePreservesTheOriginalIOException()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "backing-file");
+
+            var error = Assert.Throws<AllocationException>(() => new FileMappedResizableDirectMemory(path));
+            Assert.IsAssignableFrom<IOException>(error.InnerException);
+        }
+
+        [Fact]
         public void FailedGrowthKeepsTheOriginalPointer() => AssertFailedGrowthKeepsTheOriginalPointer(Path.GetTempFileName());
 
         [Fact]
@@ -80,7 +107,8 @@ namespace Platform.Memory.Tests
                     MemoryMappedFileAccess.Read, HandleInheritability.None, leaveOpen: true))
                 using (var view = mapping.CreateViewAccessor(0, capacity, MemoryMappedFileAccess.Read))
                 {
-                    Assert.ThrowsAny<IOException>(() => memory.ReservedCapacity = capacity / 2);
+                    var error = Assert.Throws<AllocationException>(() => memory.ReservedCapacity = capacity / 2);
+                    Assert.IsAssignableFrom<IOException>(error.InnerException);
                     Assert.Equal(capacity, memory.ReservedCapacity);
                     Assert.Equal(1, memory.UsedCapacity);
                     Assert.Equal(capacity, stream.Length);

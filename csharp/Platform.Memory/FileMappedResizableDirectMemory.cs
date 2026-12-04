@@ -60,22 +60,34 @@ namespace Platform.Memory
         /// <para>The requested minimum initial reservation in bytes. The reservation is at least the existing file length and is rounded up to whole pages, with a minimum of one page.</para>
         /// <para>Запрошенная минимальная начальная ёмкость в байтах. Она не меньше существующей длины файла и округляется вверх до целых страниц, минимум до одной страницы.</para>
         /// </param>
-        /// <exception cref="OverflowException">
-        /// <para>Rounding the initial reservation to a whole page would exceed <see cref="long.MaxValue"/>.</para>
-        /// <para>При округлении начальной ёмкости до целой страницы результат превысил бы <see cref="long.MaxValue"/>.</para>
+        /// <exception cref="CapacityOverflowException">
+        /// <para>The page-rounded initial reservation exceeds the supported maximum.</para>
+        /// <para>Округлённая до целых страниц начальная ёмкость превышает поддерживаемый максимум.</para>
+        /// </exception>
+        /// <exception cref="AllocationException">
+        /// <para>An I/O or memory allocation error occurred while opening or mapping the file.</para>
+        /// <para>При открытии или отображении файла произошла ошибка ввода-вывода или выделения памяти.</para>
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity)
         {
             Ensure.Always.ArgumentNotEmptyAndNotWhiteSpace(path, nameof(path));
             Path = path;
-            var size = FileHelpers.GetSize(path);
+            long size;
+            try
+            {
+                size = FileHelpers.GetSize(path);
+            }
+            catch (IOException error)
+            {
+                throw new AllocationException("Could not read the mapped file length.", error);
+            }
             var requiredCapacity = Math.Max(size, Math.Max(minimumReservedCapacity, MinimumCapacity));
             var remainder = requiredCapacity % MinimumCapacity;
             var padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
             if (requiredCapacity > long.MaxValue - padding)
             {
-                throw new OverflowException("Mapped file exceeds the maximum reserved capacity.");
+                throw new CapacityOverflowException(nameof(minimumReservedCapacity), minimumReservedCapacity);
             }
             ReservedCapacity = requiredCapacity + padding;
             UsedCapacity = size;
@@ -86,6 +98,8 @@ namespace Platform.Memory
         /// <para>Инициализирует новый экземпляр класса <see cref="FileMappedResizableDirectMemory"/>.</para>
         /// </summary>
         /// <param name="path"><para>The path of the file to open or create.</para><para>Путь к открываемому или создаваемому файлу.</para></param>
+        /// <exception cref="CapacityOverflowException"><para>The page-rounded file length exceeds the supported maximum.</para><para>Округлённая до целых страниц длина файла превышает поддерживаемый максимум.</para></exception>
+        /// <exception cref="AllocationException"><para>An I/O or memory allocation error occurred while opening or mapping the file.</para><para>При открытии или отображении файла произошла ошибка ввода-вывода или выделения памяти.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path) : this(path, MinimumCapacity) { }
 
@@ -230,7 +244,7 @@ namespace Platform.Memory
         {
             if (IntPtr.Size == 4 && newReservedCapacity > uint.MaxValue)
             {
-                throw new ArgumentOutOfRangeException(nameof(newReservedCapacity));
+                throw new CapacityOverflowException(nameof(newReservedCapacity), newReservedCapacity);
             }
 
             var fileHandle = _fileHandle ??= File.OpenHandle(Path, FileMode.OpenOrCreate, FileAccess.ReadWrite);

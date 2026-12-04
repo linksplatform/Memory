@@ -33,6 +33,8 @@ namespace Platform.Memory
         /// <para>The requested initial heap reservation in bytes. Values below <see cref="ResizableDirectMemoryBase.MinimumCapacity"/> use that minimum.</para>
         /// <para>Запрошенная начальная ёмкость в куче в байтах. Для значений меньше <see cref="ResizableDirectMemoryBase.MinimumCapacity"/> используется этот минимум.</para>
         /// </param>
+        /// <exception cref="CapacityOverflowException"><para>The reservation exceeds the native heap size limit.</para><para>Ёмкость превышает предел размера нативной кучи.</para></exception>
+        /// <exception cref="AllocationException"><para>The heap allocation failed.</para><para>Не удалось выделить память в куче.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public HeapResizableDirectMemory(long minimumReservedCapacity) : this(minimumReservedCapacity, zeroInitialize: true) { }
 
@@ -48,6 +50,8 @@ namespace Platform.Memory
         /// <para><see langword="true"/> clears the initial reservation and newly reserved bytes on growth. With <see langword="false"/>, those bytes may contain stale or uninitialized data. Write every byte before reading or exposing it.</para>
         /// <para><see langword="true"/> заполняет нулями исходную область и новые байты при увеличении ёмкости. При <see langword="false"/> эти байты могут содержать старые или неинициализированные данные. Запишите каждый байт перед чтением или передачей данных.</para>
         /// </param>
+        /// <exception cref="CapacityOverflowException"><para>The reservation exceeds the native heap size limit.</para><para>Ёмкость превышает предел размера нативной кучи.</para></exception>
+        /// <exception cref="AllocationException"><para>The heap allocation failed.</para><para>Не удалось выделить память в куче.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public HeapResizableDirectMemory(long minimumReservedCapacity, bool zeroInitialize)
         {
@@ -64,6 +68,7 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="HeapResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="HeapResizableDirectMemory"/>.</para>
         /// </summary>
+        /// <exception cref="AllocationException"><para>The heap allocation failed.</para><para>Не удалось выделить память в куче.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public HeapResizableDirectMemory() : this(MinimumCapacity) { }
 
@@ -86,6 +91,10 @@ namespace Platform.Memory
                 return;
             }
 
+            if (IntPtr.Size == 4 && newReservedCapacity > int.MaxValue)
+            {
+                throw new CapacityOverflowException(nameof(newReservedCapacity), newReservedCapacity);
+            }
             var size = new IntPtr(newReservedCapacity);
             var currentPointer = Pointer;
             var pointer = currentPointer == IntPtr.Zero

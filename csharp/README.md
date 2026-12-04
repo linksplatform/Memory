@@ -57,6 +57,25 @@ resizes only when the existing spare capacity is insufficient and leaves
 `UsedCapacity` alone. After any resize, read `Pointer` again before accessing
 the storage. Setting `UsedCapacity` still requires enough reserved space.
 
+## Capacity errors
+
+| Exception | When it occurs |
+| --- | --- |
+| `CapacityOverflowException` | The byte count, rounded reservation, or native capacity exceeds the supported maximum. |
+| `OverGrowException` | Setting `UsedCapacity` would exceed the reservation. `ToGrow` is the requested increase and `Available` is the spare capacity, both in bytes. |
+| `CapacityBelowUsedException` | A nonnegative reservation would discard used bytes. `RequestedCapacity` and `UsedCapacity` give the two byte counts. |
+| `AllocationException` | A heap or backing-file operation fails with an `OutOfMemoryException` or `IOException`. `InnerException` exposes the original failure. |
+
+The capacity exceptions derive from `ArgumentOutOfRangeException`.
+Negative capacity assignments also throw `ArgumentOutOfRangeException`.
+`AllocationException` derives from `IOException` and preserves the error
+code of an underlying `IOException`.
+
+Use `TryGrow(additional)` when the bytes have already been written into the
+reservation. It returns `false` when they exceed the available space. On
+success it updates the used byte count. Initialize the bytes before reading
+or exposing them.
+
 ## Reservation events
 
 `IResizableDirectMemory.PointerChanged` lets callers refresh cached

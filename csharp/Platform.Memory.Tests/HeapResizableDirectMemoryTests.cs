@@ -108,7 +108,7 @@ namespace Platform.Memory.Tests
             memory.UsedCapacity = 1025;
             ((byte*)pointer)[1024] = 0x5a;
 
-            Assert.Throws<ArgumentOutOfRangeException>(() => { memory.ReservedCapacity = 1024; });
+            Assert.Throws<CapacityBelowUsedException>(() => { memory.ReservedCapacity = 1024; });
 
             Assert.Equal(pointer, memory.Pointer);
             Assert.Equal(originalCapacity, memory.ReservedCapacity);

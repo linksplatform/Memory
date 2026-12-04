@@ -1,6 +1,19 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.11.0
+
+- Resizable direct memory reports `CapacityOverflowException`,
+  `CapacityBelowUsedException`, and `OverGrowException` for invalid capacity
+  requests. They all derive from `ArgumentOutOfRangeException`.
+- `AllocationException` derives from `IOException` and carries the original
+  allocator or file I/O failure in `InnerException`. Update handlers for
+  `OverflowException` and `OutOfMemoryException` that covered reserve or
+  allocation operations to catch `CapacityOverflowException` and
+  `AllocationException`, respectively.
+- Use `TryGrow(additional)` to increase the used byte count when the current
+  reservation has enough space.
+
 ## 0.10.0
 
 - Growing a file-mapped reservation leaves the new region sparse on file
