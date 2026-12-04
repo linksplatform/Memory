@@ -53,7 +53,7 @@ The address may change, and `PointerChanged` reports any move. Supply an
 
 ```csharp
 using var memory = new FileMappedResizableDirectMemory(
-    path, FileAccess.ReadWrite, new NativeMapper());
+    path, new NativeMapper(), FileAccess.ReadWrite);
 ```
 
 ## Mapped-file durability
@@ -94,6 +94,21 @@ Read-only mappings treat flush and sync operations as no-ops.
     https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-flushviewoffile
 [file-sync]:
     https://man7.org/linux/man-pages/man2/fsync.2.html
+
+## Mapped-file diagnostics
+
+Pass an `ILogger` to a file-mapped or temporary-file memory constructor to log
+its file path and the byte counts involved in each operation. Logging is
+disabled by default.
+
+```csharp
+using var memory = new FileMappedResizableDirectMemory(
+    path, ResizableDirectMemoryBase.MinimumCapacity, logger);
+```
+
+Enable `Debug` to see reservation changes and truncations, or `Trace` to
+also see mappings, flushes, syncs, unmaps, and sparse growth decisions.
+Failures to resize or release a view are logged at `Warning`.
 
 ## Heap memory initialization
 

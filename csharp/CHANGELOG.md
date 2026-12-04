@@ -1,12 +1,17 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.12.0
+## 0.13.0
 
 - Add interchangeable .NET and native file-mapping backends. The native
   backend uses `mremap` for reservation growth on Linux when available.
 - Open existing files with `FileAccess.Read` and read typed data through
   `AsReadOnlySpan<T>()`.
+## 0.12.0
+
+- Accept an optional `ILogger` for file-mapped and temporary-file diagnostics
+  such as resizing, truncation, flushing, and sparse growth. Logging is off
+  by default.
 
 ## 0.11.0
 

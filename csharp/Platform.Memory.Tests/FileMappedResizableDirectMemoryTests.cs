@@ -21,7 +21,7 @@ namespace Platform.Memory.Tests
             var bytes = new byte[] { 42, 43, 44 };
             try
             {
-                using (var memory = new FileMappedResizableDirectMemory(path, 3 * pageSize, FileMappingTests.CreateMapper(native)))
+                using (var memory = new FileMappedResizableDirectMemory(path, FileMappingTests.CreateMapper(native), 3 * pageSize))
                 {
                     Marshal.Copy(bytes, 0, memory.Pointer + offset, bytes.Length);
                     memory.Flush(offset, bytes.Length);
@@ -146,7 +146,7 @@ namespace Platform.Memory.Tests
         [InlineData(true)]
         public async Task PeriodicFlushContinuesAfterRemapping(bool native)
         {
-            using var memory = new TemporaryFileMappedResizableDirectMemory(Environment.SystemPageSize, FileMappingTests.CreateMapper(native));
+            using var memory = new TemporaryFileMappedResizableDirectMemory(FileMappingTests.CreateMapper(native), Environment.SystemPageSize);
             Assert.False(memory.FlushOnDispose);
             var cancellationToken = TestContext.Current.CancellationToken;
             var pageSize = Environment.SystemPageSize;
@@ -224,8 +224,8 @@ namespace Platform.Memory.Tests
             var path = Path.GetTempFileName();
             try
             {
-                using var memory = new FileMappedResizableDirectMemory(path, 2 * ResizableDirectMemoryBase.MinimumCapacity,
-                    FileMappingTests.CreateMapper(native));
+                using var memory = new FileMappedResizableDirectMemory(path, FileMappingTests.CreateMapper(native),
+                    2 * ResizableDirectMemoryBase.MinimumCapacity);
                 var capacity = memory.ReservedCapacity;
                 memory.UsedCapacity = 1;
                 Marshal.WriteByte(memory.Pointer, 42);
@@ -268,7 +268,7 @@ namespace Platform.Memory.Tests
             var path = Path.GetTempFileName();
             try
             {
-                using (var memory = new FileMappedResizableDirectMemory(path, FileAccess.ReadWrite, FileMappingTests.CreateMapper(native)))
+                using (var memory = new FileMappedResizableDirectMemory(path, FileMappingTests.CreateMapper(native), FileAccess.ReadWrite))
                 {
                     var capacity = memory.ReservedCapacity;
                     Marshal.WriteByte(memory.Pointer, checked((int)capacity - 1), 23);

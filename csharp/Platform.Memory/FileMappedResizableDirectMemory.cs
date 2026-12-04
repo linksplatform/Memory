@@ -5,6 +5,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Win32.SafeHandles;
 using Platform.Disposables;
 using Platform.Exceptions;
@@ -33,6 +35,7 @@ namespace Platform.Memory
         private const int UserMappedFileHResult = unchecked((int)0x800704C8);
         private static readonly IMapper DefaultMapper = new MemoryMappedFileMapper();
         private readonly IMapper _mapper;
+        private readonly FileMappedMemoryLog? _log;
         private readonly Lock _mappingLock = new();
         private SafeFileHandle? _fileHandle;
         private SafeBuffer? _view;
@@ -68,6 +71,11 @@ namespace Platform.Memory
 
         #region Constructors
 
+        /// <inheritdoc cref="FileMappedResizableDirectMemory(string, long, ILogger)"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity)
+            : this(path, minimumReservedCapacity, null) { }
+
         /// <summary>
         /// <para>Initializes a new instance of the <see cref="FileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="FileMappedResizableDirectMemory"/>.</para>
@@ -77,13 +85,14 @@ namespace Platform.Memory
         /// <para>The requested minimum initial reservation in bytes. The reservation is at least the existing file length and is rounded up to whole pages, with a minimum of one page.</para>
         /// <para>Запрошенная минимальная начальная ёмкость в байтах. Она не меньше существующей длины файла и округляется вверх до целых страниц, минимум до одной страницы.</para>
         /// </param>
+        /// <param name="logger"><para>The logger for mapped-file diagnostics. The default is <see cref="NullLogger.Instance"/>.</para><para>Журнал диагностики отображённого файла. По умолчанию используется <see cref="NullLogger.Instance"/>.</para></param>
         /// <exception cref="OverflowException">
         /// <para>Rounding the initial reservation to a whole page would exceed <see cref="long.MaxValue"/>.</para>
         /// <para>При округлении начальной ёмкости до целой страницы результат превысил бы <see cref="long.MaxValue"/>.</para>
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity)
-            : this(path, minimumReservedCapacity, DefaultMapper) { }
+        public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity, ILogger? logger)
+            : this(path, DefaultMapper, minimumReservedCapacity, logger) { }
 
         /// <inheritdoc cref="FileMappedResizableDirectMemory(string, long)"/>
         public FileMappedResizableDirectMemory(string path, int minimumReservedCapacity)
@@ -91,34 +100,33 @@ namespace Platform.Memory
 
         /// <summary>Opens or creates a writable file mapping using the supplied backend.</summary>
         /// <param name="path">The path of the file to open or create.</param>
-        /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes, rounded up to whole pages with a minimum of one page.</param>
         /// <param name="mapper">The backend that creates and releases views.</param>
-        public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity, IMapper mapper)
-            : this(path, minimumReservedCapacity, FileAccess.ReadWrite, mapper) { }
-
-        /// <inheritdoc cref="FileMappedResizableDirectMemory(string, long, IMapper)"/>
-        public FileMappedResizableDirectMemory(string path, int minimumReservedCapacity, IMapper mapper)
-            : this(path, (long)minimumReservedCapacity, mapper) { }
+        /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes, rounded up to whole pages with a minimum of one page.</param>
+        /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
+        public FileMappedResizableDirectMemory(string path, IMapper mapper, long minimumReservedCapacity, ILogger? logger = null)
+            : this(path, minimumReservedCapacity, FileAccess.ReadWrite, mapper, logger) { }
 
         /// <summary>Opens a file mapping with the requested access using the .NET backend.</summary>
         /// <param name="path">The file path. Read-only mode requires an existing file.</param>
         /// <param name="access">Either <see cref="FileAccess.Read"/> or <see cref="FileAccess.ReadWrite"/>.</param>
-        public FileMappedResizableDirectMemory(string path, FileAccess access) : this(path, access, DefaultMapper) { }
+        public FileMappedResizableDirectMemory(string path, FileAccess access) : this(path, DefaultMapper, access) { }
 
         /// <summary>Opens a file mapping with the requested access using the supplied backend.</summary>
         /// <param name="path">The file path. Read-only mode requires an existing file.</param>
-        /// <param name="access">Either <see cref="FileAccess.Read"/> or <see cref="FileAccess.ReadWrite"/>.</param>
         /// <param name="mapper">The backend that creates and releases views.</param>
-        public FileMappedResizableDirectMemory(string path, FileAccess access, IMapper mapper)
-            : this(path, MinimumCapacity, access, mapper) { }
+        /// <param name="access">Either <see cref="FileAccess.Read"/> or <see cref="FileAccess.ReadWrite"/>.</param>
+        /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
+        public FileMappedResizableDirectMemory(string path, IMapper mapper, FileAccess access, ILogger? logger = null)
+            : this(path, MinimumCapacity, access, mapper, logger) { }
 
-        private FileMappedResizableDirectMemory(string path, long minimumReservedCapacity, FileAccess access, IMapper mapper)
+        private FileMappedResizableDirectMemory(string path, long minimumReservedCapacity, FileAccess access, IMapper mapper, ILogger? logger)
         {
             Ensure.Always.ArgumentNotEmptyAndNotWhiteSpace(path, nameof(path));
             ArgumentNullException.ThrowIfNull(mapper);
             FileMapping.ValidateAccess(access);
             Path = path;
             _mapper = mapper;
+            _log = FileMappedMemoryLog.Create(logger ?? NullLogger.Instance);
             if (access == FileAccess.Read)
             {
                 OpenReadOnly();
@@ -163,7 +171,7 @@ namespace Platform.Memory
             lock (_mappingLock)
             {
                 Ensure.Always.NotDisposed(this);
-                FlushView();
+                FlushView(_view);
             }
         }
 
@@ -188,6 +196,7 @@ namespace Platform.Memory
                 if (length != 0 && !IsReadOnly && _view is not null)
                 {
                     _mapper.Flush(_view, offset, length);
+                    _log?.Flushed(Path, offset, length);
                 }
             }
         }
@@ -202,10 +211,10 @@ namespace Platform.Memory
             lock (_mappingLock)
             {
                 Ensure.Always.NotDisposed(this);
-                FlushView();
+                FlushView(_view);
                 if (!IsReadOnly && _fileHandle is not null)
                 {
-                    RandomAccess.FlushToDisk(_fileHandle);
+                    SyncFile(_fileHandle);
                 }
             }
         }
@@ -266,7 +275,7 @@ namespace Platform.Memory
                         {
                             return;
                         }
-                        FlushView();
+                        FlushView(_view);
                     }
                 }
             }
@@ -280,12 +289,19 @@ namespace Platform.Memory
             }
         }
 
-        private void FlushView()
+        private void FlushView(SafeBuffer? view)
         {
-            if (!IsReadOnly && _view is not null)
+            if (!IsReadOnly && view is not null)
             {
-                _mapper.Flush(_view);
+                _mapper.Flush(view);
+                _log?.Flushed(Path, 0, (long)view.ByteLength);
             }
+        }
+
+        private void SyncFile(SafeFileHandle fileHandle)
+        {
+            RandomAccess.FlushToDisk(fileHandle);
+            _log?.Synced(Path);
         }
 
         #endregion
@@ -319,14 +335,14 @@ namespace Platform.Memory
 
         private void OpenReadOnly()
         {
-            var fileHandle = File.OpenHandle(Path, access: FileAccess.Read, share: FileShare.ReadWrite);
+            var fileHandle = File.OpenHandle(Path, share: FileShare.ReadWrite);
             try
             {
                 var capacity = RandomAccess.GetLength(fileHandle);
                 if (capacity > 0)
                 {
                     FileMapping.ValidateCapacity(capacity);
-                    ReplaceView(_mapper.Map(fileHandle, capacity, FileAccess.Read));
+                    ReplaceView(CreateView(fileHandle, capacity, FileAccess.Read));
                 }
                 InitializeReadOnlyCapacity(capacity);
                 _fileHandle = fileHandle;
@@ -340,15 +356,51 @@ namespace Platform.Memory
             }
         }
 
+        private SafeBuffer CreateView(SafeFileHandle fileHandle, long capacity, FileAccess access)
+        {
+            var view = _mapper.Map(fileHandle, capacity, access);
+            _log?.Mapped(Path, capacity);
+            return view;
+        }
+
+        private void ReleaseView(SafeBuffer? view, bool flush)
+        {
+            if (view is null)
+            {
+                return;
+            }
+
+            var capacity = _log is null ? 0 : (long)view.ByteLength;
+            if (flush)
+            {
+                // Preserve the best-effort flush that the managed view performed on resize.
+                _log?.FlushingOnRelease(Path, capacity);
+                try
+                {
+                    _mapper.Flush(view);
+                }
+                catch (Exception)
+                {
+                    _log?.ViewReleaseFailed(Path, capacity);
+                }
+            }
+
+            _mapper.Unmap(view);
+            _log?.Unmapped(Path, capacity);
+        }
+
+        private void TruncateFile(SafeFileHandle fileHandle, long length)
+        {
+            RandomAccess.SetLength(fileHandle, length);
+            _log?.Truncated(Path, length);
+        }
+
         private void ReplaceView(SafeBuffer? view)
         {
             var previous = _view;
             Pointer = view is null ? IntPtr.Zero : GetViewAddress(view);
             _view = view;
-            if (previous is not null)
-            {
-                _mapper.Unmap(previous);
-            }
+            ReleaseView(previous, flush: true);
         }
 
         private static unsafe IntPtr GetViewAddress(SafeBuffer view)
@@ -363,10 +415,15 @@ namespace Platform.Memory
         {
             if (capacity > fileLength)
             {
-                if (OperatingSystem.IsWindows() && !_checkedForSparseFile)
+                if (!OperatingSystem.IsWindows())
                 {
-                    WindowsSparseFile.TryEnable(fileHandle);
+                    _log?.SparseGrowth(Path, capacity, SparseFileStatus.FileSystemManaged);
+                }
+                else if (!_checkedForSparseFile)
+                {
+                    var sparseStatus = WindowsSparseFile.TryEnable(fileHandle);
                     _checkedForSparseFile = true;
+                    _log?.SparseGrowth(Path, capacity, sparseStatus);
                 }
 
                 try
@@ -376,6 +433,7 @@ namespace Platform.Memory
                 catch (IOException error) when (OperatingSystem.IsWindows() && error.HResult == UserMappedFileHResult)
                 {
                     // Creating the larger Windows mapping can extend the file while a view is live.
+                    _log?.GrowingThroughMapping(Path, capacity);
                 }
             }
 
@@ -389,19 +447,16 @@ namespace Platform.Memory
                 }
                 if (capacity > 0)
                 {
-                    view = _mapper.Map(fileHandle, capacity, FileAccess.ReadWrite);
+                    view = CreateView(fileHandle, capacity, FileAccess.ReadWrite);
                 }
                 if (capacity < fileLength)
                 {
-                    RandomAccess.SetLength(fileHandle, capacity);
+                    TruncateFile(fileHandle, capacity);
                 }
             }
             catch (Exception resizeError)
             {
-                if (view is not null)
-                {
-                    _mapper.Unmap(view);
-                }
+                ReleaseView(view, flush: false);
                 if (capacity > fileLength)
                 {
                     try
@@ -416,7 +471,7 @@ namespace Platform.Memory
                             }
                             else
                             {
-                                RandomAccess.SetLength(fileHandle, fileLength);
+                                TruncateFile(fileHandle, fileLength);
                             }
                         }
                     }
@@ -437,10 +492,10 @@ namespace Platform.Memory
             ReplaceView(null);
             try
             {
-                RandomAccess.SetLength(fileHandle, newLength);
+                TruncateFile(fileHandle, newLength);
                 if (newCapacity > 0)
                 {
-                    ReplaceView(_mapper.Map(fileHandle, newCapacity, FileAccess.ReadWrite));
+                    ReplaceView(CreateView(fileHandle, newCapacity, FileAccess.ReadWrite));
                 }
             }
             catch (Exception resizeError)
@@ -450,11 +505,11 @@ namespace Platform.Memory
                     if (RandomAccess.GetLength(fileHandle) != fileLength)
                     {
                         // The base class prevents truncating any bytes in UsedCapacity.
-                        RandomAccess.SetLength(fileHandle, fileLength);
+                        TruncateFile(fileHandle, fileLength);
                     }
                     if (oldCapacity > 0)
                     {
-                        ReplaceView(_mapper.Map(fileHandle, oldCapacity, FileAccess.ReadWrite));
+                        ReplaceView(CreateView(fileHandle, oldCapacity, FileAccess.ReadWrite));
                     }
                 }
                 catch (Exception restoreError)
@@ -475,6 +530,20 @@ namespace Platform.Memory
         /// <inheritdoc/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
+        {
+            try
+            {
+                Resize(oldReservedCapacity, newReservedCapacity);
+            }
+            catch (Exception error) when (_log != null)
+            {
+                _log.ResizeFailed(Path, oldReservedCapacity, newReservedCapacity, error);
+                throw;
+            }
+            _log?.Resized(Path, oldReservedCapacity, newReservedCapacity);
+        }
+
+        private void Resize(long oldReservedCapacity, long newReservedCapacity)
         {
             if (newReservedCapacity > 0)
             {
@@ -543,24 +612,21 @@ namespace Platform.Memory
             _view = null;
             try
             {
-                if (_syncOnDispose && view is not null)
+                if (_syncOnDispose)
                 {
-                    _mapper.Flush(view);
+                    FlushView(view);
                 }
             }
             finally
             {
-                if (view is not null)
+                ReleaseView(view, flush: false);
+                if (view is not null && !IsReadOnly)
                 {
-                    _mapper.Unmap(view);
-                    if (!IsReadOnly)
-                    {
-                        RandomAccess.SetLength(fileHandle, usedCapacity);
-                    }
+                    TruncateFile(fileHandle, usedCapacity);
                 }
                 if (_syncOnDispose)
                 {
-                    RandomAccess.FlushToDisk(fileHandle);
+                    SyncFile(fileHandle);
                 }
             }
         }

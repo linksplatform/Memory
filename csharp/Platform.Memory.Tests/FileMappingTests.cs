@@ -35,7 +35,7 @@ namespace Platform.Memory.Tests
                 }
 
                 var mapper = CreateMapper(native);
-                using (var memory = new FileMappedResizableDirectMemory(path, FileAccess.Read, mapper))
+                using (var memory = new FileMappedResizableDirectMemory(path, mapper, FileAccess.Read))
                 using (var otherReader = new FileMappedResizableDirectMemory(path, FileAccess.Read))
                 {
                     IResizableDirectMemory storage = memory;
@@ -87,7 +87,7 @@ namespace Platform.Memory.Tests
             var mapper = CreateMapper(native);
             try
             {
-                var empty = new FileMappedResizableDirectMemory(path, FileAccess.Read, mapper);
+                var empty = new FileMappedResizableDirectMemory(path, mapper, FileAccess.Read);
                 using (empty)
                 {
                     Assert.True(empty.IsReadOnly);
@@ -101,7 +101,7 @@ namespace Platform.Memory.Tests
                 Assert.Throws<ObjectDisposedException>(() => empty.AsReadOnlySpan<byte>());
                 Assert.Equal(0, new FileInfo(path).Length);
                 File.Delete(path);
-                Assert.Throws<FileNotFoundException>(() => new FileMappedResizableDirectMemory(path, FileAccess.Read, mapper));
+                Assert.Throws<FileNotFoundException>(() => new FileMappedResizableDirectMemory(path, mapper, FileAccess.Read));
                 Assert.False(File.Exists(path));
             }
             finally
@@ -120,7 +120,7 @@ namespace Platform.Memory.Tests
             {
                 var mapper = CreateMapper(native);
                 var page = checked((int)ResizableDirectMemoryBase.MinimumCapacity);
-                using (var writer = new FileMappedResizableDirectMemory(path, 0, mapper))
+                using (var writer = new FileMappedResizableDirectMemory(path, mapper, minimumReservedCapacity: 0))
                 {
                     writer.UsedCapacity = page;
                     Marshal.WriteByte(writer.Pointer, page - 1, 31);
@@ -135,7 +135,7 @@ namespace Platform.Memory.Tests
                     Marshal.WriteByte(writer.Pointer, page, 57);
                     writer.Flush();
 
-                    using var reader = new FileMappedResizableDirectMemory(path, FileAccess.Read, mapper);
+                    using var reader = new FileMappedResizableDirectMemory(path, mapper, FileAccess.Read);
                     Assert.Equal(new byte[] { 31, 57 }, reader.AsReadOnlySpan<byte>(page - 1, 2).ToArray());
                     writer.UsedCapacity--;
                 }
@@ -155,7 +155,7 @@ namespace Platform.Memory.Tests
             var mapper = new RecordingMapper();
             try
             {
-                using (var writer = new FileMappedResizableDirectMemory(path, FileAccess.ReadWrite, mapper))
+                using (var writer = new FileMappedResizableDirectMemory(path, mapper, FileAccess.ReadWrite))
                 {
                     var capacity = writer.ReservedCapacity;
                     var address = writer.Pointer;
@@ -176,15 +176,16 @@ namespace Platform.Memory.Tests
                     }
 
                     var unmapsAfterFailure = mapper.Unmaps;
+                    var flushesAfterFailure = mapper.Flushes;
                     var attemptsAfterFailure = mapper.MapAttempts;
                     writer.ReservedCapacity = capacity + 1;
                     writer.Flush();
                     Assert.Equal(attemptsAfterFailure + 1, mapper.MapAttempts);
                     Assert.Equal(unmapsAfterFailure + 1, mapper.Unmaps);
-                    Assert.Equal(1, mapper.Flushes);
+                    Assert.Equal(flushesAfterFailure + 2, mapper.Flushes);
                 }
                 Assert.Equal(mapper.MapAttempts - 1, mapper.Unmaps);
-                Assert.Equal(2, mapper.Flushes);
+                Assert.Equal(mapper.Unmaps + 1, mapper.Flushes);
                 Assert.Equal(new byte[] { 43 }, File.ReadAllBytes(path));
             }
             finally

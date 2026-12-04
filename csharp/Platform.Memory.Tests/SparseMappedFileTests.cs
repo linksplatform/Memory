@@ -27,7 +27,7 @@ namespace Platform.Memory.Tests
                 File.WriteAllBytes(path, prefix);
 
                 var mapper = FileMappingTests.CreateMapper(native);
-                using (var memory = new FileMappedResizableDirectMemory(path, initialCapacity, mapper))
+                using (var memory = new FileMappedResizableDirectMemory(path, mapper, initialCapacity))
                 {
                     Assert.Equal(prefix.Length, memory.UsedCapacity);
                     Assert.Equal(initialCapacity, new FileInfo(path).Length);
@@ -57,7 +57,7 @@ namespace Platform.Memory.Tests
                     }
                 }
 
-                using var reopened = new FileMappedResizableDirectMemory(path, FileAccess.Read, mapper);
+                using var reopened = new FileMappedResizableDirectMemory(path, mapper, FileAccess.Read);
                 Assert.Equal(finalCapacity, reopened.UsedCapacity);
                 var persisted = new ReadOnlySpan<byte>((void*)reopened.Pointer, finalCapacity);
                 Assert.True(persisted[..prefix.Length].SequenceEqual(prefix));
