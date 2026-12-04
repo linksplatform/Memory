@@ -56,20 +56,29 @@ To run the corresponding Criterion cases, run
 `cargo bench --bench memory_benchmarks --features async` from the `rust`
 submodule. [Pinned Criterion workloads][criterion].
 
-C# async cases dispatch mapped operations through the .NET thread pool
-with `Task.Run`. Rust's `AsyncFileMem` uses a dedicated I/O thread per
-instance. The C# comparison dispatches one task per indexed write, matching
-the operation granularity of Rust. Mapped growth and persistence include
-temporary file creation and cleanup, and a flush and file sync on
-disposal. The package heap and mapped backends initially reserve at least
+C# async cases use `AsyncMemory<T>` with a channel and a dedicated I/O thread
+per instance, like Rust's `AsyncFileMem`. Allocation, mapping, access, and
+disposal run on that thread. The C# comparison dispatches one request per
+indexed write, matching the operation granularity of Rust. Mapped growth and
+persistence include temporary file creation and cleanup, and a flush and file
+sync on disposal. The package heap and mapped backends initially reserve at least
 one page. BenchmarkDotNet's memory diagnostics report managed allocations.
 
 ## Additional C# comparisons
 
+- `AsyncMemoryBenchmarks` compares synchronous and dedicated-thread reads,
+  writes, resize cycles, and view flushes on already-open mappings at one
+  and 1,000 elements. Both read cases return a copied array and both write
+  cases copy a prebuilt buffer. Resize shrinks to zero then fills the original
+  length within the retained reservation. `FileGrowthBenchmarks` measures
+  allocation, mapping, initialized growth, and disposal as a separate workload;
+  both mapped cases fill with 42. Run just the new comparisons with
+  `--filter '*AsyncMemoryBenchmarks*'`. Compare method pairs at the same
+  element count; the dispatch cost can dominate small operations.
 - `HeapGrowthBenchmarks` compares `HeapResizableDirectMemory`, a managed
   array, direct `NativeMemory.AllocZeroed`, and `Marshal.AllocHGlobal` with
   explicit clearing. All four then fill the requested elements with 42.
-- `FileGrowthBenchmarks` compares growing, zeroing, and syncing a mapping
+- `FileGrowthBenchmarks` compares growing, filling, and syncing a mapping
   with extending and syncing a `FileArrayMemory<ulong>`.
   `SparseGrowthBenchmarks` extends a 16 or 64 MiB logical file and writes only
   the final element. Allocation of the intervening range depends on the

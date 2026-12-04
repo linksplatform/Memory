@@ -23,15 +23,16 @@ public class PersistenceBenchmarks
     public async Task<long> AsyncMapped()
     {
         using var directory = new BenchmarkDirectory();
-        using var storage = new FileMappedResizableDirectMemory(directory.FilePath("async.bin"));
-        var memory = storage.AsRawMemory<ulong>();
-        await Task.Run(() => memory.GrowZeroed(ElementCount));
+        await using var memory = await AsyncMemory<ulong>.CreateAsync(
+            () => new FileMappedResizableDirectMemory(directory.FilePath("async.bin")));
+        await memory.GrowAsync(ElementCount);
+        var element = new ulong[1];
         for (var index = 0; index < ElementCount; index++)
         {
-            var offset = index;
-            await Task.Run(() => memory.Slice(offset, 1)[0] = (ulong)offset);
+            element[0] = (ulong)index;
+            await memory.WriteAsync(index, element);
         }
-        return await Task.Run(() => memory.Length);
+        return await memory.GetLengthAsync();
     }
 }
 
