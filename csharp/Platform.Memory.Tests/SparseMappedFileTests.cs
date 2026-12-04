@@ -21,6 +21,7 @@ namespace Platform.Memory.Tests
             {
                 var supportsSparseFiles = SupportsSparseFiles(path, initialCapacity);
                 byte[] prefix = [11, 22, 33];
+                var writtenOffset = prefix.Length;
                 File.WriteAllBytes(path, prefix);
 
                 using (var memory = new FileMappedResizableDirectMemory(path, initialCapacity))
@@ -30,14 +31,14 @@ namespace Platform.Memory.Tests
                     var initial = new Span<byte>((void*)memory.Pointer, initialCapacity);
                     Assert.True(initial[..prefix.Length].SequenceEqual(prefix));
                     Assert.Equal(-1, initial[prefix.Length..].IndexOfAnyExcept((byte)0));
-                    initial[^1] = 42;
+                    initial[writtenOffset] = 42;
 
                     memory.ReservedCapacity = finalCapacity;
 
                     var grown = new ReadOnlySpan<byte>((void*)memory.Pointer, finalCapacity);
                     Assert.True(grown[..prefix.Length].SequenceEqual(prefix));
-                    Assert.Equal(42, grown[initialCapacity - 1]);
-                    Assert.Equal(-1, grown[initialCapacity..].IndexOfAnyExcept((byte)0));
+                    Assert.Equal(42, grown[writtenOffset]);
+                    Assert.Equal(-1, grown[(writtenOffset + 1)..].IndexOfAnyExcept((byte)0));
                     Assert.Equal(prefix.Length, memory.UsedCapacity);
                     memory.UsedCapacity = finalCapacity;
                 }
@@ -57,8 +58,8 @@ namespace Platform.Memory.Tests
                 Assert.Equal(finalCapacity, reopened.UsedCapacity);
                 var persisted = new ReadOnlySpan<byte>((void*)reopened.Pointer, finalCapacity);
                 Assert.True(persisted[..prefix.Length].SequenceEqual(prefix));
-                Assert.Equal(42, persisted[initialCapacity - 1]);
-                Assert.Equal(-1, persisted[initialCapacity..].IndexOfAnyExcept((byte)0));
+                Assert.Equal(42, persisted[writtenOffset]);
+                Assert.Equal(-1, persisted[(writtenOffset + 1)..].IndexOfAnyExcept((byte)0));
             }
             finally
             {
