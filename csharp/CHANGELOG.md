@@ -1,7 +1,7 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.14.0
+## 0.15.0
 
 - Resizable direct memory reports `CapacityOverflowException`,
   `CapacityBelowUsedException`, and `OverGrowException` for invalid capacity
@@ -13,6 +13,12 @@
   `AllocationException`, respectively.
 - Use `TryGrow(additional)` to increase the used byte count when the current
   reservation has enough space.
+
+## 0.14.0
+
+- `FileArrayMemory<T>` uses positional I/O for its indexer and exposes
+  `Read(long, Span<T>)` and `Write(long, ReadOnlySpan<T>)`. Disjoint ranges can
+  be accessed concurrently, and writes that grow the file are serialized.
 
 ## 0.13.0
 
