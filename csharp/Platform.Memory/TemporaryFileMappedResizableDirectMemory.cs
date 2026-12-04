@@ -8,8 +8,8 @@ namespace Platform.Memory
     /// <para>Представляет блок памяти, хранящийся в виде временного файла на диске.</para>
     /// </summary>
     /// <remarks>
-    /// <para>Disposing the memory block deletes the temporary file.</para>
-    /// <para>При высвобождении блока памяти временный файл удаляется.</para>
+    /// <para>Disposing the memory block deletes the temporary file. <see cref="FileMappedResizableDirectMemory.FlushOnDispose"/> defaults to <see langword="false"/>.</para>
+    /// <para>При высвобождении блока памяти временный файл удаляется. Значение <see cref="FileMappedResizableDirectMemory.FlushOnDispose"/> по умолчанию равно <see langword="false"/>.</para>
     /// </remarks>
     public class TemporaryFileMappedResizableDirectMemory : FileMappedResizableDirectMemory
     {
@@ -37,7 +37,10 @@ namespace Platform.Memory
         /// <exception cref="CapacityOverflowException"><para>The page-rounded initial reservation exceeds the supported maximum.</para><para>Округлённая до целых страниц начальная ёмкость превышает поддерживаемый максимум.</para></exception>
         /// <exception cref="AllocationException"><para>An I/O or memory allocation error occurred while creating or mapping the temporary file.</para><para>При создании или отображении временного файла произошла ошибка ввода-вывода или выделения памяти.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity) : base(CreateTemporaryFile(), minimumReservedCapacity) { }
+        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity) : base(CreateTemporaryFile(), minimumReservedCapacity)
+        {
+            FlushOnDispose = false;
+        }
 
         /// <summary>
         /// <para>Initializes a new instance of the <see cref="TemporaryFileMappedResizableDirectMemory"/> class.</para>
@@ -67,10 +70,16 @@ namespace Platform.Memory
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected override void Dispose(bool manual, bool wasDisposed)
         {
-            base.Dispose(manual, wasDisposed);
-            if (!wasDisposed)
+            try
             {
-                File.Delete(Path);
+                base.Dispose(manual, wasDisposed);
+            }
+            finally
+            {
+                if (!wasDisposed)
+                {
+                    File.Delete(Path);
+                }
             }
         }
 

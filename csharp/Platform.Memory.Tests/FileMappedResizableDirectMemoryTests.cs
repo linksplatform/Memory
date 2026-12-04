@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace Platform.Memory.Tests
@@ -33,6 +35,153 @@ namespace Platform.Memory.Tests
 
             var error = Assert.Throws<AllocationException>(() => new FileMappedResizableDirectMemory(path));
             Assert.IsAssignableFrom<IOException>(error.InnerException);
+        }
+
+        [Fact]
+        public void FlushesAnUnalignedRangeAcrossPagesAndSyncsTheFile()
+        {
+            var path = Path.GetTempFileName();
+            var pageSize = Environment.SystemPageSize;
+            var offset = pageSize - 1;
+            var bytes = new byte[] { 42, 43, 44 };
+            try
+            {
+                using (var memory = new FileMappedResizableDirectMemory(path, 3 * pageSize))
+                {
+                    Marshal.Copy(bytes, 0, memory.Pointer + offset, bytes.Length);
+                    memory.Flush(offset, bytes.Length);
+                    memory.UsedCapacity = offset + bytes.Length;
+
+                    memory.ReservedCapacity = memory.UsedCapacity;
+                    memory.Flush(memory.ReservedCapacity - 1, 1);
+                    memory.Flush(memory.ReservedCapacity, 0);
+                    memory.Flush();
+                    memory.Sync();
+                }
+
+                var contents = File.ReadAllBytes(path);
+                Assert.Equal(offset + bytes.Length, contents.Length);
+                Assert.Equal(bytes, contents[offset..]);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void RejectsRangesOutsideTheViewAndSupportsAnEmptyReservation()
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                using var memory = new FileMappedResizableDirectMemory(path);
+                var capacity = memory.ReservedCapacity;
+
+                Assert.Throws<ArgumentOutOfRangeException>("offset", () => memory.Flush(-1, 0));
+                Assert.Throws<ArgumentOutOfRangeException>("offset", () => memory.Flush(capacity + 1, 0));
+                Assert.Throws<ArgumentOutOfRangeException>("length", () => memory.Flush(0, -1));
+                Assert.Throws<ArgumentOutOfRangeException>("length", () => memory.Flush(capacity, 1));
+                Assert.Throws<ArgumentOutOfRangeException>("length", () => memory.Flush(1, long.MaxValue));
+
+                memory.ReservedCapacity = 0;
+                memory.Flush();
+                memory.Flush(0, 0);
+                memory.Sync();
+                Assert.Throws<ArgumentOutOfRangeException>("length", () => memory.Flush(0, 1));
+                Assert.Equal(0, new FileInfo(path).Length);
+
+                memory.Dispose();
+                Assert.Throws<ObjectDisposedException>(memory.Flush);
+                Assert.Throws<ObjectDisposedException>(() => memory.Flush(0, 0));
+                Assert.Throws<ObjectDisposedException>(memory.Sync);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void DisposalTruncatesTheFileWithOrWithoutFlushing(bool flushOnDispose)
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                using (var memory = flushOnDispose
+                    ? new FileMappedResizableDirectMemory(path)
+                    : new FileMappedResizableDirectMemory(path) { FlushOnDispose = false })
+                {
+                    Assert.Equal(flushOnDispose, memory.FlushOnDispose);
+                    memory.UsedCapacity = 1;
+                    Marshal.WriteByte(memory.Pointer, 42);
+                }
+
+                Assert.Equal(1, new FileInfo(path).Length);
+                if (flushOnDispose)
+                {
+                    Assert.Equal(new byte[] { 42 }, File.ReadAllBytes(path));
+                }
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact(Timeout = 10000)]
+        public async Task AsyncFlushHonorsCancellation()
+        {
+            using var memory = new TemporaryFileMappedResizableDirectMemory();
+            Assert.False(memory.FlushOnDispose);
+            await memory.FlushAsync(TestContext.Current.CancellationToken);
+
+            var canceled = new CancellationToken(canceled: true);
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => memory.FlushAsync(canceled));
+
+            memory.Dispose();
+            await Assert.ThrowsAsync<ObjectDisposedException>(() => memory.FlushAsync(TestContext.Current.CancellationToken));
+        }
+
+        [Fact(Timeout = 10000)]
+        public async Task PeriodicFlushCanBeCanceledRestartedAndStoppedByDisposal()
+        {
+            using var memory = new TemporaryFileMappedResizableDirectMemory();
+            using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            var interval = TimeSpan.FromHours(1);
+            var periodicFlush = memory.FlushPeriodicallyAsync(interval, cancellation.Token);
+            Assert.False(periodicFlush.IsCompleted);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => memory.FlushPeriodicallyAsync(interval, cancellation.Token));
+
+            await cancellation.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => periodicFlush);
+
+            var restarted = memory.FlushPeriodicallyAsync(interval, TestContext.Current.CancellationToken);
+            Assert.False(restarted.IsCompleted);
+
+            memory.Dispose();
+            await restarted;
+            await Assert.ThrowsAsync<ObjectDisposedException>(() => memory.FlushPeriodicallyAsync(interval, TestContext.Current.CancellationToken));
+        }
+
+        [Fact(Timeout = 10000)]
+        public async Task PeriodicFlushContinuesAfterRemapping()
+        {
+            using var memory = new TemporaryFileMappedResizableDirectMemory();
+            var cancellationToken = TestContext.Current.CancellationToken;
+            var pageSize = Environment.SystemPageSize;
+            var periodicFlush = memory.FlushPeriodicallyAsync(TimeSpan.FromMilliseconds(10), cancellationToken);
+
+            memory.ReservedCapacity = 0;
+            await Task.Delay(50, cancellationToken);
+            memory.ReservedCapacity = 2 * pageSize;
+            await Task.Delay(50, cancellationToken);
+            Assert.False(periodicFlush.IsCompleted);
+
+            memory.Dispose();
+            await periodicFlush;
         }
 
         [Fact]
@@ -151,6 +300,12 @@ namespace Platform.Memory.Tests
                     memory.ReservedCapacity = 0;
                     Assert.Equal(0, new FileInfo(path).Length);
                     Assert.Equal(IntPtr.Zero, memory.Pointer);
+
+                    var error = Record.Exception(() => memory.ReservedCapacity = long.MaxValue / 2);
+                    Assert.True(error is AllocationException or CapacityOverflowException, error?.ToString());
+                    Assert.Equal(0, memory.ReservedCapacity);
+                    memory.Sync();
+                    Assert.Equal(0, new FileInfo(path).Length);
 
                     memory.ReservedCapacity = capacity;
                     Assert.Equal(0, Marshal.ReadByte(memory.Pointer, checked((int)capacity - 1)));
