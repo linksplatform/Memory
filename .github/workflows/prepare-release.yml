@@ -1,0 +1,36 @@
+name: Prepare package release
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        required: true
+    outputs:
+      ref:
+        value: ${{ jobs.prepare.outputs.ref }}
+      waiting:
+        value: ${{ jobs.prepare.outputs.waiting }}
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ref: ${{ steps.prepare.outputs.ref }}
+      waiting: ${{ steps.prepare.outputs.waiting }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Save the version and changelog on main
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target }}
+        run: python3 scripts/release.py prepare "$TARGET"

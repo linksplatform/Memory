@@ -218,5 +218,6 @@ alongside the source ZIP. Restore the package with Conan 2 using
 Conan profile, and link the CMake target `Platform.Memory::Platform.Memory`.
 
 The **Deploy new cpp version** workflow can build and test these artifacts via
-manual dispatch on a branch. Publication runs on version bumps pushed to `main`
-or on a manual run from `main` with **publish** selected.
+manual dispatch on a branch. Merging a C++ changelog fragment into `main`
+starts a release. To retry a failed release, dispatch the workflow from
+`main` with **publish** selected. See the [changelog fragment guide](https://github.com/linksplatform/Memory/blob/main/changelog.d/README.md).

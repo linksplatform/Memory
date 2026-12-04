@@ -260,4 +260,6 @@ On a shared `FileArrayMemory<T>` instance, threads can access disjoint ranges
 concurrently. The instance serializes writes that extend the file. Synchronize
 overlapping ranges when any access is a write.
 
-See the [C# changelog](CHANGELOG.md) for migration guidance.
+See the [changelog](https://github.com/linksplatform/Memory/blob/main/CHANGELOG.md)
+for recent releases and the [earlier C# changelog](CHANGELOG.md) for migration
+guidance on older versions.

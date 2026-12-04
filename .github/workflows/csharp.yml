@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'csharp/**'
+      - 'changelog.d/*.csharp.*.md'
       - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
       - 'global.json'
@@ -12,12 +13,16 @@ on:
       - '.github/actions/publish-nuget/**'
       - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
+      - '.github/workflows/prepare-release.yml'
+      - 'scripts/release.py'
+      - 'scripts/publish-github-release.sh'
       - 'scripts/check-csharp-changes.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   pull_request:
     branches: [main]
     paths:
       - 'csharp/**'
+      - 'changelog.d/*.csharp.*.md'
       - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
       - 'global.json'
@@ -25,18 +30,36 @@ on:
       - '.github/actions/publish-nuget/**'
       - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
+      - '.github/workflows/prepare-release.yml'
+      - 'scripts/release.py'
+      - 'scripts/publish-github-release.sh'
       - 'scripts/check-csharp-changes.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: csharp-${{ github.ref }}
+  queue: max
 
 defaults:
   run:
     working-directory: csharp
 
 jobs:
+  prepare-release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/prepare-release.yml
+    with:
+      target: csharp
+
   test:
+    needs: prepare-release
+    if: ${{ !cancelled() && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') }}
     strategy:
       fail-fast: false
       matrix:
@@ -46,6 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare-release.outputs.ref || github.sha }}
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -70,6 +94,7 @@ jobs:
           dotnet restore ../examples/mapped-file-persistence/Persistence.csproj --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
           dotnet run --project ../examples/mapped-file-persistence/Persistence.csproj --configuration Release --no-restore -p:ContinuousIntegrationBuild=true
   docs:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -93,6 +118,8 @@ jobs:
           path: csharp/obj/docfx/site
           if-no-files-found: error
   pack:
+    needs: prepare-release
+    if: ${{ !cancelled() && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -100,16 +127,20 @@ jobs:
       contents: read
     outputs:
       version: ${{ steps.pack.outputs.version }}
-      release-notes: ${{ steps.pack.outputs.release-notes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare-release.outputs.ref || github.sha }}
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
       - name: Verify that CI builds fail on C# warnings
         run: bash ../scripts/check-csharp-warnings-as-errors.sh
+      - name: Preview the C# version and package notes
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        run: python3 scripts/release.py preview csharp
       - name: Pack and verify the C# NuGet package
         id: pack
         run: |
@@ -118,13 +149,9 @@ jobs:
           dotnet pack "$project" --configuration Release --no-restore \
             -p:ContinuousIntegrationBuild=true --output "$RUNNER_TEMP/csharp-package"
           version=$(dotnet msbuild "$project" -getProperty:PackageVersion)
-          notes=$(dotnet msbuild "$project" -getProperty:PackageReleaseNotes)
           unzip -t "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.nupkg"
           unzip -t "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.snupkg"
-          {
-            echo "version=$version"
-            echo "release-notes=$notes"
-          } >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload-package
         with:
@@ -142,8 +169,8 @@ jobs:
         run: echo "NuGet.org publication requires a main-branch release with authorized credentials."
 
   publish-github-package:
-    needs: [test, pack]
-    if: github.event_name == 'push'
+    needs: [prepare-release, test, pack]
+    if: needs.prepare-release.outputs.ref != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -175,8 +202,8 @@ jobs:
             --source github --skip-duplicate
 
   publish-nuget:
-    needs: [test, pack]
-    if: github.event_name == 'push'
+    needs: [prepare-release, test, pack]
+    if: needs.prepare-release.outputs.ref != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -197,28 +224,33 @@ jobs:
           nuget-token: ${{ secrets.NUGET_TOKEN }}
 
   publish-release:
-    needs: [test, pack]
-    if: github.event_name == 'push'
+    needs: [prepare-release, pack, publish-github-package, publish-nuget]
+    if: needs.prepare-release.outputs.ref != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
+      actions: write
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare-release.outputs.ref }}
+          persist-credentials: false
       - name: Publish the C# GitHub release
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.pack.outputs.version }}
-          RELEASE_NOTES: ${{ needs.pack.outputs.release-notes }}
-        run: |
-          tag="csharp_$VERSION"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            exit 0
-          fi
-          notes="https://www.nuget.org/packages/Platform.Memory/$VERSION"$'\n\n'"$RELEASE_NOTES"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "[C#] $VERSION" --notes "$notes"
+          RELEASE_REF: ${{ needs.prepare-release.outputs.ref }}
+        run: bash scripts/publish-github-release.sh csharp "$VERSION" "$RELEASE_REF"
+      - name: Release newly queued fragments
+        if: needs.prepare-release.outputs.waiting == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run csharp.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   generate-pdf:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:

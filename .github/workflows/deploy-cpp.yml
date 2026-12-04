@@ -5,9 +5,18 @@ on:
     branches: [main]
     paths:
       - 'cpp/**/*.nuspec'
+      - 'changelog.d/*.cpp.*.md'
+      - '.github/workflows/deploy-cpp.yml'
+      - '.github/workflows/prepare-release.yml'
+      - 'scripts/release.py'
+      - 'scripts/publish-github-release.sh'
   pull_request:
     paths:
       - '.github/workflows/deploy-cpp.yml'
+      - '.github/workflows/prepare-release.yml'
+      - 'changelog.d/*.cpp.*.md'
+      - 'scripts/release.py'
+      - 'scripts/publish-github-release.sh'
       - 'cpp/**/*.nuspec'
       - 'cpp/*conan*'
       - 'cpp/requirements.txt'
@@ -21,7 +30,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the verified packages from main
+        description: Release queued fragments or retry a saved release on main
         type: boolean
         default: false
 
@@ -30,13 +39,27 @@ permissions:
 
 concurrency:
   group: deploy-cpp-${{ github.ref }}
+  queue: max
 
 jobs:
-  sanitizers:
+  prepare-release:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    permissions:
+      contents: write
+    uses: ./.github/workflows/prepare-release.yml
+    with:
+      target: cpp
+
+  sanitizers:
+    needs: prepare-release
+    if: needs.prepare-release.outputs.ref != ''
     uses: ./.github/workflows/cpp-sanitizers.yml
+    with:
+      ref: ${{ needs.prepare-release.outputs.ref }}
 
   build:
+    needs: prepare-release
+    if: ${{ !cancelled() && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -46,10 +69,10 @@ jobs:
       RECIPE_FOLDER: recipes/platform.memory
     outputs:
       version: ${{ steps.metadata.outputs.version }}
-      release_notes: ${{ steps.metadata.outputs.release_notes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare-release.outputs.ref || github.sha }}
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,14 +85,14 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Read package version and release notes
+      - name: Preview the C++ version and package notes
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && !inputs.publish)
+        run: python3 scripts/release.py preview cpp
+      - name: Read the package version
         id: metadata
         run: |
-          nuspec=cpp/Platform.Memory/Platform.Memory.TemplateLibrary.nuspec
-          {
-            echo "version=$(sed -n 's/.*<version>\([^<]*\)<\/version>.*/\1/p' "$nuspec")"
-            echo "release_notes=$(sed -n 's/.*<releaseNotes>\([^<]*\)<\/releaseNotes>.*/\1/p' "$nuspec")"
-          } >> "$GITHUB_OUTPUT"
+          version=$(python3 scripts/release.py version cpp)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/setup-cpp
         with:
@@ -126,13 +149,18 @@ jobs:
         run: echo "NuGet.org publication requires a main-branch release with authorized credentials."
 
   publish-release:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
-    needs: [build, sanitizers]
+    if: needs.prepare-release.outputs.ref != ''
+    needs: [prepare-release, build, publish-nuget]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: write
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare-release.outputs.ref }}
+          persist-credentials: false
       - &download-cpp-release
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -146,22 +174,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
-          RELEASE_NOTES: ${{ needs.build.outputs.release_notes }}
+          RELEASE_REF: ${{ needs.prepare-release.outputs.ref }}
         run: |
-          tag="cpp_$VERSION"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "Release $tag already exists."
-            exit 0
-          fi
-          notes="https://www.nuget.org/packages/Platform.Memory.TemplateLibrary/$VERSION"$'\n\n'"$RELEASE_NOTES"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "[C++] $VERSION" --notes "$notes" \
+          bash scripts/publish-github-release.sh cpp "$VERSION" "$RELEASE_REF" \
             "$RUNNER_TEMP/cpp-release/platform.memory_$VERSION.zip" \
             "$RUNNER_TEMP/cpp-release/platform.memory_$VERSION.conan.tgz"
+      - name: Release newly queued fragments
+        if: needs.prepare-release.outputs.waiting == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-cpp.yml --repo "$GITHUB_REPOSITORY" --ref main -f publish=true
 
   publish-nuget:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
-    needs: [build, sanitizers]
+    if: needs.prepare-release.outputs.ref != ''
+    needs: [prepare-release, build, sanitizers]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
