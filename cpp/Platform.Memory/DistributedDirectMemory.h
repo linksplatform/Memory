@@ -258,23 +258,25 @@ namespace Platform::Memory
             });
         }
 
+        // Appends a copy of the source, which can include initialized elements of this array.
         void GrowFrom(std::span<const T> source)
         {
-            std::vector<T> saved;
+            auto bytes = std::as_bytes(source);
+            std::vector<std::byte> saved;
             if (Length() % _segmentLength != 0 && !source.empty())
             {
                 const auto& last = *_segments.back();
-                const auto offset = reinterpret_cast<std::uintptr_t>(source.data()) -
+                const auto offset = reinterpret_cast<std::uintptr_t>(bytes.data()) -
                     reinterpret_cast<std::uintptr_t>(last.Pointer());
-                if (offset < last.ReservedCapacity())
+                if (offset < last.UsedCapacity())
                 {
-                    saved.assign(source.begin(), source.end());
-                    source = saved;
+                    saved.assign(bytes.begin(), bytes.end());
+                    bytes = saved;
                 }
             }
-            GrowSegments(source.size(), [source](std::span<T> chunk, std::size_t offset)
+            GrowSegments(source.size(), [bytes](std::span<T> chunk, std::size_t offset)
             {
-                std::ranges::copy(source.subspan(offset, chunk.size()), chunk.begin());
+                std::memcpy(chunk.data(), bytes.data() + offset * sizeof(T), chunk.size_bytes());
             });
         }
 

@@ -148,6 +148,16 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(0u, fixedSize.SegmentCount());
         fixedSize.Push(42);
         EXPECT_EQ(42, fixedSize[0]);
+        fixedSize.GrowFrom(fixedSize.Chunk(0));
+        EXPECT_EQ(42, fixedSize[1]);
+    }
+
+    TEST(DistributedDirectMemory, CopiesBooleanElementsAcrossSegments)
+    {
+        DistributedDirectMemory<bool, HeapResizableDirectMemory> memory(3, HeapFactory);
+        memory.GrowFrom(std::array{true, false});
+        memory.GrowFrom(memory.Chunk(0));
+        EXPECT_TRUE(std::ranges::equal(memory.Elements(), std::array{true, false, true, false}));
     }
 
     TEST(DistributedDirectMemory, AdoptsExistingSegmentsAndCopiesAnAliasAcrossRemap)
