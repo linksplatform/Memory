@@ -1,6 +1,11 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.17.2
+
+- Add BenchmarkDotNet workloads comparable to the mem-rs Criterion suite.
+  Run the C# benchmarks on demand in CI and download the reports as an artifact.
+
 ## 0.17.1
 
 - Add C# model-based tests for memory backends and regression coverage for

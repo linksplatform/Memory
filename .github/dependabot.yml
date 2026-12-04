@@ -5,6 +5,7 @@ updates:
       - '/'
       - '/csharp/Platform.Memory'
       - '/csharp/Platform.Memory.Tests'
+      - '/csharp/Platform.Memory.Benchmarks'
       - '/examples/mapped-file-interop'
     schedule:
       interval: weekly
