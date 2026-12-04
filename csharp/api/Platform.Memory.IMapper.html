@@ -101,7 +101,7 @@ Callers must coordinate operations on each view with its unmapping and with file
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IMapper_Flush_System_Runtime_InteropServices_SafeBuffer_.md&amp;value=---%0Auid%3A%20Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IMapper.cs/#L32">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IMapper.cs/#L33">View Source</a>
   </span>
   <a id="Platform_Memory_IMapper_Flush_" data-uid="Platform.Memory.IMapper.Flush*"></a>
   <h4 id="Platform_Memory_IMapper_Flush_System_Runtime_InteropServices_SafeBuffer_" data-uid="Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer)">Flush(SafeBuffer)</h4>
@@ -138,7 +138,7 @@ Callers must coordinate operations on each view with its unmapping and with file
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IMapper_Flush_System_Runtime_InteropServices_SafeBuffer_System_Int64_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer%2CSystem.Int64%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IMapper.cs/#L39">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IMapper.cs/#L40">View Source</a>
   </span>
   <a id="Platform_Memory_IMapper_Flush_" data-uid="Platform.Memory.IMapper.Flush*"></a>
   <h4 id="Platform_Memory_IMapper_Flush_System_Runtime_InteropServices_SafeBuffer_System_Int64_System_Int64_" data-uid="Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer,System.Int64,System.Int64)">Flush(SafeBuffer, long, long)</h4>
@@ -187,7 +187,7 @@ Callers must coordinate operations on each view with its unmapping and with file
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IMapper_Map_Microsoft_Win32_SafeHandles_SafeFileHandle_System_Int64_System_IO_FileAccess_.md&amp;value=---%0Auid%3A%20Platform.Memory.IMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle%2CSystem.Int64%2CSystem.IO.FileAccess)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IMapper.cs/#L22">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IMapper.cs/#L23">View Source</a>
   </span>
   <a id="Platform_Memory_IMapper_Map_" data-uid="Platform.Memory.IMapper.Map*"></a>
   <h4 id="Platform_Memory_IMapper_Map_Microsoft_Win32_SafeHandles_SafeFileHandle_System_Int64_System_IO_FileAccess_" data-uid="Platform.Memory.IMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle,System.Int64,System.IO.FileAccess)">Map(SafeFileHandle, long, FileAccess)</h4>
@@ -245,12 +245,28 @@ On Windows, a writable mapping may extend the file to this length.</p>
       </tr>
     </tbody>
   </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.CapacityOverflowException.html">CapacityOverflowException</a></td>
+        <td><p>The view length exceeds the process address space.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IMapper_Unmap_System_Runtime_InteropServices_SafeBuffer_.md&amp;value=---%0Auid%3A%20Platform.Memory.IMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IMapper.cs/#L27">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IMapper.cs/#L28">View Source</a>
   </span>
   <a id="Platform_Memory_IMapper_Unmap_" data-uid="Platform.Memory.IMapper.Unmap*"></a>
   <h4 id="Platform_Memory_IMapper_Unmap_System_Runtime_InteropServices_SafeBuffer_" data-uid="Platform.Memory.IMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)">Unmap(SafeBuffer)</h4>

@@ -226,7 +226,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor.md&amp;value=---%0Auid%3A%20Platform.Memory.TemporaryFileMappedResizableDirectMemory.%23ctor%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L70">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L75">View Source</a>
   </span>
   <a id="Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor*"></a>
   <h4 id="Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor">TemporaryFileMappedResizableDirectMemory()</h4>
@@ -238,12 +238,28 @@
   <div class="codewrapper">
     <pre><code class="lang-csharp hljs">public TemporaryFileMappedResizableDirectMemory()</code></pre>
   </div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a></td>
+        <td><p>An I/O or memory allocation error occurred while creating or mapping the temporary file.</p><p>При создании или отображении временного файла произошла ошибка ввода-вывода или выделения памяти.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_Platform_Memory_IMapper_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.TemporaryFileMappedResizableDirectMemory.%23ctor(Platform.Memory.IMapper%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L53">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L55">View Source</a>
   </span>
   <a id="Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor*"></a>
   <h4 id="Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_Platform_Memory_IMapper_System_Int64_" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(Platform.Memory.IMapper,System.Int64)">TemporaryFileMappedResizableDirectMemory(IMapper, long)</h4>
@@ -278,12 +294,33 @@
       </tr>
     </tbody>
   </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.CapacityOverflowException.html">CapacityOverflowException</a></td>
+        <td><p>The page-rounded initial reservation exceeds the supported maximum.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a></td>
+        <td><p>An I/O or memory allocation error occurred while creating or mapping the temporary file.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_Platform_Memory_IMapper_System_Int64_Microsoft_Extensions_Logging_ILogger_.md&amp;value=---%0Auid%3A%20Platform.Memory.TemporaryFileMappedResizableDirectMemory.%23ctor(Platform.Memory.IMapper%2CSystem.Int64%2CMicrosoft.Extensions.Logging.ILogger)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L60">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L64">View Source</a>
   </span>
   <a id="Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor*"></a>
   <h4 id="Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_Platform_Memory_IMapper_System_Int64_Microsoft_Extensions_Logging_ILogger_" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(Platform.Memory.IMapper,System.Int64,Microsoft.Extensions.Logging.ILogger)">TemporaryFileMappedResizableDirectMemory(IMapper, long, ILogger?)</h4>
@@ -324,6 +361,27 @@
       </tr>
     </tbody>
   </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.CapacityOverflowException.html">CapacityOverflowException</a></td>
+        <td><p>The page-rounded initial reservation exceeds the supported maximum.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a></td>
+        <td><p>An I/O or memory allocation error occurred while creating or mapping the temporary file.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.TemporaryFileMappedResizableDirectMemory.%23ctor(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
@@ -360,12 +418,33 @@
       </tr>
     </tbody>
   </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.CapacityOverflowException.html">CapacityOverflowException</a></td>
+        <td><p>The page-rounded initial reservation exceeds the supported maximum.</p><p>Округлённая до целых страниц начальная ёмкость превышает поддерживаемый максимум.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a></td>
+        <td><p>An I/O or memory allocation error occurred while creating or mapping the temporary file.</p><p>При создании или отображении временного файла произошла ошибка ввода-вывода или выделения памяти.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_System_Int64_Microsoft_Extensions_Logging_ILogger_.md&amp;value=---%0Auid%3A%20Platform.Memory.TemporaryFileMappedResizableDirectMemory.%23ctor(System.Int64%2CMicrosoft.Extensions.Logging.ILogger)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L45">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L47">View Source</a>
   </span>
   <a id="Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor*"></a>
   <h4 id="Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_System_Int64_Microsoft_Extensions_Logging_ILogger_" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(System.Int64,Microsoft.Extensions.Logging.ILogger)">TemporaryFileMappedResizableDirectMemory(long, ILogger?)</h4>
@@ -398,6 +477,27 @@
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger">ILogger</a></td>
         <td><span class="parametername">logger</span></td>
         <td><p>The logger for mapped-file diagnostics. The default is <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.abstractions.nulllogger.instance">Instance</a>.</p><p>Журнал диагностики отображённого файла. По умолчанию используется <a class="xref" href="https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.abstractions.nulllogger.instance">Instance</a>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.CapacityOverflowException.html">CapacityOverflowException</a></td>
+        <td><p>The page-rounded initial reservation exceeds the supported maximum.</p><p>Округлённая до целых страниц начальная ёмкость превышает поддерживаемый максимум.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a></td>
+        <td><p>An I/O or memory allocation error occurred while creating or mapping the temporary file.</p><p>При создании или отображении временного файла произошла ошибка ввода-вывода или выделения памяти.</p>
 </td>
       </tr>
     </tbody>
@@ -445,7 +545,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_TemporaryFileMappedResizableDirectMemory_Dispose_System_Boolean_System_Boolean_.md&amp;value=---%0Auid%3A%20Platform.Memory.TemporaryFileMappedResizableDirectMemory.Dispose(System.Boolean%2CSystem.Boolean)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L84">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/TemporaryFileMappedResizableDirectMemory.cs/#L101">View Source</a>
   </span>
   <a id="Platform_Memory_TemporaryFileMappedResizableDirectMemory_Dispose_" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.Dispose*"></a>
   <h4 id="Platform_Memory_TemporaryFileMappedResizableDirectMemory_Dispose_System_Boolean_System_Boolean_" data-uid="Platform.Memory.TemporaryFileMappedResizableDirectMemory.Dispose(System.Boolean,System.Boolean)">Dispose(bool, bool)</h4>
@@ -504,6 +604,9 @@
   <h3 id="extensionmethods">Extension Methods</h3>
   <div>
       <a class="xref" href="Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_Reserve_Platform_Memory_IResizableDirectMemory_System_Int64_">ResizableDirectMemoryExtensions.Reserve(IResizableDirectMemory, long)</a>
+  </div>
+  <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_Platform_Memory_IResizableDirectMemory_System_Int64_">ResizableDirectMemoryExtensions.TryGrow(IResizableDirectMemory, long)</a>
   </div>
 
 </article>

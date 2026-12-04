@@ -127,7 +127,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_ResizableDirectMemoryExtensions_Reserve_Platform_Memory_IResizableDirectMemory_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.ResizableDirectMemoryExtensions.Reserve(Platform.Memory.IResizableDirectMemory%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/ResizableDirectMemoryExtensions.cs/#L24">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/ResizableDirectMemoryExtensions.cs/#L27">View Source</a>
   </span>
   <a id="Platform_Memory_ResizableDirectMemoryExtensions_Reserve_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.Reserve*"></a>
   <h4 id="Platform_Memory_ResizableDirectMemoryExtensions_Reserve_Platform_Memory_IResizableDirectMemory_System_Int64_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.Reserve(Platform.Memory.IResizableDirectMemory,System.Int64)">Reserve(IResizableDirectMemory, long)</h4>
@@ -187,8 +187,110 @@
 </td>
       </tr>
       <tr>
-        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.overflowexception">OverflowException</a></td>
-        <td><p>The required capacity exceeds <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64.maxvalue">MaxValue</a>.</p><p>Требуемая ёмкость превышает <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64.maxvalue">MaxValue</a>.</p>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></td>
+        <td><p>The memory block is disposed.</p><p>Блок памяти уже высвобожден.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></td>
+        <td><p>The memory is read-only and the request would increase its reservation.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.CapacityOverflowException.html">CapacityOverflowException</a></td>
+        <td><p>The resulting reservation exceeds the supported maximum.</p><p>Итоговая ёмкость превышает поддерживаемый максимум.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a></td>
+        <td><p>The backing storage could not be allocated or resized.</p><p>Не удалось выделить хранилище или изменить его размер.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_Platform_Memory_IResizableDirectMemory_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.ResizableDirectMemoryExtensions.TryGrow(Platform.Memory.IResizableDirectMemory%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/ResizableDirectMemoryExtensions.cs/#L57">View Source</a>
+  </span>
+  <a id="Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.TryGrow*"></a>
+  <h4 id="Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_Platform_Memory_IResizableDirectMemory_System_Int64_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.TryGrow(Platform.Memory.IResizableDirectMemory,System.Int64)">TryGrow(IResizableDirectMemory, long)</h4>
+  <div class="markdown level1 summary"><p>Attempts to increase the used capacity within the current reservation.</p>
+<p>Пытается увеличить используемую ёмкость в пределах текущей зарезервированной области.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool TryGrow(this IResizableDirectMemory memory, long additional)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a></td>
+        <td><span class="parametername">memory</span></td>
+        <td><p>The memory block.</p><p>Блок памяти.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">additional</span></td>
+        <td><p>The number of bytes to add to the used capacity.</p><p>Количество байтов, добавляемых к используемой ёмкости.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> if the bytes fit, or <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> if there is insufficient space. For a read-only mapping, only a request for zero bytes fits.</p><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a>, если байты помещаются, или <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>, если места недостаточно. В отображении только для чтения помещается только запрос на ноль байтов.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_Platform_Memory_IResizableDirectMemory_System_Int64__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Only the used byte count changes. The caller must initialize any new bytes before reading or exposing them.</p>
+<p>Изменяется только количество используемых байтов. Вызывающий код должен инициализировать новые байты перед чтением или передачей данных.</p>
+</div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p><code class="paramref">memory</code> is null.</p><p><code class="paramref">memory</code> равен null.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p><code class="paramref">additional</code> is negative.</p><p><code class="paramref">additional</code> меньше нуля.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></td>
+        <td><p>The memory block is disposed.</p><p>Блок памяти уже высвобожден.</p>
 </td>
       </tr>
     </tbody>

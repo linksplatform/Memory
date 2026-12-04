@@ -167,8 +167,9 @@ zero capacity. <code>ReservedCapacity</code> still reports the logical byte coun
 <pre><code class="lang-csharp">using var memory = new HeapResizableDirectMemory(
     4096, zeroInitialize: true, alignment: 64);
 </code></pre>
-<p>An allocation failure throws <code>OutOfMemoryException</code>. A failed heap resize
-keeps the previous pointer, capacities, and contents.</p>
+<p>A heap allocation failure throws <code>AllocationException</code> with the original
+<code>OutOfMemoryException</code> in <code>InnerException</code>. A failed heap resize keeps the
+previous pointer, capacities, and contents.</p>
 <h2 id="reservation-growth">Reservation growth</h2>
 <p>Heap, file-mapped, and temporary-file memories have a positive byte
 <code>GrowthStep</code>. Set it to <code>ResizableDirectMemoryBase.MinimumCapacity</code> for
@@ -183,6 +184,25 @@ memory.Reserve(memory.ReservedCapacity + 1); // Adds one 1024-byte step.
 resizes only when the existing spare capacity is insufficient and leaves
 <code>UsedCapacity</code> alone. After any resize, read <code>Pointer</code> again before accessing
 the storage. Setting <code>UsedCapacity</code> still requires enough reserved space.</p>
+<h2 id="capacity-errors">Capacity errors</h2>
+<ul>
+<li><code>CapacityOverflowException</code> means the byte count or rounded reservation
+exceeds an arithmetic, native, or backing-file limit.</li>
+<li><code>OverGrowException</code> means setting <code>UsedCapacity</code> would exceed the
+reservation. <code>ToGrow</code> is the requested increase and <code>Available</code> is the spare
+capacity, both in bytes.</li>
+<li><code>CapacityBelowUsedException</code> means a nonnegative reservation would discard
+used bytes. <code>RequestedCapacity</code> and <code>UsedCapacity</code> give the two byte counts.</li>
+<li><code>AllocationException</code> wraps an <code>OutOfMemoryException</code> or <code>IOException</code>
+from a heap or backing-file operation. <code>InnerException</code> exposes the cause.</li>
+</ul>
+<p>The capacity exceptions derive from <code>ArgumentOutOfRangeException</code>.
+Negative capacity assignments also throw <code>ArgumentOutOfRangeException</code>.
+<code>AllocationException</code> derives from <code>IOException</code> and preserves the error
+code of an underlying <code>IOException</code>.</p>
+<p>Use <code>TryGrow(additional)</code> to update the used byte count within the current
+reservation. It returns <code>false</code> when the bytes exceed the available space.
+Initialize the bytes before reading or exposing them.</p>
 <h2 id="reservation-events">Reservation events</h2>
 <p><code>IResizableDirectMemory.PointerChanged</code> lets callers refresh cached
 addresses when a successful change to <code>ReservedCapacity</code> moves the block.

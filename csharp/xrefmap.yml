@@ -7,6 +7,31 @@ references:
   commentId: N:Platform.Memory
   fullName: Platform.Memory
   nameWithType: Platform.Memory
+- uid: Platform.Memory.AllocationException
+  name: AllocationException
+  href: api/Platform.Memory.AllocationException.html
+  commentId: T:Platform.Memory.AllocationException
+  fullName: Platform.Memory.AllocationException
+  nameWithType: AllocationException
+- uid: Platform.Memory.AllocationException.#ctor(System.String,System.Exception)
+  name: AllocationException(string, Exception)
+  href: api/Platform.Memory.AllocationException.html#Platform_Memory_AllocationException__ctor_System_String_System_Exception_
+  commentId: M:Platform.Memory.AllocationException.#ctor(System.String,System.Exception)
+  name.vb: New(String, Exception)
+  fullName: Platform.Memory.AllocationException.AllocationException(string, System.Exception)
+  fullName.vb: Platform.Memory.AllocationException.New(String, System.Exception)
+  nameWithType: AllocationException.AllocationException(string, Exception)
+  nameWithType.vb: AllocationException.New(String, Exception)
+- uid: Platform.Memory.AllocationException.#ctor*
+  name: AllocationException
+  href: api/Platform.Memory.AllocationException.html#Platform_Memory_AllocationException__ctor_
+  commentId: Overload:Platform.Memory.AllocationException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Platform.Memory.AllocationException.AllocationException
+  fullName.vb: Platform.Memory.AllocationException.New
+  nameWithType: AllocationException.AllocationException
+  nameWithType.vb: AllocationException.New
 - uid: Platform.Memory.ArrayMemory`1
   name: ArrayMemory<TElement>
   href: api/Platform.Memory.ArrayMemory-1.html
@@ -88,6 +113,82 @@ references:
   fullName.vb: Platform.Memory.ArrayMemory(Of TElement).Size
   nameWithType: ArrayMemory<TElement>.Size
   nameWithType.vb: ArrayMemory(Of TElement).Size
+- uid: Platform.Memory.CapacityBelowUsedException
+  name: CapacityBelowUsedException
+  href: api/Platform.Memory.CapacityBelowUsedException.html
+  commentId: T:Platform.Memory.CapacityBelowUsedException
+  fullName: Platform.Memory.CapacityBelowUsedException
+  nameWithType: CapacityBelowUsedException
+- uid: Platform.Memory.CapacityBelowUsedException.#ctor(System.String,System.Int64,System.Int64)
+  name: CapacityBelowUsedException(string, long, long)
+  href: api/Platform.Memory.CapacityBelowUsedException.html#Platform_Memory_CapacityBelowUsedException__ctor_System_String_System_Int64_System_Int64_
+  commentId: M:Platform.Memory.CapacityBelowUsedException.#ctor(System.String,System.Int64,System.Int64)
+  name.vb: New(String, Long, Long)
+  fullName: Platform.Memory.CapacityBelowUsedException.CapacityBelowUsedException(string, long, long)
+  fullName.vb: Platform.Memory.CapacityBelowUsedException.New(String, Long, Long)
+  nameWithType: CapacityBelowUsedException.CapacityBelowUsedException(string, long, long)
+  nameWithType.vb: CapacityBelowUsedException.New(String, Long, Long)
+- uid: Platform.Memory.CapacityBelowUsedException.#ctor*
+  name: CapacityBelowUsedException
+  href: api/Platform.Memory.CapacityBelowUsedException.html#Platform_Memory_CapacityBelowUsedException__ctor_
+  commentId: Overload:Platform.Memory.CapacityBelowUsedException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Platform.Memory.CapacityBelowUsedException.CapacityBelowUsedException
+  fullName.vb: Platform.Memory.CapacityBelowUsedException.New
+  nameWithType: CapacityBelowUsedException.CapacityBelowUsedException
+  nameWithType.vb: CapacityBelowUsedException.New
+- uid: Platform.Memory.CapacityBelowUsedException.RequestedCapacity
+  name: RequestedCapacity
+  href: api/Platform.Memory.CapacityBelowUsedException.html#Platform_Memory_CapacityBelowUsedException_RequestedCapacity
+  commentId: P:Platform.Memory.CapacityBelowUsedException.RequestedCapacity
+  fullName: Platform.Memory.CapacityBelowUsedException.RequestedCapacity
+  nameWithType: CapacityBelowUsedException.RequestedCapacity
+- uid: Platform.Memory.CapacityBelowUsedException.RequestedCapacity*
+  name: RequestedCapacity
+  href: api/Platform.Memory.CapacityBelowUsedException.html#Platform_Memory_CapacityBelowUsedException_RequestedCapacity_
+  commentId: Overload:Platform.Memory.CapacityBelowUsedException.RequestedCapacity
+  isSpec: "True"
+  fullName: Platform.Memory.CapacityBelowUsedException.RequestedCapacity
+  nameWithType: CapacityBelowUsedException.RequestedCapacity
+- uid: Platform.Memory.CapacityBelowUsedException.UsedCapacity
+  name: UsedCapacity
+  href: api/Platform.Memory.CapacityBelowUsedException.html#Platform_Memory_CapacityBelowUsedException_UsedCapacity
+  commentId: P:Platform.Memory.CapacityBelowUsedException.UsedCapacity
+  fullName: Platform.Memory.CapacityBelowUsedException.UsedCapacity
+  nameWithType: CapacityBelowUsedException.UsedCapacity
+- uid: Platform.Memory.CapacityBelowUsedException.UsedCapacity*
+  name: UsedCapacity
+  href: api/Platform.Memory.CapacityBelowUsedException.html#Platform_Memory_CapacityBelowUsedException_UsedCapacity_
+  commentId: Overload:Platform.Memory.CapacityBelowUsedException.UsedCapacity
+  isSpec: "True"
+  fullName: Platform.Memory.CapacityBelowUsedException.UsedCapacity
+  nameWithType: CapacityBelowUsedException.UsedCapacity
+- uid: Platform.Memory.CapacityOverflowException
+  name: CapacityOverflowException
+  href: api/Platform.Memory.CapacityOverflowException.html
+  commentId: T:Platform.Memory.CapacityOverflowException
+  fullName: Platform.Memory.CapacityOverflowException
+  nameWithType: CapacityOverflowException
+- uid: Platform.Memory.CapacityOverflowException.#ctor(System.String,System.Int64)
+  name: CapacityOverflowException(string, long)
+  href: api/Platform.Memory.CapacityOverflowException.html#Platform_Memory_CapacityOverflowException__ctor_System_String_System_Int64_
+  commentId: M:Platform.Memory.CapacityOverflowException.#ctor(System.String,System.Int64)
+  name.vb: New(String, Long)
+  fullName: Platform.Memory.CapacityOverflowException.CapacityOverflowException(string, long)
+  fullName.vb: Platform.Memory.CapacityOverflowException.New(String, Long)
+  nameWithType: CapacityOverflowException.CapacityOverflowException(string, long)
+  nameWithType.vb: CapacityOverflowException.New(String, Long)
+- uid: Platform.Memory.CapacityOverflowException.#ctor*
+  name: CapacityOverflowException
+  href: api/Platform.Memory.CapacityOverflowException.html#Platform_Memory_CapacityOverflowException__ctor_
+  commentId: Overload:Platform.Memory.CapacityOverflowException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Platform.Memory.CapacityOverflowException.CapacityOverflowException
+  fullName.vb: Platform.Memory.CapacityOverflowException.New
+  nameWithType: CapacityOverflowException.CapacityOverflowException
+  nameWithType.vb: CapacityOverflowException.New
 - uid: Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1
   name: DirectMemoryAsArrayMemoryAdapter<TElement>
   href: api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html
@@ -1091,6 +1192,57 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.NativeMapper.Unmap
   nameWithType: NativeMapper.Unmap
+- uid: Platform.Memory.OverGrowException
+  name: OverGrowException
+  href: api/Platform.Memory.OverGrowException.html
+  commentId: T:Platform.Memory.OverGrowException
+  fullName: Platform.Memory.OverGrowException
+  nameWithType: OverGrowException
+- uid: Platform.Memory.OverGrowException.#ctor(System.Int64,System.Int64)
+  name: OverGrowException(long, long)
+  href: api/Platform.Memory.OverGrowException.html#Platform_Memory_OverGrowException__ctor_System_Int64_System_Int64_
+  commentId: M:Platform.Memory.OverGrowException.#ctor(System.Int64,System.Int64)
+  name.vb: New(Long, Long)
+  fullName: Platform.Memory.OverGrowException.OverGrowException(long, long)
+  fullName.vb: Platform.Memory.OverGrowException.New(Long, Long)
+  nameWithType: OverGrowException.OverGrowException(long, long)
+  nameWithType.vb: OverGrowException.New(Long, Long)
+- uid: Platform.Memory.OverGrowException.#ctor*
+  name: OverGrowException
+  href: api/Platform.Memory.OverGrowException.html#Platform_Memory_OverGrowException__ctor_
+  commentId: Overload:Platform.Memory.OverGrowException.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Platform.Memory.OverGrowException.OverGrowException
+  fullName.vb: Platform.Memory.OverGrowException.New
+  nameWithType: OverGrowException.OverGrowException
+  nameWithType.vb: OverGrowException.New
+- uid: Platform.Memory.OverGrowException.Available
+  name: Available
+  href: api/Platform.Memory.OverGrowException.html#Platform_Memory_OverGrowException_Available
+  commentId: P:Platform.Memory.OverGrowException.Available
+  fullName: Platform.Memory.OverGrowException.Available
+  nameWithType: OverGrowException.Available
+- uid: Platform.Memory.OverGrowException.Available*
+  name: Available
+  href: api/Platform.Memory.OverGrowException.html#Platform_Memory_OverGrowException_Available_
+  commentId: Overload:Platform.Memory.OverGrowException.Available
+  isSpec: "True"
+  fullName: Platform.Memory.OverGrowException.Available
+  nameWithType: OverGrowException.Available
+- uid: Platform.Memory.OverGrowException.ToGrow
+  name: ToGrow
+  href: api/Platform.Memory.OverGrowException.html#Platform_Memory_OverGrowException_ToGrow
+  commentId: P:Platform.Memory.OverGrowException.ToGrow
+  fullName: Platform.Memory.OverGrowException.ToGrow
+  nameWithType: OverGrowException.ToGrow
+- uid: Platform.Memory.OverGrowException.ToGrow*
+  name: ToGrow
+  href: api/Platform.Memory.OverGrowException.html#Platform_Memory_OverGrowException_ToGrow_
+  commentId: Overload:Platform.Memory.OverGrowException.ToGrow
+  isSpec: "True"
+  fullName: Platform.Memory.OverGrowException.ToGrow
+  nameWithType: OverGrowException.ToGrow
 - uid: Platform.Memory.ResizableDirectMemoryBase
   name: ResizableDirectMemoryBase
   href: api/Platform.Memory.ResizableDirectMemoryBase.html
@@ -1276,6 +1428,22 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.ResizableDirectMemoryExtensions.Reserve
   nameWithType: ResizableDirectMemoryExtensions.Reserve
+- uid: Platform.Memory.ResizableDirectMemoryExtensions.TryGrow(Platform.Memory.IResizableDirectMemory,System.Int64)
+  name: TryGrow(IResizableDirectMemory, long)
+  href: api/Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_Platform_Memory_IResizableDirectMemory_System_Int64_
+  commentId: M:Platform.Memory.ResizableDirectMemoryExtensions.TryGrow(Platform.Memory.IResizableDirectMemory,System.Int64)
+  name.vb: TryGrow(IResizableDirectMemory, Long)
+  fullName: Platform.Memory.ResizableDirectMemoryExtensions.TryGrow(Platform.Memory.IResizableDirectMemory, long)
+  fullName.vb: Platform.Memory.ResizableDirectMemoryExtensions.TryGrow(Platform.Memory.IResizableDirectMemory, Long)
+  nameWithType: ResizableDirectMemoryExtensions.TryGrow(IResizableDirectMemory, long)
+  nameWithType.vb: ResizableDirectMemoryExtensions.TryGrow(IResizableDirectMemory, Long)
+- uid: Platform.Memory.ResizableDirectMemoryExtensions.TryGrow*
+  name: TryGrow
+  href: api/Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_
+  commentId: Overload:Platform.Memory.ResizableDirectMemoryExtensions.TryGrow
+  isSpec: "True"
+  fullName: Platform.Memory.ResizableDirectMemoryExtensions.TryGrow
+  nameWithType: ResizableDirectMemoryExtensions.TryGrow
 - uid: Platform.Memory.TemporaryFileMappedResizableDirectMemory
   name: TemporaryFileMappedResizableDirectMemory
   href: api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html

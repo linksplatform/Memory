@@ -85,9 +85,21 @@
     <h3 id="classes">
 Classes
 </h3>
+      <h4><a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a></h4>
+      <section><p>The allocator or the operating system could not obtain the requested storage.</p>
+<p>Аллокатор или операционная система не смогли выделить запрошенное хранилище.</p>
+</section>
       <h4><a class="xref" href="Platform.Memory.ArrayMemory-1.html">ArrayMemory&lt;TElement&gt;</a></h4>
       <section><p>Represents a memory block with access via indexer.</p>
 <p>Представляет блок памяти с доступом через индексатор.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.CapacityBelowUsedException.html">CapacityBelowUsedException</a></h4>
+      <section><p>The requested reservation cannot hold all the used bytes.</p>
+<p>Запрошенная ёмкость не вмещает все используемые байты.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.CapacityOverflowException.html">CapacityOverflowException</a></h4>
+      <section><p>The resulting capacity exceeds the supported maximum.</p>
+<p>Итоговая ёмкость превышает поддерживаемый максимум.</p>
 </section>
       <h4><a class="xref" href="Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html">DirectMemoryAsArrayMemoryAdapter&lt;TElement&gt;</a></h4>
       <section><p>Represents adapter to a memory block with access via indexer.</p>
@@ -110,6 +122,10 @@ Classes
 </section>
       <h4><a class="xref" href="Platform.Memory.NativeMapper.html">NativeMapper</a></h4>
       <section><p>Maps file views using native Windows, Linux, and macOS operating system calls.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.OverGrowException.html">OverGrowException</a></h4>
+      <section><p>There is too little space in the current reservation to grow the used capacity.</p>
+<p>В текущей зарезервированной области недостаточно места для увеличения используемой ёмкости.</p>
 </section>
       <h4><a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html">ResizableDirectMemoryBase</a></h4>
       <section><p>Provides a base implementation for the resizable memory block with direct access (via unmanaged pointers).</p>

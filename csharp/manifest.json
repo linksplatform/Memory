@@ -33,6 +33,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.AllocationException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.AllocationException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.AllocationException",
+      "Summary": "<p>The allocator or the operating system could not obtain the requested storage.</p>\n<p>Аллокатор или операционная система не смогли выделить запрошенное хранилище.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.ArrayMemory-1.yml",
       "output": {
         ".html": {
@@ -44,6 +58,34 @@
       "IsMRef": true,
       "Title": "Platform.Memory.ArrayMemory<TElement>",
       "Summary": "<p>Represents a memory block with access via indexer.</p>\n<p>Представляет блок памяти с доступом через индексатор.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.CapacityBelowUsedException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.CapacityBelowUsedException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.CapacityBelowUsedException",
+      "Summary": "<p>The requested reservation cannot hold all the used bytes.</p>\n<p>Запрошенная ёмкость не вмещает все используемые байты.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.CapacityOverflowException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.CapacityOverflowException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.CapacityOverflowException",
+      "Summary": "<p>The resulting capacity exceeds the supported maximum.</p>\n<p>Итоговая ёмкость превышает поддерживаемый максимум.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -198,6 +240,20 @@
       "IsMRef": true,
       "Title": "Platform.Memory.NativeMapper",
       "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.NativeMapper.yml\" sourcestartlinenumber=\"1\">Maps file views using native Windows, Linux, and macOS operating system calls.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.OverGrowException.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.OverGrowException.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.OverGrowException",
+      "Summary": "<p>There is too little space in the current reservation to grow the used capacity.</p>\n<p>В текущей зарезервированной области недостаточно места для увеличения используемой ёмкости.</p>\n"
     },
     {
       "type": "ManagedReference",
