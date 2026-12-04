@@ -49,11 +49,15 @@ namespace Platform.Memory
             FlushOnDispose = false;
         }
 
+        /// <inheritdoc cref="TemporaryFileMappedResizableDirectMemory(IMapper, long, ILogger)"/>
+        public TemporaryFileMappedResizableDirectMemory(IMapper mapper, long minimumReservedCapacity)
+            : this(mapper, minimumReservedCapacity, null) { }
+
         /// <summary>Creates a temporary writable file mapping using the supplied backend.</summary>
         /// <param name="mapper">The backend that creates and releases views.</param>
         /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes.</param>
         /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
-        public TemporaryFileMappedResizableDirectMemory(IMapper mapper, long minimumReservedCapacity, ILogger? logger = null)
+        public TemporaryFileMappedResizableDirectMemory(IMapper mapper, long minimumReservedCapacity, ILogger? logger)
             : base(CreateTemporaryPath(mapper), mapper, minimumReservedCapacity, logger)
         {
             FlushOnDispose = false;

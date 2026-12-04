@@ -7,6 +7,7 @@
   backend uses `mremap` for reservation growth on Linux when available.
 - Open existing files with `FileAccess.Read` and read typed data through
   `AsReadOnlySpan<T>()`.
+
 ## 0.12.0
 
 - Accept an optional `ILogger` for file-mapped and temporary-file diagnostics

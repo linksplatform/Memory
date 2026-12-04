@@ -98,12 +98,16 @@ namespace Platform.Memory
         public FileMappedResizableDirectMemory(string path, int minimumReservedCapacity)
             : this(path, (long)minimumReservedCapacity) { }
 
+        /// <inheritdoc cref="FileMappedResizableDirectMemory(string, IMapper, long, ILogger)"/>
+        public FileMappedResizableDirectMemory(string path, IMapper mapper, long minimumReservedCapacity)
+            : this(path, mapper, minimumReservedCapacity, null) { }
+
         /// <summary>Opens or creates a writable file mapping using the supplied backend.</summary>
         /// <param name="path">The path of the file to open or create.</param>
         /// <param name="mapper">The backend that creates and releases views.</param>
         /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes, rounded up to whole pages with a minimum of one page.</param>
         /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
-        public FileMappedResizableDirectMemory(string path, IMapper mapper, long minimumReservedCapacity, ILogger? logger = null)
+        public FileMappedResizableDirectMemory(string path, IMapper mapper, long minimumReservedCapacity, ILogger? logger)
             : this(path, minimumReservedCapacity, FileAccess.ReadWrite, mapper, logger) { }
 
         /// <summary>Opens a file mapping with the requested access using the .NET backend.</summary>
@@ -111,12 +115,16 @@ namespace Platform.Memory
         /// <param name="access">Either <see cref="FileAccess.Read"/> or <see cref="FileAccess.ReadWrite"/>.</param>
         public FileMappedResizableDirectMemory(string path, FileAccess access) : this(path, DefaultMapper, access) { }
 
+        /// <inheritdoc cref="FileMappedResizableDirectMemory(string, IMapper, FileAccess, ILogger)"/>
+        public FileMappedResizableDirectMemory(string path, IMapper mapper, FileAccess access)
+            : this(path, mapper, access, null) { }
+
         /// <summary>Opens a file mapping with the requested access using the supplied backend.</summary>
         /// <param name="path">The file path. Read-only mode requires an existing file.</param>
         /// <param name="mapper">The backend that creates and releases views.</param>
         /// <param name="access">Either <see cref="FileAccess.Read"/> or <see cref="FileAccess.ReadWrite"/>.</param>
         /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
-        public FileMappedResizableDirectMemory(string path, IMapper mapper, FileAccess access, ILogger? logger = null)
+        public FileMappedResizableDirectMemory(string path, IMapper mapper, FileAccess access, ILogger? logger)
             : this(path, MinimumCapacity, access, mapper, logger) { }
 
         private FileMappedResizableDirectMemory(string path, long minimumReservedCapacity, FileAccess access, IMapper mapper, ILogger? logger)
