@@ -1,7 +1,7 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.12.0
+## 0.13.0
 
 - Resizable direct memory reports `CapacityOverflowException`,
   `CapacityBelowUsedException`, and `OverGrowException` for invalid capacity
@@ -13,6 +13,12 @@
   `AllocationException`, respectively.
 - Use `TryGrow(additional)` to increase the used byte count when the current
   reservation has enough space.
+
+## 0.12.0
+
+- Accept an optional `ILogger` for file-mapped and temporary-file diagnostics
+  such as resizing, truncation, flushing, and sparse growth. Logging is off
+  by default.
 
 ## 0.11.0
 
