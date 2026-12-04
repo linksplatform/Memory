@@ -281,6 +281,43 @@ through the adapter and the underlying storage, and make those changes outside
 factory calls and reservation notifications. The byte-level `Resize`
 and `TryGrow` APIs leave initialization to the caller.
 
+## Shared memory
+
+Share one `SharedMemory<T>` instance to synchronize access to an `IRawMemory<T>`
+over any writable backend. Read callbacks receive a `ReadOnlySpan<T>` under a
+read lock; write callbacks receive a `Span<T>` under an exclusive write lock.
+Growth, shrinking, reservation changes, and `Length` use the same lock.
+
+```csharp
+using var storage = new HeapResizableDirectMemory();
+using var shared = new SharedMemory<int>(storage.AsRawMemory<int>());
+shared.GrowZeroed(1);
+Parallel.For(0, 100, _ => shared.Write(values => values[0]++));
+int total = shared.Read(values => values[0]); // 100
+shared.GrowWith(3, index => (int)index);
+int[] snapshot = shared.Read(1, 3, values => values.ToArray());
+```
+
+`Read(start, length, callback)` and `Write(start, length, callback)` access a
+range, including memory with more elements than one span can hold. A callback
+can copy values into an array to keep a snapshot. The wrapper exposes no
+pointer or span outside its callbacks, and read results cannot be ref structs.
+Keep any source passed to `GrowFrom` stable until that call finishes.
+
+Callbacks are synchronous and must not reenter the wrapper, including through
+`Length`, growth factories, or backing-storage event handlers. Reentry throws
+`LockRecursionException`, so it cannot resize storage while a callback holds a
+span. Exceptions release the lock and propagate to the caller. Writes already
+performed remain visible; initialization failures follow the backing
+`IRawMemory<T>` behavior.
+
+The caller owns the backing storage. Keep it alive, route all concurrent
+access through the same wrapper, and finish all calls before disposing the
+wrapper and then the storage. Disposing the wrapper releases only its lock and
+must not run concurrently with other calls. To keep an optional weak handle,
+use `WeakReference<SharedMemory<T>>` and `TryGetTarget` to obtain a strong
+reference for a call; a weak reference does not manage disposal.
+
 ## Reservation events
 
 `IResizableDirectMemory.PointerChanged` lets callers refresh cached
