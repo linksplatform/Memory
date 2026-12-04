@@ -75,15 +75,15 @@
 
 <p><code>FileMappedResizableDirectMemory</code> stores the native-endian bytes of the values
 without a header. See the <a href="https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format">shared format</a>.</p>
-<p>On writable open, <code>UsedCapacity</code> is the existing length in bytes. The initial
+<p>On writable open, <code>Size</code> is the existing length in bytes. The initial
 reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
-Set <code>UsedCapacity</code> to the number of initialized bytes before calling
+Use <code>Resize</code> to record the number of initialized bytes before calling
 <code>Dispose</code> or leaving the <code>using</code> block. The file is truncated to that length.</p>
 <p>Newly reserved space reads as zero. On file systems that support sparse files,
 such as NTFS, the file can grow without allocating disk space for untouched
 regions.</p>
-<p>If setting <code>ReservedCapacity</code> throws, for example because the file system
+<p>If changing the reservation throws, for example because the file system
 cannot hold the requested length, the capacity, the file length, and the
 mapping remain usable. On Windows, read <code>Pointer</code> again after a failed
 resize, because the restored view can have a different address.
@@ -96,8 +96,8 @@ writes values, closes the file, and verifies the data after reopening it.</p>
 <h2 id="read-only-mappings">Read-only mappings</h2>
 <p><code>FileAccess.Read</code> opens an existing file for reading. Both capacities equal
 the exact file length, including zero for an empty file. Opening and disposing
-the mapping leave the file bytes and length intact. Assigning a different
-capacity throws <code>NotSupportedException</code>.</p>
+the mapping leave the file bytes and length intact. Changing the size or
+growing the reservation throws <code>NotSupportedException</code>.</p>
 <pre><code class="lang-csharp">using var memory = new FileMappedResizableDirectMemory(path, FileAccess.Read);
 ReadOnlySpan&lt;int&gt; values = memory.AsReadOnlySpan&lt;int&gt;();
 </code></pre>
@@ -162,7 +162,8 @@ pass <code>zeroInitialize: false</code> to skip clearing.</p>
 </code></pre>
 <p>With clearing disabled, new bytes may contain stale data from a previous
 allocation or uninitialized values. Write each byte before reading, copying,
-or exposing it. Changing <code>UsedCapacity</code> only updates the byte count.</p>
+or exposing it. A byte-level <code>Resize</code> can also expose bytes from previously
+used space within the reservation.</p>
 <p>Pass a power-of-two byte alignment to request an aligned address, for example
 for SIMD. Alignment applies after growth, shrinking, and reallocation from
 zero capacity. <code>ReservedCapacity</code> still reports the logical byte count.</p>
@@ -172,20 +173,30 @@ zero capacity. <code>ReservedCapacity</code> still reports the logical byte coun
 <p>A heap allocation failure throws <code>AllocationException</code> with the original
 <code>OutOfMemoryException</code> in <code>InnerException</code>. A failed heap resize keeps the
 previous pointer, capacities, and contents.</p>
-<h2 id="reservation-growth">Reservation growth</h2>
+<h2 id="size-and-reservation">Size and reservation</h2>
 <p>Heap, file-mapped, and temporary-file memories have a positive byte
 <code>GrowthStep</code>. Set it to <code>ResizableDirectMemoryBase.MinimumCapacity</code> for
 page-sized increments. The default step of one byte gives exact growth.
 Each growth adds the smallest whole number of steps to the current
-reservation that meets the request. Initial reservations and explicit
-shrinks follow their usual rules.</p>
+reservation that meets the request.</p>
 <pre><code class="lang-csharp">using var memory = new HeapResizableDirectMemory { GrowthStep = 1024 };
-memory.Reserve(memory.ReservedCapacity + 1); // Adds one 1024-byte step.
+memory.Resize(memory.ReservedCapacity + 1); // Adds one 1024-byte step.
+memory.Reserve(512); // Makes room for 512 additional bytes beyond Size.
+memory.Resize(3); // Keeps the reservation.
+memory.ShrinkToFit(); // Keeps exactly three bytes reserved.
 </code></pre>
-<p><code>Reserve(additional)</code> is an extension on <code>IResizableDirectMemory</code>. It
-resizes only when the existing spare capacity is insufficient and leaves
-<code>UsedCapacity</code> alone. After any resize, read <code>Pointer</code> again before accessing
-the storage. Setting <code>UsedCapacity</code> still requires enough reserved space.</p>
+<p>Read <code>Size</code> for the used byte count and <code>ReservedCapacity</code> for the current
+reservation. <code>Resize(size)</code> grows the reservation when needed. Initialize
+newly used bytes before reading or exposing them. <code>Reserve(additional)</code> is
+an extension on <code>IResizableDirectMemory</code> that ensures room beyond <code>Size</code>
+without changing it. <code>ShrinkToFit()</code> releases all spare capacity, including
+the whole reservation when <code>Size</code> is zero. Read <code>Pointer</code> again after a
+reservation change.</p>
+<p>The <code>ReservedCapacity</code> and <code>UsedCapacity</code> setters are obsolete and retain
+their previous behavior. To migrate a reservation increase to a target
+byte count, call <code>Reserve(target - memory.Size)</code>. To release spare capacity,
+use <code>ShrinkToFit()</code>. To change the used byte count, use <code>Resize(size)</code> or
+<code>TryGrow(additional)</code> for growth within the existing reservation.</p>
 <h2 id="capacity-errors">Capacity errors</h2>
 <ul>
 <li><code>CapacityOverflowException</code> means the byte count or rounded reservation
@@ -234,7 +245,7 @@ absolute index of each new element and can inspect the existing elements.
 Keep the backing memory alive while using spans, and reacquire spans after any
 length or reservation change or failed resize attempt. Synchronize changes
 through the adapter and the underlying storage, and make those changes outside
-factory calls and reservation notifications. The byte-level <code>UsedCapacity</code>
+factory calls and reservation notifications. The byte-level <code>Resize</code>
 and <code>TryGrow</code> APIs leave initialization to the caller.</p>
 <h2 id="reservation-events">Reservation events</h2>
 <p><code>IResizableDirectMemory.PointerChanged</code> lets callers refresh cached
@@ -251,7 +262,7 @@ exception.</p>
 <pre><code class="lang-csharp">using IResizableDirectMemory memory = new HeapResizableDirectMemory();
 var cached = memory.Pointer;
 memory.PointerChanged += (_, current) =&gt; cached = current;
-memory.ReservedCapacity = 0;
+memory.ShrinkToFit();
 </code></pre>
 <h2 id="array-memory">Array memory</h2>
 <p><code>IArrayMemory&lt;T&gt;.Length</code> counts complete elements and is the bound for

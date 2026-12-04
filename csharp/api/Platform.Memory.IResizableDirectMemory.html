@@ -117,8 +117,8 @@
   </span>
   <a id="Platform_Memory_IResizableDirectMemory_ReservedCapacity_" data-uid="Platform.Memory.IResizableDirectMemory.ReservedCapacity*"></a>
   <h4 id="Platform_Memory_IResizableDirectMemory_ReservedCapacity" data-uid="Platform.Memory.IResizableDirectMemory.ReservedCapacity">ReservedCapacity</h4>
-  <div class="markdown level1 summary"><p>Gets or sets the reserved capacity in bytes of this memory block.</p>
-<p>Возвращает или устанавливает зарезервированную ёмкость блока памяти в байтах.</p>
+  <div class="markdown level1 summary"><p>Gets the reserved capacity in bytes of this memory block.</p>
+<p>Возвращает зарезервированную ёмкость блока памяти в байтах.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -195,12 +195,12 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_UsedCapacity.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.UsedCapacity%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L86">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L87">View Source</a>
   </span>
   <a id="Platform_Memory_IResizableDirectMemory_UsedCapacity_" data-uid="Platform.Memory.IResizableDirectMemory.UsedCapacity*"></a>
   <h4 id="Platform_Memory_IResizableDirectMemory_UsedCapacity" data-uid="Platform.Memory.IResizableDirectMemory.UsedCapacity">UsedCapacity</h4>
-  <div class="markdown level1 summary"><p>Gets or sets the used capacity in bytes of this memory block.</p>
-<p>Возвращает или устанавливает используемый размер в блоке памяти (в байтах).</p>
+  <div class="markdown level1 summary"><p>Gets the used capacity in bytes of this memory block.</p>
+<p>Возвращает используемый размер блока памяти в байтах.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
@@ -250,6 +250,120 @@
         <td><a class="xref" href="Platform.Memory.OverGrowException.html">OverGrowException</a></td>
         <td><p>The assigned value exceeds <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a>.</p>
 <p>Заданное значение превышает <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="methods">Methods
+</h3>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_Resize_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.Resize(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L108">View Source</a>
+  </span>
+  <a id="Platform_Memory_IResizableDirectMemory_Resize_" data-uid="Platform.Memory.IResizableDirectMemory.Resize*"></a>
+  <h4 id="Platform_Memory_IResizableDirectMemory_Resize_System_Int64_" data-uid="Platform.Memory.IResizableDirectMemory.Resize(System.Int64)">Resize(long)</h4>
+  <div class="markdown level1 summary"><p>Sets the used size in bytes, growing the reservation according to the growth policy when needed.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void Resize(long size)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">size</span></td>
+        <td><p>The new used size in bytes.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_IResizableDirectMemory_Resize_System_Int64__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Reducing the size keeps the reservation available for future growth. Initialize newly used bytes before
+reading or exposing them. Use <a class="xref" href="Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_AsRawMemory__1_Platform_Memory_IResizableDirectMemory_">AsRawMemory&lt;T&gt;(IResizableDirectMemory)</a>
+for typed growth that initializes each new element.</p>
+</div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></td>
+        <td><p>The memory block is disposed.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></td>
+        <td><p>The memory is read-only and the size would change.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p><code class="paramref">size</code> is negative.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.CapacityOverflowException.html">CapacityOverflowException</a></td>
+        <td><p>The required reservation exceeds the supported maximum.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a></td>
+        <td><p>The backing storage could not be resized.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_ShrinkToFit.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.ShrinkToFit%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L129">View Source</a>
+  </span>
+  <a id="Platform_Memory_IResizableDirectMemory_ShrinkToFit_" data-uid="Platform.Memory.IResizableDirectMemory.ShrinkToFit*"></a>
+  <h4 id="Platform_Memory_IResizableDirectMemory_ShrinkToFit" data-uid="Platform.Memory.IResizableDirectMemory.ShrinkToFit">ShrinkToFit()</h4>
+  <div class="markdown level1 summary"><p>Releases the reservation beyond the used size.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void ShrinkToFit()</code></pre>
+  </div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></td>
+        <td><p>The memory block is disposed.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a></td>
+        <td><p>The backing storage could not be resized.</p>
 </td>
       </tr>
     </tbody>

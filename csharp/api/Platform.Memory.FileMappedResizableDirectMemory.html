@@ -134,6 +134,12 @@
       <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_AllowMultipleDisposeCalls">ResizableDirectMemoryBase.AllowMultipleDisposeCalls</a>
     </div>
     <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Resize_System_Int64_">ResizableDirectMemoryBase.Resize(long)</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ShrinkToFit">ResizableDirectMemoryBase.ShrinkToFit()</a>
+    </div>
+    <div>
       <span class="xref">DisposableBase.Dispose()</span>
     </div>
     <div>
@@ -1544,8 +1550,8 @@ protected readonly string Path</code></pre>
   <h5 id="Platform_Memory_FileMappedResizableDirectMemory_OnReservedCapacityChanged_System_Int64_System_Int64__remarks">Remarks</h5>
   <div class="markdown level1 remarks"><p>If this method throws, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> keeps its old value. Implementations should leave <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a> and the storage usable at the old capacity. If the pointer still changes, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged">PointerChanged</a> reports it before the exception propagates.</p>
 <p>Если метод выбрасывает исключение, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> сохраняет прежнее значение. Реализации должны оставлять <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a> и хранилище пригодными для использования с прежней ёмкостью. Если указатель всё же изменился, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged">PointerChanged</a> сообщает об этом до распространения исключения.</p>
-<p>The setter wraps storage failures reported as <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.outofmemoryexception">OutOfMemoryException</a> or <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a> in <a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a>.</p>
-<p>Метод установки оборачивает ошибки хранилища <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.outofmemoryexception">OutOfMemoryException</a> и <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a> в <a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a>.</p>
+<p>The capacity operations wrap storage failures reported as <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.outofmemoryexception">OutOfMemoryException</a> or <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a> in <a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a>.</p>
+<p>Операции с ёмкостью оборачивают ошибки хранилища <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.outofmemoryexception">OutOfMemoryException</a> и <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a> в <a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a>.</p>
 </div>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>

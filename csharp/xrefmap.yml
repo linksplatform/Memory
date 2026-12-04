@@ -1304,6 +1304,35 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.IResizableDirectMemory.ReservedCapacity
   nameWithType: IResizableDirectMemory.ReservedCapacity
+- uid: Platform.Memory.IResizableDirectMemory.Resize(System.Int64)
+  name: Resize(long)
+  href: api/Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_Resize_System_Int64_
+  commentId: M:Platform.Memory.IResizableDirectMemory.Resize(System.Int64)
+  name.vb: Resize(Long)
+  fullName: Platform.Memory.IResizableDirectMemory.Resize(long)
+  fullName.vb: Platform.Memory.IResizableDirectMemory.Resize(Long)
+  nameWithType: IResizableDirectMemory.Resize(long)
+  nameWithType.vb: IResizableDirectMemory.Resize(Long)
+- uid: Platform.Memory.IResizableDirectMemory.Resize*
+  name: Resize
+  href: api/Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_Resize_
+  commentId: Overload:Platform.Memory.IResizableDirectMemory.Resize
+  isSpec: "True"
+  fullName: Platform.Memory.IResizableDirectMemory.Resize
+  nameWithType: IResizableDirectMemory.Resize
+- uid: Platform.Memory.IResizableDirectMemory.ShrinkToFit
+  name: ShrinkToFit()
+  href: api/Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ShrinkToFit
+  commentId: M:Platform.Memory.IResizableDirectMemory.ShrinkToFit
+  fullName: Platform.Memory.IResizableDirectMemory.ShrinkToFit()
+  nameWithType: IResizableDirectMemory.ShrinkToFit()
+- uid: Platform.Memory.IResizableDirectMemory.ShrinkToFit*
+  name: ShrinkToFit
+  href: api/Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ShrinkToFit_
+  commentId: Overload:Platform.Memory.IResizableDirectMemory.ShrinkToFit
+  isSpec: "True"
+  fullName: Platform.Memory.IResizableDirectMemory.ShrinkToFit
+  nameWithType: IResizableDirectMemory.ShrinkToFit
 - uid: Platform.Memory.IResizableDirectMemory.UsedCapacity
   name: UsedCapacity
   href: api/Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_UsedCapacity
@@ -1877,6 +1906,35 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.ResizableDirectMemoryBase.ReservedCapacity
   nameWithType: ResizableDirectMemoryBase.ReservedCapacity
+- uid: Platform.Memory.ResizableDirectMemoryBase.Resize(System.Int64)
+  name: Resize(long)
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Resize_System_Int64_
+  commentId: M:Platform.Memory.ResizableDirectMemoryBase.Resize(System.Int64)
+  name.vb: Resize(Long)
+  fullName: Platform.Memory.ResizableDirectMemoryBase.Resize(long)
+  fullName.vb: Platform.Memory.ResizableDirectMemoryBase.Resize(Long)
+  nameWithType: ResizableDirectMemoryBase.Resize(long)
+  nameWithType.vb: ResizableDirectMemoryBase.Resize(Long)
+- uid: Platform.Memory.ResizableDirectMemoryBase.Resize*
+  name: Resize
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Resize_
+  commentId: Overload:Platform.Memory.ResizableDirectMemoryBase.Resize
+  isSpec: "True"
+  fullName: Platform.Memory.ResizableDirectMemoryBase.Resize
+  nameWithType: ResizableDirectMemoryBase.Resize
+- uid: Platform.Memory.ResizableDirectMemoryBase.ShrinkToFit
+  name: ShrinkToFit()
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ShrinkToFit
+  commentId: M:Platform.Memory.ResizableDirectMemoryBase.ShrinkToFit
+  fullName: Platform.Memory.ResizableDirectMemoryBase.ShrinkToFit()
+  nameWithType: ResizableDirectMemoryBase.ShrinkToFit()
+- uid: Platform.Memory.ResizableDirectMemoryBase.ShrinkToFit*
+  name: ShrinkToFit
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ShrinkToFit_
+  commentId: Overload:Platform.Memory.ResizableDirectMemoryBase.ShrinkToFit
+  isSpec: "True"
+  fullName: Platform.Memory.ResizableDirectMemoryBase.ShrinkToFit
+  nameWithType: ResizableDirectMemoryBase.ShrinkToFit
 - uid: Platform.Memory.ResizableDirectMemoryBase.Size
   name: Size
   href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Size

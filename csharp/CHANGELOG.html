@@ -73,6 +73,13 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="0180">0.18.0</h2>
+<ul>
+<li>Use <code>Resize(size)</code> to change the used byte count and grow the reservation
+when needed. Use <code>Reserve(additional)</code> to preallocate and <code>ShrinkToFit()</code>
+to release spare capacity. The capacity setters are obsolete and retain
+their previous behavior for existing callers.</li>
+</ul>
 <h2 id="0172">0.17.2</h2>
 <ul>
 <li>Add BenchmarkDotNet workloads comparable to the mem-rs Criterion suite.
