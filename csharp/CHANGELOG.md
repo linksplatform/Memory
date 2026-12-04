@@ -1,6 +1,12 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.8.0
+
+- Add a configurable byte growth step to heap, file-mapped, and temporary-file
+  memory. Use `Reserve(additional)` to make room beyond the used byte count
+  before adding data.
+
 ## 0.7.1
 
 - A failed `ReservedCapacity` change no longer leaves

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <cstddef>
+#include <limits>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -54,6 +55,7 @@ namespace Platform::Memory
         private: pointer_t _pointer = nullptr;
         private: capacity_t _reservedCapacity = 0;
         private: capacity_t _usedCapacity = 0;
+        private: capacity_t _growthStep = 1;
 
         public: std::size_t Size() const
         {
@@ -88,6 +90,16 @@ namespace Platform::Memory
             }
             if (value != _reservedCapacity)
             {
+                if (value > _reservedCapacity)
+                {
+                    const auto remainder = (value - _reservedCapacity) % _growthStep;
+                    const auto padding = remainder == 0 ? 0 : _growthStep - remainder;
+                    if (padding > (std::numeric_limits<capacity_t>::max)() - value)
+                    {
+                        throw std::length_error("Growth step would exceed the maximum reserved capacity.");
+                    }
+                    value += padding;
+                }
                 if constexpr (std::is_base_of_v<ResizableDirectMemoryNotifications, ResizableDirectMemoryBase>)
                 {
                     this->ResizeAndNotify(_pointer, _reservedCapacity, value, [this, value] { Resize(value); });
@@ -97,6 +109,29 @@ namespace Platform::Memory
                     Resize(value);
                 }
             }
+        }
+
+        // A growth request adds the smallest whole number of steps to the current
+        // reservation that reaches the requested capacity. The default step is one byte.
+        public: capacity_t GrowthStep() const
+        {
+            return _growthStep;
+        }
+
+        public: void GrowthStep(capacity_t value)
+        {
+            if (value == 0)
+            {
+                throw std::invalid_argument("Growth step must be positive.");
+            }
+            _growthStep = value;
+        }
+
+        // Makes room for additional bytes beyond UsedCapacity(), following GrowthStep().
+        // UsedCapacity() stays the same.
+        public: void Reserve(capacity_t additional)
+        {
+            Internal::Reserve(*this, additional);
         }
 
         private: void Resize(capacity_t value)
@@ -119,13 +154,14 @@ namespace Platform::Memory
             _usedCapacity = value;
         }
 
-        // Exchanges the block and both capacities with another instance. Derived classes that own
+        // Exchanges the block, capacities and growth step with another instance. Derived classes that own
         // their block use this to implement move construction and copy-and-swap assignment.
         protected: void Swap(ResizableDirectMemoryBase& other) noexcept
         {
             std::swap(_pointer, other._pointer);
             std::swap(_reservedCapacity, other._reservedCapacity);
             std::swap(_usedCapacity, other._usedCapacity);
+            std::swap(_growthStep, other._growthStep);
         }
 
         // The destructor is virtual only when an interface in TBase declares a virtual destructor.

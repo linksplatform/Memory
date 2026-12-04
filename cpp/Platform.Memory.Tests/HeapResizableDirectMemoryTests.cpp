@@ -90,6 +90,29 @@ namespace Platform::Memory::Tests
         EXPECT_TRUE(IsFilledWith(pointer + originalCapacity, originalCapacity, std::byte{0}));
     }
 
+    TEST(HeapResizableDirectMemory, GrowthStepRoundsGrowthFromTheCurrentReservation)
+    {
+        HeapResizableDirectMemory memory;
+        const auto initial = memory.ReservedCapacity();
+        memory.GrowthStep(4);
+        EXPECT_EQ(initial, memory.ReservedCapacity());
+        memory.UsedCapacity(3);
+        memory.ReservedCapacity(9);
+        ASSERT_EQ(9u, memory.ReservedCapacity());
+        static_cast<std::byte*>(memory.Pointer())[2] = std::byte{42};
+
+        memory.Reserve(15);
+        EXPECT_EQ(21u, memory.ReservedCapacity());
+        memory.ReservedCapacity(25);
+        EXPECT_EQ(25u, memory.ReservedCapacity());
+        memory.ReservedCapacity(26);
+        ASSERT_EQ(29u, memory.ReservedCapacity());
+        EXPECT_EQ(3u, memory.UsedCapacity());
+        const auto* bytes = static_cast<std::byte*>(memory.Pointer());
+        EXPECT_EQ(std::byte{42}, bytes[2]);
+        EXPECT_TRUE(IsFilledWith(bytes + 9, 20, std::byte{0}));
+    }
+
     TEST(HeapResizableDirectMemory, EqualCapacityKeepsPointerAndContents)
     {
         HeapResizableDirectMemory memory{4096};
@@ -158,6 +181,7 @@ namespace Platform::Memory::Tests
     TEST(HeapResizableDirectMemory, CopyConstructorCopiesUsedBytesIntoIndependentBlock)
     {
         HeapResizableDirectMemory source{8192};
+        source.GrowthStep(7);
         source.UsedCapacity(5);
         auto* sourceBytes = static_cast<std::byte*>(source.Pointer());
         for (std::size_t i = 0; i < 5; ++i)
@@ -170,6 +194,7 @@ namespace Platform::Memory::Tests
         ASSERT_NE(nullptr, copy.Pointer());
         ASSERT_NE(source.Pointer(), copy.Pointer());
         EXPECT_EQ(source.ReservedCapacity(), copy.ReservedCapacity());
+        EXPECT_EQ(7u, copy.GrowthStep());
         EXPECT_EQ(5u, copy.UsedCapacity());
         auto* copyBytes = static_cast<std::byte*>(copy.Pointer());
         EXPECT_TRUE(std::equal(sourceBytes, sourceBytes + 5, copyBytes));
@@ -197,6 +222,7 @@ namespace Platform::Memory::Tests
     TEST(HeapResizableDirectMemory, CopyAssignmentReplacesContentsWithoutSharingBlock)
     {
         HeapResizableDirectMemory source{4096};
+        source.GrowthStep(7);
         source.UsedCapacity(1);
         *static_cast<std::byte*>(source.Pointer()) = std::byte{0x2a};
         HeapResizableDirectMemory target{16384};
@@ -206,6 +232,7 @@ namespace Platform::Memory::Tests
 
         ASSERT_NE(source.Pointer(), target.Pointer());
         EXPECT_EQ(source.ReservedCapacity(), target.ReservedCapacity());
+        EXPECT_EQ(7u, target.GrowthStep());
         EXPECT_EQ(1u, target.UsedCapacity());
         EXPECT_EQ(std::byte{0x2a}, *static_cast<std::byte*>(target.Pointer()));
 
@@ -217,6 +244,7 @@ namespace Platform::Memory::Tests
     TEST(HeapResizableDirectMemory, MoveTransfersOwnershipAndLeavesSourceEmpty)
     {
         HeapResizableDirectMemory source{4096};
+        source.GrowthStep(7);
         source.UsedCapacity(2);
         auto* block = source.Pointer();
         const auto reserved = source.ReservedCapacity();
@@ -225,11 +253,13 @@ namespace Platform::Memory::Tests
         HeapResizableDirectMemory moved{std::move(source)};
 
         EXPECT_EQ(block, moved.Pointer());
+        EXPECT_EQ(7u, moved.GrowthStep());
         EXPECT_EQ(2u, moved.UsedCapacity());
         EXPECT_EQ(std::byte{0x33}, static_cast<std::byte*>(moved.Pointer())[1]);
         EXPECT_EQ(nullptr, source.Pointer());
         EXPECT_EQ(0u, source.ReservedCapacity());
         EXPECT_EQ(0u, source.UsedCapacity());
+        EXPECT_EQ(1u, source.GrowthStep());
 
         source.ReservedCapacity(4096);
         ASSERT_NE(nullptr, source.Pointer());
@@ -237,6 +267,7 @@ namespace Platform::Memory::Tests
         HeapResizableDirectMemory target{8192};
         target = std::move(moved);
         EXPECT_EQ(block, target.Pointer());
+        EXPECT_EQ(7u, target.GrowthStep());
         EXPECT_EQ(reserved, target.ReservedCapacity());
         EXPECT_EQ(2u, target.UsedCapacity());
     }
