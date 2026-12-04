@@ -29,6 +29,12 @@
           "Microsoft.Testing.Platform": "2.5.2"
         }
       },
+      "CsCheck": {
+        "type": "Direct",
+        "requested": "[5.0.2, )",
+        "resolved": "5.0.2",
+        "contentHash": "CJoisq+jUWxiApcGww/SPVVvjnfEqY6M3VPeIrQWWHfd8LDPHsW/OiP+XvdVSzkIK1QLxPlSA7o9uhKXXzzGiw=="
+      },
       "Microsoft.ApplicationInsights": {
         "type": "Direct",
         "requested": "[3.2.0, )",
@@ -617,6 +623,12 @@
           "Microsoft.Extensions.DependencyInjection": "10.0.14",
           "Microsoft.Testing.Platform": "2.5.2"
         }
+      },
+      "CsCheck": {
+        "type": "Direct",
+        "requested": "[5.0.2, )",
+        "resolved": "5.0.2",
+        "contentHash": "CJoisq+jUWxiApcGww/SPVVvjnfEqY6M3VPeIrQWWHfd8LDPHsW/OiP+XvdVSzkIK1QLxPlSA7o9uhKXXzzGiw=="
       },
       "Microsoft.ApplicationInsights": {
         "type": "Direct",

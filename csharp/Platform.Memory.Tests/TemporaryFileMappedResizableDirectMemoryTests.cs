@@ -13,8 +13,8 @@ namespace Platform.Memory.Tests
         public void ResizesAndDeletesItsBackingFileOnDispose(bool native)
         {
             var pageSize = Environment.SystemPageSize;
-            using var memory = new TemporaryFileMappedResizableDirectMemory(FileMappingTests.CreateMapper(native), 1);
-            var path = memory.Path;
+            using var memory = new TemporaryMapping(FileMappingTests.CreateMapper(native));
+            var path = memory.BackingPath;
             Assert.True(File.Exists(path));
             Assert.False(memory.FlushOnDispose);
             Assert.Equal(0, memory.UsedCapacity);
@@ -35,6 +35,11 @@ namespace Platform.Memory.Tests
             memory.Dispose();
             Assert.False(File.Exists(path));
             Assert.Throws<ObjectDisposedException>(() => memory.Pointer);
+        }
+
+        private sealed class TemporaryMapping(IMapper mapper) : TemporaryFileMappedResizableDirectMemory(mapper, 1)
+        {
+            public string BackingPath => Path;
         }
     }
 }
