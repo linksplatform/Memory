@@ -20,9 +20,9 @@ mapping remain usable. On Windows, read `Pointer` again after a failed
 resize, because the restored view can have a different address.
 `PointerChanged` reports that address before the exception propagates.
 
-For a typed array, compute the element count as `UsedCapacity / sizeof(T)`
-after checking for a whole number of elements. An empty file represents zero
-elements. See the [fixture check](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme).
+Use the [typed view](#typed-resizable-memory) to work with elements in a writable
+mapping. An empty file represents zero elements. The interop fixture uses the
+same byte layout. [Mapped-file fixture](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme)
 
 The runnable [C# persistence example](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-persistence#readme)
 writes values, closes the file, and verifies the data after reopening it.
@@ -179,6 +179,43 @@ code of an underlying `IOException`.
 Use `TryGrow(additional)` to update the used byte count within the current
 reservation. It returns `false` when the bytes exceed the available space.
 Initialize the bytes before reading or exposing them.
+
+## Typed resizable memory
+
+Use `AsRawMemory<T>()` or `new RawMemory<T>(storage)` over a writable heap,
+file-mapped, or temporary-file memory block. `T` is unmanaged. The adapter
+adopts the existing used bytes as initialized elements and requires the used
+byte count to be a multiple of the element size. Dispose the backing memory
+when finished.
+
+```csharp
+using var storage = new HeapResizableDirectMemory();
+IRawMemory<int> values = storage.AsRawMemory<int>();
+values.GrowFilled(3, 42);
+values.Shrink(2);
+values.GrowZeroed(2); // The elements are now 42, 0, 0.
+values.GrowWith(2, index => (int)index); // Appends 3 and 4.
+Span<int> tail = values.Slice(3, 2);
+```
+
+`Length`, `Slice`, and all resize and reserve arguments use element counts.
+`AsSpan()` views the whole initialized range when it fits in one span. Use
+`Slice(start, length)` for smaller views at `long` indices. `GrowFrom(source)`
+copies a span, including a slice of the same memory. `Resize(length, fill)`
+fills new elements or truncates to the requested length. `Shrink`, `Truncate`,
+and `Clear` change the logical length. `Reserve` makes room for additional
+elements using the backing growth policy, and `ShrinkToFit` releases spare
+bytes.
+
+Typed growth initializes the newly used tail before publishing the new length,
+including after a shrink within the same reservation. A failed `GrowWith`
+factory leaves the original length in effect. Its factory receives the
+absolute index of each new element and can inspect the existing elements.
+Keep the backing memory alive while using spans, and reacquire spans after any
+length or reservation change or failed resize attempt. Synchronize changes
+through the adapter and the underlying storage, and make those changes outside
+factory calls and reservation notifications. The byte-level `UsedCapacity`
+and `TryGrow` APIs leave initialization to the caller.
 
 ## Reservation events
 

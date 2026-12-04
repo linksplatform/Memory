@@ -70,6 +70,10 @@ namespace Platform.Memory
         /// <para>Gets or sets the used capacity in bytes of this memory block.</para>
         /// <para>Возвращает или устанавливает используемый размер в блоке памяти (в байтах).</para>
         /// </summary>
+        /// <remarks>
+        /// <para>Initialize newly used bytes before reading or exposing them. Use <see cref="ResizableDirectMemoryExtensions.AsRawMemory{T}(IResizableDirectMemory)"/> for typed growth that initializes each new element.</para>
+        /// <para>Инициализируйте новые используемые байты перед их чтением или передачей. Для типизированного увеличения с инициализацией каждого нового элемента используйте <see cref="ResizableDirectMemoryExtensions.AsRawMemory{T}(IResizableDirectMemory)"/>.</para>
+        /// </remarks>
         /// <exception cref="NotSupportedException">The memory is read-only and the assignment would change its capacity.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
         /// <para>The assigned value is negative.</para>

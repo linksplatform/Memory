@@ -1,6 +1,13 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.17.0
+
+- Add `IRawMemory<T>` and `AsRawMemory<T>()` for writable typed spans,
+  initialized growth, element-based resizing, and capacity management over
+  any writable resizable direct memory block. `GrowZeroed` clears newly used
+  bytes even when reusing a reservation after a shrink.
+
 ## 0.16.0
 
 - Resizable direct memory reports `CapacityOverflowException`,
