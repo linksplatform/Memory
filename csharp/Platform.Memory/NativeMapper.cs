@@ -6,15 +6,15 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Platform.Memory
 {
-    /// <summary>Maps file views using native Windows, Linux, and macOS operating system calls.</summary>
-    public sealed class NativeMapper : IMapper
+    /// <summary>Maps file views and anonymous virtual memory using native Windows, Linux, and macOS operating system calls.</summary>
+    public sealed class NativeMapper : IMapper, IVirtualMemoryMapper
     {
         private const uint PageReadOnly = 0x02;
         private const uint PageReadWrite = 0x04;
         private const uint FileMapWrite = 0x02;
         private const uint FileMapRead = 0x04;
-        private const int ProtRead = 0x01;
-        private const int ProtWrite = 0x02;
+        internal const int ProtRead = 0x01;
+        internal const int ProtWrite = 0x02;
         private const int MapShared = 0x01;
         private const int MremapMayMove = 0x01;
 
@@ -75,6 +75,9 @@ namespace Platform.Memory
             var nativeView = GetView(view);
             FileMapping.FlushRange(nativeView, offset, length, nativeView.Access == FileAccess.ReadWrite);
         }
+
+        /// <inheritdoc/>
+        public VirtualMemoryReservation ReserveAddressSpace(long capacity) => NativeAnonymousMemory.ReserveAddressSpace(capacity);
 
         internal static bool TryGrow(SafeBuffer view, long capacity) => OperatingSystem.IsLinux() && GetView(view).TryRemap(capacity);
 
@@ -144,6 +147,6 @@ namespace Platform.Memory
         private static extern IntPtr MRemap(SafeBuffer address, nuint oldLength, nuint newLength, int flags);
 
         [DllImport("libc", EntryPoint = "munmap", ExactSpelling = true)]
-        private static extern int MUnmap(IntPtr address, nuint length);
+        internal static extern int MUnmap(IntPtr address, nuint length);
     }
 }
