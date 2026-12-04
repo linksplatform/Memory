@@ -1,337 +1,247 @@
 using System;
-using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Runtime.CompilerServices;
-using Platform.Exceptions;
-using Platform.Disposables;
-using Platform.Collections;
-using Platform.Ranges;
 
 namespace Platform.Memory
 {
-    /// <summary>
-    /// <para>Represents a memory block distributed across multiple storage locations (drives or machines).</para>
-    /// <para>Представляет блок памяти, распределённый по нескольким местам хранения (дискам или машинам).</para>
-    /// </summary>
-    public unsafe class DistributedDirectMemory : ResizableDirectMemoryBase
+    /// <summary>Provides byte and per-segment pointer access to files distributed across drives or writable file shares.</summary>
+    /// <remarks>
+    /// Reservations define the addressable byte range. Files are mapped when a write, resize, or pointer access
+    /// reaches them. Keep one owner per file set and reacquire pointers after resizing or disposing the memory.
+    /// </remarks>
+    public sealed class DistributedDirectMemory : IDisposable
     {
-        #region Fields
-        private readonly List<FileMappedResizableDirectMemory> _segments;
-        private readonly List<string> _segmentPaths;
-        private readonly string[] _basePaths;
-        private readonly long _segmentSize;
-        private readonly string _namePrefix;
-        
-        #endregion
+        private readonly DistributedSegmentFiles _files;
+        private readonly DistributedDirectMemory<byte> _storage;
+        private long _reserved;
+        private long _used;
+        private bool _disposed;
 
-        #region DisposableBase Properties
-
-        /// <inheritdoc/>
-        protected override string ObjectName
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => $"Distributed memory block across {_basePaths.Length} locations with {_segments.Count} segments.";
-        }
-
-        #endregion
-
-        #region Constructors
-
-        /// <summary>
-        /// <para>Initializes a new instance of the <see cref="DistributedDirectMemory"/> class.</para>
-        /// <para>Инициализирует новый экземпляр класса <see cref="DistributedDirectMemory"/>.</para>
-        /// </summary>
-        /// <param name="basePaths"><para>Array of base directory paths where memory segments will be stored.</para><para>Массив базовых путей к директориям, где будут храниться сегменты памяти.</para></param>
-        /// <param name="namePrefix"><para>Prefix for segment file names.</para><para>Префикс для имён файлов сегментов.</para></param>
-        /// <param name="segmentSize"><para>Size of each memory segment in bytes.</para><para>Размер каждого сегмента памяти в байтах.</para></param>
-        /// <param name="minimumReservedCapacity"><para>Minimum reserved capacity in bytes.</para><para>Минимальный зарезервированный размер в байтах.</para></param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        /// <summary>Creates an empty byte array over files placed round-robin in the specified directories.</summary>
+        /// <param name="basePaths">Directories in placement order.</param>
+        /// <param name="namePrefix">A prefix that identifies this array's files.</param>
+        /// <param name="segmentSize">The segment size in bytes, with a minimum of one system page.</param>
+        /// <param name="minimumReservedCapacity">The initial logical reservation, with a minimum of one system page.</param>
         public DistributedDirectMemory(string[] basePaths, string namePrefix, long segmentSize, long minimumReservedCapacity)
         {
-            Ensure.Always.ArgumentNotNull(basePaths, nameof(basePaths));
-            Ensure.Always.ArgumentNotEmptyAndNotWhiteSpace(namePrefix, nameof(namePrefix));
-            Ensure.Always.ArgumentInRange(basePaths.Length, new Range<int>(1, int.MaxValue), nameof(basePaths));
-            
-            if (minimumReservedCapacity < MinimumCapacity)
-            {
-                minimumReservedCapacity = MinimumCapacity;
-            }
-            if (segmentSize < MinimumCapacity)
-            {
-                segmentSize = MinimumCapacity;
-            }
-            
-            // Ensure all base paths exist
-            foreach (var basePath in basePaths)
-            {
-                Ensure.Always.ArgumentNotEmptyAndNotWhiteSpace(basePath, nameof(basePaths));
-                Directory.CreateDirectory(basePath);
-            }
-            
-            _basePaths = (string[])basePaths.Clone();
-            _namePrefix = namePrefix;
-            _segmentSize = segmentSize;
-            _segments = new List<FileMappedResizableDirectMemory>();
-            _segmentPaths = new List<string>();
-            
-            ReservedCapacity = minimumReservedCapacity;
-            UsedCapacity = 0;
+            _files = new DistributedSegmentFiles(basePaths, namePrefix);
+            _storage = new DistributedDirectMemory<byte>(Math.Max(segmentSize, ResizableDirectMemoryBase.MinimumCapacity), _files.Create);
+            SetReservation(Math.Max(minimumReservedCapacity, ResizableDirectMemoryBase.MinimumCapacity));
         }
 
-        /// <summary>
-        /// <para>Initializes a new instance of the <see cref="DistributedDirectMemory"/> class.</para>
-        /// <para>Инициализирует новый экземпляр класса <see cref="DistributedDirectMemory"/>.</para>
-        /// </summary>
-        /// <param name="basePaths"><para>Array of base directory paths where memory segments will be stored.</para><para>Массив базовых путей к директориям, где будут храниться сегменты памяти.</para></param>
-        /// <param name="namePrefix"><para>Prefix for segment file names.</para><para>Префикс для имён файлов сегментов.</para></param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public DistributedDirectMemory(string[] basePaths, string namePrefix) 
-            : this(basePaths, namePrefix, MinimumCapacity * 16, MinimumCapacity) { }
-
-        #endregion
-
-        #region Methods
-
-        /// <summary>
-        /// <para>Gets the segment index and offset within segment for the given absolute offset.</para>
-        /// <para>Получает индекс сегмента и смещение внутри сегмента для заданного абсолютного смещения.</para>
-        /// </summary>
-        /// <param name="absoluteOffset"><para>Absolute offset in bytes.</para><para>Абсолютное смещение в байтах.</para></param>
-        /// <param name="segmentIndex"><para>Index of the segment.</para><para>Индекс сегмента.</para></param>
-        /// <param name="segmentOffset"><para>Offset within the segment.</para><para>Смещение внутри сегмента.</para></param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void GetSegmentLocation(long absoluteOffset, out int segmentIndex, out long segmentOffset)
+        /// <summary>Uses sixteen pages per segment and reserves one page initially.</summary>
+        public DistributedDirectMemory(string[] basePaths, string namePrefix)
+            : this(basePaths, namePrefix, ResizableDirectMemoryBase.MinimumCapacity * 16, ResizableDirectMemoryBase.MinimumCapacity)
         {
-            segmentIndex = (int)(absoluteOffset / _segmentSize);
-            segmentOffset = absoluteOffset % _segmentSize;
         }
 
-        /// <summary>
-        /// <para>Ensures that the specified segment exists.</para>
-        /// <para>Обеспечивает существование указанного сегмента.</para>
-        /// </summary>
-        /// <param name="segmentIndex"><para>Index of the segment to ensure.</para><para>Индекс сегмента для обеспечения.</para></param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void EnsureSegment(int segmentIndex)
+        /// <summary>Splits a nonnegative index into a segment index and an offset within the segment.</summary>
+        public static (long SegmentIndex, long Offset) Locate(long index, long segmentLength)
         {
-            while (_segments.Count <= segmentIndex)
+            ArgumentOutOfRangeException.ThrowIfNegative(index);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(segmentLength);
+            return Math.DivRem(index, segmentLength);
+        }
+
+        /// <summary>Gets or sets the logical byte reservation.</summary>
+        public long ReservedCapacity
+        {
+            get
             {
-                var pathIndex = _segments.Count % _basePaths.Length;
-                var segmentFileName = $"{_namePrefix}_segment_{_segments.Count:D8}.dat";
-                var segmentPath = Path.Combine(_basePaths[pathIndex], segmentFileName);
-                
-                var segment = new FileMappedResizableDirectMemory(segmentPath, _segmentSize);
-                _segments.Add(segment);
-                _segmentPaths.Add(segmentPath);
+                EnsureOpen();
+                return _reserved;
+            }
+            set => SetReservation(value);
+        }
+
+        /// <summary>Gets or sets the used byte count within the reservation.</summary>
+        public long UsedCapacity
+        {
+            get
+            {
+                EnsureOpen();
+                return _used;
+            }
+            set
+            {
+                EnsureOpen();
+                ArgumentOutOfRangeException.ThrowIfNegative(value);
+                if (value > _reserved)
+                {
+                    throw new OverGrowException(value - _used, _reserved - _used, nameof(value), value);
+                }
+                MapThrough(value);
+                _used = value;
             }
         }
 
-        /// <summary>
-        /// <para>Gets a pointer to the specified absolute offset in the distributed memory.</para>
-        /// <para>Получает указатель на указанное абсолютное смещение в распределённой памяти.</para>
-        /// </summary>
-        /// <param name="absoluteOffset"><para>Absolute offset in bytes.</para><para>Абсолютное смещение в байтах.</para></param>
-        /// <returns><para>Pointer to the memory location.</para><para>Указатель на место в памяти.</para></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public IntPtr GetPointerAt(long absoluteOffset)
+        /// <summary>Gets the used byte count.</summary>
+        public long Size => UsedCapacity;
+
+        /// <summary>Gets the first segment's address, or zero when there is no reservation.</summary>
+        /// <remarks>Only the first segment is reachable by advancing this address.</remarks>
+        [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Preserves the byte API.")]
+        public IntPtr Pointer => ReservedCapacity == 0 ? IntPtr.Zero : GetPointerAt(0);
+
+        /// <summary>Makes room for additional bytes beyond the used length.</summary>
+        public void Reserve(long additional)
         {
-            Ensure.Always.NotDisposed(this);
-            Ensure.Always.ArgumentInRange(absoluteOffset, new Range<long>(0, ReservedCapacity - 1));
-            
-            GetSegmentLocation(absoluteOffset, out int segmentIndex, out long segmentOffset);
-            EnsureSegment(segmentIndex);
-            
-            return new IntPtr(_segments[segmentIndex].Pointer.ToInt64() + segmentOffset);
+            ArgumentOutOfRangeException.ThrowIfNegative(additional);
+            var used = UsedCapacity;
+            if (additional > long.MaxValue - used)
+            {
+                throw new CapacityOverflowException(nameof(additional), additional);
+            }
+            if (used + additional > _reserved)
+            {
+                SetReservation(used + additional);
+            }
         }
 
-        /// <summary>
-        /// <para>Reads data from the distributed memory at the specified offset.</para>
-        /// <para>Читает данные из распределённой памяти по указанному смещению.</para>
-        /// </summary>
-        /// <param name="absoluteOffset"><para>Absolute offset to read from.</para><para>Абсолютное смещение для чтения.</para></param>
-        /// <param name="buffer"><para>Buffer to read data into.</para><para>Буфер для чтения данных.</para></param>
-        /// <param name="bufferOffset"><para>Offset in the buffer to start writing.</para><para>Смещение в буфере для начала записи.</para></param>
-        /// <param name="count"><para>Number of bytes to read.</para><para>Количество байт для чтения.</para></param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        /// <summary>Sets the used byte count, extending the reservation if needed.</summary>
+        public void Resize(long size)
+        {
+            EnsureOpen();
+            ArgumentOutOfRangeException.ThrowIfNegative(size);
+            if (size > _reserved)
+            {
+                ValidateReservation(size);
+                MapThrough(size);
+                _reserved = size;
+            }
+            UsedCapacity = size;
+        }
+
+        /// <summary>Releases the unused portion of the reservation.</summary>
+        public void ShrinkToFit() => SetReservation(UsedCapacity);
+
+        /// <summary>Gets an address within one segment at an absolute byte offset in the reservation.</summary>
+        public unsafe IntPtr GetPointerAt(long absoluteOffset)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(absoluteOffset);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(absoluteOffset, ReservedCapacity);
+            var (index, offset) = Locate(absoluteOffset, _storage.SegmentLength);
+            // Map the accessible range in this segment so callers can use it without another reservation change.
+            MapThrough(absoluteOffset + Math.Min(_storage.SegmentLength - offset, _reserved - absoluteOffset));
+            return (IntPtr)((byte*)_storage.GetSegment((int)index).Pointer + offset);
+        }
+
+        /// <summary>Copies used bytes into a buffer, including across segment boundaries.</summary>
         public void ReadBytes(long absoluteOffset, byte[] buffer, int bufferOffset, int count)
         {
-            Ensure.Always.NotDisposed(this);
-            Ensure.Always.ArgumentNotNull(buffer, nameof(buffer));
-            Ensure.Always.ArgumentInRange(absoluteOffset, new Range<long>(0, UsedCapacity - count));
-            Ensure.Always.ArgumentInRange(bufferOffset, new Range<int>(0, buffer.Length - count));
-            
-            var remainingBytes = count;
-            var currentOffset = absoluteOffset;
-            var currentBufferOffset = bufferOffset;
-            
-            while (remainingBytes > 0)
-            {
-                GetSegmentLocation(currentOffset, out int segmentIndex, out long segmentOffset);
-                EnsureSegment(segmentIndex);
-                
-                var bytesToReadFromSegment = Math.Min(remainingBytes, (int)(_segmentSize - segmentOffset));
-                var sourcePtr = (byte*)(_segments[segmentIndex].Pointer.ToInt64() + segmentOffset);
-                
-                fixed (byte* destPtr = &buffer[currentBufferOffset])
-                {
-                    for (int i = 0; i < bytesToReadFromSegment; i++)
-                    {
-                        destPtr[i] = sourcePtr[i];
-                    }
-                }
-                
-                remainingBytes -= bytesToReadFromSegment;
-                currentOffset += bytesToReadFromSegment;
-                currentBufferOffset += bytesToReadFromSegment;
-            }
+            ValidateBuffer(buffer, bufferOffset, count);
+            ValidateRange(absoluteOffset, count, UsedCapacity);
+            Transfer(absoluteOffset, buffer.AsSpan(bufferOffset, count), write: false);
         }
 
-        /// <summary>
-        /// <para>Writes data to the distributed memory at the specified offset.</para>
-        /// <para>Записывает данные в распределённую память по указанному смещению.</para>
-        /// </summary>
-        /// <param name="absoluteOffset"><para>Absolute offset to write to.</para><para>Абсолютное смещение для записи.</para></param>
-        /// <param name="buffer"><para>Buffer containing data to write.</para><para>Буфер, содержащий данные для записи.</para></param>
-        /// <param name="bufferOffset"><para>Offset in the buffer to start reading.</para><para>Смещение в буфере для начала чтения.</para></param>
-        /// <param name="count"><para>Number of bytes to write.</para><para>Количество байт для записи.</para></param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        /// <summary>Copies bytes from a buffer, growing the used length within the reservation.</summary>
         public void WriteBytes(long absoluteOffset, byte[] buffer, int bufferOffset, int count)
         {
-            Ensure.Always.NotDisposed(this);
-            Ensure.Always.ArgumentNotNull(buffer, nameof(buffer));
-            Ensure.Always.ArgumentInRange(absoluteOffset, new Range<long>(0, ReservedCapacity - count));
-            Ensure.Always.ArgumentInRange(bufferOffset, new Range<int>(0, buffer.Length - count));
-            
-            var remainingBytes = count;
-            var currentOffset = absoluteOffset;
-            var currentBufferOffset = bufferOffset;
-            
-            while (remainingBytes > 0)
+            ValidateBuffer(buffer, bufferOffset, count);
+            ValidateRange(absoluteOffset, count, ReservedCapacity);
+            if (count != 0)
             {
-                GetSegmentLocation(currentOffset, out int segmentIndex, out long segmentOffset);
-                EnsureSegment(segmentIndex);
-                
-                var bytesToWriteToSegment = Math.Min(remainingBytes, (int)(_segmentSize - segmentOffset));
-                var destPtr = (byte*)(_segments[segmentIndex].Pointer.ToInt64() + segmentOffset);
-                
-                fixed (byte* sourcePtr = &buffer[currentBufferOffset])
-                {
-                    for (int i = 0; i < bytesToWriteToSegment; i++)
-                    {
-                        destPtr[i] = sourcePtr[i];
-                    }
-                }
-                
-                remainingBytes -= bytesToWriteToSegment;
-                currentOffset += bytesToWriteToSegment;
-                currentBufferOffset += bytesToWriteToSegment;
-            }
-            
-            // Update used capacity if we wrote beyond current used capacity
-            var newUsedCapacity = Math.Max(UsedCapacity, absoluteOffset + count);
-            if (newUsedCapacity > UsedCapacity)
-            {
-                UsedCapacity = newUsedCapacity;
+                MapThrough(absoluteOffset + count);
+                Transfer(absoluteOffset, buffer.AsSpan(bufferOffset, count), write: true);
+                _used = Math.Max(_used, absoluteOffset + count);
             }
         }
 
-        #endregion
-
-        #region ResizableDirectMemoryBase Methods
-
-        /// <inheritdoc/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)
+        /// <summary>Closes the mapped files, retaining the used bytes.</summary>
+        public void Dispose()
         {
-            var requiredSegments = (int)((newReservedCapacity + _segmentSize - 1) / _segmentSize);
-            
-            // Ensure we have enough segments
-            EnsureSegment(requiredSegments - 1);
-            
-            // Resize the last segment if necessary
-            if (requiredSegments > 0)
+            if (_disposed)
             {
-                var lastSegmentIndex = requiredSegments - 1;
-                var lastSegmentSize = newReservedCapacity - (lastSegmentIndex * _segmentSize);
-                if (lastSegmentSize != _segmentSize && lastSegmentIndex < _segments.Count)
-                {
-                    _segments[lastSegmentIndex].ReservedCapacity = Math.Max(lastSegmentSize, MinimumCapacity);
-                }
+                return;
             }
-            
-            // Remove excess segments if shrinking
-            while (_segments.Count > requiredSegments)
+            _disposed = true;
+            try
             {
-                var lastIndex = _segments.Count - 1;
-                _segments[lastIndex].Dispose();
-                _segments.RemoveAt(lastIndex);
-                
-                // Clean up segment file
-                var segmentPath = _segmentPaths[lastIndex];
-                _segmentPaths.RemoveAt(lastIndex);
-                try
-                {
-                    if (File.Exists(segmentPath))
-                    {
-                        File.Delete(segmentPath);
-                    }
-                }
-                catch
-                {
-                    // Ignore cleanup errors
-                }
+                TrimStorage(_used);
             }
-            
-            // Update pointer to first segment if available
-            if (_segments.Count > 0)
+            finally
             {
-                Pointer = _segments[0].Pointer;
-            }
-            else
-            {
-                Pointer = IntPtr.Zero;
+                _storage.Dispose();
             }
         }
 
-        /// <inheritdoc/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected override void DisposePointer(IntPtr pointer, long usedCapacity)
+        private void SetReservation(long value)
         {
-            // Dispose all segments
-            foreach (var segment in _segments)
+            EnsureOpen();
+            ValidateReservation(value);
+            if (value < _used)
             {
-                try
-                {
-                    segment?.Dispose();
-                }
-                catch
-                {
-                    // Ignore disposal errors
-                }
+                throw new CapacityBelowUsedException(nameof(value), value, _used);
             }
-            _segments.Clear();
-            
-            // Clean up segment files if they're empty or not needed
-            for (int i = 0; i < _segmentPaths.Count; i++)
+            if (value < _reserved)
             {
-                try
-                {
-                    var segmentPath = _segmentPaths[i];
-                    var segmentUsedCapacity = Math.Max(0, Math.Min(_segmentSize, usedCapacity - (i * _segmentSize)));
-                    
-                    if (segmentUsedCapacity == 0 && File.Exists(segmentPath))
-                    {
-                        File.Delete(segmentPath);
-                    }
-                }
-                catch
-                {
-                    // Ignore cleanup errors
-                }
+                TrimStorage(value);
             }
-            _segmentPaths.Clear();
+            _reserved = value;
         }
 
-        #endregion
+        private void ValidateReservation(long value)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            if (value > 0 && (value - 1) / _storage.SegmentLength >= Array.MaxLength)
+            {
+                throw new CapacityOverflowException(nameof(value), value);
+            }
+        }
+
+        private void MapThrough(long length)
+        {
+            if (length > _storage.Length)
+            {
+                _storage.GrowZeroed(length - _storage.Length);
+            }
+        }
+
+        private void TrimStorage(long length)
+        {
+            var count = _storage.SegmentCount;
+            _storage.Truncate(length);
+            for (int i = _storage.SegmentCount; i < count; i++)
+            {
+                File.Delete(_files.GetPath(i));
+            }
+        }
+
+        private void Transfer(long offset, Span<byte> buffer, bool write)
+        {
+            while (!buffer.IsEmpty)
+            {
+                var count = (int)Math.Min(buffer.Length, _storage.SegmentLength - offset % _storage.SegmentLength);
+                var mapped = _storage.Slice(offset, count);
+                if (write)
+                {
+                    buffer[..count].CopyTo(mapped);
+                }
+                else
+                {
+                    mapped.CopyTo(buffer);
+                }
+                buffer = buffer[count..];
+                offset += count;
+            }
+        }
+
+        private static void ValidateBuffer(byte[] buffer, int bufferOffset, int count)
+        {
+            ArgumentNullException.ThrowIfNull(buffer);
+            ArgumentOutOfRangeException.ThrowIfNegative(bufferOffset);
+            ArgumentOutOfRangeException.ThrowIfNegative(count);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(bufferOffset, buffer.Length);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(count, buffer.Length - bufferOffset);
+        }
+
+        private static void ValidateRange(long absoluteOffset, int count, long capacity)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(absoluteOffset);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(absoluteOffset, capacity);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan((long)count, capacity - absoluteOffset, nameof(count));
+        }
+
+        private void EnsureOpen() => ObjectDisposedException.ThrowIf(_disposed, this);
     }
 }

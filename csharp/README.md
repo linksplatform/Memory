@@ -281,6 +281,42 @@ through the adapter and the underlying storage, and make those changes outside
 factory calls and reservation notifications. The byte-level `Resize`
 and `TryGrow` APIs leave initialization to the caller.
 
+## Distributed direct memory
+
+`DistributedDirectMemory<T>` stores one logical array of unmanaged elements in
+independently mapped or allocated segments. Supply a factory for heap, mapped,
+or custom writable memory. `CreateFileBacked` places files round-robin in the
+supplied directories. The directories can be on separate drives or on
+different machines through file shares that support writable memory mapping
+and file resizing.
+
+```csharp
+string[] paths = { firstStorageDirectory, secondStorageDirectory };
+const int segmentLength = 1_024; // Elements per file.
+long length;
+using (var values = DistributedDirectMemory<int>.CreateFileBacked(segmentLength, paths, "values"))
+{
+    values.GrowFilled(2_000, 7);
+    values[1_500] = 42;
+    length = values.Length;
+}
+
+using var reopened = DistributedDirectMemory<int>.OpenFiles(segmentLength, paths, "values", length);
+reopened.Push(19);
+```
+
+Save the length when closing the array, and reopen it with the original
+element type, segment length, directory order, and file prefix. Use one
+writer and keep the mounts available while the files are mapped. Call
+`GetChunk` or `Slice` for a span within one segment, or `ForEachChunk` to
+visit and modify multiple segments. If a growth request fails, previously
+committed chunks remain available. A shrink releases segments that become
+empty, and their file space can be reused by future growth.
+
+The byte-oriented `DistributedDirectMemory` provides `ReadBytes` and
+`WriteBytes` across segment boundaries. `GetPointerAt` returns an address
+within its own segment. Reacquire addresses and spans after resizing.
+
 ## Shared memory
 
 Share one `SharedMemory<T>` instance to synchronize access to an `IRawMemory<T>`
