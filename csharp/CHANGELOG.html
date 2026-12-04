@@ -73,6 +73,12 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="080">0.8.0</h2>
+<ul>
+<li>Add a configurable byte growth step to heap, file-mapped, and temporary-file
+memory. Use <code>Reserve(additional)</code> to make room beyond the used byte count
+before adding data.</li>
+</ul>
 <h2 id="071">0.7.1</h2>
 <ul>
 <li>A failed <code>ReservedCapacity</code> change no longer leaves

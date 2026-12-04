@@ -173,6 +173,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.ResizableDirectMemoryExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.ResizableDirectMemoryExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.ResizableDirectMemoryExtensions",
+      "Summary": "<p>Provides helpers for resizable direct memory blocks.</p>\n<p>Предоставляет вспомогательные методы для блоков памяти с изменяемым размером и прямым доступом.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.yml",
       "output": {
         ".html": {
@@ -203,11 +217,11 @@
       "type": "Toc",
       "source_relative_path": "obj/docfx/api/toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "api/toc.html"
-        },
         ".json": {
           "relative_path": "api/toc.json"
+        },
+        ".html": {
+          "relative_path": "api/toc.html"
         }
       },
       "version": ""
@@ -216,11 +230,11 @@
       "type": "Toc",
       "source_relative_path": "toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "toc.html"
-        },
         ".json": {
           "relative_path": "toc.json"
+        },
+        ".html": {
+          "relative_path": "toc.html"
         }
       },
       "version": ""

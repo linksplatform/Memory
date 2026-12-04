@@ -694,6 +694,19 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.ResizableDirectMemoryBase.DisposePointer
   nameWithType: ResizableDirectMemoryBase.DisposePointer
+- uid: Platform.Memory.ResizableDirectMemoryBase.GrowthStep
+  name: GrowthStep
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_GrowthStep
+  commentId: P:Platform.Memory.ResizableDirectMemoryBase.GrowthStep
+  fullName: Platform.Memory.ResizableDirectMemoryBase.GrowthStep
+  nameWithType: ResizableDirectMemoryBase.GrowthStep
+- uid: Platform.Memory.ResizableDirectMemoryBase.GrowthStep*
+  name: GrowthStep
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_GrowthStep_
+  commentId: Overload:Platform.Memory.ResizableDirectMemoryBase.GrowthStep
+  isSpec: "True"
+  fullName: Platform.Memory.ResizableDirectMemoryBase.GrowthStep
+  nameWithType: ResizableDirectMemoryBase.GrowthStep
 - uid: Platform.Memory.ResizableDirectMemoryBase.MinimumCapacity
   name: MinimumCapacity
   href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_MinimumCapacity
@@ -774,6 +787,28 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.ResizableDirectMemoryBase.UsedCapacity
   nameWithType: ResizableDirectMemoryBase.UsedCapacity
+- uid: Platform.Memory.ResizableDirectMemoryExtensions
+  name: ResizableDirectMemoryExtensions
+  href: api/Platform.Memory.ResizableDirectMemoryExtensions.html
+  commentId: T:Platform.Memory.ResizableDirectMemoryExtensions
+  fullName: Platform.Memory.ResizableDirectMemoryExtensions
+  nameWithType: ResizableDirectMemoryExtensions
+- uid: Platform.Memory.ResizableDirectMemoryExtensions.Reserve(Platform.Memory.IResizableDirectMemory,System.Int64)
+  name: Reserve(IResizableDirectMemory, long)
+  href: api/Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_Reserve_Platform_Memory_IResizableDirectMemory_System_Int64_
+  commentId: M:Platform.Memory.ResizableDirectMemoryExtensions.Reserve(Platform.Memory.IResizableDirectMemory,System.Int64)
+  name.vb: Reserve(IResizableDirectMemory, Long)
+  fullName: Platform.Memory.ResizableDirectMemoryExtensions.Reserve(Platform.Memory.IResizableDirectMemory, long)
+  fullName.vb: Platform.Memory.ResizableDirectMemoryExtensions.Reserve(Platform.Memory.IResizableDirectMemory, Long)
+  nameWithType: ResizableDirectMemoryExtensions.Reserve(IResizableDirectMemory, long)
+  nameWithType.vb: ResizableDirectMemoryExtensions.Reserve(IResizableDirectMemory, Long)
+- uid: Platform.Memory.ResizableDirectMemoryExtensions.Reserve*
+  name: Reserve
+  href: api/Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_Reserve_
+  commentId: Overload:Platform.Memory.ResizableDirectMemoryExtensions.Reserve
+  isSpec: "True"
+  fullName: Platform.Memory.ResizableDirectMemoryExtensions.Reserve
+  nameWithType: ResizableDirectMemoryExtensions.Reserve
 - uid: Platform.Memory.TemporaryFileMappedResizableDirectMemory
   name: TemporaryFileMappedResizableDirectMemory
   href: api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html

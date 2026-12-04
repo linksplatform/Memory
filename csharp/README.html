@@ -88,6 +88,20 @@ truncation, because the restored view can have a different address.
 <p>For a typed array, compute the element count as <code>UsedCapacity / sizeof(T)</code>
 after checking for a whole number of elements. An empty file represents zero
 elements. See the <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">fixture check</a>.</p>
+<h2 id="reservation-growth">Reservation growth</h2>
+<p>Heap, file-mapped, and temporary-file memories have a positive byte
+<code>GrowthStep</code>. Set it to <code>ResizableDirectMemoryBase.MinimumCapacity</code> for
+page-sized increments. The default step of one byte gives exact growth.
+Each growth adds the smallest whole number of steps to the current
+reservation that meets the request. Initial reservations and explicit
+shrinks follow their usual rules.</p>
+<pre><code class="lang-csharp">using var memory = new HeapResizableDirectMemory { GrowthStep = 1024 };
+memory.Reserve(memory.ReservedCapacity + 1); // Adds one 1024-byte step.
+</code></pre>
+<p><code>Reserve(additional)</code> is an extension on <code>IResizableDirectMemory</code>. It
+resizes only when the existing spare capacity is insufficient and leaves
+<code>UsedCapacity</code> alone. After any resize, read <code>Pointer</code> again before accessing
+the storage. Setting <code>UsedCapacity</code> still requires enough reserved space.</p>
 <h2 id="reservation-events">Reservation events</h2>
 <p><code>IResizableDirectMemory.PointerChanged</code> lets callers refresh cached
 addresses when a successful change to <code>ReservedCapacity</code> moves the block.

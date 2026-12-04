@@ -110,7 +110,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_ReservedCapacity.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.ReservedCapacity%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L40">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L44">View Source</a>
   </span>
   <a id="Platform_Memory_IResizableDirectMemory_ReservedCapacity_" data-uid="Platform.Memory.IResizableDirectMemory.ReservedCapacity*"></a>
   <h4 id="Platform_Memory_IResizableDirectMemory_ReservedCapacity" data-uid="Platform.Memory.IResizableDirectMemory.ReservedCapacity">ReservedCapacity</h4>
@@ -137,6 +137,10 @@
       </tr>
     </tbody>
   </table>
+  <h5 id="Platform_Memory_IResizableDirectMemory_ReservedCapacity_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>When increasing the reservation, the implementation may reserve more than the requested capacity.</p>
+<p>При увеличении резервируемая ёмкость может превышать запрошенное значение.</p>
+</div>
   <h5 class="exceptions">Exceptions</h5>
   <table class="table table-bordered table-condensed">
     <thead>
@@ -159,7 +163,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_UsedCapacity.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.UsedCapacity%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L56">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L60">View Source</a>
   </span>
   <a id="Platform_Memory_IResizableDirectMemory_UsedCapacity_" data-uid="Platform.Memory.IResizableDirectMemory.UsedCapacity*"></a>
   <h4 id="Platform_Memory_IResizableDirectMemory_UsedCapacity" data-uid="Platform.Memory.IResizableDirectMemory.UsedCapacity">UsedCapacity</h4>
@@ -275,6 +279,10 @@
   <div class="markdown level1 remarks"><p>After a successful change, the new reservation is already in effect when the event runs. If the change fails but the block still moves, the event runs with the old reservation before the exception propagates. Treat the old address only as a value for comparison.</p>
 <p>После успешного изменения к моменту события новая ёмкость уже установлена. Если изменение не удалось, но блок всё же переместился, событие вызывается с прежней ёмкостью до распространения исключения. Старый адрес можно использовать только для сравнения.</p>
 </div>
+  <h3 id="extensionmethods">Extension Methods</h3>
+  <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_Reserve_Platform_Memory_IResizableDirectMemory_System_Int64_">ResizableDirectMemoryExtensions.Reserve(IResizableDirectMemory, long)</a>
+  </div>
 
 </article>
           </div>
