@@ -91,6 +91,8 @@ resize, because the restored view can have a different address.
 <p>Use the <a href="#typed-resizable-memory">typed view</a> to work with elements in a writable
 mapping. An empty file represents zero elements. The interop fixture uses the
 same byte layout. <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">Mapped-file fixture</a></p>
+<p>The runnable <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-persistence#readme">C# persistence example</a>
+writes values, closes the file, and verifies the data after reopening it.</p>
 <h2 id="read-only-mappings">Read-only mappings</h2>
 <p><code>FileAccess.Read</code> opens an existing file for reading. Both capacities equal
 the exact file length, including zero for an empty file. Opening and disposing
