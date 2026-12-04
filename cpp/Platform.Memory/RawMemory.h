@@ -32,6 +32,8 @@ namespace Platform::Memory
             const auto used = _memory.UsedCapacity();
             if (used % sizeof(T) != 0) throw std::logic_error("Used capacity must contain whole elements.");
             if (used > _memory.ReservedCapacity()) throw std::logic_error("Used capacity exceeds reservation.");
+            if (_memory.ReservedCapacity() != 0 && !_memory.Pointer())
+                throw std::logic_error("The backing memory is closed or unallocated.");
             if (_memory.Pointer() && reinterpret_cast<std::uintptr_t>(_memory.Pointer()) % alignof(T) != 0)
                 throw std::logic_error("The backing pointer is not aligned for this element type.");
             return used;

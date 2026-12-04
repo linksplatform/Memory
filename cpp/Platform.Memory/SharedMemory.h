@@ -52,7 +52,7 @@ namespace Platform::Memory
         template <typename F, typename TSpan> static decltype(auto) Invoke(F&& callback, TSpan span)
         {
             using result = std::invoke_result_t<F, TSpan>;
-            static_assert(!std::is_reference_v<result> && !std::is_pointer_v<result> && !Internal::IsSpan<result>,
+            static_assert(!std::is_reference_v<result> && !std::is_pointer_v<result> && !Internal::IsSpan<std::remove_cv_t<result>>,
                 "A callback must return an owned value, not a borrowed view.");
             return std::invoke(std::forward<F>(callback), span);
         }

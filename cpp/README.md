@@ -1,6 +1,11 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C++ mapped files
 
+Build with C++23 and a standard library providing `std::jthread` and stop
+tokens. On macOS, use Xcode 26 or newer; CI selects Xcode 26.3 on both Intel
+and ARM runners. Link the CMake library target or Conan package to inherit
+the required threading dependency.
+
 `FileMappedResizableDirectMemory` stores the native-endian bytes of the values
 without a header. See the [shared format](../README.md#mapped-file-format).
 
@@ -16,9 +21,11 @@ when the owner leaves scope. Call `Close()` explicitly to handle errors.
 
 A reservation change resizes the working file and maps the resulting range.
 A zero reservation releases the view. A successful resize may
-change `Pointer()`. If creating a replacement view fails on POSIX or during
-Windows growth, the current pointer stays valid. A failed Windows growth
-can leave the working file longer until the next successful resize or close.
+change `Pointer()`. If creating a replacement view fails on POSIX, the
+current pointer stays valid and file growth is rolled back. Windows growth
+also rolls back an extension if creating the new view fails; doing so may
+require releasing and recreating the previous view. Reacquire the pointer
+after a failed Windows resize.
 For truncation, Windows requires releasing the view before changing the file
 size. If the shrink fails, the class tries to recreate the previous view
 at its original address. Read `Pointer()` again after a Windows shrink attempt.
@@ -309,6 +316,8 @@ cleanup and flush callbacks; the two-argument overload uses no flushing.
 the backend. Repeated disposal shares its result, including cleanup errors.
 Destruction also waits and joins the worker. Use explicit disposal to observe
 cleanup failures. Keep the owned backend private to this wrapper.
+If initialization and cleanup both fail, `MemoryCleanupException` retains
+both `OperationException` and `CleanupException` as exception pointers.
 
 ## Heap alignment and capacity errors
 
@@ -371,6 +380,8 @@ mappings treat valid flush and sync requests as no-ops.
 `FlushAsync(stopToken)` returns a shared future; cancellation can prevent a
 flush from starting. `FlushPeriodicallyAsync(interval, stopToken)` starts one
 periodic task and returns a future that reports completion or an I/O failure.
+After a periodic task completes, another can be started. Cancellation wakes
+the timer immediately, including when its interval is long.
 Close, destruction and move stop the periodic task and wait for accepted
 background flushes before releasing the view. Flushes and remapping serialize
 internally. Coordinate pointer writes externally when a particular set of

@@ -18,6 +18,8 @@ namespace Platform::Memory
         if (byteOffset > memory.Size() || length > (memory.Size() - byteOffset) / sizeof(T))
             throw std::out_of_range("The typed range exceeds the used bytes.");
         const auto* pointer = static_cast<const std::byte*>(memory.Pointer());
+        if (!pointer && (byteOffset != 0 || length != 0))
+            throw std::logic_error("The backing memory is closed or unallocated.");
         if (byteOffset != 0) pointer += byteOffset;
         if (pointer && reinterpret_cast<std::uintptr_t>(pointer) % alignof(T) != 0)
             throw std::invalid_argument("The view is not aligned for this element type.");

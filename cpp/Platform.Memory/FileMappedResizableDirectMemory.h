@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <chrono>
@@ -175,6 +176,7 @@ namespace Platform::Memory
         mutable std::mutex _operationMutex;
         std::mutex _workerMutex;
         std::jthread _periodic;
+        std::atomic<bool> _periodicFinished = true;
         std::vector<std::shared_future<void>> _async;
         bool _closing = false;
 
@@ -348,7 +350,20 @@ namespace Platform::Memory
                 }
                 return;
             }
-            SetMapping(MapFile(newReservedCapacity));
+            try { SetMapping(MapFile(newReservedCapacity)); }
+            catch (...)
+            {
+                // A section can extend the file before MapViewOfFile fails. Windows
+                // requires releasing the previous view before undoing that extension.
+                if (FileSize() != oldFileSize)
+                {
+                    const auto oldAddress = _mapping.Data();
+                    const auto oldCapacity = _mapping.Capacity();
+                    SetMapping({});
+                    RestoreMapping(oldCapacity, oldFileSize, oldAddress);
+                }
+                throw;
+            }
 #else
             if (newReservedCapacity > oldFileSize)
             {
@@ -544,27 +559,41 @@ namespace Platform::Memory
             if (interval <= std::chrono::milliseconds::zero()) throw std::invalid_argument("The flush interval must be positive.");
             std::lock_guard lock(_workerMutex);
             if (_closing) throw std::logic_error("The mapped file is closing.");
-            if (_periodic.joinable()) throw std::logic_error("A periodic flush has already been started.");
+            if (_periodic.joinable())
+            {
+                if (!_periodicFinished.load()) throw std::logic_error("A periodic flush is already running.");
+                _periodic.join();
+            }
             std::promise<void> completion;
             auto result = completion.get_future();
-            _periodic = std::jthread([this, interval, cancellation, completion = std::move(completion)](std::stop_token stop) mutable
+            _periodicFinished = false;
+            try
             {
-                try
+                _periodic = std::jthread([this, interval, cancellation, completion = std::move(completion)](std::stop_token stop) mutable
                 {
-                    std::mutex waitMutex;
-                    std::condition_variable_any changed;
-                    std::stop_callback cancelled(cancellation, [&] { changed.notify_all(); });
-                    std::unique_lock waitLock(waitMutex);
-                    while (!stop.stop_requested() && !cancellation.stop_requested())
+                    std::exception_ptr error;
+                    try
                     {
-                        changed.wait_for(waitLock, stop, interval, [&] { return cancellation.stop_requested(); });
-                        if (stop.stop_requested() || cancellation.stop_requested()) break;
-                        Flush();
+                        std::mutex waitMutex;
+                        std::condition_variable_any changed;
+                        std::stop_source combined;
+                        std::stop_callback stopped(stop, [&] { combined.request_stop(); });
+                        std::stop_callback cancelled(cancellation, [&] { combined.request_stop(); });
+                        std::unique_lock waitLock(waitMutex);
+                        while (!combined.stop_requested())
+                        {
+                            changed.wait_for(waitLock, combined.get_token(), interval, [] { return false; });
+                            if (combined.stop_requested()) break;
+                            Flush();
+                        }
                     }
-                    completion.set_value();
-                }
-                catch (...) { completion.set_exception(std::current_exception()); }
-            });
+                    catch (...) { error = std::current_exception(); }
+                    _periodicFinished = true;
+                    if (error) completion.set_exception(error);
+                    else completion.set_value();
+                });
+            }
+            catch (...) { _periodicFinished = true; throw; }
             return result;
         }
 

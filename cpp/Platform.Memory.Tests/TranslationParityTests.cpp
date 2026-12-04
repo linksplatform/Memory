@@ -76,12 +76,15 @@ namespace Platform::Memory::Tests
         int Maps = 0;
         int Unmaps = 0;
         bool FailMap = false;
+        bool FailAfterMap = false;
         bool FailFlush = false;
         FileMapping Map(NativeFileHandle file, std::size_t capacity, FileAccess access, void* address = nullptr) override
         {
             ++Maps;
             if (FailMap) throw std::runtime_error("injected mapping failure");
-            return NativeMapper::Map(file, capacity, access, address);
+            auto view = NativeMapper::Map(file, capacity, access, address);
+            if (std::exchange(FailAfterMap, false)) throw std::runtime_error("injected failure after mapping");
+            return view;
         }
         void Unmap(FileMapping& mapping) noexcept override { ++Unmaps; NativeMapper::Unmap(mapping); }
         void Flush(const FileMapping& view, std::size_t offset, std::size_t length) override
@@ -138,7 +141,12 @@ namespace Platform::Memory::Tests
         ASSERT_EQ(std::future_status::ready, periodic.wait_for(std::chrono::seconds(2)));
         EXPECT_THROW(periodic.get(), std::runtime_error);
         mapper->FailFlush = false;
+        std::stop_source cancellation;
+        auto cancelledTimer = memory.FlushPeriodicallyAsync(std::chrono::hours(1), cancellation.get_token());
+        cancellation.request_stop();
+        EXPECT_EQ(std::future_status::ready, cancelledTimer.wait_for(std::chrono::seconds(2)));
         memory.Close();
+        cancelledTimer.get();
         EXPECT_THROW(memory.FlushAsync(), std::logic_error);
         EXPECT_THROW(memory.Flush(), std::logic_error);
 
@@ -147,6 +155,23 @@ namespace Platform::Memory::Tests
         another.Close();
         EXPECT_EQ(std::future_status::ready, stopped.wait_for(std::chrono::seconds(0)));
         stopped.get();
+    }
+
+    TEST(TranslationParity, FailedMappingAfterFileGrowthRestoresFileLength)
+    {
+        auto mapper = std::make_shared<RecordingMapper>();
+        TemporaryFileMappedResizableDirectMemory storage(4096, mapper);
+        auto values = AsRawMemory<int>(storage);
+        values.GrowFilled(2, 42);
+        const auto capacity = storage.ReservedCapacity();
+        mapper->FailAfterMap = true;
+        EXPECT_THROW(storage.Reserve(capacity), std::runtime_error);
+        EXPECT_EQ(capacity, storage.ReservedCapacity());
+        EXPECT_EQ(capacity, std::filesystem::file_size(storage.Path));
+        EXPECT_EQ(2u, values.Length());
+        EXPECT_EQ(42, values.AsSpan()[1]);
+        storage.Reserve(capacity);
+        EXPECT_EQ(42, values.AsSpan()[0]);
     }
 
     TEST(TranslationParity, ReadOnlyEmptyAndPartialViewsPreserveBytes)
@@ -202,6 +227,19 @@ namespace Platform::Memory::Tests
         EXPECT_THROW(shared.Read(3, 1, [](auto) {}), std::out_of_range);
         shared.Clear();
         EXPECT_EQ(0u, shared.Length());
+    }
+
+    TEST(TranslationParity, ClosedMappingsRejectTypedAccess)
+    {
+        TemporaryFileMappedResizableDirectMemory storage;
+        auto values = AsRawMemory<int>(storage);
+        values.GrowFilled(2, 42);
+        storage.Close();
+        EXPECT_THROW(values.AsSpan(), std::logic_error);
+        EXPECT_THROW(values.GrowFilled(1, 0), std::logic_error);
+        EXPECT_THROW(AsRawMemory<int>(storage), std::logic_error);
+        EXPECT_THROW(storage.AsReadOnlySpan<int>(), std::logic_error);
+        EXPECT_THROW(storage.AsReadOnlySpan<int>(sizeof(int), 0), std::logic_error);
     }
 
     TEST(TranslationParity, AlignedCopyMoveAndCapacityErrors)
@@ -288,6 +326,85 @@ namespace Platform::Memory::Tests
         EXPECT_THROW(memory->GrowAsync(1).get(), std::logic_error);
         EXPECT_THROW(AsyncMemory<int>::CreateAsync([]() -> std::unique_ptr<HeapResizableDirectMemory>
             { throw std::runtime_error("factory"); }).get(), std::runtime_error);
+    }
+
+    struct AsyncLifecycle
+    {
+        std::thread::id FactoryThread, FlushThread, CloseThread, DestructionThread;
+        int Flushes = 0;
+        int Closes = 0;
+        bool FailClose = false;
+    };
+
+    class ObservedAsyncHeap : public ResizableDirectMemoryBase<ObservedAsyncHeap, IResizableDirectMemory>
+    {
+        std::shared_ptr<AsyncLifecycle> _state;
+        HeapResizableDirectMemory _storage;
+    public:
+        explicit ObservedAsyncHeap(std::shared_ptr<AsyncLifecycle> state) : _state(std::move(state)) {}
+        void OnReservedCapacityChanged(std::size_t, std::size_t capacity)
+        {
+            _storage.ReservedCapacity(capacity);
+            Pointer() = _storage.Pointer();
+        }
+        void Flush() override { ++_state->Flushes; _state->FlushThread = std::this_thread::get_id(); }
+        void Close() override
+        {
+            ++_state->Closes;
+            _state->CloseThread = std::this_thread::get_id();
+            if (_state->FailClose) throw std::runtime_error("cleanup");
+        }
+        ~ObservedAsyncHeap() override { _state->DestructionThread = std::this_thread::get_id(); }
+    };
+
+    TEST(TranslationParity, AsyncFactoryInterfaceAndCleanupStayOnWorker)
+    {
+        auto state = std::make_shared<AsyncLifecycle>();
+        auto memory = AsyncMemory<int>::CreateAsync([state]() -> std::unique_ptr<IResizableDirectMemory>
+        {
+            state->FactoryThread = std::this_thread::get_id();
+            return std::make_unique<ObservedAsyncHeap>(state);
+        }).get();
+        memory->GrowAsync(1, 42).get();
+        memory->FlushAsync().get();
+        memory->DisposeAsync().get();
+        EXPECT_EQ(1, state->Flushes);
+        EXPECT_EQ(1, state->Closes);
+        EXPECT_NE(std::this_thread::get_id(), state->FactoryThread);
+        EXPECT_EQ(state->FactoryThread, state->FlushThread);
+        EXPECT_EQ(state->FactoryThread, state->CloseThread);
+        EXPECT_EQ(state->FactoryThread, state->DestructionThread);
+    }
+
+    TEST(TranslationParity, AsyncInitializationRetainsBothErrorsAndDisposalReportsFailure)
+    {
+        auto state = std::make_shared<AsyncLifecycle>();
+        state->FailClose = true;
+        auto factory = [state](bool invalid) -> std::unique_ptr<IResizableDirectMemory>
+        {
+            state->FactoryThread = std::this_thread::get_id();
+            auto storage = std::make_unique<ObservedAsyncHeap>(state);
+            if (invalid) storage->Resize(1); // Incomplete int causes typed adapter initialization to fail.
+            return storage;
+        };
+        try
+        {
+            AsyncMemory<int>::CreateAsync([&] { return factory(true); }).get();
+            FAIL();
+        }
+        catch (const MemoryCleanupException& error)
+        {
+            EXPECT_THROW(std::rethrow_exception(error.OperationException), std::logic_error);
+            EXPECT_THROW(std::rethrow_exception(error.CleanupException), std::runtime_error);
+        }
+        EXPECT_EQ(1, state->Closes);
+        EXPECT_EQ(state->FactoryThread, state->DestructionThread);
+
+        auto memory = AsyncMemory<int>::CreateAsync([&] { return factory(false); }).get();
+        EXPECT_THROW(memory->DisposeAsync().get(), std::runtime_error);
+        EXPECT_THROW(memory->DisposeAsync().get(), std::runtime_error);
+        EXPECT_EQ(2, state->Closes);
+        EXPECT_EQ(state->FactoryThread, state->DestructionThread);
     }
 
 }

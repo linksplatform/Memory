@@ -17,6 +17,18 @@
 
 namespace Platform::Memory
 {
+    // Both failures remain inspectable when initialization and its cleanup fail.
+    class MemoryCleanupException : public std::runtime_error
+    {
+    public:
+        const std::exception_ptr OperationException;
+        const std::exception_ptr CleanupException;
+
+        MemoryCleanupException(std::exception_ptr operation, std::exception_ptr cleanup)
+            : std::runtime_error("Memory initialization and cleanup both failed."),
+              OperationException(std::move(operation)), CleanupException(std::move(cleanup)) {}
+    };
+
     // Owns its backend exclusively. Creation, queued operations and cleanup execute on one worker.
     // Results are owned copies; accepted requests drain before disposal completes.
     template <typename T> requires std::is_trivially_copyable_v<T>
@@ -111,8 +123,10 @@ namespace Platform::Memory
                     }
                     catch (...)
                     {
-                        if constexpr (requires { storage->Close(); }) storage->Close();
-                        throw;
+                        const auto operationError = std::current_exception();
+                        try { if constexpr (requires { storage->Close(); }) storage->Close(); }
+                        catch (...) { throw MemoryCleanupException(operationError, std::current_exception()); }
+                        std::rethrow_exception(operationError);
                     }
                     if constexpr (requires { storage->Close(); }) storage->Close();
                 }));
@@ -131,9 +145,18 @@ namespace Platform::Memory
                 {
                     auto memory = factory();
                     if (!memory) throw std::logic_error("The memory factory returned null.");
-                    self._flush = [&] { std::invoke(flush, *memory); };
-                    try { self.Process(*memory); }
-                    catch (...) { std::invoke(dispose, *memory); throw; }
+                    try
+                    {
+                        self._flush = [&] { std::invoke(flush, *memory); };
+                        self.Process(*memory);
+                    }
+                    catch (...)
+                    {
+                        const auto operationError = std::current_exception();
+                        try { std::invoke(dispose, *memory); }
+                        catch (...) { throw MemoryCleanupException(operationError, std::current_exception()); }
+                        std::rethrow_exception(operationError);
+                    }
                     std::invoke(dispose, *memory);
                 }));
             });

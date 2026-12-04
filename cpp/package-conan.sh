@@ -23,6 +23,8 @@ mkdir "$recipe/src"
 shopt -s nullglob
 sources=("$cpp_dir"/Platform.Memory/*.{h,hpp,cpp})
 cp "${sources[@]}" "$cpp_dir/../LICENSE" "$recipe/src/"
+# Exercise typed shared storage and the package's transitive threading linkage.
+cp "$cpp_dir/../examples/cpp-typed-memory/main.cpp" "$recipe/test_package/test_package.cpp"
 
 conan create "$recipe" --version "$version" --build=missing -s:h compiler.cppstd=23 --lockfile="$cpp_dir/conan.lock"
 archive="$output_dir/platform.memory_$version.conan.tgz"
