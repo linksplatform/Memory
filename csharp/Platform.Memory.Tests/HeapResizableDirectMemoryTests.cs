@@ -17,11 +17,15 @@ namespace Platform.Memory.Tests
         }
 
         [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public void CanInitializeAndUseNewBytesWithEitherSetting(bool zeroInitialize)
+        [InlineData(true, 0)]
+        [InlineData(false, 0)]
+        [InlineData(true, 64)]
+        [InlineData(false, 64)]
+        public void CanInitializeAndUseNewBytesWithEitherSetting(bool zeroInitialize, int alignment)
         {
-            using var memory = new HeapResizableDirectMemory(1, zeroInitialize);
+            using var memory = alignment == 0
+                ? new HeapResizableDirectMemory(1, zeroInitialize)
+                : new HeapResizableDirectMemory(1, zeroInitialize, (nuint)alignment);
             Assert.Equal(HeapResizableDirectMemory.MinimumCapacity, memory.ReservedCapacity);
             var capacity = checked((int)memory.ReservedCapacity);
             var bytes = new Span<byte>((void*)memory.Pointer, capacity);
@@ -38,6 +42,10 @@ namespace Platform.Memory.Tests
 
             Assert.Equal(capacity + growthStep, memory.ReservedCapacity);
             Assert.Equal(capacity, memory.UsedCapacity);
+            if (alignment != 0)
+            {
+                AssertAligned(memory.Pointer, (nuint)alignment);
+            }
             bytes = new Span<byte>((void*)memory.Pointer, capacity + growthStep);
             Assert.Equal(-1, bytes[..capacity].IndexOfAnyExcept((byte)0x5a));
             if (zeroInitialize)
@@ -132,6 +140,91 @@ namespace Platform.Memory.Tests
 
             Assert.Equal(1024, memory.ReservedCapacity);
             Assert.Equal(-1, new ReadOnlySpan<byte>((void*)memory.Pointer, 1024).IndexOfAnyExcept((byte)0));
+        }
+
+        [Fact]
+        public void AlignedReservationRetainsAlignmentAcrossTheAllocationLifetime()
+        {
+            const int alignment = 64;
+            const int retainedCapacity = alignment + 3;
+            const int regrownCapacity = retainedCapacity + 2;
+            using var memory = new HeapResizableDirectMemory(
+                HeapResizableDirectMemory.MinimumCapacity + 3, zeroInitialize: true, alignment: alignment);
+            AssertAligned(memory.Pointer, alignment);
+            new Span<byte>((void*)memory.Pointer, checked((int)memory.ReservedCapacity)).Fill(0x5a);
+            memory.UsedCapacity = retainedCapacity;
+
+            memory.ReservedCapacity = retainedCapacity;
+            AssertAligned(memory.Pointer, alignment);
+            Assert.Equal(retainedCapacity, memory.ReservedCapacity);
+
+            // Regrow into bytes that can still fit in the allocator's alignment padding.
+            memory.ReservedCapacity = regrownCapacity;
+            AssertAligned(memory.Pointer, alignment);
+            Assert.Equal(regrownCapacity, memory.ReservedCapacity);
+            Assert.Equal(retainedCapacity, memory.UsedCapacity);
+            var bytes = new ReadOnlySpan<byte>((void*)memory.Pointer, regrownCapacity);
+            Assert.Equal(-1, bytes[..retainedCapacity].IndexOfAnyExcept((byte)0x5a));
+            Assert.Equal(-1, bytes[retainedCapacity..].IndexOfAnyExcept((byte)0));
+
+            memory.UsedCapacity = 0;
+            memory.ReservedCapacity = 0;
+            Assert.Equal(IntPtr.Zero, memory.Pointer);
+
+            memory.ReservedCapacity = regrownCapacity;
+            AssertAligned(memory.Pointer, alignment);
+            Assert.Equal(-1, new ReadOnlySpan<byte>((void*)memory.Pointer, regrownCapacity).IndexOfAnyExcept((byte)0));
+        }
+
+        [Fact]
+        public void RejectsAlignmentThatIsNotAPowerOfTwo()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>("alignment", () =>
+                new HeapResizableDirectMemory(4096, zeroInitialize: true, alignment: 48));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(64)]
+        public void FailedGrowthKeepsPointerCapacityContentsAndEvents(int alignment)
+        {
+            using var memory = new HeapResizableDirectMemory(4096, zeroInitialize: true, alignment: (nuint)alignment);
+            var pointer = memory.Pointer;
+            var capacity = memory.ReservedCapacity;
+            memory.UsedCapacity = 1;
+            new Span<byte>((void*)pointer, checked((int)capacity)).Fill(0x5a);
+            var pointerChanges = 0;
+            var capacityChanges = 0;
+            memory.PointerChanged += (_, _) => pointerChanges++;
+            memory.CapacityChanged += (_, _) => capacityChanges++;
+
+            // An unaddressable request fails before any pages can be committed.
+            if (IntPtr.Size == 8)
+            {
+                var error = Assert.Throws<AllocationException>(() => { memory.ReservedCapacity = long.MaxValue / 2; });
+                Assert.IsType<OutOfMemoryException>(error.InnerException);
+            }
+            else
+            {
+                Assert.Throws<CapacityOverflowException>(() => { memory.ReservedCapacity = long.MaxValue / 2; });
+            }
+
+            Assert.Equal(pointer, memory.Pointer);
+            Assert.Equal(capacity, memory.ReservedCapacity);
+            Assert.Equal(1, memory.UsedCapacity);
+            Assert.Equal(-1, new ReadOnlySpan<byte>((void*)memory.Pointer, checked((int)capacity)).IndexOfAnyExcept((byte)0x5a));
+            Assert.Equal(0, pointerChanges);
+            Assert.Equal(0, capacityChanges);
+
+            memory.ReservedCapacity = capacity + 1;
+            Assert.Equal(1, capacityChanges);
+            Assert.Equal(0, ((byte*)memory.Pointer)[capacity]);
+        }
+
+        private static void AssertAligned(IntPtr pointer, nuint alignment)
+        {
+            Assert.NotEqual(IntPtr.Zero, pointer);
+            Assert.Equal((nuint)0, (nuint)pointer % alignment);
         }
 
         private static byte GetLastByte(HeapResizableDirectMemory heapMemory)
