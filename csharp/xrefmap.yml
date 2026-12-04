@@ -134,6 +134,23 @@ references:
   fullName.vb: Platform.Memory.DirectMemoryAsArrayMemoryAdapter(Of TElement).Dispose
   nameWithType: DirectMemoryAsArrayMemoryAdapter<TElement>.Dispose
   nameWithType.vb: DirectMemoryAsArrayMemoryAdapter(Of TElement).Dispose
+- uid: Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.IsReadOnly
+  name: IsReadOnly
+  href: api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html#Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_IsReadOnly
+  commentId: P:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.IsReadOnly
+  fullName: Platform.Memory.DirectMemoryAsArrayMemoryAdapter<TElement>.IsReadOnly
+  fullName.vb: Platform.Memory.DirectMemoryAsArrayMemoryAdapter(Of TElement).IsReadOnly
+  nameWithType: DirectMemoryAsArrayMemoryAdapter<TElement>.IsReadOnly
+  nameWithType.vb: DirectMemoryAsArrayMemoryAdapter(Of TElement).IsReadOnly
+- uid: Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.IsReadOnly*
+  name: IsReadOnly
+  href: api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html#Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_IsReadOnly_
+  commentId: Overload:Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.IsReadOnly
+  isSpec: "True"
+  fullName: Platform.Memory.DirectMemoryAsArrayMemoryAdapter<TElement>.IsReadOnly
+  fullName.vb: Platform.Memory.DirectMemoryAsArrayMemoryAdapter(Of TElement).IsReadOnly
+  nameWithType: DirectMemoryAsArrayMemoryAdapter<TElement>.IsReadOnly
+  nameWithType.vb: DirectMemoryAsArrayMemoryAdapter(Of TElement).IsReadOnly
 - uid: Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1.Item(System.Int64)
   name: this[long]
   href: api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html#Platform_Memory_DirectMemoryAsArrayMemoryAdapter_1_Item_System_Int64_
@@ -397,6 +414,60 @@ references:
   fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New(String)
   nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string)
   nameWithType.vb: FileMappedResizableDirectMemory.New(String)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,Platform.Memory.IMapper,System.IO.FileAccess)
+  name: FileMappedResizableDirectMemory(string, IMapper, FileAccess)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_Platform_Memory_IMapper_System_IO_FileAccess_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,Platform.Memory.IMapper,System.IO.FileAccess)
+  name.vb: New(String, IMapper, FileAccess)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, Platform.Memory.IMapper, System.IO.FileAccess)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New(String, Platform.Memory.IMapper, System.IO.FileAccess)
+  nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, IMapper, FileAccess)
+  nameWithType.vb: FileMappedResizableDirectMemory.New(String, IMapper, FileAccess)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,Platform.Memory.IMapper,System.IO.FileAccess,Microsoft.Extensions.Logging.ILogger)
+  name: FileMappedResizableDirectMemory(string, IMapper, FileAccess, ILogger?)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_Platform_Memory_IMapper_System_IO_FileAccess_Microsoft_Extensions_Logging_ILogger_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,Platform.Memory.IMapper,System.IO.FileAccess,Microsoft.Extensions.Logging.ILogger)
+  name.vb: New(String, IMapper, FileAccess, ILogger)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, Platform.Memory.IMapper, System.IO.FileAccess, Microsoft.Extensions.Logging.ILogger?)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New(String, Platform.Memory.IMapper, System.IO.FileAccess, Microsoft.Extensions.Logging.ILogger)
+  nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, IMapper, FileAccess, ILogger?)
+  nameWithType.vb: FileMappedResizableDirectMemory.New(String, IMapper, FileAccess, ILogger)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,Platform.Memory.IMapper,System.Int64)
+  name: FileMappedResizableDirectMemory(string, IMapper, long)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_Platform_Memory_IMapper_System_Int64_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,Platform.Memory.IMapper,System.Int64)
+  name.vb: New(String, IMapper, Long)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, Platform.Memory.IMapper, long)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New(String, Platform.Memory.IMapper, Long)
+  nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, IMapper, long)
+  nameWithType.vb: FileMappedResizableDirectMemory.New(String, IMapper, Long)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,Platform.Memory.IMapper,System.Int64,Microsoft.Extensions.Logging.ILogger)
+  name: FileMappedResizableDirectMemory(string, IMapper, long, ILogger?)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_Platform_Memory_IMapper_System_Int64_Microsoft_Extensions_Logging_ILogger_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,Platform.Memory.IMapper,System.Int64,Microsoft.Extensions.Logging.ILogger)
+  name.vb: New(String, IMapper, Long, ILogger)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, Platform.Memory.IMapper, long, Microsoft.Extensions.Logging.ILogger?)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New(String, Platform.Memory.IMapper, Long, Microsoft.Extensions.Logging.ILogger)
+  nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, IMapper, long, ILogger?)
+  nameWithType.vb: FileMappedResizableDirectMemory.New(String, IMapper, Long, ILogger)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.IO.FileAccess)
+  name: FileMappedResizableDirectMemory(string, FileAccess)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_System_IO_FileAccess_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.IO.FileAccess)
+  name.vb: New(String, FileAccess)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, System.IO.FileAccess)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New(String, System.IO.FileAccess)
+  nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, FileAccess)
+  nameWithType.vb: FileMappedResizableDirectMemory.New(String, FileAccess)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.Int32)
+  name: FileMappedResizableDirectMemory(string, int)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_System_Int32_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.Int32)
+  name.vb: New(String, Integer)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, int)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New(String, Integer)
+  nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, int)
+  nameWithType.vb: FileMappedResizableDirectMemory.New(String, Integer)
 - uid: Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.Int64)
   name: FileMappedResizableDirectMemory(string, long)
   href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_System_Int64_
@@ -425,6 +496,31 @@ references:
   fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New
   nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory
   nameWithType.vb: FileMappedResizableDirectMemory.New
+- uid: Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan*
+  name: AsReadOnlySpan
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_AsReadOnlySpan_
+  commentId: Overload:Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan
+  isSpec: "True"
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan
+  nameWithType: FileMappedResizableDirectMemory.AsReadOnlySpan
+- uid: Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan``1
+  name: AsReadOnlySpan<T>()
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_AsReadOnlySpan__1
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan``1
+  name.vb: AsReadOnlySpan(Of T)()
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan<T>()
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan(Of T)()
+  nameWithType: FileMappedResizableDirectMemory.AsReadOnlySpan<T>()
+  nameWithType.vb: FileMappedResizableDirectMemory.AsReadOnlySpan(Of T)()
+- uid: Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan``1(System.Int64,System.Int32)
+  name: AsReadOnlySpan<T>(long, int)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_AsReadOnlySpan__1_System_Int64_System_Int32_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan``1(System.Int64,System.Int32)
+  name.vb: AsReadOnlySpan(Of T)(Long, Integer)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan<T>(long, int)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.AsReadOnlySpan(Of T)(Long, Integer)
+  nameWithType: FileMappedResizableDirectMemory.AsReadOnlySpan<T>(long, int)
+  nameWithType.vb: FileMappedResizableDirectMemory.AsReadOnlySpan(Of T)(Long, Integer)
 - uid: Platform.Memory.FileMappedResizableDirectMemory.Dispose(System.Boolean)
   name: Dispose(bool)
   href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Dispose_System_Boolean_
@@ -735,6 +831,19 @@ references:
   commentId: T:Platform.Memory.IDirectMemory
   fullName: Platform.Memory.IDirectMemory
   nameWithType: IDirectMemory
+- uid: Platform.Memory.IDirectMemory.IsReadOnly
+  name: IsReadOnly
+  href: api/Platform.Memory.IDirectMemory.html#Platform_Memory_IDirectMemory_IsReadOnly
+  commentId: P:Platform.Memory.IDirectMemory.IsReadOnly
+  fullName: Platform.Memory.IDirectMemory.IsReadOnly
+  nameWithType: IDirectMemory.IsReadOnly
+- uid: Platform.Memory.IDirectMemory.IsReadOnly*
+  name: IsReadOnly
+  href: api/Platform.Memory.IDirectMemory.html#Platform_Memory_IDirectMemory_IsReadOnly_
+  commentId: Overload:Platform.Memory.IDirectMemory.IsReadOnly
+  isSpec: "True"
+  fullName: Platform.Memory.IDirectMemory.IsReadOnly
+  nameWithType: IDirectMemory.IsReadOnly
 - uid: Platform.Memory.IDirectMemory.Pointer
   name: Pointer
   href: api/Platform.Memory.IDirectMemory.html#Platform_Memory_IDirectMemory_Pointer
@@ -748,6 +857,63 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.IDirectMemory.Pointer
   nameWithType: IDirectMemory.Pointer
+- uid: Platform.Memory.IMapper
+  name: IMapper
+  href: api/Platform.Memory.IMapper.html
+  commentId: T:Platform.Memory.IMapper
+  fullName: Platform.Memory.IMapper
+  nameWithType: IMapper
+- uid: Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer)
+  name: Flush(SafeBuffer)
+  href: api/Platform.Memory.IMapper.html#Platform_Memory_IMapper_Flush_System_Runtime_InteropServices_SafeBuffer_
+  commentId: M:Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer)
+  fullName: Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer)
+  nameWithType: IMapper.Flush(SafeBuffer)
+- uid: Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer,System.Int64,System.Int64)
+  name: Flush(SafeBuffer, long, long)
+  href: api/Platform.Memory.IMapper.html#Platform_Memory_IMapper_Flush_System_Runtime_InteropServices_SafeBuffer_System_Int64_System_Int64_
+  commentId: M:Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer,System.Int64,System.Int64)
+  name.vb: Flush(SafeBuffer, Long, Long)
+  fullName: Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer, long, long)
+  fullName.vb: Platform.Memory.IMapper.Flush(System.Runtime.InteropServices.SafeBuffer, Long, Long)
+  nameWithType: IMapper.Flush(SafeBuffer, long, long)
+  nameWithType.vb: IMapper.Flush(SafeBuffer, Long, Long)
+- uid: Platform.Memory.IMapper.Flush*
+  name: Flush
+  href: api/Platform.Memory.IMapper.html#Platform_Memory_IMapper_Flush_
+  commentId: Overload:Platform.Memory.IMapper.Flush
+  isSpec: "True"
+  fullName: Platform.Memory.IMapper.Flush
+  nameWithType: IMapper.Flush
+- uid: Platform.Memory.IMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle,System.Int64,System.IO.FileAccess)
+  name: Map(SafeFileHandle, long, FileAccess)
+  href: api/Platform.Memory.IMapper.html#Platform_Memory_IMapper_Map_Microsoft_Win32_SafeHandles_SafeFileHandle_System_Int64_System_IO_FileAccess_
+  commentId: M:Platform.Memory.IMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle,System.Int64,System.IO.FileAccess)
+  name.vb: Map(SafeFileHandle, Long, FileAccess)
+  fullName: Platform.Memory.IMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle, long, System.IO.FileAccess)
+  fullName.vb: Platform.Memory.IMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle, Long, System.IO.FileAccess)
+  nameWithType: IMapper.Map(SafeFileHandle, long, FileAccess)
+  nameWithType.vb: IMapper.Map(SafeFileHandle, Long, FileAccess)
+- uid: Platform.Memory.IMapper.Map*
+  name: Map
+  href: api/Platform.Memory.IMapper.html#Platform_Memory_IMapper_Map_
+  commentId: Overload:Platform.Memory.IMapper.Map
+  isSpec: "True"
+  fullName: Platform.Memory.IMapper.Map
+  nameWithType: IMapper.Map
+- uid: Platform.Memory.IMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)
+  name: Unmap(SafeBuffer)
+  href: api/Platform.Memory.IMapper.html#Platform_Memory_IMapper_Unmap_System_Runtime_InteropServices_SafeBuffer_
+  commentId: M:Platform.Memory.IMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)
+  fullName: Platform.Memory.IMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)
+  nameWithType: IMapper.Unmap(SafeBuffer)
+- uid: Platform.Memory.IMapper.Unmap*
+  name: Unmap
+  href: api/Platform.Memory.IMapper.html#Platform_Memory_IMapper_Unmap_
+  commentId: Overload:Platform.Memory.IMapper.Unmap
+  isSpec: "True"
+  fullName: Platform.Memory.IMapper.Unmap
+  nameWithType: IMapper.Unmap
 - uid: Platform.Memory.IMemory
   name: IMemory
   href: api/Platform.Memory.IMemory.html
@@ -811,6 +977,120 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.IResizableDirectMemory.UsedCapacity
   nameWithType: IResizableDirectMemory.UsedCapacity
+- uid: Platform.Memory.MemoryMappedFileMapper
+  name: MemoryMappedFileMapper
+  href: api/Platform.Memory.MemoryMappedFileMapper.html
+  commentId: T:Platform.Memory.MemoryMappedFileMapper
+  fullName: Platform.Memory.MemoryMappedFileMapper
+  nameWithType: MemoryMappedFileMapper
+- uid: Platform.Memory.MemoryMappedFileMapper.Flush(System.Runtime.InteropServices.SafeBuffer)
+  name: Flush(SafeBuffer)
+  href: api/Platform.Memory.MemoryMappedFileMapper.html#Platform_Memory_MemoryMappedFileMapper_Flush_System_Runtime_InteropServices_SafeBuffer_
+  commentId: M:Platform.Memory.MemoryMappedFileMapper.Flush(System.Runtime.InteropServices.SafeBuffer)
+  fullName: Platform.Memory.MemoryMappedFileMapper.Flush(System.Runtime.InteropServices.SafeBuffer)
+  nameWithType: MemoryMappedFileMapper.Flush(SafeBuffer)
+- uid: Platform.Memory.MemoryMappedFileMapper.Flush(System.Runtime.InteropServices.SafeBuffer,System.Int64,System.Int64)
+  name: Flush(SafeBuffer, long, long)
+  href: api/Platform.Memory.MemoryMappedFileMapper.html#Platform_Memory_MemoryMappedFileMapper_Flush_System_Runtime_InteropServices_SafeBuffer_System_Int64_System_Int64_
+  commentId: M:Platform.Memory.MemoryMappedFileMapper.Flush(System.Runtime.InteropServices.SafeBuffer,System.Int64,System.Int64)
+  name.vb: Flush(SafeBuffer, Long, Long)
+  fullName: Platform.Memory.MemoryMappedFileMapper.Flush(System.Runtime.InteropServices.SafeBuffer, long, long)
+  fullName.vb: Platform.Memory.MemoryMappedFileMapper.Flush(System.Runtime.InteropServices.SafeBuffer, Long, Long)
+  nameWithType: MemoryMappedFileMapper.Flush(SafeBuffer, long, long)
+  nameWithType.vb: MemoryMappedFileMapper.Flush(SafeBuffer, Long, Long)
+- uid: Platform.Memory.MemoryMappedFileMapper.Flush*
+  name: Flush
+  href: api/Platform.Memory.MemoryMappedFileMapper.html#Platform_Memory_MemoryMappedFileMapper_Flush_
+  commentId: Overload:Platform.Memory.MemoryMappedFileMapper.Flush
+  isSpec: "True"
+  fullName: Platform.Memory.MemoryMappedFileMapper.Flush
+  nameWithType: MemoryMappedFileMapper.Flush
+- uid: Platform.Memory.MemoryMappedFileMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle,System.Int64,System.IO.FileAccess)
+  name: Map(SafeFileHandle, long, FileAccess)
+  href: api/Platform.Memory.MemoryMappedFileMapper.html#Platform_Memory_MemoryMappedFileMapper_Map_Microsoft_Win32_SafeHandles_SafeFileHandle_System_Int64_System_IO_FileAccess_
+  commentId: M:Platform.Memory.MemoryMappedFileMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle,System.Int64,System.IO.FileAccess)
+  name.vb: Map(SafeFileHandle, Long, FileAccess)
+  fullName: Platform.Memory.MemoryMappedFileMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle, long, System.IO.FileAccess)
+  fullName.vb: Platform.Memory.MemoryMappedFileMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle, Long, System.IO.FileAccess)
+  nameWithType: MemoryMappedFileMapper.Map(SafeFileHandle, long, FileAccess)
+  nameWithType.vb: MemoryMappedFileMapper.Map(SafeFileHandle, Long, FileAccess)
+- uid: Platform.Memory.MemoryMappedFileMapper.Map*
+  name: Map
+  href: api/Platform.Memory.MemoryMappedFileMapper.html#Platform_Memory_MemoryMappedFileMapper_Map_
+  commentId: Overload:Platform.Memory.MemoryMappedFileMapper.Map
+  isSpec: "True"
+  fullName: Platform.Memory.MemoryMappedFileMapper.Map
+  nameWithType: MemoryMappedFileMapper.Map
+- uid: Platform.Memory.MemoryMappedFileMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)
+  name: Unmap(SafeBuffer)
+  href: api/Platform.Memory.MemoryMappedFileMapper.html#Platform_Memory_MemoryMappedFileMapper_Unmap_System_Runtime_InteropServices_SafeBuffer_
+  commentId: M:Platform.Memory.MemoryMappedFileMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)
+  fullName: Platform.Memory.MemoryMappedFileMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)
+  nameWithType: MemoryMappedFileMapper.Unmap(SafeBuffer)
+- uid: Platform.Memory.MemoryMappedFileMapper.Unmap*
+  name: Unmap
+  href: api/Platform.Memory.MemoryMappedFileMapper.html#Platform_Memory_MemoryMappedFileMapper_Unmap_
+  commentId: Overload:Platform.Memory.MemoryMappedFileMapper.Unmap
+  isSpec: "True"
+  fullName: Platform.Memory.MemoryMappedFileMapper.Unmap
+  nameWithType: MemoryMappedFileMapper.Unmap
+- uid: Platform.Memory.NativeMapper
+  name: NativeMapper
+  href: api/Platform.Memory.NativeMapper.html
+  commentId: T:Platform.Memory.NativeMapper
+  fullName: Platform.Memory.NativeMapper
+  nameWithType: NativeMapper
+- uid: Platform.Memory.NativeMapper.Flush(System.Runtime.InteropServices.SafeBuffer)
+  name: Flush(SafeBuffer)
+  href: api/Platform.Memory.NativeMapper.html#Platform_Memory_NativeMapper_Flush_System_Runtime_InteropServices_SafeBuffer_
+  commentId: M:Platform.Memory.NativeMapper.Flush(System.Runtime.InteropServices.SafeBuffer)
+  fullName: Platform.Memory.NativeMapper.Flush(System.Runtime.InteropServices.SafeBuffer)
+  nameWithType: NativeMapper.Flush(SafeBuffer)
+- uid: Platform.Memory.NativeMapper.Flush(System.Runtime.InteropServices.SafeBuffer,System.Int64,System.Int64)
+  name: Flush(SafeBuffer, long, long)
+  href: api/Platform.Memory.NativeMapper.html#Platform_Memory_NativeMapper_Flush_System_Runtime_InteropServices_SafeBuffer_System_Int64_System_Int64_
+  commentId: M:Platform.Memory.NativeMapper.Flush(System.Runtime.InteropServices.SafeBuffer,System.Int64,System.Int64)
+  name.vb: Flush(SafeBuffer, Long, Long)
+  fullName: Platform.Memory.NativeMapper.Flush(System.Runtime.InteropServices.SafeBuffer, long, long)
+  fullName.vb: Platform.Memory.NativeMapper.Flush(System.Runtime.InteropServices.SafeBuffer, Long, Long)
+  nameWithType: NativeMapper.Flush(SafeBuffer, long, long)
+  nameWithType.vb: NativeMapper.Flush(SafeBuffer, Long, Long)
+- uid: Platform.Memory.NativeMapper.Flush*
+  name: Flush
+  href: api/Platform.Memory.NativeMapper.html#Platform_Memory_NativeMapper_Flush_
+  commentId: Overload:Platform.Memory.NativeMapper.Flush
+  isSpec: "True"
+  fullName: Platform.Memory.NativeMapper.Flush
+  nameWithType: NativeMapper.Flush
+- uid: Platform.Memory.NativeMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle,System.Int64,System.IO.FileAccess)
+  name: Map(SafeFileHandle, long, FileAccess)
+  href: api/Platform.Memory.NativeMapper.html#Platform_Memory_NativeMapper_Map_Microsoft_Win32_SafeHandles_SafeFileHandle_System_Int64_System_IO_FileAccess_
+  commentId: M:Platform.Memory.NativeMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle,System.Int64,System.IO.FileAccess)
+  name.vb: Map(SafeFileHandle, Long, FileAccess)
+  fullName: Platform.Memory.NativeMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle, long, System.IO.FileAccess)
+  fullName.vb: Platform.Memory.NativeMapper.Map(Microsoft.Win32.SafeHandles.SafeFileHandle, Long, System.IO.FileAccess)
+  nameWithType: NativeMapper.Map(SafeFileHandle, long, FileAccess)
+  nameWithType.vb: NativeMapper.Map(SafeFileHandle, Long, FileAccess)
+- uid: Platform.Memory.NativeMapper.Map*
+  name: Map
+  href: api/Platform.Memory.NativeMapper.html#Platform_Memory_NativeMapper_Map_
+  commentId: Overload:Platform.Memory.NativeMapper.Map
+  isSpec: "True"
+  fullName: Platform.Memory.NativeMapper.Map
+  nameWithType: NativeMapper.Map
+- uid: Platform.Memory.NativeMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)
+  name: Unmap(SafeBuffer)
+  href: api/Platform.Memory.NativeMapper.html#Platform_Memory_NativeMapper_Unmap_System_Runtime_InteropServices_SafeBuffer_
+  commentId: M:Platform.Memory.NativeMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)
+  fullName: Platform.Memory.NativeMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)
+  nameWithType: NativeMapper.Unmap(SafeBuffer)
+- uid: Platform.Memory.NativeMapper.Unmap*
+  name: Unmap
+  href: api/Platform.Memory.NativeMapper.html#Platform_Memory_NativeMapper_Unmap_
+  commentId: Overload:Platform.Memory.NativeMapper.Unmap
+  isSpec: "True"
+  fullName: Platform.Memory.NativeMapper.Unmap
+  nameWithType: NativeMapper.Unmap
 - uid: Platform.Memory.ResizableDirectMemoryBase
   name: ResizableDirectMemoryBase
   href: api/Platform.Memory.ResizableDirectMemoryBase.html
@@ -881,6 +1161,19 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.ResizableDirectMemoryBase.GrowthStep
   nameWithType: ResizableDirectMemoryBase.GrowthStep
+- uid: Platform.Memory.ResizableDirectMemoryBase.IsReadOnly
+  name: IsReadOnly
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_IsReadOnly
+  commentId: P:Platform.Memory.ResizableDirectMemoryBase.IsReadOnly
+  fullName: Platform.Memory.ResizableDirectMemoryBase.IsReadOnly
+  nameWithType: ResizableDirectMemoryBase.IsReadOnly
+- uid: Platform.Memory.ResizableDirectMemoryBase.IsReadOnly*
+  name: IsReadOnly
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_IsReadOnly_
+  commentId: Overload:Platform.Memory.ResizableDirectMemoryBase.IsReadOnly
+  isSpec: "True"
+  fullName: Platform.Memory.ResizableDirectMemoryBase.IsReadOnly
+  nameWithType: ResizableDirectMemoryBase.IsReadOnly
 - uid: Platform.Memory.ResizableDirectMemoryBase.MinimumCapacity
   name: MinimumCapacity
   href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_MinimumCapacity
@@ -998,6 +1291,24 @@ references:
   fullName.vb: Platform.Memory.TemporaryFileMappedResizableDirectMemory.New()
   nameWithType: TemporaryFileMappedResizableDirectMemory.TemporaryFileMappedResizableDirectMemory()
   nameWithType.vb: TemporaryFileMappedResizableDirectMemory.New()
+- uid: Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(Platform.Memory.IMapper,System.Int64)
+  name: TemporaryFileMappedResizableDirectMemory(IMapper, long)
+  href: api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html#Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_Platform_Memory_IMapper_System_Int64_
+  commentId: M:Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(Platform.Memory.IMapper,System.Int64)
+  name.vb: New(IMapper, Long)
+  fullName: Platform.Memory.TemporaryFileMappedResizableDirectMemory.TemporaryFileMappedResizableDirectMemory(Platform.Memory.IMapper, long)
+  fullName.vb: Platform.Memory.TemporaryFileMappedResizableDirectMemory.New(Platform.Memory.IMapper, Long)
+  nameWithType: TemporaryFileMappedResizableDirectMemory.TemporaryFileMappedResizableDirectMemory(IMapper, long)
+  nameWithType.vb: TemporaryFileMappedResizableDirectMemory.New(IMapper, Long)
+- uid: Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(Platform.Memory.IMapper,System.Int64,Microsoft.Extensions.Logging.ILogger)
+  name: TemporaryFileMappedResizableDirectMemory(IMapper, long, ILogger?)
+  href: api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html#Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_Platform_Memory_IMapper_System_Int64_Microsoft_Extensions_Logging_ILogger_
+  commentId: M:Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(Platform.Memory.IMapper,System.Int64,Microsoft.Extensions.Logging.ILogger)
+  name.vb: New(IMapper, Long, ILogger)
+  fullName: Platform.Memory.TemporaryFileMappedResizableDirectMemory.TemporaryFileMappedResizableDirectMemory(Platform.Memory.IMapper, long, Microsoft.Extensions.Logging.ILogger?)
+  fullName.vb: Platform.Memory.TemporaryFileMappedResizableDirectMemory.New(Platform.Memory.IMapper, Long, Microsoft.Extensions.Logging.ILogger)
+  nameWithType: TemporaryFileMappedResizableDirectMemory.TemporaryFileMappedResizableDirectMemory(IMapper, long, ILogger?)
+  nameWithType.vb: TemporaryFileMappedResizableDirectMemory.New(IMapper, Long, ILogger)
 - uid: Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(System.Int64)
   name: TemporaryFileMappedResizableDirectMemory(long)
   href: api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html#Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_System_Int64_

@@ -131,6 +131,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.IMapper.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.IMapper.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.IMapper",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.IMapper.yml\" sourcestartlinenumber=\"1\">Maps file contents into memory and manages the resulting views.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.IMemory.yml",
       "output": {
         ".html": {
@@ -156,6 +170,34 @@
       "IsMRef": true,
       "Title": "Platform.Memory.IResizableDirectMemory",
       "Summary": "<p>Represents a resizable memory block interface with direct access (via unmanaged pointers).</p>\n<p>Представляет интерфейс блока памяти c изменяемым размером и прямым доступом (через неуправляемые указатели).</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.MemoryMappedFileMapper.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.MemoryMappedFileMapper.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.MemoryMappedFileMapper",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.MemoryMappedFileMapper.yml\" sourcestartlinenumber=\"1\">Maps file views using the .NET memory-mapped file APIs.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.NativeMapper.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.NativeMapper.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.NativeMapper",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.NativeMapper.yml\" sourcestartlinenumber=\"1\">Maps file views using native Windows, Linux, and macOS operating system calls.</p>\n"
     },
     {
       "type": "ManagedReference",

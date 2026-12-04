@@ -88,6 +88,9 @@
   <div class="inheritedMembers">
     <h5>Inherited Members</h5>
     <div>
+      <a class="xref" href="Platform.Memory.IDirectMemory.html#Platform_Memory_IDirectMemory_IsReadOnly">IDirectMemory.IsReadOnly</a>
+    </div>
+    <div>
       <a class="xref" href="Platform.Memory.IDirectMemory.html#Platform_Memory_IDirectMemory_Pointer">IDirectMemory.Pointer</a>
     </div>
     <div>
@@ -110,7 +113,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_ReservedCapacity.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.ReservedCapacity%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L44">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L45">View Source</a>
   </span>
   <a id="Platform_Memory_IResizableDirectMemory_ReservedCapacity_" data-uid="Platform.Memory.IResizableDirectMemory.ReservedCapacity*"></a>
   <h4 id="Platform_Memory_IResizableDirectMemory_ReservedCapacity" data-uid="Platform.Memory.IResizableDirectMemory.ReservedCapacity">ReservedCapacity</h4>
@@ -151,6 +154,11 @@
     </thead>
     <tbody>
       <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></td>
+        <td><p>The memory is read-only and the assignment would change its capacity.</p>
+</td>
+      </tr>
+      <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
         <td><p>The assigned value is negative or less than <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_UsedCapacity">UsedCapacity</a>.</p>
 <p>Заданное значение меньше нуля или меньше <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_UsedCapacity">UsedCapacity</a>.</p>
@@ -163,7 +171,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_IResizableDirectMemory_UsedCapacity.md&amp;value=---%0Auid%3A%20Platform.Memory.IResizableDirectMemory.UsedCapacity%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L60">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/IResizableDirectMemory.cs/#L62">View Source</a>
   </span>
   <a id="Platform_Memory_IResizableDirectMemory_UsedCapacity_" data-uid="Platform.Memory.IResizableDirectMemory.UsedCapacity*"></a>
   <h4 id="Platform_Memory_IResizableDirectMemory_UsedCapacity" data-uid="Platform.Memory.IResizableDirectMemory.UsedCapacity">UsedCapacity</h4>
@@ -199,6 +207,11 @@
       </tr>
     </thead>
     <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></td>
+        <td><p>The memory is read-only and the assignment would change its capacity.</p>
+</td>
+      </tr>
       <tr>
         <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
         <td><p>The assigned value is negative or greater than <a class="xref" href="Platform.Memory.IResizableDirectMemory.html#Platform_Memory_IResizableDirectMemory_ReservedCapacity">ReservedCapacity</a>.</p>

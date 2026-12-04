@@ -75,7 +75,7 @@
 
 <p><code>FileMappedResizableDirectMemory</code> stores the native-endian bytes of the values
 without a header. See the <a href="https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format">shared format</a>.</p>
-<p>On open, <code>UsedCapacity</code> is the existing length in bytes. The initial
+<p>On writable open, <code>UsedCapacity</code> is the existing length in bytes. The initial
 reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
 Set <code>UsedCapacity</code> to the number of initialized bytes before calling
@@ -85,12 +85,35 @@ such as NTFS, the file can grow without allocating disk space for untouched
 regions.</p>
 <p>If setting <code>ReservedCapacity</code> throws, for example because the file system
 cannot hold the requested length, the capacity, the file length, and the
-mapping stay as they were. On Windows, read <code>Pointer</code> again after a failed
-truncation, because the restored view can have a different address.
+mapping remain usable. On Windows, read <code>Pointer</code> again after a failed
+resize, because the restored view can have a different address.
 <code>PointerChanged</code> reports that address before the exception propagates.</p>
 <p>For a typed array, compute the element count as <code>UsedCapacity / sizeof(T)</code>
 after checking for a whole number of elements. An empty file represents zero
 elements. See the <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">fixture check</a>.</p>
+<h2 id="read-only-mappings">Read-only mappings</h2>
+<p><code>FileAccess.Read</code> opens an existing file for reading. Both capacities equal
+the exact file length, including zero for an empty file. Opening and disposing
+the mapping leave the file bytes and length intact. Assigning a different
+capacity throws <code>NotSupportedException</code>.</p>
+<pre><code class="lang-csharp">using var memory = new FileMappedResizableDirectMemory(path, FileAccess.Read);
+ReadOnlySpan&lt;int&gt; values = memory.AsReadOnlySpan&lt;int&gt;();
+</code></pre>
+<p>Spans cover whole unmanaged elements in the used bytes in native byte order.
+Use <code>AsReadOnlySpan&lt;T&gt;(byteOffset, length)</code> to read a range, including from
+a file with more elements than one span can hold. Keep the mapping alive
+while using a span. Resizing, disposing, or truncating the backing file in
+another process can invalidate the span. Coordinate changes to the file while
+readers hold it open.</p>
+<h2 id="mapping-backends">Mapping backends</h2>
+<p>The default <code>MemoryMappedFileMapper</code> uses the .NET mapping APIs. Pass
+<code>new NativeMapper()</code> to select native file mappings on Windows, Linux, or
+macOS. Linux first attempts to grow the existing native view with <code>mremap</code>.
+The address may change, and <code>PointerChanged</code> reports any move. Supply an
+<code>IMapper</code> implementation to use a custom backend.</p>
+<pre><code class="lang-csharp">using var memory = new FileMappedResizableDirectMemory(
+    path, new NativeMapper(), FileAccess.ReadWrite);
+</code></pre>
 <h2 id="mapped-file-durability">Mapped-file durability</h2>
 <p><code>Flush()</code> flushes the whole mapped view. <code>Flush(offset, length)</code> flushes
 the pages intersecting a byte range of <code>ReservedCapacity</code>, including
@@ -104,10 +127,11 @@ it is resized or disposed. The durability guarantee depends on the file
 system and storage device honoring flush requests. A newly created file's
 directory entry may require a separate directory sync on Unix.
 <a href="https://man7.org/linux/man-pages/man2/fsync.2.html">Linux file sync documentation</a></p>
-<p>Explicit disposal flushes the view, unmaps it, truncates the file to
-<code>UsedCapacity</code>, and syncs the final file length. I/O errors can propagate
-from <code>Dispose()</code>. To skip the explicit flush and sync while keeping the
-truncation, set <code>FlushOnDispose = false</code> when constructing the mapping.
+<p>Explicit disposal of a writable mapping flushes the view, unmaps it,
+truncates the file to <code>UsedCapacity</code>, and syncs the final file length.
+I/O errors can propagate from <code>Dispose()</code>. Set <code>FlushOnDispose = false</code>
+when constructing the mapping to truncate it without the explicit flush and
+sync.
 Temporary mapped files skip the disposal flush by default because they
 are deleted on disposal.</p>
 <p><code>FlushAsync()</code> runs a view flush on the thread pool. Use
@@ -117,6 +141,7 @@ and stops on cancellation or disposal. Cancellation can prevent a flush
 from starting. A native flush that has started runs to completion.
 Coordinate writes through <code>Pointer</code> with flushes when you need a specific
 set of writes to reach disk.</p>
+<p>Read-only mappings treat flush and sync operations as no-ops.</p>
 <h2 id="mapped-file-diagnostics">Mapped-file diagnostics</h2>
 <p>Pass an <code>ILogger</code> to a file-mapped or temporary-file memory constructor to log
 its file path and the byte counts involved in each operation. Logging is

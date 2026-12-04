@@ -73,6 +73,13 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="0150">0.15.0</h2>
+<ul>
+<li>Add interchangeable .NET and native file-mapping backends. The native
+backend uses <code>mremap</code> for reservation growth on Linux when available.</li>
+<li>Open existing files with <code>FileAccess.Read</code> and read typed data through
+<code>AsReadOnlySpan&lt;T&gt;()</code>.</li>
+</ul>
 <h2 id="0140">0.14.0</h2>
 <ul>
 <li><code>FileArrayMemory&lt;T&gt;</code> uses positional I/O for its indexer and exposes
