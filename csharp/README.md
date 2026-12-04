@@ -24,6 +24,9 @@ For a typed array, compute the element count as `UsedCapacity / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme).
 
+The runnable [C# persistence example](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-persistence#readme)
+writes values, closes the file, and verifies the data after reopening it.
+
 ## Read-only mappings
 
 `FileAccess.Read` opens an existing file for reading. Both capacities equal
