@@ -117,6 +117,16 @@ and stops on cancellation or disposal. Cancellation can prevent a flush
 from starting. A native flush that has started runs to completion.
 Coordinate writes through <code>Pointer</code> with flushes when you need a specific
 set of writes to reach disk.</p>
+<h2 id="mapped-file-diagnostics">Mapped-file diagnostics</h2>
+<p>Pass an <code>ILogger</code> to a file-mapped or temporary-file memory constructor to log
+its file path and the byte counts involved in each operation. Logging is
+disabled by default.</p>
+<pre><code class="lang-csharp">using var memory = new FileMappedResizableDirectMemory(
+    path, ResizableDirectMemoryBase.MinimumCapacity, logger);
+</code></pre>
+<p>Enable <code>Debug</code> to see reservation changes and truncations, or <code>Trace</code> to
+also see mappings, flushes, syncs, unmaps, and sparse growth decisions.
+Failures to resize or release a view are logged at <code>Warning</code>.</p>
 <h2 id="heap-memory-initialization">Heap memory initialization</h2>
 <p><code>HeapResizableDirectMemory</code> clears the initial reservation and newly reserved
 bytes when the reservation grows. For a caller that overwrites these bytes,

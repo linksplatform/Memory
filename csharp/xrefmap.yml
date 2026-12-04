@@ -370,6 +370,15 @@ references:
   fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New(String, Long)
   nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, long)
   nameWithType.vb: FileMappedResizableDirectMemory.New(String, Long)
+- uid: Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.Int64,Microsoft.Extensions.Logging.ILogger)
+  name: FileMappedResizableDirectMemory(string, long, ILogger?)
+  href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory__ctor_System_String_System_Int64_Microsoft_Extensions_Logging_ILogger_
+  commentId: M:Platform.Memory.FileMappedResizableDirectMemory.#ctor(System.String,System.Int64,Microsoft.Extensions.Logging.ILogger)
+  name.vb: New(String, Long, ILogger)
+  fullName: Platform.Memory.FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, long, Microsoft.Extensions.Logging.ILogger?)
+  fullName.vb: Platform.Memory.FileMappedResizableDirectMemory.New(String, Long, Microsoft.Extensions.Logging.ILogger)
+  nameWithType: FileMappedResizableDirectMemory.FileMappedResizableDirectMemory(string, long, ILogger?)
+  nameWithType.vb: FileMappedResizableDirectMemory.New(String, Long, ILogger)
 - uid: Platform.Memory.FileMappedResizableDirectMemory.#ctor*
   name: FileMappedResizableDirectMemory
   href: api/Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory__ctor_
@@ -953,6 +962,15 @@ references:
   fullName.vb: Platform.Memory.TemporaryFileMappedResizableDirectMemory.New(Long)
   nameWithType: TemporaryFileMappedResizableDirectMemory.TemporaryFileMappedResizableDirectMemory(long)
   nameWithType.vb: TemporaryFileMappedResizableDirectMemory.New(Long)
+- uid: Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(System.Int64,Microsoft.Extensions.Logging.ILogger)
+  name: TemporaryFileMappedResizableDirectMemory(long, ILogger?)
+  href: api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html#Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_System_Int64_Microsoft_Extensions_Logging_ILogger_
+  commentId: M:Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor(System.Int64,Microsoft.Extensions.Logging.ILogger)
+  name.vb: New(Long, ILogger)
+  fullName: Platform.Memory.TemporaryFileMappedResizableDirectMemory.TemporaryFileMappedResizableDirectMemory(long, Microsoft.Extensions.Logging.ILogger?)
+  fullName.vb: Platform.Memory.TemporaryFileMappedResizableDirectMemory.New(Long, Microsoft.Extensions.Logging.ILogger)
+  nameWithType: TemporaryFileMappedResizableDirectMemory.TemporaryFileMappedResizableDirectMemory(long, ILogger?)
+  nameWithType.vb: TemporaryFileMappedResizableDirectMemory.New(Long, ILogger)
 - uid: Platform.Memory.TemporaryFileMappedResizableDirectMemory.#ctor*
   name: TemporaryFileMappedResizableDirectMemory
   href: api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html#Platform_Memory_TemporaryFileMappedResizableDirectMemory__ctor_
