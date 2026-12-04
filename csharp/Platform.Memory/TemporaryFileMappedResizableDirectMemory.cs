@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 
@@ -44,7 +45,7 @@ namespace Platform.Memory
         /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes.</param>
         /// <param name="mapper">The backend that creates and releases views.</param>
         public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity, IMapper mapper)
-            : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity, mapper)
+            : base(CreateTemporaryPath(mapper), minimumReservedCapacity, mapper)
         {
             FlushOnDispose = false;
         }
@@ -55,6 +56,12 @@ namespace Platform.Memory
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TemporaryFileMappedResizableDirectMemory() : this(MinimumCapacity) { }
+
+        private static string CreateTemporaryPath(IMapper mapper)
+        {
+            ArgumentNullException.ThrowIfNull(mapper);
+            return System.IO.Path.GetTempFileName();
+        }
 
         #endregion
 
@@ -70,7 +77,7 @@ namespace Platform.Memory
             }
             finally
             {
-                if (!wasDisposed)
+                if (!wasDisposed && Path is not null)
                 {
                     File.Delete(Path);
                 }
