@@ -52,6 +52,10 @@ namespace Platform.Memory.Tests
                     Assert.Throws<ArgumentOutOfRangeException>(() => memory.AsReadOnlySpan<byte>(-1, 1));
                     Assert.Throws<NotSupportedException>(() => storage.ReservedCapacity++);
                     Assert.Throws<NotSupportedException>(() => storage.UsedCapacity--);
+                    Assert.Throws<NotSupportedException>(() => storage.UsedCapacity++);
+                    storage.UsedCapacity = contents.Length;
+                    Assert.True(storage.TryGrow(0));
+                    Assert.False(storage.TryGrow(1));
                     memory.Flush();
                     memory.Flush(1, 1);
                     memory.Sync();
@@ -74,6 +78,31 @@ namespace Platform.Memory.Tests
                 {
                     File.SetUnixFileMode(path, originalMode);
                 }
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void FailedReadOnlyMappingReportsTheAllocationErrorAndClosesTheFile()
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                byte[] contents = [43];
+                File.WriteAllBytes(path, contents);
+                var mapError = new IOException("Injected mapping failure.");
+                var mapper = new RecordingMapper { NextMapError = mapError };
+
+                var error = Assert.Throws<AllocationException>(() => new FileMappedResizableDirectMemory(path, mapper, FileAccess.Read));
+
+                Assert.Same(mapError, error.InnerException);
+                using var handle = File.OpenHandle(path, access: FileAccess.ReadWrite, share: FileShare.None);
+                var stored = new byte[contents.Length];
+                Assert.Equal(contents.Length, RandomAccess.Read(handle, stored, 0));
+                Assert.Equal(contents, stored);
+            }
+            finally
+            {
                 File.Delete(path);
             }
         }
@@ -163,9 +192,11 @@ namespace Platform.Memory.Tests
                     writer.PointerChanged += (_, current) => cached = current;
                     Marshal.WriteByte(address, 43);
                     writer.UsedCapacity = 1;
-                    mapper.FailNextMap = true;
+                    var mapError = new IOException("Injected mapping failure.");
+                    mapper.NextMapError = mapError;
 
-                    Assert.Throws<IOException>(() => writer.ReservedCapacity = capacity + 1);
+                    var error = Assert.Throws<AllocationException>(() => writer.ReservedCapacity = capacity + 1);
+                    Assert.Same(mapError, error.InnerException);
                     Assert.Equal(capacity, new FileInfo(path).Length);
                     Assert.Equal(capacity, writer.ReservedCapacity);
                     Assert.Equal(writer.Pointer, cached);
@@ -200,7 +231,7 @@ namespace Platform.Memory.Tests
         {
             private readonly IMapper _inner = new MemoryMappedFileMapper();
 
-            internal bool FailNextMap { get; set; }
+            internal IOException? NextMapError { get; set; }
             internal int MapAttempts { get; private set; }
             internal int Unmaps { get; private set; }
             internal int Flushes { get; private set; }
@@ -209,11 +240,11 @@ namespace Platform.Memory.Tests
             {
                 MapAttempts++;
                 var view = _inner.Map(fileHandle, capacity, access);
-                if (FailNextMap)
+                if (NextMapError is { } error)
                 {
-                    FailNextMap = false;
+                    NextMapError = null;
                     _inner.Unmap(view);
-                    throw new IOException("Injected mapping failure.");
+                    throw error;
                 }
                 return view;
             }

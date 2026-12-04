@@ -42,9 +42,11 @@ namespace Platform.Memory
         /// <para>Запрошенная минимальная начальная ёмкость в байтах, округлённая вверх до целых страниц, минимум до одной страницы.</para>
         /// </param>
         /// <param name="logger"><para>The logger for mapped-file diagnostics. The default is <see cref="NullLogger.Instance"/>.</para><para>Журнал диагностики отображённого файла. По умолчанию используется <see cref="NullLogger.Instance"/>.</para></param>
+        /// <exception cref="CapacityOverflowException"><para>The page-rounded initial reservation exceeds the supported maximum.</para><para>Округлённая до целых страниц начальная ёмкость превышает поддерживаемый максимум.</para></exception>
+        /// <exception cref="AllocationException"><para>An I/O or memory allocation error occurred while creating or mapping the temporary file.</para><para>При создании или отображении временного файла произошла ошибка ввода-вывода или выделения памяти.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity, ILogger? logger)
-            : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity, logger)
+            : base(CreateTemporaryFile(), minimumReservedCapacity, logger)
         {
             FlushOnDispose = false;
         }
@@ -57,6 +59,8 @@ namespace Platform.Memory
         /// <param name="mapper">The backend that creates and releases views.</param>
         /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes.</param>
         /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
+        /// <exception cref="CapacityOverflowException">The page-rounded initial reservation exceeds the supported maximum.</exception>
+        /// <exception cref="AllocationException">An I/O or memory allocation error occurred while creating or mapping the temporary file.</exception>
         public TemporaryFileMappedResizableDirectMemory(IMapper mapper, long minimumReservedCapacity, ILogger? logger)
             : base(CreateTemporaryPath(mapper), mapper, minimumReservedCapacity, logger)
         {
@@ -67,16 +71,29 @@ namespace Platform.Memory
         /// <para>Initializes a new instance of the <see cref="TemporaryFileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="TemporaryFileMappedResizableDirectMemory"/>.</para>
         /// </summary>
+        /// <exception cref="AllocationException"><para>An I/O or memory allocation error occurred while creating or mapping the temporary file.</para><para>При создании или отображении временного файла произошла ошибка ввода-вывода или выделения памяти.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TemporaryFileMappedResizableDirectMemory() : this(MinimumCapacity) { }
 
         private static string CreateTemporaryPath(IMapper mapper)
         {
             ArgumentNullException.ThrowIfNull(mapper);
-            return System.IO.Path.GetTempFileName();
+            return CreateTemporaryFile();
         }
 
         #endregion
+
+        private static string CreateTemporaryFile()
+        {
+            try
+            {
+                return System.IO.Path.GetTempFileName();
+            }
+            catch (IOException error)
+            {
+                throw new AllocationException("Could not create a temporary file for the memory block.", error);
+            }
+        }
 
         #region DisposableBase Methods
 

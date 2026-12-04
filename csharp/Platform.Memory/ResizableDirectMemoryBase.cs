@@ -1,10 +1,10 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Threading;
 using System.Runtime.CompilerServices;
 using Platform.Exceptions;
 using Platform.Disposables;
-using Platform.Ranges;
 
 namespace Platform.Memory
 {
@@ -79,15 +79,6 @@ namespace Platform.Memory
 
         /// <inheritdoc/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
-        /// <exception cref="NotSupportedException">The memory is read-only and the assignment would change its capacity.</exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// <para>The assigned value is negative or less than <see cref="UsedCapacity"/>.</para>
-        /// <para>Заданное значение меньше нуля или меньше <see cref="UsedCapacity"/>.</para>
-        /// </exception>
-        /// <exception cref="OverflowException">
-        /// <para>Growing by whole increments of <see cref="GrowthStep"/> would exceed <see cref="long.MaxValue"/>.</para>
-        /// <para>При увеличении целыми шагами <see cref="GrowthStep"/> результат превысил бы <see cref="long.MaxValue"/>.</para>
-        /// </exception>
         public long ReservedCapacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -106,13 +97,22 @@ namespace Platform.Memory
                     {
                         throw new NotSupportedException("The memory is read-only.");
                     }
-                    Ensure.Always.ArgumentInRange(value, new Range<long>(_usedCapacity, long.MaxValue));
+                    ArgumentOutOfRangeException.ThrowIfNegative(value);
+                    if (value < _usedCapacity)
+                    {
+                        throw new CapacityBelowUsedException(nameof(value), value, _usedCapacity);
+                    }
                     if (value > _reservedCapacity)
                     {
                         var remainder = (value - _reservedCapacity) % _growthStep;
                         if (remainder != 0)
                         {
-                            value = checked(value + (_growthStep - remainder));
+                            var padding = _growthStep - remainder;
+                            if (value > long.MaxValue - padding)
+                            {
+                                throw new CapacityOverflowException(nameof(value), value);
+                            }
+                            value += padding;
                         }
                     }
 
@@ -123,7 +123,14 @@ namespace Platform.Memory
 
                     try
                     {
-                        OnReservedCapacityChanged(oldCapacity, value);
+                        try
+                        {
+                            OnReservedCapacityChanged(oldCapacity, value);
+                        }
+                        catch (Exception error) when (error is (OutOfMemoryException or IOException) and not AllocationException)
+                        {
+                            throw new AllocationException($"Could not resize memory from {oldCapacity} to {value} bytes.", error);
+                        }
                     }
                     catch (Exception resizeError) when (pointerChanged is not null && oldPointer != _pointer)
                     {
@@ -176,11 +183,6 @@ namespace Platform.Memory
 
         /// <inheritdoc/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
-        /// <exception cref="NotSupportedException">The memory is read-only and the assignment would change its capacity.</exception>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// <para>The assigned value is negative or greater than <see cref="ReservedCapacity"/>.</para>
-        /// <para>Заданное значение меньше нуля или больше <see cref="ReservedCapacity"/>.</para>
-        /// </exception>
         public long UsedCapacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -193,15 +195,20 @@ namespace Platform.Memory
             set
             {
                 Ensure.Always.NotDisposed(this);
-                if (value != _usedCapacity)
+                if (value == _usedCapacity)
                 {
-                    if (IsReadOnly)
-                    {
-                        throw new NotSupportedException("The memory is read-only.");
-                    }
-                    Ensure.Always.ArgumentInRange(value, new Range<long>(0, _reservedCapacity));
-                    _usedCapacity = value;
+                    return;
                 }
+                if (IsReadOnly)
+                {
+                    throw new NotSupportedException("The memory is read-only.");
+                }
+                ArgumentOutOfRangeException.ThrowIfNegative(value);
+                if (value > _reservedCapacity)
+                {
+                    throw new OverGrowException(value - _usedCapacity, _reservedCapacity - _usedCapacity, nameof(value), value);
+                }
+                _usedCapacity = value;
             }
         }
 
@@ -234,6 +241,8 @@ namespace Platform.Memory
         /// <remarks>
         /// <para>If this method throws, <see cref="ReservedCapacity"/> keeps its old value. Implementations should leave <see cref="Pointer"/> and the storage usable at the old capacity. If the pointer still changes, <see cref="PointerChanged"/> reports it before the exception propagates.</para>
         /// <para>Если метод выбрасывает исключение, <see cref="ReservedCapacity"/> сохраняет прежнее значение. Реализации должны оставлять <see cref="Pointer"/> и хранилище пригодными для использования с прежней ёмкостью. Если указатель всё же изменился, <see cref="PointerChanged"/> сообщает об этом до распространения исключения.</para>
+        /// <para>The setter wraps storage failures reported as <see cref="OutOfMemoryException"/> or <see cref="IOException"/> in <see cref="AllocationException"/>.</para>
+        /// <para>Метод установки оборачивает ошибки хранилища <see cref="OutOfMemoryException"/> и <see cref="IOException"/> в <see cref="AllocationException"/>.</para>
         /// </remarks>
         /// <param name="oldReservedCapacity"><para>The old reserved capacity of the memory block in bytes.</para><para>Старая зарезервированная емкость блока памяти в байтах.</para></param>
         /// <param name="newReservedCapacity"><para>The new reserved capacity of the memory block in bytes.</para><para>Новая зарезервированная емкость блока памяти в байтах.</para></param>

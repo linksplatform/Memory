@@ -86,9 +86,13 @@ namespace Platform.Memory
         /// <para>Запрошенная минимальная начальная ёмкость в байтах. Она не меньше существующей длины файла и округляется вверх до целых страниц, минимум до одной страницы.</para>
         /// </param>
         /// <param name="logger"><para>The logger for mapped-file diagnostics. The default is <see cref="NullLogger.Instance"/>.</para><para>Журнал диагностики отображённого файла. По умолчанию используется <see cref="NullLogger.Instance"/>.</para></param>
-        /// <exception cref="OverflowException">
-        /// <para>Rounding the initial reservation to a whole page would exceed <see cref="long.MaxValue"/>.</para>
-        /// <para>При округлении начальной ёмкости до целой страницы результат превысил бы <see cref="long.MaxValue"/>.</para>
+        /// <exception cref="CapacityOverflowException">
+        /// <para>The page-rounded initial reservation exceeds the supported maximum for the mapping or backing file.</para>
+        /// <para>Округлённая до целых страниц начальная ёмкость превышает предел отображения или файла.</para>
+        /// </exception>
+        /// <exception cref="AllocationException">
+        /// <para>An I/O or memory allocation error occurred while opening or mapping the file.</para>
+        /// <para>При открытии или отображении файла произошла ошибка ввода-вывода или выделения памяти.</para>
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity, ILogger? logger)
@@ -107,12 +111,17 @@ namespace Platform.Memory
         /// <param name="mapper">The backend that creates and releases views.</param>
         /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes, rounded up to whole pages with a minimum of one page.</param>
         /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
+        /// <exception cref="CapacityOverflowException">The page-rounded initial reservation exceeds the supported maximum.</exception>
+        /// <exception cref="AllocationException">An I/O or memory allocation error occurred while opening or mapping the file.</exception>
         public FileMappedResizableDirectMemory(string path, IMapper mapper, long minimumReservedCapacity, ILogger? logger)
             : this(path, minimumReservedCapacity, FileAccess.ReadWrite, mapper, logger) { }
 
         /// <summary>Opens a file mapping with the requested access using the .NET backend.</summary>
         /// <param name="path">The file path. Read-only mode requires an existing file.</param>
         /// <param name="access">Either <see cref="FileAccess.Read"/> or <see cref="FileAccess.ReadWrite"/>.</param>
+        /// <exception cref="FileNotFoundException">The file does not exist and read-only access was requested.</exception>
+        /// <exception cref="CapacityOverflowException">The initial view length exceeds the supported maximum.</exception>
+        /// <exception cref="AllocationException">The view could not be allocated or the writable backing file could not be opened.</exception>
         public FileMappedResizableDirectMemory(string path, FileAccess access) : this(path, DefaultMapper, access) { }
 
         /// <inheritdoc cref="FileMappedResizableDirectMemory(string, IMapper, FileAccess, ILogger)"/>
@@ -124,6 +133,9 @@ namespace Platform.Memory
         /// <param name="mapper">The backend that creates and releases views.</param>
         /// <param name="access">Either <see cref="FileAccess.Read"/> or <see cref="FileAccess.ReadWrite"/>.</param>
         /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
+        /// <exception cref="FileNotFoundException">The file does not exist and read-only access was requested.</exception>
+        /// <exception cref="CapacityOverflowException">The initial view length exceeds the supported maximum.</exception>
+        /// <exception cref="AllocationException">The view could not be allocated or the writable backing file could not be opened.</exception>
         public FileMappedResizableDirectMemory(string path, IMapper mapper, FileAccess access, ILogger? logger)
             : this(path, MinimumCapacity, access, mapper, logger) { }
 
@@ -141,13 +153,21 @@ namespace Platform.Memory
                 return;
             }
 
-            var size = FileHelpers.GetSize(path);
+            long size;
+            try
+            {
+                size = FileHelpers.GetSize(path);
+            }
+            catch (IOException error)
+            {
+                throw new AllocationException("Could not read the mapped file length.", error);
+            }
             var requiredCapacity = Math.Max(size, Math.Max(minimumReservedCapacity, MinimumCapacity));
             var remainder = requiredCapacity % MinimumCapacity;
             var padding = remainder == 0 ? 0 : MinimumCapacity - remainder;
             if (requiredCapacity > long.MaxValue - padding)
             {
-                throw new OverflowException("Mapped file exceeds the maximum reserved capacity.");
+                throw new CapacityOverflowException(nameof(minimumReservedCapacity), minimumReservedCapacity);
             }
             ReservedCapacity = requiredCapacity + padding;
             UsedCapacity = size;
@@ -158,6 +178,8 @@ namespace Platform.Memory
         /// <para>Инициализирует новый экземпляр класса <see cref="FileMappedResizableDirectMemory"/>.</para>
         /// </summary>
         /// <param name="path"><para>The path of the file to open or create.</para><para>Путь к открываемому или создаваемому файлу.</para></param>
+        /// <exception cref="CapacityOverflowException"><para>The page-rounded file length exceeds the supported maximum.</para><para>Округлённая до целых страниц длина файла превышает поддерживаемый максимум.</para></exception>
+        /// <exception cref="AllocationException"><para>An I/O or memory allocation error occurred while opening or mapping the file.</para><para>При открытии или отображении файла произошла ошибка ввода-вывода или выделения памяти.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public FileMappedResizableDirectMemory(string path) : this(path, MinimumCapacity) { }
 
@@ -355,6 +377,10 @@ namespace Platform.Memory
                 InitializeReadOnlyCapacity(capacity);
                 _fileHandle = fileHandle;
             }
+            catch (Exception error) when (error is (OutOfMemoryException or IOException) and not AllocationException)
+            {
+                throw new AllocationException("Could not map the file for reading.", error);
+            }
             finally
             {
                 if (_fileHandle is null)
@@ -545,7 +571,8 @@ namespace Platform.Memory
             }
             catch (Exception error) when (_log != null)
             {
-                _log.ResizeFailed(Path, oldReservedCapacity, newReservedCapacity, error);
+                var cause = error is CapacityOverflowException { InnerException: { } innerError } ? innerError : error;
+                _log.ResizeFailed(Path, oldReservedCapacity, newReservedCapacity, cause);
                 throw;
             }
             _log?.Resized(Path, oldReservedCapacity, newReservedCapacity);
@@ -575,13 +602,18 @@ namespace Platform.Memory
                     }
                     _fileHandle = fileHandle;
                 }
-                catch
+                catch (ArgumentOutOfRangeException error) when (error is not CapacityOverflowException)
+                {
+                    // The runtime can report native file-size limits as a range error for a valid byte count.
+                    throw new CapacityOverflowException(newReservedCapacity, error);
+                }
+                finally
                 {
                     if (_fileHandle == null)
                     {
+                        _checkedForSparseFile = false;
                         fileHandle.Dispose();
                     }
-                    throw;
                 }
             }
         }

@@ -50,7 +50,7 @@ static void CheckReservations(string directory, int page)
     {
         using var memory = new FileMappedResizableDirectMemory(path, long.MaxValue);
     }
-    catch (OverflowException)
+    catch (CapacityOverflowException)
     {
         overflowRejected = true;
     }

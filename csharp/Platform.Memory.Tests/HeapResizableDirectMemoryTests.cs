@@ -116,7 +116,7 @@ namespace Platform.Memory.Tests
             memory.UsedCapacity = 1025;
             ((byte*)pointer)[1024] = 0x5a;
 
-            Assert.Throws<ArgumentOutOfRangeException>(() => { memory.ReservedCapacity = 1024; });
+            Assert.Throws<CapacityBelowUsedException>(() => { memory.ReservedCapacity = 1024; });
 
             Assert.Equal(pointer, memory.Pointer);
             Assert.Equal(originalCapacity, memory.ReservedCapacity);
@@ -201,11 +201,12 @@ namespace Platform.Memory.Tests
             // An unaddressable request fails before any pages can be committed.
             if (IntPtr.Size == 8)
             {
-                Assert.Throws<OutOfMemoryException>(() => { memory.ReservedCapacity = long.MaxValue / 2; });
+                var error = Assert.Throws<AllocationException>(() => { memory.ReservedCapacity = long.MaxValue / 2; });
+                Assert.IsType<OutOfMemoryException>(error.InnerException);
             }
             else
             {
-                Assert.Throws<OverflowException>(() => { memory.ReservedCapacity = long.MaxValue / 2; });
+                Assert.Throws<CapacityOverflowException>(() => { memory.ReservedCapacity = long.MaxValue / 2; });
             }
 
             Assert.Equal(pointer, memory.Pointer);

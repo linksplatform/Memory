@@ -21,7 +21,7 @@ namespace Platform.Memory
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
             if ((ulong)capacity >= (ulong)nuint.MaxValue)
             {
-                throw new ArgumentOutOfRangeException(nameof(capacity), "The view exceeds the process address space.");
+                throw new CapacityOverflowException(nameof(capacity), capacity);
             }
         }
 

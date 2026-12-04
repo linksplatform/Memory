@@ -10,6 +10,33 @@ namespace Platform.Memory.Tests
 {
     public class FileMappedResizableDirectMemoryTests
     {
+        [Fact]
+        public void InitialReservationOverflowLeavesTheFileUntouched()
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllBytes(path, new byte[] { 42 });
+
+                Assert.Throws<CapacityOverflowException>("minimumReservedCapacity",
+                    () => new FileMappedResizableDirectMemory(path, long.MaxValue));
+                Assert.Equal(new byte[] { 42 }, File.ReadAllBytes(path));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void CannotOpenBackingFilePreservesTheOriginalIOException()
+        {
+            var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "backing-file");
+
+            var error = Assert.Throws<AllocationException>(() => new FileMappedResizableDirectMemory(path));
+            Assert.IsAssignableFrom<IOException>(error.InnerException);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -192,7 +219,7 @@ namespace Platform.Memory.Tests
 
                 var exception = Record.Exception(() => memory.ReservedCapacity = long.MaxValue / 2);
 
-                Assert.True(exception is IOException or ArgumentOutOfRangeException, exception?.ToString());
+                Assert.True(exception is AllocationException or CapacityOverflowException, exception?.ToString());
                 Assert.Equal(capacity, memory.ReservedCapacity);
                 Assert.Equal(1, memory.UsedCapacity);
                 Assert.Equal(capacity, new FileInfo(path).Length);
@@ -237,7 +264,8 @@ namespace Platform.Memory.Tests
                     MemoryMappedFileAccess.Read, HandleInheritability.None, leaveOpen: true))
                 using (var view = mapping.CreateViewAccessor(0, capacity, MemoryMappedFileAccess.Read))
                 {
-                    Assert.ThrowsAny<IOException>(() => memory.ReservedCapacity = capacity / 2);
+                    var error = Assert.Throws<AllocationException>(() => memory.ReservedCapacity = capacity / 2);
+                    Assert.IsAssignableFrom<IOException>(error.InnerException);
                     Assert.Equal(capacity, memory.ReservedCapacity);
                     Assert.Equal(1, memory.UsedCapacity);
                     Assert.Equal(capacity, stream.Length);
@@ -282,6 +310,12 @@ namespace Platform.Memory.Tests
                     memory.ReservedCapacity = 0;
                     Assert.Equal(0, new FileInfo(path).Length);
                     Assert.Equal(IntPtr.Zero, memory.Pointer);
+
+                    var error = Record.Exception(() => memory.ReservedCapacity = long.MaxValue / 2);
+                    Assert.True(error is AllocationException or CapacityOverflowException, error?.ToString());
+                    Assert.Equal(0, memory.ReservedCapacity);
+                    memory.Sync();
+                    Assert.Equal(0, new FileInfo(path).Length);
 
                     memory.ReservedCapacity = capacity;
                     Assert.Equal(0, Marshal.ReadByte(memory.Pointer, checked((int)capacity - 1)));

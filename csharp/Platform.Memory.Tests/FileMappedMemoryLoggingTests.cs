@@ -136,10 +136,13 @@ namespace Platform.Memory.Tests
             Assert.DoesNotContain(logger.Entries, entry => entry.Name == "Synced");
         }
 
-        [Fact]
-        public void FailedInitialResizeReportsTheOriginalException()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void FailedInitialResizeReportsTheOriginalException(bool missingParent)
         {
-            var path = Directory.CreateTempSubdirectory().FullName;
+            var directory = Directory.CreateTempSubdirectory();
+            var path = missingParent ? Path.Combine(directory.FullName, "missing", "backing-file") : directory.FullName;
             var logger = new RecordingLogger();
             var pageSize = ResizableDirectMemoryBase.MinimumCapacity;
             try
@@ -150,17 +153,22 @@ namespace Platform.Memory.Tests
                 });
 
                 Assert.NotNull(error);
+                if (missingParent)
+                {
+                    Assert.IsAssignableFrom<IOException>(Assert.IsType<AllocationException>(error).InnerException);
+                }
+
                 var failure = Assert.Single(logger.Entries);
                 Assert.Equal("ResizeFailed", failure.Name);
                 Assert.Equal(LogLevel.Warning, failure.Level);
-                Assert.Same(error, failure.Error);
+                Assert.Same(error is AllocationException allocation ? allocation.InnerException : error, failure.Error);
                 Assert.Equal(path, failure.Properties["Path"]);
                 Assert.Equal(0L, failure.Properties["PreviousCapacity"]);
                 Assert.Equal(pageSize, failure.Properties["Capacity"]);
             }
             finally
             {
-                Directory.Delete(path);
+                directory.Delete();
             }
         }
 

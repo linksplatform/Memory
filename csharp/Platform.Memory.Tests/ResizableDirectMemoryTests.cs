@@ -99,13 +99,33 @@ namespace Platform.Memory.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => memory.GrowthStep = 0);
             Assert.Throws<ArgumentOutOfRangeException>(() => memory.GrowthStep = -1);
             Assert.Throws<ArgumentOutOfRangeException>(() => memory.Reserve(-1));
-            Assert.Throws<OverflowException>(() => memory.Reserve(long.MaxValue));
-            Assert.Throws<OverflowException>(() => memory.Reserve(7));
+            Assert.Throws<CapacityOverflowException>("additional", () => memory.Reserve(long.MaxValue));
+            Assert.Throws<CapacityOverflowException>("value", () => memory.Reserve(7));
 
             Assert.Equal(long.MaxValue, memory.GrowthStep);
             Assert.Equal(9, memory.ReservedCapacity);
             Assert.Equal(3, memory.UsedCapacity);
             Assert.Equal((0L, 9L), memory.LastResize);
+        }
+
+        [Fact]
+        public void TryGrowUsesOnlyTheExistingReservation()
+        {
+            using var memory = new TestResizableMemory { FailResize = false, ReservedCapacity = 9, UsedCapacity = 3 };
+            memory.CapacityChanged += (_, _) => Assert.Fail("TryGrow should use the existing reservation.");
+
+            Assert.True(memory.TryGrow(0));
+            Assert.False(memory.TryGrow(long.MaxValue));
+            Assert.Equal(3, memory.UsedCapacity);
+            Assert.True(memory.TryGrow(6));
+            Assert.Equal(9, memory.UsedCapacity);
+            Assert.False(memory.TryGrow(1));
+            Assert.Equal(9, memory.UsedCapacity);
+            Assert.Equal((0L, 9L), memory.LastResize);
+            Assert.Throws<ArgumentOutOfRangeException>("additional", () => memory.TryGrow(-1));
+            Assert.Throws<ArgumentNullException>("memory", () => ResizableDirectMemoryExtensions.TryGrow(null!, 1));
+            memory.Dispose();
+            Assert.Throws<ObjectDisposedException>(() => memory.TryGrow(0));
         }
 
         [Theory]
@@ -136,7 +156,7 @@ namespace Platform.Memory.Tests
 
             memory.UsedCapacity = 1;
             memory.ReservedCapacity = originalCapacity;
-            Assert.Throws<ArgumentOutOfRangeException>(() => { memory.ReservedCapacity = 0; });
+            Assert.Throws<CapacityBelowUsedException>(() => { memory.ReservedCapacity = 0; });
             memory.UsedCapacity = 0;
             Assert.Empty(pointers);
             Assert.Empty(capacities);
@@ -162,13 +182,34 @@ namespace Platform.Memory.Tests
             var capacities = new List<(long Old, long New)>();
             memory.CapacityChanged += (oldCapacity, newCapacity) => capacities.Add((oldCapacity, newCapacity));
 
-            Assert.Throws<IOException>(() => { memory.ReservedCapacity = 1; });
+            var failure = Assert.ThrowsAny<IOException>(() => { memory.ReservedCapacity = 1; });
+            var error = Assert.IsType<AllocationException>(failure);
+            Assert.Equal(Assert.IsType<IOException>(error.InnerException).HResult, error.HResult);
             Assert.Equal(0, memory.ReservedCapacity);
             Assert.Empty(capacities);
 
             memory.FailResize = false;
             memory.ReservedCapacity = 1;
             Assert.Equal((0L, 1L), Assert.Single(capacities));
+        }
+
+        [Fact]
+        public void ReservationWrapsStorageFailuresAndPropagatesHandlerFailures()
+        {
+            using var memory = new TestResizableMemory();
+            var allocatorError = new OutOfMemoryException("Simulated allocation failure.");
+            memory.ResizeFailure = allocatorError;
+
+            var error = Assert.Throws<AllocationException>(() => { memory.ReservedCapacity = 1; });
+            Assert.Same(allocatorError, error.InnerException);
+            Assert.Equal(0, memory.ReservedCapacity);
+
+            memory.FailResize = false;
+            var handlerError = new IOException("Simulated handler failure.");
+            memory.CapacityChanged += (_, _) => throw handlerError;
+
+            Assert.Same(handlerError, Assert.Throws<IOException>(() => { memory.ReservedCapacity = 1; }));
+            Assert.Equal(1, memory.ReservedCapacity);
         }
 
         [Fact]
@@ -183,7 +224,7 @@ namespace Platform.Memory.Tests
             };
             memory.CapacityChanged += (_, _) => Assert.Fail("The resize failed.");
 
-            Assert.Throws<IOException>(() => { memory.ReservedCapacity = 1; });
+            Assert.Throws<AllocationException>(() => { memory.ReservedCapacity = 1; });
             Assert.Equal((IntPtr.Zero, new IntPtr(64)), Assert.Single(pointers));
             Assert.Equal(new IntPtr(64), memory.Pointer);
             Assert.Equal(0, memory.ReservedCapacity);
@@ -192,7 +233,7 @@ namespace Platform.Memory.Tests
             memory.FailedResizePointer = new IntPtr(128);
             memory.GrowthStep = 4;
             var error = Assert.Throws<AggregateException>(() => memory.Reserve(1));
-            Assert.IsType<IOException>(error.InnerExceptions[0]);
+            Assert.IsType<IOException>(Assert.IsType<AllocationException>(error.InnerExceptions[0]).InnerException);
             Assert.IsType<InvalidOperationException>(error.InnerExceptions[1]);
             Assert.Equal((new IntPtr(64), new IntPtr(128)), pointers[1]);
             Assert.Equal(0, memory.ReservedCapacity);
@@ -202,6 +243,7 @@ namespace Platform.Memory.Tests
         private sealed class TestResizableMemory : ResizableDirectMemoryBase
         {
             public bool FailResize { get; set; } = true;
+            public Exception ResizeFailure { get; set; } = new IOException("Simulated storage resize failure.");
             public (long OldCapacity, long NewCapacity) LastResize { get; private set; }
             public IntPtr FailedResizePointer { get; set; }
             protected override string ObjectName => nameof(TestResizableMemory);
@@ -216,7 +258,7 @@ namespace Platform.Memory.Tests
                     {
                         Pointer = FailedResizePointer;
                     }
-                    throw new IOException($"Simulated storage resize failure from {oldReservedCapacity} to {newReservedCapacity} bytes.");
+                    throw ResizeFailure;
                 }
                 LastResize = (oldReservedCapacity, newReservedCapacity);
             }
@@ -250,7 +292,10 @@ namespace Platform.Memory.Tests
 
             Assert.Throws<ArgumentOutOfRangeException>(() => { memory.UsedCapacity = -1; });
             Assert.Equal(1, memory.UsedCapacity);
-            Assert.Throws<ArgumentOutOfRangeException>(() => { memory.UsedCapacity = reserved + 1; });
+            var error = Assert.Throws<OverGrowException>("value", () => { memory.UsedCapacity = reserved + 1; });
+            Assert.Equal(reserved, error.ToGrow);
+            Assert.Equal(reserved - 1, error.Available);
+            Assert.Equal(reserved + 1, error.ActualValue);
             Assert.Equal(1, memory.UsedCapacity);
             Assert.Equal(reserved, memory.ReservedCapacity);
         }
@@ -276,7 +321,9 @@ namespace Platform.Memory.Tests
             memory.ReservedCapacity = used;
             Assert.Equal(used, memory.ReservedCapacity);
 
-            Assert.Throws<ArgumentOutOfRangeException>(() => { memory.ReservedCapacity = used - 1; });
+            var error = Assert.Throws<CapacityBelowUsedException>("value", () => { memory.ReservedCapacity = used - 1; });
+            Assert.Equal(used - 1, error.RequestedCapacity);
+            Assert.Equal(used, error.UsedCapacity);
 
             Assert.Equal(used, memory.ReservedCapacity);
             Assert.Equal(used, memory.UsedCapacity);
@@ -284,20 +331,26 @@ namespace Platform.Memory.Tests
             memory.UsedCapacity = 0;
             memory.ReservedCapacity = 0;
             Assert.Equal(0, memory.ReservedCapacity);
-            Assert.Throws<ArgumentOutOfRangeException>(() => { memory.UsedCapacity = 1; });
+            var growthError = Assert.Throws<OverGrowException>(() => { memory.UsedCapacity = 1; });
+            Assert.Equal(1, growthError.ToGrow);
+            Assert.Equal(0, growthError.Available);
         }
 
         [Theory]
-        [InlineData(nameof(IResizableDirectMemory.ReservedCapacity))]
-        [InlineData(nameof(IResizableDirectMemory.UsedCapacity))]
-        public void CapacityDocumentsTheRangeException(string property)
+        [InlineData(nameof(IResizableDirectMemory.ReservedCapacity), typeof(ArgumentOutOfRangeException))]
+        [InlineData(nameof(IResizableDirectMemory.ReservedCapacity), typeof(CapacityBelowUsedException))]
+        [InlineData(nameof(IResizableDirectMemory.ReservedCapacity), typeof(CapacityOverflowException))]
+        [InlineData(nameof(IResizableDirectMemory.ReservedCapacity), typeof(AllocationException))]
+        [InlineData(nameof(IResizableDirectMemory.UsedCapacity), typeof(ArgumentOutOfRangeException))]
+        [InlineData(nameof(IResizableDirectMemory.UsedCapacity), typeof(OverGrowException))]
+        public void CapacityDocumentsItsExceptions(string property, Type exceptionType)
         {
             var doc = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Platform.Memory.xml"));
             var memberName = $"P:{typeof(IResizableDirectMemory).FullName}.{property}";
             var member = doc.Descendants("member").Single(element => (string?)element.Attribute("name") == memberName);
 
             Assert.Contains(member.Elements("exception"), exception =>
-                (string?)exception.Attribute("cref") == "T:System.ArgumentOutOfRangeException");
+                (string?)exception.Attribute("cref") == $"T:{exceptionType.FullName}");
         }
     }
 }

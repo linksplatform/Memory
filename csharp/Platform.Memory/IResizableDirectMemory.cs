@@ -39,8 +39,24 @@ namespace Platform.Memory
         /// </remarks>
         /// <exception cref="NotSupportedException">The memory is read-only and the assignment would change its capacity.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        /// <para>The assigned value is negative or less than <see cref="UsedCapacity"/>.</para>
-        /// <para>Заданное значение меньше нуля или меньше <see cref="UsedCapacity"/>.</para>
+        /// <para>The assigned value is negative.</para>
+        /// <para>Заданное значение меньше нуля.</para>
+        /// </exception>
+        /// <exception cref="CapacityBelowUsedException">
+        /// <para>The assigned value is nonnegative and less than <see cref="UsedCapacity"/>.</para>
+        /// <para>Заданное значение неотрицательное и меньше <see cref="UsedCapacity"/>.</para>
+        /// </exception>
+        /// <exception cref="CapacityOverflowException">
+        /// <para>The resulting reservation exceeds the supported maximum, including any rounding required by the growth policy.</para>
+        /// <para>Итоговая ёмкость превышает поддерживаемый максимум с учётом округления согласно политике роста.</para>
+        /// </exception>
+        /// <exception cref="AllocationException">
+        /// <para>The backing storage could not be allocated or resized.</para>
+        /// <para>Не удалось выделить хранилище или изменить его размер.</para>
+        /// </exception>
+        /// <exception cref="AggregateException">
+        /// <para>The resize failed and restoring the storage or reporting its new pointer also failed.</para>
+        /// <para>Не удалось изменить размер, а также восстановить хранилище или сообщить о новом адресе.</para>
         /// </exception>
         long ReservedCapacity
         {
@@ -56,8 +72,12 @@ namespace Platform.Memory
         /// </summary>
         /// <exception cref="NotSupportedException">The memory is read-only and the assignment would change its capacity.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        /// <para>The assigned value is negative or greater than <see cref="ReservedCapacity"/>.</para>
-        /// <para>Заданное значение меньше нуля или больше <see cref="ReservedCapacity"/>.</para>
+        /// <para>The assigned value is negative.</para>
+        /// <para>Заданное значение меньше нуля.</para>
+        /// </exception>
+        /// <exception cref="OverGrowException">
+        /// <para>The assigned value exceeds <see cref="ReservedCapacity"/>.</para>
+        /// <para>Заданное значение превышает <see cref="ReservedCapacity"/>.</para>
         /// </exception>
         long UsedCapacity
         {

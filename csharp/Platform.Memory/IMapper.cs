@@ -19,6 +19,7 @@ namespace Platform.Memory
         /// </param>
         /// <param name="access">Either <see cref="FileAccess.Read"/> or <see cref="FileAccess.ReadWrite"/>.</param>
         /// <returns>An initialized buffer that owns the view and starts at file offset zero.</returns>
+        /// <exception cref="CapacityOverflowException">The view length exceeds the process address space.</exception>
         SafeBuffer Map(SafeFileHandle fileHandle, long capacity, FileAccess access);
 
         /// <summary>Closes the view and releases its address range without changing the file length.</summary>
