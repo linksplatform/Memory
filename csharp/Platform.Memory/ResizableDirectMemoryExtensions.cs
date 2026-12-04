@@ -8,6 +8,16 @@ namespace Platform.Memory
     /// </summary>
     public static class ResizableDirectMemoryExtensions
     {
+        /// <summary>Wraps a writable memory block for typed access and initialized growth.</summary>
+        /// <typeparam name="T">The unmanaged element type.</typeparam>
+        /// <param name="memory">The backing memory, which remains owned by the caller.</param>
+        /// <returns>A typed view of the initialized elements.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="memory"/> is null.</exception>
+        /// <exception cref="NotSupportedException"><paramref name="memory"/> is read-only.</exception>
+        /// <exception cref="InvalidOperationException">The used byte count is not a multiple of the element size.</exception>
+        public static IRawMemory<T> AsRawMemory<T>(this IResizableDirectMemory memory) where T : unmanaged =>
+            new RawMemory<T>(memory);
+
         /// <summary>
         /// <para>Reserves room for at least the specified number of bytes beyond the used capacity, following the memory block's growth policy.</para>
         /// <para>Резервирует место как минимум для указанного числа байтов сверх используемой ёмкости согласно политике роста блока памяти.</para>
