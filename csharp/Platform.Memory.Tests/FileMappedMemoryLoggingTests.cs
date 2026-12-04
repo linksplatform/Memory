@@ -12,15 +12,19 @@ namespace Platform.Memory.Tests
 {
     public class FileMappedMemoryLoggingTests
     {
-        [Fact]
-        public void LogsMappedFileLifecycleWithByteCounts()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void LogsMappedFileLifecycleWithByteCounts(bool native)
         {
             var path = Path.GetTempFileName();
             var logger = new RecordingLogger();
             var pageSize = ResizableDirectMemoryBase.MinimumCapacity;
             try
             {
-                using (var memory = new FileMappedResizableDirectMemory(path, pageSize, logger))
+                using (var memory = native
+                    ? new FileMappedResizableDirectMemory(path, new NativeMapper(), pageSize, logger)
+                    : new FileMappedResizableDirectMemory(path, pageSize, logger))
                 {
                     memory.ReservedCapacity = 2 * pageSize;
                     memory.ReservedCapacity = pageSize;
@@ -66,12 +70,16 @@ namespace Platform.Memory.Tests
             Assert.All(logger.Entries, entry => Assert.True(entry.Level >= LogLevel.Debug));
         }
 
-        [Fact(Timeout = 10000)]
-        public async Task LogsWholeViewAndRangeFlushesAndDiskSync()
+        [Theory(Timeout = 10000)]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task LogsWholeViewAndRangeFlushesAndDiskSync(bool native)
         {
             var logger = new RecordingLogger();
             var pageSize = ResizableDirectMemoryBase.MinimumCapacity;
-            using var memory = new TemporaryFileMappedResizableDirectMemory(pageSize, logger);
+            using var memory = native
+                ? new TemporaryFileMappedResizableDirectMemory(new NativeMapper(), pageSize, logger)
+                : new TemporaryFileMappedResizableDirectMemory(pageSize, logger);
 
             memory.Flush();
             memory.Flush(1, 2);

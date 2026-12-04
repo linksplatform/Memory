@@ -40,6 +40,9 @@ namespace Platform.Memory
 
         #region Properties
 
+        /// <inheritdoc/>
+        public bool IsReadOnly { get; private set; }
+
         /// <summary>
         /// <para>Gets the used capacity in bytes. This is the value of <see cref="UsedCapacity"/>.</para>
         /// <para>Возвращает используемую ёмкость в байтах. Она равна значению <see cref="UsedCapacity"/>.</para>
@@ -76,6 +79,7 @@ namespace Platform.Memory
 
         /// <inheritdoc/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        /// <exception cref="NotSupportedException">The memory is read-only and the assignment would change its capacity.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
         /// <para>The assigned value is negative or less than <see cref="UsedCapacity"/>.</para>
         /// <para>Заданное значение меньше нуля или меньше <see cref="UsedCapacity"/>.</para>
@@ -98,6 +102,10 @@ namespace Platform.Memory
                 Ensure.Always.NotDisposed(this);
                 if (value != _reservedCapacity)
                 {
+                    if (IsReadOnly)
+                    {
+                        throw new NotSupportedException("The memory is read-only.");
+                    }
                     Ensure.Always.ArgumentInRange(value, new Range<long>(_usedCapacity, long.MaxValue));
                     if (value > _reservedCapacity)
                     {
@@ -168,6 +176,7 @@ namespace Platform.Memory
 
         /// <inheritdoc/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        /// <exception cref="NotSupportedException">The memory is read-only and the assignment would change its capacity.</exception>
         /// <exception cref="ArgumentOutOfRangeException">
         /// <para>The assigned value is negative or greater than <see cref="ReservedCapacity"/>.</para>
         /// <para>Заданное значение меньше нуля или больше <see cref="ReservedCapacity"/>.</para>
@@ -186,6 +195,10 @@ namespace Platform.Memory
                 Ensure.Always.NotDisposed(this);
                 if (value != _usedCapacity)
                 {
+                    if (IsReadOnly)
+                    {
+                        throw new NotSupportedException("The memory is read-only.");
+                    }
                     Ensure.Always.ArgumentInRange(value, new Range<long>(0, _reservedCapacity));
                     _usedCapacity = value;
                 }
@@ -206,6 +219,13 @@ namespace Platform.Memory
         #endregion
 
         #region Methods
+
+        private protected void InitializeReadOnlyCapacity(long capacity)
+        {
+            _usedCapacity = capacity;
+            _reservedCapacity = capacity;
+            IsReadOnly = true;
+        }
 
         /// <summary>
         /// <para>Resizes the underlying storage before the new <see cref="ReservedCapacity"/> value is stored.</para>

@@ -10,8 +10,10 @@ namespace Platform.Memory.Tests
 {
     public class FileMappedResizableDirectMemoryTests
     {
-        [Fact]
-        public void FlushesAnUnalignedRangeAcrossPagesAndSyncsTheFile()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void FlushesAnUnalignedRangeAcrossPagesAndSyncsTheFile(bool native)
         {
             var path = Path.GetTempFileName();
             var pageSize = Environment.SystemPageSize;
@@ -19,7 +21,7 @@ namespace Platform.Memory.Tests
             var bytes = new byte[] { 42, 43, 44 };
             try
             {
-                using (var memory = new FileMappedResizableDirectMemory(path, 3 * pageSize))
+                using (var memory = new FileMappedResizableDirectMemory(path, FileMappingTests.CreateMapper(native), 3 * pageSize))
                 {
                     Marshal.Copy(bytes, 0, memory.Pointer + offset, bytes.Length);
                     memory.Flush(offset, bytes.Length);
@@ -139,10 +141,13 @@ namespace Platform.Memory.Tests
             await Assert.ThrowsAsync<ObjectDisposedException>(() => memory.FlushPeriodicallyAsync(interval, TestContext.Current.CancellationToken));
         }
 
-        [Fact(Timeout = 10000)]
-        public async Task PeriodicFlushContinuesAfterRemapping()
+        [Theory(Timeout = 10000)]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task PeriodicFlushContinuesAfterRemapping(bool native)
         {
-            using var memory = new TemporaryFileMappedResizableDirectMemory();
+            using var memory = new TemporaryFileMappedResizableDirectMemory(FileMappingTests.CreateMapper(native), Environment.SystemPageSize);
+            Assert.False(memory.FlushOnDispose);
             var cancellationToken = TestContext.Current.CancellationToken;
             var pageSize = Environment.SystemPageSize;
             var periodicFlush = memory.FlushPeriodicallyAsync(TimeSpan.FromMilliseconds(10), cancellationToken);
@@ -206,8 +211,10 @@ namespace Platform.Memory.Tests
             }
         }
 
-        [Fact]
-        public void FailedWindowsTruncationRestoresAUsableView()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void FailedWindowsTruncationRestoresAUsableView(bool native)
         {
             if (!OperatingSystem.IsWindows())
             {
@@ -217,7 +224,8 @@ namespace Platform.Memory.Tests
             var path = Path.GetTempFileName();
             try
             {
-                using var memory = new FileMappedResizableDirectMemory(path, 2 * ResizableDirectMemoryBase.MinimumCapacity);
+                using var memory = new FileMappedResizableDirectMemory(path, FileMappingTests.CreateMapper(native),
+                    2 * ResizableDirectMemoryBase.MinimumCapacity);
                 var capacity = memory.ReservedCapacity;
                 memory.UsedCapacity = 1;
                 Marshal.WriteByte(memory.Pointer, 42);
@@ -252,13 +260,15 @@ namespace Platform.Memory.Tests
             }
         }
 
-        [Fact]
-        public void ShrinkingToZeroAllowsRegrowthAndTruncationOnDispose()
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ShrinkingToZeroAllowsRegrowthAndTruncationOnDispose(bool native)
         {
             var path = Path.GetTempFileName();
             try
             {
-                using (var memory = new FileMappedResizableDirectMemory(path))
+                using (var memory = new FileMappedResizableDirectMemory(path, FileMappingTests.CreateMapper(native), FileAccess.ReadWrite))
                 {
                     var capacity = memory.ReservedCapacity;
                     Marshal.WriteByte(memory.Pointer, checked((int)capacity - 1), 23);

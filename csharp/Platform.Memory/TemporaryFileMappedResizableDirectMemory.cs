@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
@@ -48,12 +49,32 @@ namespace Platform.Memory
             FlushOnDispose = false;
         }
 
+        /// <inheritdoc cref="TemporaryFileMappedResizableDirectMemory(IMapper, long, ILogger)"/>
+        public TemporaryFileMappedResizableDirectMemory(IMapper mapper, long minimumReservedCapacity)
+            : this(mapper, minimumReservedCapacity, null) { }
+
+        /// <summary>Creates a temporary writable file mapping using the supplied backend.</summary>
+        /// <param name="mapper">The backend that creates and releases views.</param>
+        /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes.</param>
+        /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
+        public TemporaryFileMappedResizableDirectMemory(IMapper mapper, long minimumReservedCapacity, ILogger? logger)
+            : base(CreateTemporaryPath(mapper), mapper, minimumReservedCapacity, logger)
+        {
+            FlushOnDispose = false;
+        }
+
         /// <summary>
         /// <para>Initializes a new instance of the <see cref="TemporaryFileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="TemporaryFileMappedResizableDirectMemory"/>.</para>
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TemporaryFileMappedResizableDirectMemory() : this(MinimumCapacity) { }
+
+        private static string CreateTemporaryPath(IMapper mapper)
+        {
+            ArgumentNullException.ThrowIfNull(mapper);
+            return System.IO.Path.GetTempFileName();
+        }
 
         #endregion
 
@@ -69,7 +90,7 @@ namespace Platform.Memory
             }
             finally
             {
-                if (!wasDisposed)
+                if (!wasDisposed && Path is not null)
                 {
                     File.Delete(Path);
                 }
