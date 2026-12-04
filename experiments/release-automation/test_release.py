@@ -163,6 +163,28 @@ class ReleaseTest(unittest.TestCase):
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
         self.assertEqual(output.read_text(), "ref=\nwaiting=false\n")
 
+    def test_protected_main_reports_the_release_app_setup_and_retry_steps(self):
+        for target in ("csharp", "cpp"):
+            self.write(f"changelog.d/restricted.{target}.patch.md", "A release needing write access.\n")
+        original = self.commit()
+        self.add_origin()
+        hook = self.working / "remote.git/hooks/pre-receive"
+        hook.write_text('#!/bin/sh\necho "Protected branch update failed for refs/heads/main" >&2\nexit 1\n',
+                        encoding="utf-8")
+        hook.chmod(0o755)
+        output = self.working / "output"
+        for target in ("csharp", "cpp"):
+            with self.subTest(target=target):
+                result = self.run_command((sys.executable, RELEASE, "prepare", target),
+                                          env=dict(os.environ, GITHUB_OUTPUT=str(output)))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(output.exists())
+                self.assertEqual(self.git("rev-parse", "origin/main"), original)
+                for instruction in ("Contents: Read and write", "allow it to push to main",
+                                    "RELEASE_APP_CLIENT_ID", "RELEASE_APP_PRIVATE_KEY",
+                                    "rerun the release workflow"):
+                    self.assertIn(instruction, result.stderr)
+
     def test_github_release_resumes_an_incomplete_draft_with_the_saved_assets(self):
         self.add_origin()
         ref = self.git("rev-parse", "HEAD")
