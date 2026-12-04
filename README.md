@@ -71,6 +71,10 @@ application that wrote it.
 
 See the implementation notes for [C#](csharp/README.md), [C++](cpp/README.md),
 and [Rust](rust).
+The C++ API includes typed initialized growth, scoped shared-memory callbacks,
+queued asynchronous operations, aligned heap storage, pluggable read-only
+mappings, and durability controls. See the [C++ guide](cpp/README.md) and
+[runnable example](examples/cpp-typed-memory).
 The [fixture check](examples/mapped-file-interop/README.md) exercises every
 writer and reader combination.
 

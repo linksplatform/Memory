@@ -1,8 +1,16 @@
-﻿#pragma once
+#pragma once
 
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <chrono>
+#include <condition_variable>
+#include <future>
+#include <mutex>
+#include <span>
+#include <stop_token>
+#include <thread>
+#include <vector>
 #include <exception>
 #include <filesystem>
 #include <format>
@@ -14,8 +22,10 @@
 #include <system_error>
 #include <utility>
 
-#include <gsl/gsl>
-#include <mio/mmap.hpp>
+#include "MemoryMappedFileMapper.h"
+#include "FileMappedMemoryLog.h"
+#include "WindowsSparseFile.h"
+#include "ResizableDirectMemoryExtensions.h"
 
 #include "ResizableDirectMemoryBase.h"
 
@@ -58,25 +68,12 @@ namespace Platform::Memory
         using file_offset_t = LONGLONG;
         inline static const file_handle_t InvalidHandle = INVALID_HANDLE_VALUE;
 
-        struct CloseSection
-        {
-            void operator()(HANDLE handle) const noexcept { ::CloseHandle(handle); }
-        };
 
-        struct UnmapView
-        {
-            void operator()(void* data) const noexcept { ::UnmapViewOfFile(data); }
-        };
-        struct mapping_t
-        {
-            std::unique_ptr<void, UnmapView> View;
-            capacity_t Capacity = 0;
-        };
 #else
         using file_handle_t = int;
         using file_offset_t = off_t;
         static constexpr file_handle_t InvalidHandle = -1;
-        using mapping_t = mio::mmap_sink;
+
 #endif
 
         static constexpr auto MaxReservedCapacity = (std::min)({
@@ -171,30 +168,88 @@ namespace Platform::Memory
         // from a temporary one is a plain file-mapped memory, as in C#.
         bool _isTemporary = false;
         FileHandle _file;
-        mapping_t _mapping;
+        FileMapping _mapping;
+        std::shared_ptr<IMapper> _mapper = std::make_shared<MemoryMappedFileMapper>();
+        FileAccess _access = FileAccess::ReadWrite;
+        FileMappedMemoryLog _logger;
+        mutable std::mutex _operationMutex;
+        std::mutex _workerMutex;
+        std::jthread _periodic;
+        std::vector<std::shared_future<void>> _async;
+        bool _closing = false;
+
+        public: bool FlushOnDispose = true;
+
+        private: void Log(FileMappedMemoryLogLevel level, std::string_view operation,
+            std::size_t offset, std::size_t length) const noexcept
+        {
+            if (_logger)
+            {
+                try { _logger({level, operation, Path, offset, length}); }
+                catch (...) { }
+            }
+        }
+
+        private: void StopBackground()
+        {
+            std::jthread periodic;
+            std::vector<std::shared_future<void>> pending;
+            {
+                std::lock_guard lock(_workerMutex);
+                _closing = true;
+                periodic = std::move(_periodic);
+                pending.swap(_async);
+            }
+            if (periodic.joinable()) { periodic.request_stop(); periodic.join(); }
+            for (auto& task : pending) task.wait();
+        }
+
+        private: static BasicFileMappedResizableDirectMemory& PrepareMove(BasicFileMappedResizableDirectMemory& other)
+        {
+            other.StopBackground();
+            return other;
+        }
 
         public:
         BasicFileMappedResizableDirectMemory(const BasicFileMappedResizableDirectMemory&) = delete;
         BasicFileMappedResizableDirectMemory& operator=(const BasicFileMappedResizableDirectMemory&) = delete;
 
         BasicFileMappedResizableDirectMemory(BasicFileMappedResizableDirectMemory&& other)
-            : base(std::move(other)), Path(std::move(other.Path)), _temporaryFile(std::move(other._temporaryFile)),
-              _file(std::move(other._file)), _mapping(std::move(other._mapping))
+            : base(std::move(PrepareMove(other))), Path(std::move(other.Path)), _temporaryFile(std::move(other._temporaryFile)),
+              _file(std::move(other._file)), _mapping(std::move(other._mapping)), _mapper(std::move(other._mapper)),
+              _access(other._access), _logger(std::move(other._logger)), FlushOnDispose(other.FlushOnDispose)
         {
             other.Pointer() = nullptr;
         }
 
-        public: BasicFileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity) : Path(path)
+        public: BasicFileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity)
+            : BasicFileMappedResizableDirectMemory(path, std::make_shared<MemoryMappedFileMapper>(),
+                FileAccess::ReadWrite, minimumReservedCapacity) {}
+
+        public: BasicFileMappedResizableDirectMemory(const std::string& path, FileAccess access,
+            capacity_t minimumReservedCapacity = MinimumCapacity, FileMappedMemoryLog logger = {})
+            : BasicFileMappedResizableDirectMemory(path, std::make_shared<MemoryMappedFileMapper>(),
+                access, minimumReservedCapacity, std::move(logger)) {}
+
+        public: BasicFileMappedResizableDirectMemory(const std::string& path, std::shared_ptr<IMapper> mapper,
+            FileAccess access = FileAccess::ReadWrite, capacity_t minimumReservedCapacity = MinimumCapacity,
+            FileMappedMemoryLog logger = {})
+            : Path(path), _mapper(std::move(mapper)), _access(access), _logger(std::move(logger))
         {
-            const std::locale locale;
-            const auto& ctype = std::use_facet<std::ctype<wchar_t>>(locale);
-            Expects(std::ranges::any_of(path, [&ctype](char c) { return !ctype.is(std::ctype_base::space, c); }));
+            if (!_mapper) throw std::invalid_argument("A mapper is required.");
+            FileMapping::ValidateAccess(access);
+            if (path.find_first_not_of(" \t\n\r") == std::string::npos)
+                throw std::invalid_argument("A mapped file path is required.");
             OpenFile();
             InitializeCapacity(minimumReservedCapacity);
         }
 
-        protected: explicit BasicFileMappedResizableDirectMemory(capacity_t minimumReservedCapacity)
+        protected: explicit BasicFileMappedResizableDirectMemory(capacity_t minimumReservedCapacity,
+            std::shared_ptr<IMapper> mapper = std::make_shared<MemoryMappedFileMapper>(), FileMappedMemoryLog logger = {})
+            : _mapper(std::move(mapper)), _logger(std::move(logger))
         {
+            if (!_mapper) throw std::invalid_argument("A mapper is required.");
+            FlushOnDispose = false;
             _isTemporary = true;
             _temporaryFile = std::make_unique<TemporaryFile>(_file);
             Path = _temporaryFile->Name();
@@ -203,6 +258,8 @@ namespace Platform::Memory
             {
                 ThrowFileError("Could not set close-on-exec on temporary file");
             }
+#else
+            Log(FileMappedMemoryLogLevel::Trace, WindowsSparseFile::TryEnable(_file.Value) ? "sparse-enabled" : "sparse-unavailable", 0, 0);
 #endif
             InitializeCapacity(minimumReservedCapacity);
         }
@@ -210,8 +267,17 @@ namespace Platform::Memory
         private: void InitializeCapacity(capacity_t minimumReservedCapacity)
         {
             const auto size = FileSize();
-            this->Reserve(InitialReservedCapacity(size, minimumReservedCapacity));
-            this->Resize(static_cast<capacity_t>(size));
+            if (size > MaxReservedCapacity) throw CapacityOverflowException("Mapped file exceeds the maximum capacity.");
+            if (_access == FileAccess::Read)
+            {
+                SetMapping(MapFile(static_cast<capacity_t>(size)));
+                this->InitializeReadOnly(static_cast<capacity_t>(size));
+            }
+            else
+            {
+                this->Reserve(InitialReservedCapacity(size, minimumReservedCapacity));
+                this->Resize(static_cast<capacity_t>(size));
+            }
         }
 
         public: explicit BasicFileMappedResizableDirectMemory(const std::string& path) : BasicFileMappedResizableDirectMemory(path, MinimumCapacity) { }
@@ -228,15 +294,38 @@ namespace Platform::Memory
 
         // Public as before #75: callers may remap to a new reservation directly, as the
         // mapped-file interoperability fixture does to check failed truncation on Windows.
-        public: void OnReservedCapacityChanged(capacity_t, capacity_t newReservedCapacity)
+        private: bool ReadOnlyMode() const { return _access == FileAccess::Read; }
+
+        public: template <typename T> std::span<const T> AsReadOnlySpan() const
+        { return Platform::Memory::AsReadOnlySpan<T>(*this); }
+        public: template <typename T> std::span<const T> AsReadOnlySpan(std::size_t byteOffset, std::size_t length) const
+        { return Platform::Memory::AsReadOnlySpan<T>(*this, byteOffset, length); }
+
+        public: void OnReservedCapacityChanged(capacity_t oldCapacity, capacity_t newReservedCapacity)
         {
+            std::lock_guard lock(_operationMutex);
+            try
+            {
+                ResizeMapping(newReservedCapacity);
+                Log(FileMappedMemoryLogLevel::Debug, "resize", oldCapacity, newReservedCapacity);
+            }
+            catch (...)
+            {
+                Log(FileMappedMemoryLogLevel::Warning, "resize-failed", oldCapacity, newReservedCapacity);
+                throw;
+            }
+        }
+
+        private: void ResizeMapping(capacity_t newReservedCapacity)
+        {
+            if (this->IsReadOnly()) throw std::logic_error("The memory is read-only.");
             if (_file.Value == InvalidHandle)
             {
                 throw std::logic_error("Cannot resize a closed mapped file: " + ObjectName());
             }
             if (newReservedCapacity > MaxReservedCapacity)
             {
-                throw std::length_error("Mapped file exceeds the maximum reserved capacity: " + ObjectName());
+                throw CapacityOverflowException("Mapped file exceeds the maximum reserved capacity: " + ObjectName());
             }
             const auto oldFileSize = FileSize();
 #ifdef _WIN32
@@ -244,8 +333,8 @@ namespace Platform::Memory
             // releasing every view first.
             if (newReservedCapacity < oldFileSize)
             {
-                const auto oldAddress = _mapping.View.get();
-                const auto oldCapacity = _mapping.Capacity;
+                const auto oldAddress = _mapping.Data();
+                const auto oldCapacity = _mapping.Capacity();
                 SetMapping({});
                 try
                 {
@@ -266,7 +355,8 @@ namespace Platform::Memory
                 ResizeFile(newReservedCapacity);
                 try
                 {
-                    SetMapping(MapFile(newReservedCapacity));
+                    if (_mapper->TryRemap(_mapping, newReservedCapacity)) Pointer() = _mapping.Data();
+                    else SetMapping(MapFile(newReservedCapacity));
                 }
                 catch (...)
                 {
@@ -295,7 +385,7 @@ namespace Platform::Memory
             const auto padding = remainder == 0 ? 0 : pageSize - remainder;
             if (required > MaxReservedCapacity - padding)
             {
-                throw std::length_error("Mapped file exceeds the maximum reserved capacity");
+                throw CapacityOverflowException("Mapped file exceeds the maximum reserved capacity");
             }
             return static_cast<capacity_t>(required + padding);
         }
@@ -313,10 +403,14 @@ namespace Platform::Memory
         private: void OpenFile()
         {
 #ifdef _WIN32
-            _file.Value = ::CreateFileW(Path.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+            _file.Value = ::CreateFileW(Path.c_str(), this->IsReadOnly() ? GENERIC_READ : GENERIC_READ | GENERIC_WRITE,
+                FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, this->IsReadOnly() ? OPEN_EXISTING : OPEN_ALWAYS,
+                FILE_ATTRIBUTE_NORMAL, nullptr);
+            if (_file.Value != InvalidHandle && !this->IsReadOnly())
+                Log(FileMappedMemoryLogLevel::Trace, WindowsSparseFile::TryEnable(_file.Value) ? "sparse-enabled" : "sparse-unavailable", 0, 0);
 #else
-            _file.Value = ::open(Path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0666);
+            _file.Value = ::open(Path.c_str(), this->IsReadOnly() ? O_RDONLY | O_CLOEXEC : O_RDWR | O_CREAT | O_CLOEXEC, 0666);
+            Log(FileMappedMemoryLogLevel::Trace, "sparse-filesystem-managed", 0, 0);
 #endif
             if (_file.Value == InvalidHandle)
             {
@@ -345,6 +439,7 @@ namespace Platform::Memory
 
         private: void ResizeFile(std::uintmax_t capacity)
         {
+            Log(FileMappedMemoryLogLevel::Trace, "resize-file", 0, static_cast<std::size_t>(capacity));
 #ifdef _WIN32
             FILE_END_OF_FILE_INFO endOfFile{};
             endOfFile.EndOfFile.QuadPart = static_cast<file_offset_t>(capacity);
@@ -374,84 +469,116 @@ namespace Platform::Memory
             }
         }
 
-        private: mapping_t MapFile(capacity_t capacity, void* address = nullptr)
+#endif
+        private: FileMapping MapFile(capacity_t capacity, void* address = nullptr)
         {
-            if (capacity == 0)
-            {
-                return {};
-            }
-            const auto length = static_cast<std::uint64_t>(capacity);
-            std::unique_ptr<void, CloseSection> section(::CreateFileMappingW(_file.Value, nullptr, PAGE_READWRITE,
-                static_cast<DWORD>(length >> 32), static_cast<DWORD>(length), nullptr));
-            if (!section)
-            {
-                ThrowFileError("Could not create file mapping");
-            }
-            std::unique_ptr<void, UnmapView> view(::MapViewOfFileEx(section.get(), FILE_MAP_WRITE, 0, 0, capacity, address));
-            if (!view && address)
-            {
-                view.reset(::MapViewOfFile(section.get(), FILE_MAP_WRITE, 0, 0, capacity));
-            }
-            if (!view)
-            {
-                ThrowFileError("Could not map file");
-            }
-            return {std::move(view), capacity};
-        }
-#else
-        private: mapping_t MapFile(capacity_t capacity)
-        {
-            if (capacity == 0)
-            {
-                return {};
-            }
-            mapping_t view;
-            std::error_code error;
-            view.map(_file.Value, 0, capacity, error);
-            if (error)
-            {
-                throw std::filesystem::filesystem_error("Could not map file", Path, error);
-            }
+            if (capacity == 0) return {};
+            auto view = _mapper->Map(_file.Value, capacity, _access, address);
+            if (!view.Data() || view.Capacity() != capacity || view.IsReadOnly() != this->IsReadOnly())
+                throw std::logic_error("The mapper returned an invalid view.");
+            Log(FileMappedMemoryLogLevel::Trace, "map", 0, capacity);
             return view;
         }
-#endif
 
-        private: void SetMapping(mapping_t view)
+        private: void SetMapping(FileMapping view)
         {
+            if (_mapping.Data())
+            {
+                Log(FileMappedMemoryLogLevel::Trace, "unmap", 0, _mapping.Capacity());
+                _mapper->Unmap(_mapping);
+            }
             _mapping = std::move(view);
+            Pointer() = _mapping.Data();
+        }
+
+        private: void FlushView(std::size_t offset, std::size_t length)
+        {
+            if (_file.Value == InvalidHandle) throw std::logic_error("The mapped file is closed.");
+            if (offset > _mapping.Capacity() || length > _mapping.Capacity() - offset)
+                throw std::out_of_range("The flush range exceeds the mapped view.");
+            if (length == 0 || this->IsReadOnly()) return;
+            _mapper->Flush(_mapping, offset, length);
+            Log(FileMappedMemoryLogLevel::Trace, "flush", offset, length);
+        }
+
+        private: void SyncFile()
+        {
 #ifdef _WIN32
-            Pointer() = _mapping.View.get();
+            if (!::FlushFileBuffers(_file.Value)) ThrowFileError("Could not sync mapped file");
 #else
-            Pointer() = _mapping.data();
+            if (::fsync(_file.Value) != 0) ThrowFileError("Could not sync mapped file");
 #endif
+            Log(FileMappedMemoryLogLevel::Trace, "sync", 0, 0);
+        }
+
+        public: void Flush()
+        {
+            std::lock_guard lock(_operationMutex);
+            FlushView(0, _mapping.Capacity());
+        }
+        public: void Flush(std::size_t offset, std::size_t length)
+        {
+            std::lock_guard lock(_operationMutex);
+            FlushView(offset, length);
+        }
+        public: void Sync()
+        {
+            std::lock_guard lock(_operationMutex);
+            FlushView(0, _mapping.Capacity());
+            if (!this->IsReadOnly()) SyncFile();
+        }
+        public: std::shared_future<void> FlushAsync(std::stop_token cancellation = {})
+        {
+            std::lock_guard lock(_workerMutex);
+            if (_closing) throw std::logic_error("The mapped file is closing.");
+            std::erase_if(_async, [](auto& task) { return task.wait_for(std::chrono::seconds(0)) == std::future_status::ready; });
+            auto task = std::async(std::launch::async, [this, cancellation]
+            {
+                if (!cancellation.stop_requested()) Flush();
+            }).share();
+            _async.push_back(task);
+            return task;
+        }
+        public: std::future<void> FlushPeriodicallyAsync(std::chrono::milliseconds interval, std::stop_token cancellation = {})
+        {
+            if (interval <= std::chrono::milliseconds::zero()) throw std::invalid_argument("The flush interval must be positive.");
+            std::lock_guard lock(_workerMutex);
+            if (_closing) throw std::logic_error("The mapped file is closing.");
+            if (_periodic.joinable()) throw std::logic_error("A periodic flush has already been started.");
+            std::promise<void> completion;
+            auto result = completion.get_future();
+            _periodic = std::jthread([this, interval, cancellation, completion = std::move(completion)](std::stop_token stop) mutable
+            {
+                try
+                {
+                    std::mutex waitMutex;
+                    std::condition_variable_any changed;
+                    std::stop_callback cancelled(cancellation, [&] { changed.notify_all(); });
+                    std::unique_lock waitLock(waitMutex);
+                    while (!stop.stop_requested() && !cancellation.stop_requested())
+                    {
+                        changed.wait_for(waitLock, stop, interval, [&] { return cancellation.stop_requested(); });
+                        if (stop.stop_requested() || cancellation.stop_requested()) break;
+                        Flush();
+                    }
+                    completion.set_value();
+                }
+                catch (...) { completion.set_exception(std::current_exception()); }
+            });
+            return result;
         }
 
         public: void Close()
         {
-            if (_file.Value == InvalidHandle)
-            {
-                return;
-            }
-#ifdef _WIN32
-            if (_mapping.View && (!::FlushViewOfFile(_mapping.View.get(), 0) || !::FlushFileBuffers(_file.Value)))
-            {
-                ThrowFileError("Could not flush mapped file");
-            }
-#else
-            if (_mapping.is_mapped())
-            {
-                std::error_code error;
-                _mapping.sync(error);
-                if (error)
-                {
-                    throw std::filesystem::filesystem_error("Could not flush mapped file", Path, error);
-                }
-            }
-#endif
+            StopBackground();
+            std::lock_guard lock(_operationMutex);
+            if (_file.Value == InvalidHandle) return;
+            if (!this->IsReadOnly() && FlushOnDispose) FlushView(0, _mapping.Capacity());
             SetMapping({});
-            if (UsedCapacity() != FileSize())
+            if (!this->IsReadOnly())
             {
-                ResizeFile(UsedCapacity());
+                if (UsedCapacity() != FileSize()) ResizeFile(UsedCapacity());
+                if (FlushOnDispose) SyncFile();
             }
             _file.Close();
         }
@@ -461,7 +588,7 @@ namespace Platform::Memory
         public: ~BasicFileMappedResizableDirectMemory()
         {
             try { Close(); }
-            catch (...) { }
+            catch (...) { Log(FileMappedMemoryLogLevel::Warning, "release-failed", 0, _mapping.Capacity()); }
         }
     };
 

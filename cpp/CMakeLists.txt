@@ -17,18 +17,25 @@ target_link_libraries(${PROJECT_NAME}.Library INTERFACE mio::mio)
 
 if(LINKS_PLATFORM_TESTS)
     find_package(GTest REQUIRED)
+    find_package(Threads REQUIRED)
     enable_testing()
     add_subdirectory(${PROJECT_NAME}.Tests/FileArrayMemory)
 
     add_executable(${PROJECT_NAME}.Tests
         ${PROJECT_NAME}.Tests/AllTests.cpp
-        ${PROJECT_NAME}.Tests/HeaderLinkageTests.cpp)
+        ${PROJECT_NAME}.Tests/HeaderLinkageTests.cpp
+        ${PROJECT_NAME}.Tests/TranslationParityTests.cpp)
     set_target_properties(${PROJECT_NAME}.Tests PROPERTIES CXX_STANDARD 23 UNITY_BUILD OFF)
-    target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest)
+    target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest Threads::Threads)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest_main)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE ${PROJECT_NAME}.Library)
     add_test(NAME ${PROJECT_NAME}.Tests COMMAND ${PROJECT_NAME}.Tests)
     set_tests_properties(${PROJECT_NAME}.Tests PROPERTIES TIMEOUT 30)
+
+    add_executable(TypedMemoryExample ../examples/cpp-typed-memory/main.cpp)
+    target_link_libraries(TypedMemoryExample PRIVATE ${PROJECT_NAME}.Library Threads::Threads)
+    add_test(NAME TypedMemoryExample COMMAND TypedMemoryExample)
+    set_tests_properties(TypedMemoryExample PROPERTIES TIMEOUT 10)
 
     add_executable(MappedFileFixture ../examples/mapped-file-interop/fixture.cpp)
     set_target_properties(MappedFileFixture PROPERTIES CXX_STANDARD 23)

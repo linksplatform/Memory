@@ -1,0 +1,293 @@
+#include <Platform.Memory.h>
+#include <gtest/gtest.h>
+#include <array>
+#include <atomic>
+#include <thread>
+#include <vector>
+
+namespace Platform::Memory::Tests
+{
+    TEST(TranslationParity, AlignedTypedGrowthInitializesReusedTailAndAliasedSource)
+    {
+        ConfigurableHeapResizableDirectMemory<> storage(4096, HeapMemoryInitialization::Uninitialized, 64);
+        RawMemory<int, decltype(storage)> values(storage);
+        values.GrowFilled(3, 42);
+        values.Shrink(2);
+        values.GrowZeroed(2);
+        EXPECT_EQ((std::vector<int>{42, 0, 0}), std::vector<int>(values.AsSpan().begin(), values.AsSpan().end()));
+        values.GrowWith(2, [](std::size_t index) { return static_cast<int>(index); });
+        EXPECT_EQ(4, values.AsSpan()[4]);
+        values.ShrinkToFit();
+        values.GrowFrom(values.AsSpan());
+        EXPECT_EQ(10u, values.Length());
+        EXPECT_EQ(42, values.AsSpan()[5]);
+        EXPECT_EQ(0u, reinterpret_cast<std::uintptr_t>(storage.Pointer()) % 64);
+        EXPECT_THROW(values.GrowWith(2, [](std::size_t) -> int { throw std::runtime_error("factory"); }), std::runtime_error);
+        EXPECT_EQ(10u, values.Length());
+        EXPECT_THROW(values.Slice(10, 1), std::out_of_range);
+    }
+
+    TEST(TranslationParity, SharedCallbacksSerializeAndRejectRecursion)
+    {
+        HeapResizableDirectMemory storage;
+        RawMemory<int, decltype(storage)> values(storage);
+        SharedMemory<int, decltype(values)> shared(values);
+        shared.GrowZeroed(1);
+        std::vector<std::thread> writers;
+        for (int i = 0; i < 4; ++i)
+            writers.emplace_back([&] { for (int j = 0; j < 100; ++j) shared.Write([](std::span<int> v) { ++v[0]; }); });
+        for (auto& writer : writers) writer.join();
+        EXPECT_EQ(400, shared.Read([](std::span<const int> v) { return v[0]; }));
+        shared.Read([&](std::span<const int>) { EXPECT_THROW(shared.Clear(), std::logic_error); });
+        EXPECT_THROW(shared.Write([](std::span<int>) { throw std::runtime_error("callback"); }), std::runtime_error);
+        EXPECT_EQ(1u, shared.Length());
+    }
+
+    TEST(TranslationParity, ReadOnlyMappingAndBulkFileArrays)
+    {
+        TemporaryFileMappedResizableDirectMemory temporary;
+        const auto path = temporary.Path;
+        const std::array<int, 3> input{3, 5, 8};
+        temporary.Resize(sizeof(input));
+        temporary.ShrinkToFit();
+        {
+            FileArrayMemory<int> file(path);
+            file.Write(0, std::span<const int>(input));
+            std::array<int, 3> output{};
+            file.Read(0, std::span<int>(output));
+            EXPECT_EQ(input, output);
+            EXPECT_THROW(file.Read(1, std::span<int>(output)), std::out_of_range);
+        }
+        {
+            FileMappedResizableDirectMemory reader(path.string(), FileAccess::Read);
+            EXPECT_TRUE(reader.IsReadOnly());
+            EXPECT_EQ(sizeof(input), reader.ReservedCapacity());
+            EXPECT_EQ(8, reader.AsReadOnlySpan<int>()[2]);
+            EXPECT_THROW(reader.Resize(0), std::logic_error);
+            EXPECT_THROW((RawMemory<int, decltype(reader)>(reader)), std::logic_error);
+            reader.Close();
+            EXPECT_EQ(sizeof(input), std::filesystem::file_size(path));
+        }
+    }
+    class RecordingMapper : public NativeMapper
+    {
+    public:
+        std::atomic<int> Flushes = 0;
+        int Maps = 0;
+        int Unmaps = 0;
+        bool FailMap = false;
+        bool FailFlush = false;
+        FileMapping Map(NativeFileHandle file, std::size_t capacity, FileAccess access, void* address = nullptr) override
+        {
+            ++Maps;
+            if (FailMap) throw std::runtime_error("injected mapping failure");
+            return NativeMapper::Map(file, capacity, access, address);
+        }
+        void Unmap(FileMapping& mapping) noexcept override { ++Unmaps; NativeMapper::Unmap(mapping); }
+        void Flush(const FileMapping& view, std::size_t offset, std::size_t length) override
+        {
+            if (FailFlush) throw std::runtime_error("injected flush failure");
+            ++Flushes;
+            NativeMapper::Flush(view, offset, length);
+        }
+        bool TryRemap(FileMapping&, std::size_t) override { return false; }
+    };
+
+    TEST(TranslationParity, MappingFailuresPreserveDataAndReportDiagnostics)
+    {
+        auto mapper = std::make_shared<RecordingMapper>();
+        std::vector<std::string> events;
+        TemporaryFileMappedResizableDirectMemory memory(4096, mapper,
+            [&](const FileMappedMemoryLogEvent& event) { events.emplace_back(event.Operation); });
+        auto values = AsRawMemory<int>(memory);
+        values.GrowFilled(2, 17);
+        auto* pointer = memory.Pointer();
+        const auto capacity = memory.ReservedCapacity();
+        mapper->FailMap = true;
+        EXPECT_THROW(memory.Reserve(capacity), std::runtime_error);
+        EXPECT_EQ(capacity, memory.ReservedCapacity());
+        EXPECT_EQ(capacity, std::filesystem::file_size(memory.Path));
+        EXPECT_EQ(pointer, memory.Pointer());
+        EXPECT_EQ(17, values.AsSpan()[1]);
+        EXPECT_NE(events.end(), std::ranges::find(events, "resize-failed"));
+        mapper->FailMap = false;
+        memory.Flush(1, 3);
+        memory.Flush(capacity, 0);
+        EXPECT_THROW(memory.Flush(capacity, 1), std::out_of_range);
+        EXPECT_EQ(1, mapper->Flushes);
+        memory.Sync();
+        EXPECT_EQ(2, mapper->Flushes);
+        memory.Close();
+        EXPECT_EQ(8u, std::filesystem::file_size(memory.Path));
+        EXPECT_EQ(2, mapper->Flushes); // Temporary mappings skip explicit flushing on close.
+    }
+
+    TEST(TranslationParity, PeriodicFlushCancellationFailureAndCloseAreObservable)
+    {
+        auto mapper = std::make_shared<RecordingMapper>();
+        TemporaryFileMappedResizableDirectMemory memory(4096, mapper);
+        std::stop_source cancelled;
+        cancelled.request_stop();
+        memory.FlushAsync(cancelled.get_token()).get();
+        EXPECT_EQ(0, mapper->Flushes);
+        memory.FlushAsync().get();
+        EXPECT_EQ(1, mapper->Flushes);
+        EXPECT_THROW(memory.FlushPeriodicallyAsync(std::chrono::milliseconds(0)), std::invalid_argument);
+        mapper->FailFlush = true;
+        auto periodic = memory.FlushPeriodicallyAsync(std::chrono::milliseconds(1));
+        ASSERT_EQ(std::future_status::ready, periodic.wait_for(std::chrono::seconds(2)));
+        EXPECT_THROW(periodic.get(), std::runtime_error);
+        mapper->FailFlush = false;
+        memory.Close();
+        EXPECT_THROW(memory.FlushAsync(), std::logic_error);
+        EXPECT_THROW(memory.Flush(), std::logic_error);
+
+        TemporaryFileMappedResizableDirectMemory another;
+        auto stopped = another.FlushPeriodicallyAsync(std::chrono::hours(1));
+        another.Close();
+        EXPECT_EQ(std::future_status::ready, stopped.wait_for(std::chrono::seconds(0)));
+        stopped.get();
+    }
+
+    TEST(TranslationParity, ReadOnlyEmptyAndPartialViewsPreserveBytes)
+    {
+        TemporaryFileMappedResizableDirectMemory owner;
+        owner.Close();
+        const auto path = owner.Path.string();
+        {
+            FileMappedResizableDirectMemory empty(path, FileAccess::Read);
+            EXPECT_EQ(nullptr, empty.Pointer());
+            EXPECT_EQ(0u, empty.Size());
+            EXPECT_TRUE(empty.AsReadOnlySpan<int>().empty());
+            empty.Sync();
+        }
+        {
+            std::ofstream file(path, std::ios::binary);
+            const std::array<char, 5> bytes{1, 2, 3, 4, 5};
+            file.write(bytes.data(), bytes.size());
+        }
+        {
+            BasicFileMappedResizableDirectMemory<IResizableDirectMemory> readOnly(path, std::make_shared<NativeMapper>(), FileAccess::Read);
+            IResizableDirectMemory& memory = readOnly;
+            EXPECT_TRUE(memory.IsReadOnly());
+            EXPECT_EQ(5u, memory.ReservedCapacity());
+            EXPECT_EQ(1u, readOnly.AsReadOnlySpan<int>().size());
+            EXPECT_EQ(5, readOnly.AsReadOnlySpan<unsigned char>()[4]);
+            EXPECT_TRUE(memory.TryGrow(0));
+            EXPECT_FALSE(memory.TryGrow(1));
+            EXPECT_THROW(memory.Resize(0), std::logic_error);
+            EXPECT_THROW(readOnly.AsReadOnlySpan<int>(1, 1), std::invalid_argument);
+            readOnly.Flush(1, 3);
+        }
+        EXPECT_EQ(5u, std::filesystem::file_size(path));
+    }
+
+    TEST(TranslationParity, NativeMappedTypedGrowthAndSharedRanges)
+    {
+        TemporaryFileMappedResizableDirectMemory storage(4096, std::make_shared<NativeMapper>());
+        RawMemory<int, decltype(storage), IRawMemory<int>> values(storage);
+        IRawMemory<int>& dynamic = values;
+        SharedMemory<int> shared(dynamic);
+        shared.GrowWith(3, [](std::size_t i) { return static_cast<int>(i + 1); });
+        shared.Write(1, 2, [](std::span<int> v) { v[0] = 20; });
+        auto snapshot = shared.Read(0, 3, [](std::span<const int> v) { return std::vector<int>(v.begin(), v.end()); });
+        EXPECT_EQ((std::vector<int>{1, 20, 3}), snapshot);
+        shared.Reserve(storage.ReservedCapacity());
+        shared.GrowFrom(snapshot);
+        shared.Resize(7, 9);
+        shared.Truncate(4);
+        shared.Shrink(1);
+        shared.ShrinkToFit();
+        EXPECT_EQ(12u, storage.ReservedCapacity());
+        EXPECT_THROW(shared.Read(3, 1, [](auto) {}), std::out_of_range);
+        shared.Clear();
+        EXPECT_EQ(0u, shared.Length());
+    }
+
+    TEST(TranslationParity, AlignedCopyMoveAndCapacityErrors)
+    {
+        using Heap = ConfigurableHeapResizableDirectMemory<>;
+        EXPECT_THROW((Heap(4096, HeapMemoryInitialization::Zero, 3)), std::invalid_argument);
+        Heap source(4096, HeapMemoryInitialization::Zero, 64);
+        source.Resize(7);
+        static_cast<unsigned char*>(source.Pointer())[6] = 99;
+        Heap copy(source);
+        Heap target(4096, HeapMemoryInitialization::Zero, 128);
+        target = copy;
+        EXPECT_EQ(64u, target.Alignment());
+        target.ShrinkToFit();
+        EXPECT_EQ(0u, reinterpret_cast<std::uintptr_t>(target.Pointer()) % 64);
+        EXPECT_EQ(99, static_cast<unsigned char*>(target.Pointer())[6]);
+        target.Resize(0);
+        target.ShrinkToFit();
+        target.Resize(17);
+        EXPECT_EQ(0u, reinterpret_cast<std::uintptr_t>(target.Pointer()) % 64);
+        Heap moved(std::move(target));
+        EXPECT_EQ(nullptr, target.Pointer());
+        EXPECT_EQ(64u, moved.Alignment());
+        EXPECT_THROW(moved.Reserve((std::numeric_limits<std::size_t>::max)()), CapacityOverflowException);
+        EXPECT_FALSE(moved.TryGrow(moved.ReservedCapacity()));
+        try { moved.ReservedCapacity(1); FAIL(); }
+        catch (const CapacityBelowUsedException& error)
+        {
+            EXPECT_EQ(1u, error.RequestedCapacity);
+            EXPECT_EQ(17u, error.UsedCapacity);
+        }
+        try { moved.UsedCapacity(18); FAIL(); }
+        catch (const OverGrowException& error)
+        {
+            EXPECT_EQ(1u, error.ToGrow);
+            EXPECT_EQ(0u, error.Available);
+        }
+    }
+
+    TEST(TranslationParity, FileArrayConcurrentRangesAndEmptyOperations)
+    {
+        TemporaryFileMappedResizableDirectMemory owner;
+        owner.Close();
+        FileArrayMemory<int> memory(owner.Path);
+        memory.Write(100, std::span<const int>{});
+        EXPECT_EQ(0u, memory.Size());
+        std::vector<std::thread> writers;
+        for (int i = 0; i < 4; ++i)
+            writers.emplace_back([&, i]
+            {
+                const std::array<int, 2> values{i, i};
+                memory.Write(static_cast<std::size_t>(i) * 2, values);
+            });
+        for (auto& writer : writers) writer.join();
+        std::array<int, 8> result{};
+        memory.Read(0, result);
+        EXPECT_EQ((std::array<int, 8>{0, 0, 1, 1, 2, 2, 3, 3}), result);
+        memory.Read(8, std::span<int>{});
+        EXPECT_THROW(memory.Read(9, std::span<int>{}), std::out_of_range);
+        EXPECT_THROW(memory.Write((std::numeric_limits<std::size_t>::max)(), result), std::out_of_range);
+    }
+
+    TEST(TranslationParity, AsynchronousMemoryOrdersRequestsAndDrainsBeforeDisposal)
+    {
+        auto memory = AsyncMemory<int>::CreateAsync([] { return std::make_unique<HeapResizableDirectMemory>(); }).get();
+        auto growth = memory->GrowAsync(3, 7);
+        std::array<int, 2> input{2, 4};
+        auto write = memory->WriteAsync(1, input);
+        input.fill(99);
+        auto read = memory->ReadAsync(0, 3);
+        auto badRead = memory->ReadAsync(3, 1);
+        auto reserve = memory->ReserveAsync(20);
+        auto resize = memory->ResizeAsync(2);
+        auto shrink = memory->ShrinkToFitAsync();
+        auto length = memory->GetLengthAsync();
+        auto flush = memory->FlushAsync();
+        auto disposed = memory->DisposeAsync();
+        growth.get(); write.get(); reserve.get(); resize.get(); shrink.get(); flush.get();
+        EXPECT_EQ((std::vector<int>{7, 2, 4}), read.get());
+        EXPECT_THROW(badRead.get(), std::out_of_range);
+        EXPECT_EQ(2u, length.get());
+        disposed.get();
+        memory->DisposeAsync().get();
+        EXPECT_THROW(memory->GrowAsync(1).get(), std::logic_error);
+        EXPECT_THROW(AsyncMemory<int>::CreateAsync([]() -> std::unique_ptr<HeapResizableDirectMemory>
+            { throw std::runtime_error("factory"); }).get(), std::runtime_error);
+    }
+
+}
