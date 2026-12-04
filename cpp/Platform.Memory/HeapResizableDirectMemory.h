@@ -61,8 +61,8 @@ namespace Platform::Memory
             ReserveInitialCapacity(minimumReservedCapacity);
         }
 
-        // Deep copy: allocates a block with the same reserved capacity and copies the used bytes.
-        // The new block uses the source's initialization policy.
+        // Deep copy: preserves the reservation, growth step, and initialization policy and copies
+        // the used bytes.
         public: BasicHeapResizableDirectMemory(const BasicHeapResizableDirectMemory& other)
         {
             SetInitialization(other.Initialization());
@@ -72,10 +72,11 @@ namespace Platform::Memory
                 std::memcpy(Pointer(), other.Pointer(), other.UsedCapacity());
             }
             UsedCapacity(other.UsedCapacity());
+            this->GrowthStep(other.GrowthStep());
         }
 
-        // Takes ownership of the block; the moved-from object is left empty (no block, zero
-        // capacities) and can still be resized with its original initialization policy.
+        // Takes ownership of the block and its settings. The moved-from object is left empty
+        // with the default growth step and its original initialization policy.
         public: BasicHeapResizableDirectMemory(BasicHeapResizableDirectMemory&& other) noexcept
         {
             SetInitialization(other.Initialization());

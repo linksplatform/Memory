@@ -32,17 +32,20 @@ namespace Platform.Memory.Tests
             bytes.Fill(0x5a);
             memory.UsedCapacity = capacity;
 
-            memory.ReservedCapacity = capacity * 2;
+            const int growthStep = 7;
+            memory.GrowthStep = growthStep;
+            memory.ReservedCapacity = capacity + 1;
 
+            Assert.Equal(capacity + growthStep, memory.ReservedCapacity);
             Assert.Equal(capacity, memory.UsedCapacity);
-            bytes = new Span<byte>((void*)memory.Pointer, capacity * 2);
+            bytes = new Span<byte>((void*)memory.Pointer, capacity + growthStep);
             Assert.Equal(-1, bytes[..capacity].IndexOfAnyExcept((byte)0x5a));
             if (zeroInitialize)
             {
                 Assert.Equal(-1, bytes[capacity..].IndexOfAnyExcept((byte)0));
             }
             bytes[capacity..].Fill(0x7f);
-            memory.UsedCapacity = capacity * 2;
+            memory.UsedCapacity = memory.ReservedCapacity;
             Assert.Equal(0x7f, bytes[capacity]);
         }
 

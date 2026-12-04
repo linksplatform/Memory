@@ -34,6 +34,25 @@ With clearing disabled, new bytes may contain stale data from a previous
 allocation or uninitialized values. Write each byte before reading, copying,
 or exposing it. Changing `UsedCapacity` only updates the byte count.
 
+## Reservation growth
+
+Heap, file-mapped, and temporary-file memories have a positive byte
+`GrowthStep`. Set it to `ResizableDirectMemoryBase.MinimumCapacity` for
+page-sized increments. The default step of one byte gives exact growth.
+Each growth adds the smallest whole number of steps to the current
+reservation that meets the request. Initial reservations and explicit
+shrinks follow their usual rules.
+
+```csharp
+using var memory = new HeapResizableDirectMemory { GrowthStep = 1024 };
+memory.Reserve(memory.ReservedCapacity + 1); // Adds one 1024-byte step.
+```
+
+`Reserve(additional)` is an extension on `IResizableDirectMemory`. It
+resizes only when the existing spare capacity is insufficient and leaves
+`UsedCapacity` alone. After any resize, read `Pointer` again before accessing
+the storage. Setting `UsedCapacity` still requires enough reserved space.
+
 ## Reservation events
 
 `IResizableDirectMemory.PointerChanged` lets callers refresh cached

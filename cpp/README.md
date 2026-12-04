@@ -14,8 +14,8 @@ Set `UsedCapacity(bytes)` to the number of initialized bytes before closing.
 Closing again is harmless, and the destructor attempts the same operation
 when the owner leaves scope. Call `Close()` explicitly to handle errors.
 
-`ReservedCapacity(bytes)` resizes the working file and maps the requested
-byte range. A zero reservation releases the view. A successful resize may
+`ReservedCapacity(bytes)` resizes the working file and maps the resulting
+reservation. A zero reservation releases the view. A successful resize may
 change `Pointer()`. If creating a replacement view fails on POSIX or during
 Windows growth, the current pointer stays valid. A failed Windows growth
 can leave the working file longer until the next successful resize or close.
@@ -46,10 +46,32 @@ allocation or uninitialized values. Write each byte before reading, copying,
 or exposing it. Changing `UsedCapacity()` only updates the byte count.
 
 Copies reserve the same capacity and copy the used bytes. Copies and moves
-carry the source's initialization setting. Moving transfers the block and
-leaves the source empty with its original setting, ready to be resized.
+carry the source's initialization setting and growth step. Moving transfers
+the block and leaves the source empty with its original initialization setting
+and the default growth step.
 The configurable type accepts the same optional interfaces and callback
 support as the default heap type.
+
+## Reservation growth
+
+Heap, file-mapped, and temporary-file memories have a positive byte
+`GrowthStep()`. Set it with `GrowthStep(bytes)`, using the memory type's
+`MinimumCapacity` for page-sized increments. The default step of one byte
+gives exact growth. Each growth adds the smallest whole number of steps to
+the current reservation that meets the request. Initial reservations and
+explicit shrinks follow their usual rules.
+
+```cpp
+Platform::Memory::HeapResizableDirectMemory memory;
+memory.GrowthStep(1024);
+memory.Reserve(memory.ReservedCapacity() + 1); // Adds one 1024-byte step.
+```
+
+`Reserve(additional)` is available on the concrete types and on
+`IResizableDirectMemory`. It resizes only when the existing spare capacity
+is insufficient and leaves `UsedCapacity()` alone. After any resize, read
+`Pointer()` again before accessing the storage. Setting
+`UsedCapacity(bytes)` still requires enough reserved space.
 
 ## Array memories
 
