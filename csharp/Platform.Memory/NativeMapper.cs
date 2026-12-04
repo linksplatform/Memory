@@ -6,8 +6,8 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Platform.Memory
 {
-    /// <summary>Maps file views using native Windows, Linux, and macOS operating system calls.</summary>
-    public sealed class NativeMapper : IMapper
+    /// <summary>Maps file views and anonymous virtual memory using native Windows, Linux, and macOS operating system calls.</summary>
+    public sealed partial class NativeMapper : IMapper, IVirtualMemoryMapper
     {
         private const uint PageReadOnly = 0x02;
         private const uint PageReadWrite = 0x04;

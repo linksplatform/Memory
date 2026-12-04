@@ -211,6 +211,12 @@ namespace Platform.Memory
                 }
             }
 
+            value = AdjustReservedCapacity(_reservedCapacity, value);
+            if (value == _reservedCapacity)
+            {
+                return;
+            }
+
             var pointerChanged = PointerChanged;
             var capacityChanged = CapacityChanged;
             var oldPointer = pointerChanged is null ? IntPtr.Zero : _pointer;
@@ -256,6 +262,8 @@ namespace Platform.Memory
             _reservedCapacity = capacity;
             IsReadOnly = true;
         }
+
+        private protected virtual long AdjustReservedCapacity(long oldCapacity, long requestedCapacity) => requestedCapacity;
 
         /// <summary>
         /// <para>Resizes the underlying storage before the new <see cref="ReservedCapacity"/> value is stored.</para>
