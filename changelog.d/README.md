@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # Changelog fragments
 
 Add a new `changelog.d/<id>.<package>.<bump>.md` for each package changed by your

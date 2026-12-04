@@ -3,7 +3,7 @@
 
 import os
 import shutil
-import subprocess
+import subprocess  # nosec B404 - Commands run in a disposable test repository.
 import sys
 import tempfile
 import unittest
@@ -35,7 +35,7 @@ class ReleaseTest(unittest.TestCase):
         self.commit()
 
     def run_command(self, command, **options):
-        return subprocess.run(command, cwd=self.repo, capture_output=True, text=True, **options)
+        return subprocess.run(command, cwd=self.repo, capture_output=True, text=True, **options)  # nosec B603
 
     def git(self, *args):
         return self.run_command(("git", *args), check=True).stdout.strip()
@@ -56,6 +56,12 @@ class ReleaseTest(unittest.TestCase):
         self.git("add", "--all")
         self.git("commit", "-m", "Test input")
         return self.git("rev-parse", "HEAD")
+
+    def add_origin(self):
+        remote = self.working / "remote.git"
+        self.git("init", "--bare", "-b", "main", str(remote))
+        self.git("remote", "add", "origin", str(remote))
+        self.git("push", "origin", "main")
 
     def test_pr_needs_a_new_fragment_for_each_changed_package(self):
         self.write("changelog.d/old.csharp.patch.md", "This was already on main.\n")
@@ -110,12 +116,9 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(self.read("CHANGELOG.md"), history)
 
     def test_prepare_retries_the_saved_commit_and_leaves_new_fragments_queued(self):
-        remote = self.working / "remote.git"
-        self.git("init", "--bare", "-b", "main", str(remote))
-        self.git("remote", "add", "origin", str(remote))
         self.write("changelog.d/1.cpp.patch.md", "The first release.\n")
         self.commit()
-        self.git("push", "origin", "main")
+        self.add_origin()
         gh = self.working / "gh"
         gh.write_text(
             '#!/bin/sh\n'
@@ -159,6 +162,43 @@ class ReleaseTest(unittest.TestCase):
         output.unlink()
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
         self.assertEqual(output.read_text(), "ref=\nwaiting=false\n")
+
+    def test_github_release_resumes_an_incomplete_draft_with_the_saved_assets(self):
+        self.add_origin()
+        ref = self.git("rev-parse", "HEAD")
+        version = self.release("version", "cpp")
+        (self.repo / "scripts").mkdir()
+        shutil.copyfile(RELEASE, self.repo / "scripts/release.py")
+        gh = self.working / "gh"
+        gh.write_text(
+            '#!/bin/sh\n'
+            'printf "%s\\n" "$*" >> "$RUNNER_TEMP/gh.log"\n'
+            'case "$2" in\n'
+            '  view) printf "true\\t%s\\n" "$TEST_DRAFT_REF" ;;\n'
+            '  upload|edit) exit 0 ;;\n'
+            '  *) exit 2 ;;\n'
+            'esac\n', encoding="utf-8",
+        )
+        gh.chmod(0o755)
+        assets = [self.working / f"platform.memory_{version}.{suffix}" for suffix in ("zip", "conan.tgz")]
+        for asset in assets:
+            asset.touch()
+        # Use the same Python executable that runs this experiment.
+        (self.working / "python3").symlink_to(sys.executable)
+        env = dict(os.environ, GITHUB_REPOSITORY="test/Memory", RUNNER_TEMP=str(self.working),
+                   PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}", TEST_DRAFT_REF=ref)
+        command = ("bash", ROOT / "scripts/publish-github-release.sh", "cpp", version, ref, *assets)
+        self.run_command(command, env=env, check=True)
+        calls = (self.working / "gh.log").read_text().splitlines()
+        self.assertEqual([call.split()[1] for call in calls], ["view", "upload", "edit"])
+        self.assertTrue(all(str(asset) in calls[1] for asset in assets))
+        self.assertIn("--draft=false", calls[2])
+
+        (self.working / "gh.log").unlink()
+        failure = self.run_command(command, env=dict(env, TEST_DRAFT_REF="different-commit"))
+        self.assertNotEqual(failure.returncode, 0)
+        self.assertIn("draft targets different-commit", failure.stdout)
+        self.assertEqual(len((self.working / "gh.log").read_text().splitlines()), 1)
 
 
 if __name__ == "__main__":

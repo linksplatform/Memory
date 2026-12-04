@@ -4,3 +4,6 @@ exclude_paths:
   # Case studies archive collected evidence (issue and pull request JSON, diffs)
   # and long reference tables, not code or user documentation.
   - "docs/case-studies/**"
+  # Fragments are paragraphs inserted into the changelog, so standalone
+  # Markdown heading rules apply to the generated changelog and guide.
+  - "changelog.d/*.*.*.md"

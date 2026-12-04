@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # Changelog
 
 The C# and C++ packages have independent versions.

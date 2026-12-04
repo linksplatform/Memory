@@ -4,12 +4,11 @@
 import argparse
 import os
 import re
-import subprocess
+import subprocess  # nosec B404 - Git and gh run directly without a shell.
 import sys
 from datetime import datetime, timezone
+from html import escape, unescape
 from pathlib import Path
-from xml.etree import ElementTree
-from xml.sax.saxutils import escape
 
 
 PACKAGES = {
@@ -26,7 +25,7 @@ MSBUILD_ESCAPES = str.maketrans({char: f"%{ord(char):02X}" for char in "%$@();?*
 
 
 def git(*args):
-    return subprocess.check_output(("git", *args), text=True)
+    return subprocess.check_output(("git", *args), text=True)  # nosec B603
 
 
 def paths(output):
@@ -48,6 +47,8 @@ def fragment(path):
 
 def check(base, head):
     diff = ("diff", "--name-only", "--no-renames", "-z")
+    base = git("rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").strip()
+    head = git("rev-parse", "--verify", "--end-of-options", f"{head}^{{commit}}").strip()
     changed = paths(git(*diff, base, head, "--"))
     added = set(paths(git(*diff, "--diff-filter=A", base, head, "--", str(FRAGMENTS))))
     supplied = set()
@@ -82,12 +83,18 @@ def pending_fragments(target):
     return sorted(result)
 
 
+def manifest_element(tag):
+    return re.compile(rf"(?<=<{tag}>).*?(?=</{tag}>)", flags=re.DOTALL)
+
+
 def metadata(target, ref=None):
     _, manifest, version_tag, notes_tag = PACKAGES[target]
     source = git("show", f"{ref}:{manifest}") if ref else Path(manifest).read_text(encoding="utf-8")
-    root = ElementTree.fromstring(source)
-    version = root.findtext(f".//{{*}}{version_tag}", "")
-    notes = root.findtext(f".//{{*}}{notes_tag}", "")
+    versions = manifest_element(version_tag).findall(source)
+    release_notes = manifest_element(notes_tag).findall(source)
+    if len(versions) != 1 or len(release_notes) != 1:
+        raise ValueError(f"{manifest}: expected one {version_tag} and one {notes_tag} element")
+    version, notes = unescape(versions[0]), unescape(release_notes[0])
     if target == "csharp":
         notes = re.sub(r"%([\da-fA-F]{2})", lambda match: chr(int(match[1], 16)), notes)
     if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", version):
@@ -114,7 +121,7 @@ def stage(target, fragments):
     source = manifest_path.read_text(encoding="utf-8")
     package_notes = notes.translate(MSBUILD_ESCAPES) if target == "csharp" else notes
     for tag, value in ((version_tag, version), (notes_tag, package_notes)):
-        source, count = re.subn(rf"(?<=<{tag}>).*?(?=</{tag}>)", lambda _: escape(value), source, flags=re.DOTALL)
+        source, count = manifest_element(tag).subn(lambda _: escape(value, quote=False), source)
         if count != 1:
             raise ValueError(f"{manifest}: expected one {tag} element")
     manifest_path.write_text(source, encoding="utf-8")
@@ -126,7 +133,7 @@ def stage(target, fragments):
 
 def published(target, version):
     repo = os.environ["GITHUB_REPOSITORY"]
-    result = subprocess.run(
+    result = subprocess.run(  # nosec B603
         ("gh", "api", "--include", f"repos/{repo}/releases/tags/{target}_{version}", "--jq", ".draft"),
         capture_output=True, text=True, check=False,
     )
@@ -153,7 +160,7 @@ def prepare(target):
         git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
             "commit", "-m", f"Release {PACKAGES[target][0]} {version}", "-m", f"Memory-Release: {target}/{version}")
         release_ref = git("rev-parse", "HEAD").strip()
-        push = subprocess.run(("git", "push", "origin", "HEAD:refs/heads/main"), check=False)
+        push = subprocess.run(("git", "push", "origin", "HEAD:refs/heads/main"), check=False)  # nosec B603
         if push.returncode == 0:
             return release_ref, False
         git("fetch", "origin", "main")
@@ -185,7 +192,7 @@ def main():
         else:
             version, notes = metadata(args.target)
             print(version if args.command == "version" else notes)
-    except (OSError, ValueError, ElementTree.ParseError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"Release automation: {error}")
 
 
