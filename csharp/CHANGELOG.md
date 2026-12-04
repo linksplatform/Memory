@@ -1,11 +1,20 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.11.0
+## 0.12.0
 
 - `FileArrayMemory<T>` uses positional I/O for its indexer and exposes
   `Read(long, Span<T>)` and `Write(long, ReadOnlySpan<T>)`. Disjoint ranges can
   be accessed concurrently, and writes that grow the file are serialized.
+
+## 0.11.0
+
+- Add whole-view, byte-range, asynchronous, and periodic flushing to
+  `FileMappedResizableDirectMemory`. Call `Sync()` to also persist file
+  data and metadata.
+- Explicit disposal flushes persistent mappings and syncs the final file
+  length by default. Set `FlushOnDispose = false` to skip this step.
+  Temporary mapped files default to skipping it because disposal deletes them.
 
 ## 0.10.0
 
