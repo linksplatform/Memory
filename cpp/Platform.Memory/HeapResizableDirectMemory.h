@@ -66,12 +66,12 @@ namespace Platform::Memory
         public: BasicHeapResizableDirectMemory(const BasicHeapResizableDirectMemory& other)
         {
             SetInitialization(other.Initialization());
-            ReservedCapacity(other.ReservedCapacity());
+            this->Reserve(other.ReservedCapacity());
             if (other.UsedCapacity() > 0)
             {
                 std::memcpy(Pointer(), other.Pointer(), other.UsedCapacity());
             }
-            UsedCapacity(other.UsedCapacity());
+            this->Resize(other.UsedCapacity());
             this->GrowthStep(other.GrowthStep());
         }
 
@@ -104,7 +104,7 @@ namespace Platform::Memory
             {
                 minimumReservedCapacity = MinimumCapacity;
             }
-            ReservedCapacity(minimumReservedCapacity);
+            this->Reserve(minimumReservedCapacity);
         }
 
         private: HeapMemoryInitialization Initialization() const noexcept

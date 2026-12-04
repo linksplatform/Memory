@@ -61,8 +61,7 @@ public class SparseGrowthBenchmarks
             FlushOnDispose = false
         };
         var bytes = Mebibytes * 1024L * 1024;
-        storage.ReservedCapacity = bytes;
-        storage.UsedCapacity = bytes;
+        storage.Resize(bytes);
         var memory = storage.AsRawMemory<ulong>();
         memory.AsSpan()[^1] = 42;
         return memory.Length;

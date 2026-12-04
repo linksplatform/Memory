@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <limits>
+#include <optional>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -38,7 +39,7 @@ namespace Platform::Memory
     }
 
     // Shared capacity bookkeeping for resizable direct memories. TSelf is the derived class
-    // (CRTP): ReservedCapacity(value) calls TSelf::OnReservedCapacityChanged without virtual
+    // (CRTP): a reservation change calls TSelf::OnReservedCapacityChanged without virtual
     // dispatch. TBase is the optional list of interfaces to implement (issue #75): with no TBase
     // the class has no virtual functions and is used through the CResizableDirectMemory concept;
     // with IResizableDirectMemory in TBase the same members also override the interface.
@@ -82,7 +83,12 @@ namespace Platform::Memory
             return _reservedCapacity;
         }
 
-        public: void ReservedCapacity(capacity_t value)
+        public: [[deprecated("Use Reserve(additional) or ShrinkToFit().")]] void ReservedCapacity(capacity_t value)
+        {
+            ChangeReservation(value);
+        }
+
+        private: void ChangeReservation(capacity_t value, std::optional<capacity_t> newUsedCapacity = std::nullopt)
         {
             if (value < _usedCapacity)
             {
@@ -102,11 +108,12 @@ namespace Platform::Memory
                 }
                 if constexpr (std::is_base_of_v<ResizableDirectMemoryNotifications, ResizableDirectMemoryBase>)
                 {
-                    this->ResizeAndNotify(_pointer, _reservedCapacity, value, [this, value] { Resize(value); });
+                    this->ResizeAndNotify(_pointer, _reservedCapacity, value,
+                        [this, value, newUsedCapacity] { CommitReservation(value, newUsedCapacity); });
                 }
                 else
                 {
-                    Resize(value);
+                    CommitReservation(value, newUsedCapacity);
                 }
             }
         }
@@ -131,13 +138,36 @@ namespace Platform::Memory
         // UsedCapacity() stays the same.
         public: void Reserve(capacity_t additional)
         {
-            Internal::Reserve(*this, additional);
+            const auto required = Internal::RequiredCapacity(_usedCapacity, additional);
+            if (required > _reservedCapacity)
+            {
+                ChangeReservation(required);
+            }
         }
 
-        private: void Resize(capacity_t value)
+        // Changes the used byte count. Shrinking leaves the reservation available for future growth.
+        public: void Resize(capacity_t size)
+        {
+            if (size > _reservedCapacity)
+            {
+                ChangeReservation(size, size);
+            }
+            else
+            {
+                _usedCapacity = size;
+            }
+        }
+
+        public: void ShrinkToFit()
+        {
+            ChangeReservation(_usedCapacity);
+        }
+
+        private: void CommitReservation(capacity_t value, std::optional<capacity_t> newUsedCapacity)
         {
             static_cast<TSelf&>(*this).OnReservedCapacityChanged(_reservedCapacity, value);
             _reservedCapacity = value;
+            _usedCapacity = newUsedCapacity.value_or(_usedCapacity);
         }
 
         public: capacity_t UsedCapacity() const
@@ -145,13 +175,13 @@ namespace Platform::Memory
             return _usedCapacity;
         }
 
-        public: void UsedCapacity(capacity_t value)
+        public: [[deprecated("Use Resize(size).")]] void UsedCapacity(capacity_t value)
         {
             if (value > _reservedCapacity)
             {
                 throw std::invalid_argument("Used capacity cannot exceed reserved capacity.");
             }
-            _usedCapacity = value;
+            Resize(value);
         }
 
         // Exchanges the block, capacities and growth step with another instance. Derived classes that own

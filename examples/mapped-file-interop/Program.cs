@@ -85,8 +85,8 @@ foreach (var count in new[] { 0, 3, page / sizeof(ulong), page / sizeof(ulong) +
         var reservation = Math.Max(page, (length + page - 1) / page * page);
         if (writing)
         {
-            memory.ReservedCapacity = reservation + page;
-            memory.UsedCapacity = length;
+            memory.Reserve(reservation + page - memory.Size);
+            memory.Resize(length);
         }
         else
         {

@@ -210,8 +210,8 @@ namespace Platform::Memory
         private: void InitializeCapacity(capacity_t minimumReservedCapacity)
         {
             const auto size = FileSize();
-            ReservedCapacity(InitialReservedCapacity(size, minimumReservedCapacity));
-            UsedCapacity(static_cast<capacity_t>(size));
+            this->Reserve(InitialReservedCapacity(size, minimumReservedCapacity));
+            this->Resize(static_cast<capacity_t>(size));
         }
 
         public: explicit BasicFileMappedResizableDirectMemory(const std::string& path) : BasicFileMappedResizableDirectMemory(path, MinimumCapacity) { }

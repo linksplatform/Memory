@@ -19,7 +19,11 @@ namespace Platform.Memory.Tests
 
         [Fact]
         public void DirectMemoryAdapterWritesMatchList() => SampleArrayWrites(() =>
-            new DirectMemoryAsArrayMemoryAdapter<int>(new HeapResizableDirectMemory { UsedCapacity = 8 * sizeof(int) }));
+        {
+            var memory = new HeapResizableDirectMemory();
+            memory.Resize(8 * sizeof(int));
+            return new DirectMemoryAsArrayMemoryAdapter<int>(memory);
+        });
 
         [Fact]
         public void FileArrayMatchesListAcrossWritesGrowthTruncationAndReopen()

@@ -1,6 +1,8 @@
 using System;
 using Xunit;
 
+#pragma warning disable CS0618 // Exercise the compatibility setters for explicit capacity changes.
+
 namespace Platform.Memory.Tests
 {
     public unsafe class HeapResizableDirectMemoryTests

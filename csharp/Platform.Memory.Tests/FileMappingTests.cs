@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using Xunit;
 
+#pragma warning disable CS0618 // Exercise the compatibility setters for explicit capacity changes.
+
 namespace Platform.Memory.Tests
 {
     public class FileMappingTests
@@ -124,6 +126,12 @@ namespace Platform.Memory.Tests
                     Assert.Equal(0, empty.ReservedCapacity);
                     Assert.True(empty.AsReadOnlySpan<byte>().IsEmpty);
                     Assert.Throws<NotSupportedException>(() => empty.ReservedCapacity = 1);
+                    IResizableDirectMemory resizable = empty;
+                    resizable.Resize(0);
+                    resizable.Reserve(0);
+                    resizable.ShrinkToFit();
+                    Assert.Throws<NotSupportedException>(() => resizable.Resize(1));
+                    Assert.Throws<NotSupportedException>(() => resizable.Reserve(1));
                     empty.Flush();
                     empty.Sync();
                 }

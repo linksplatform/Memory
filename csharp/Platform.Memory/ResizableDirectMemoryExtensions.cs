@@ -46,7 +46,7 @@ namespace Platform.Memory
             var requiredCapacity = usedCapacity + additional;
             if (requiredCapacity > memory.ReservedCapacity)
             {
-                memory.ReservedCapacity = requiredCapacity;
+                SetReservedCapacity(memory, requiredCapacity);
             }
         }
 
@@ -73,8 +73,36 @@ namespace Platform.Memory
             {
                 return false;
             }
-            memory.UsedCapacity = usedCapacity + additional;
+            SetUsedCapacityWithinReservation(memory, usedCapacity + additional);
             return true;
+        }
+
+        internal static void SetReservedCapacity(IResizableDirectMemory memory, long value)
+        {
+            if (memory is ResizableDirectMemoryBase builtIn)
+            {
+                builtIn.SetReservedCapacity(value);
+            }
+            else
+            {
+#pragma warning disable CS0618 // Support implementations of the original interface.
+                memory.ReservedCapacity = value;
+#pragma warning restore CS0618
+            }
+        }
+
+        internal static void SetUsedCapacityWithinReservation(IResizableDirectMemory memory, long value)
+        {
+            if (memory is ResizableDirectMemoryBase builtIn)
+            {
+                builtIn.SetUsedCapacityWithinReservation(value);
+            }
+            else
+            {
+#pragma warning disable CS0618 // Support implementations of the original interface.
+                memory.UsedCapacity = value;
+#pragma warning restore CS0618
+            }
         }
     }
 }
