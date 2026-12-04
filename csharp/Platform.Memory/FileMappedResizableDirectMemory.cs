@@ -25,7 +25,7 @@ namespace Platform.Memory
     /// <para>If a <see cref="ResizableDirectMemoryBase.ReservedCapacity"/> change fails, the memory keeps its previous capacity and stays mapped. Read <see cref="ResizableDirectMemoryBase.Pointer"/> again after a successful resize, or after a failed truncation on Windows, where restoring the view can change its address. <see cref="ResizableDirectMemoryBase.PointerChanged"/> reports both cases.</para>
     /// <para>Если изменение <see cref="ResizableDirectMemoryBase.ReservedCapacity"/> не удалось, память сохраняет прежнюю ёмкость и остаётся отображённой. Повторно читайте <see cref="ResizableDirectMemoryBase.Pointer"/> после успешного изменения размера или после неудачного усечения в Windows, где восстановленное представление может получить другой адрес. <see cref="ResizableDirectMemoryBase.PointerChanged"/> сообщает об обоих случаях.</para>
     /// </remarks>
-    public partial class FileMappedResizableDirectMemory : ResizableDirectMemoryBase
+    public class FileMappedResizableDirectMemory : ResizableDirectMemoryBase
     {
         #region Fields
         private readonly Lock _mappingLock = new();
@@ -142,7 +142,7 @@ namespace Platform.Memory
                 ArgumentOutOfRangeException.ThrowIfGreaterThan(length, capacity - offset);
                 if (length != 0)
                 {
-                    FlushRange(_accessor!.SafeMemoryMappedViewHandle, offset, length);
+                    FlushRange(Pointer, offset, length);
                 }
             }
         }
@@ -166,10 +166,25 @@ namespace Platform.Memory
         /// <para>Runs <see cref="Flush()"/> on the thread pool and completes when the view flush finishes.</para>
         /// <para>Выполняет <see cref="Flush()"/> в пуле потоков и завершается после сброса отображения.</para>
         /// </summary>
+        /// <returns><para>A task representing the view flush.</para><para>Задача сброса отображения.</para></returns>
+        public Task FlushAsync() => FlushAsync(CancellationToken.None);
+
+        /// <summary>
+        /// <para>Runs <see cref="Flush()"/> on the thread pool and completes when the view flush finishes.</para>
+        /// <para>Выполняет <see cref="Flush()"/> в пуле потоков и завершается после сброса отображения.</para>
+        /// </summary>
         /// <param name="cancellationToken"><para>Cancels a flush that has yet to start.</para><para>Отменяет сброс до начала его выполнения.</para></param>
         /// <returns><para>A task representing the view flush.</para><para>Задача сброса отображения.</para></returns>
-        public Task FlushAsync(CancellationToken cancellationToken = default) =>
+        public Task FlushAsync(CancellationToken cancellationToken) =>
             Task.Run(Flush, cancellationToken);
+
+        /// <summary>
+        /// <para>Flushes the view on each timer tick until the memory is disposed.</para>
+        /// <para>Сбрасывает отображение при каждом срабатывании таймера до высвобождения памяти.</para>
+        /// </summary>
+        /// <param name="interval"><para>The interval between timer ticks.</para><para>Интервал между срабатываниями таймера.</para></param>
+        /// <returns><para>A task that completes when the periodic flush stops and reports any flush error.</para><para>Задача, которая завершается при остановке периодического сброса и сообщает об ошибках сброса.</para></returns>
+        public Task FlushPeriodicallyAsync(TimeSpan interval) => FlushPeriodicallyAsync(interval, CancellationToken.None);
 
         /// <summary>
         /// <para>Flushes the view on each timer tick until canceled or the memory is disposed.</para>
@@ -180,7 +195,7 @@ namespace Platform.Memory
         /// <returns><para>A task that completes when the periodic flush stops and reports any flush error.</para><para>Задача, которая завершается при остановке периодического сброса и сообщает об ошибках сброса.</para></returns>
         /// <exception cref="InvalidOperationException"><para>A periodic flush is already running.</para><para>Периодический сброс уже запущен.</para></exception>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
-        public async Task FlushPeriodicallyAsync(TimeSpan interval, CancellationToken cancellationToken = default)
+        public async Task FlushPeriodicallyAsync(TimeSpan interval, CancellationToken cancellationToken)
         {
             PeriodicTimer timer;
             lock (_mappingLock)
@@ -217,11 +232,11 @@ namespace Platform.Memory
             }
         }
 
-        private static unsafe void FlushRange(SafeMemoryMappedViewHandle view, long offset, long length)
+        private static unsafe void FlushRange(IntPtr viewAddress, long offset, long length)
         {
             // The mapping starts at file offset zero. msync requires a page-aligned address.
             var remainder = offset % MinimumCapacity;
-            var address = (byte*)view.DangerousGetHandle() + (offset - remainder);
+            var address = (byte*)viewAddress + (offset - remainder);
             var byteCount = (nuint)(length + remainder);
 
             if (OperatingSystem.IsWindows())
@@ -248,12 +263,13 @@ namespace Platform.Memory
             throw new IOException("Unable to flush the mapped byte range.", new Win32Exception(Marshal.GetLastPInvokeError()));
         }
 
-        [LibraryImport("kernel32.dll", SetLastError = true)]
+        [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [return: MarshalAs(UnmanagedType.Bool)]
-        private static unsafe partial bool FlushViewOfFile(byte* address, nuint length);
+        private static unsafe extern bool FlushViewOfFile(byte* address, nuint length);
 
-        [LibraryImport("libc", EntryPoint = "msync", SetLastError = true)]
-        private static unsafe partial int MSync(byte* address, nuint length, int flags);
+        [DllImport("libc", EntryPoint = "msync", ExactSpelling = true, SetLastError = true)]
+        private static unsafe extern int MSync(byte* address, nuint length, int flags);
 
         #endregion
 
