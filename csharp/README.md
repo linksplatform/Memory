@@ -60,6 +60,21 @@ set of writes to reach disk.
 [file-sync]:
     https://man7.org/linux/man-pages/man2/fsync.2.html
 
+## Mapped-file diagnostics
+
+Pass an `ILogger` to a file-mapped or temporary-file memory constructor to log
+its file path and the byte counts involved in each operation. Logging is
+disabled by default.
+
+```csharp
+using var memory = new FileMappedResizableDirectMemory(
+    path, ResizableDirectMemoryBase.MinimumCapacity, logger);
+```
+
+Enable `Debug` to see reservation changes and truncations, or `Trace` to
+also see mappings, flushes, syncs, unmaps, and sparse growth decisions.
+Failures to resize or release a view are logged at `Warning`.
+
 ## Heap memory initialization
 
 `HeapResizableDirectMemory` clears the initial reservation and newly reserved

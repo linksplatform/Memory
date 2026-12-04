@@ -12,20 +12,24 @@ namespace Platform.Memory
         private const uint FileSupportsSparseFiles = 0x00000040;
         private const uint FsctlSetSparse = 0x000900C4;
 
-        internal static void TryEnable(SafeFileHandle file)
+        internal static SparseFileStatus TryEnable(SafeFileHandle file)
         {
             // Query the volume of the open file, including paths through mount points and links.
             if (GetVolumeInformationByHandle(file, IntPtr.Zero, 0, IntPtr.Zero, IntPtr.Zero,
-                out var flags, IntPtr.Zero, 0) == 0 || (flags & FileSupportsSparseFiles) == 0)
+                out var flags, IntPtr.Zero, 0) == 0)
             {
-                return;
+                return SparseFileStatus.VolumeQueryFailed;
+            }
+            if ((flags & FileSupportsSparseFiles) == 0)
+            {
+                return SparseFileStatus.Unsupported;
             }
 
             try
             {
                 if ((File.GetAttributes(file) & FileAttributes.SparseFile) != 0)
                 {
-                    return;
+                    return SparseFileStatus.AlreadyEnabled;
                 }
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
@@ -34,7 +38,9 @@ namespace Platform.Memory
             }
 
             // The file handle is synchronous. A null input buffer requests setting the sparse flag.
-            _ = DeviceIoControl(file, FsctlSetSparse, IntPtr.Zero, 0, IntPtr.Zero, 0, out _, IntPtr.Zero);
+            return DeviceIoControl(file, FsctlSetSparse, IntPtr.Zero, 0, IntPtr.Zero, 0, out _, IntPtr.Zero) != 0
+                ? SparseFileStatus.Enabled
+                : SparseFileStatus.EnableFailed;
         }
 
         [DllImport("kernel32.dll", EntryPoint = "GetVolumeInformationByHandleW", ExactSpelling = true)]
