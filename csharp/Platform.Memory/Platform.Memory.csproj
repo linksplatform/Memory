@@ -4,9 +4,9 @@
     <Description>LinksPlatform's Platform.Memory Class Library</Description>
     <Copyright>Konstantin Diachenko</Copyright>
     <AssemblyTitle>Platform.Memory</AssemblyTitle>
-    <VersionPrefix>0.9.0</VersionPrefix>
+    <VersionPrefix>0.9.1</VersionPrefix>
     <Authors>Konstantin Diachenko</Authors>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <AssemblyName>Platform.Memory</AssemblyName>
@@ -25,7 +25,9 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <PackageReleaseNotes>Add an opt-in to skip zero-initialization of newly reserved heap memory. Zero-initialization remains the default.</PackageReleaseNotes>
+    <PackageReleaseNotes>Add .NET 10 support and enable the recommended .NET analyzers. Heap reservations can opt out of zero-initialization, which remains enabled by default.</PackageReleaseNotes>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 

@@ -92,4 +92,17 @@ probe CS1591 'namespace Platform.Memory
     }
 }'
 
-echo 'CI builds fail on C# warnings; local builds keep them as warnings.'
+# A recommended .NET analyzer requires an explicit format provider.
+probe CA1305 'namespace Platform.Memory
+{
+    /// <summary>Parses a number.</summary>
+    public static class WarningProbe
+    {
+        /// <summary>Parses the text as a double.</summary>
+        /// <param name="text">The text to parse.</param>
+        /// <returns>The parsed value.</returns>
+        public static double Probe(string text) => double.Parse(text);
+    }
+}'
+
+echo 'CI builds fail on C# warnings and local builds keep them as warnings.'

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Runtime.CompilerServices;
@@ -30,6 +31,7 @@ namespace Platform.Memory
         /// <para>The path to the memory-mapped file.</para>
         /// <para>Путь к файлу, отображённому в память.</para>
         /// </summary>
+        [SuppressMessage("Design", "CA1051:Do not declare visible instance fields", Justification = "Derived classes can access this existing protected field.")]
         protected readonly string Path;
 
         #endregion

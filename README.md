@@ -74,10 +74,11 @@ writer and reader combination.
 
 ## Depend on
 
-* [.NET 11][dotnet-11] provides the memory-mapping APIs.
+* [.NET 10][dotnet-10] and [.NET 11][dotnet-11] provide the memory-mapping APIs.
 * [Platform.IO](https://github.com/linksplatform/IO)
 
 ## Dependent libraries
 *   [Platform.Data.Doublets](https://github.com/linksplatform/Data.Doublets)
 
+[dotnet-10]: https://dotnet.microsoft.com/download/dotnet/10.0
 [dotnet-11]: https://dotnet.microsoft.com/download/dotnet/11.0
