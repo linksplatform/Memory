@@ -36,14 +36,14 @@ namespace Platform.Memory.Tests
                     Assert.Equal(-1, initial[prefix.Length..].IndexOfAnyExcept((byte)0));
                     initial[writtenOffset] = 42;
 
-                    memory.ReservedCapacity = finalCapacity;
+                    memory.Reserve(finalCapacity - memory.Size);
 
                     var grown = new ReadOnlySpan<byte>((void*)memory.Pointer, finalCapacity);
                     Assert.True(grown[..prefix.Length].SequenceEqual(prefix));
                     Assert.Equal(42, grown[writtenOffset]);
                     Assert.Equal(-1, grown[(writtenOffset + 1)..].IndexOfAnyExcept((byte)0));
                     Assert.Equal(prefix.Length, memory.UsedCapacity);
-                    memory.UsedCapacity = finalCapacity;
+                    memory.Resize(finalCapacity);
                 }
 
                 Assert.Equal(finalCapacity, new FileInfo(path).Length);

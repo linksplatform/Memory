@@ -25,7 +25,7 @@ namespace Platform.Memory.Tests
                 Marshal.WriteInt64(storage.Pointer, 0);
                 Marshal.WriteByte(storage.Pointer, 0, 7);
                 Marshal.WriteByte(storage.Pointer, 7, 42);
-                storage.UsedCapacity = 8;
+                storage.Resize(8);
                 var memory = storage.AsRawMemory<byte>();
                 Assert.Equal(42, memory.AsSpan()[7]);
                 var reserved = storage.ReservedCapacity;
@@ -50,7 +50,8 @@ namespace Platform.Memory.Tests
         [Fact]
         public void TypedOperationsUseElementCountsAndFollowTheBackingGrowthPolicy()
         {
-            using var storage = new HeapResizableDirectMemory { ReservedCapacity = 0, GrowthStep = 7 };
+            using var storage = new HeapResizableDirectMemory { GrowthStep = 7 };
+            storage.ShrinkToFit();
             IRawMemory<int> memory = new RawMemory<int>(storage);
             Assert.True(memory.AsSpan().IsEmpty);
             memory.Reserve(2);
@@ -97,7 +98,7 @@ namespace Platform.Memory.Tests
                 File.WriteAllBytes(path, MemoryMarshal.AsBytes(original.AsSpan()).ToArray());
                 using (var storage = new FileMappedResizableDirectMemory(path))
                 {
-                    storage.ReservedCapacity = storage.UsedCapacity;
+                    storage.ShrinkToFit();
                     var oldAddress = storage.Pointer;
                     var memory = storage.AsRawMemory<int>();
                     Assert.Equal(original, memory.AsSpan().ToArray());
@@ -122,7 +123,8 @@ namespace Platform.Memory.Tests
         [Fact]
         public void FailedFactoryKeepsTheOldLengthAndCanBeRetried()
         {
-            using var storage = new HeapResizableDirectMemory { ReservedCapacity = 0 };
+            using var storage = new HeapResizableDirectMemory();
+            storage.ShrinkToFit();
             var memory = storage.AsRawMemory<int>();
             memory.GrowFilled(1, 5);
             var error = new InvalidOperationException("Injected factory failure.");
@@ -160,7 +162,7 @@ namespace Platform.Memory.Tests
             Assert.Equal(new long[] { 5 }, memory.AsSpan().ToArray());
             Assert.Equal(reserved, storage.ReservedCapacity);
 
-            storage.UsedCapacity++;
+            storage.Resize(storage.Size + 1);
             Assert.Throws<InvalidOperationException>(() => storage.AsRawMemory<long>());
             Assert.Throws<InvalidOperationException>(() => { _ = memory.Length; });
         }

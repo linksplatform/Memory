@@ -93,8 +93,7 @@ namespace Platform.Memory
             {
                 minimumReservedCapacity = MinimumCapacity;
             }
-            ReservedCapacity = minimumReservedCapacity;
-            UsedCapacity = 0;
+            this.Reserve(minimumReservedCapacity);
         }
 
         /// <summary>

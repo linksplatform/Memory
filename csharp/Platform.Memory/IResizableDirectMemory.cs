@@ -30,8 +30,8 @@ namespace Platform.Memory
         event Action<long, long>? CapacityChanged;
 
         /// <summary>
-        /// <para>Gets or sets the reserved capacity in bytes of this memory block.</para>
-        /// <para>Возвращает или устанавливает зарезервированную ёмкость блока памяти в байтах.</para>
+        /// <para>Gets the reserved capacity in bytes of this memory block.</para>
+        /// <para>Возвращает зарезервированную ёмкость блока памяти в байтах.</para>
         /// </summary>
         /// <remarks>
         /// <para>When increasing the reservation, the implementation may reserve more than the requested capacity.</para>
@@ -62,13 +62,14 @@ namespace Platform.Memory
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get;
+            [Obsolete("Use Reserve(additional) to grow the reservation or ShrinkToFit() to release spare capacity.")]
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set;
         }
 
         /// <summary>
-        /// <para>Gets or sets the used capacity in bytes of this memory block.</para>
-        /// <para>Возвращает или устанавливает используемый размер в блоке памяти (в байтах).</para>
+        /// <para>Gets the used capacity in bytes of this memory block.</para>
+        /// <para>Возвращает используемый размер блока памяти в байтах.</para>
         /// </summary>
         /// <remarks>
         /// <para>Initialize newly used bytes before reading or exposing them. Use <see cref="ResizableDirectMemoryExtensions.AsRawMemory{T}(IResizableDirectMemory)"/> for typed growth that initializes each new element.</para>
@@ -87,8 +88,51 @@ namespace Platform.Memory
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get;
+            [Obsolete("Use Resize(size) to change the used capacity or TryGrow(additional) to grow within the reservation.")]
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             set;
+        }
+
+        /// <summary>Sets the used size in bytes, growing the reservation according to the growth policy when needed.</summary>
+        /// <remarks>
+        /// Reducing the size keeps the reservation available for future growth. Initialize newly used bytes before
+        /// reading or exposing them. Use <see cref="ResizableDirectMemoryExtensions.AsRawMemory{T}(IResizableDirectMemory)"/>
+        /// for typed growth that initializes each new element.
+        /// </remarks>
+        /// <param name="size">The new used size in bytes.</param>
+        /// <exception cref="ObjectDisposedException">The memory block is disposed.</exception>
+        /// <exception cref="NotSupportedException">The memory is read-only and the size would change.</exception>
+        /// <exception cref="ArgumentOutOfRangeException"><paramref name="size"/> is negative.</exception>
+        /// <exception cref="CapacityOverflowException">The required reservation exceeds the supported maximum.</exception>
+        /// <exception cref="AllocationException">The backing storage could not be resized.</exception>
+        void Resize(long size)
+        {
+            if (size == UsedCapacity)
+            {
+                return;
+            }
+            if (IsReadOnly)
+            {
+                throw new NotSupportedException("The memory is read-only.");
+            }
+            ArgumentOutOfRangeException.ThrowIfNegative(size);
+            if (size > ReservedCapacity)
+            {
+                ResizableDirectMemoryExtensions.SetReservedCapacity(this, size);
+            }
+            ResizableDirectMemoryExtensions.SetUsedCapacityWithinReservation(this, size);
+        }
+
+        /// <summary>Releases the reservation beyond the used size.</summary>
+        /// <exception cref="ObjectDisposedException">The memory block is disposed.</exception>
+        /// <exception cref="AllocationException">The backing storage could not be resized.</exception>
+        void ShrinkToFit()
+        {
+            var size = UsedCapacity;
+            if (size < ReservedCapacity)
+            {
+                ResizableDirectMemoryExtensions.SetReservedCapacity(this, size);
+            }
         }
     }
 }

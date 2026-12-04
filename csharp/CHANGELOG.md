@@ -1,6 +1,13 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.18.0
+
+- Use `Resize(size)` to change the used byte count and grow the reservation
+  when needed. Use `Reserve(additional)` to preallocate and `ShrinkToFit()`
+  to release spare capacity. The capacity setters are obsolete and retain
+  their previous behavior for existing callers.
+
 ## 0.17.2
 
 - Add BenchmarkDotNet workloads comparable to the mem-rs Criterion suite.

@@ -4,17 +4,17 @@
 `FileMappedResizableDirectMemory` stores the native-endian bytes of the values
 without a header. See the [shared format](https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format).
 
-On writable open, `UsedCapacity` is the existing length in bytes. The initial
+On writable open, `Size` is the existing length in bytes. The initial
 reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
-Set `UsedCapacity` to the number of initialized bytes before calling
+Use `Resize` to record the number of initialized bytes before calling
 `Dispose` or leaving the `using` block. The file is truncated to that length.
 
 Newly reserved space reads as zero. On file systems that support sparse files,
 such as NTFS, the file can grow without allocating disk space for untouched
 regions.
 
-If setting `ReservedCapacity` throws, for example because the file system
+If changing the reservation throws, for example because the file system
 cannot hold the requested length, the capacity, the file length, and the
 mapping remain usable. On Windows, read `Pointer` again after a failed
 resize, because the restored view can have a different address.
@@ -31,8 +31,8 @@ writes values, closes the file, and verifies the data after reopening it.
 
 `FileAccess.Read` opens an existing file for reading. Both capacities equal
 the exact file length, including zero for an empty file. Opening and disposing
-the mapping leave the file bytes and length intact. Assigning a different
-capacity throws `NotSupportedException`.
+the mapping leave the file bytes and length intact. Changing the size or
+growing the reservation throws `NotSupportedException`.
 
 ```csharp
 using var memory = new FileMappedResizableDirectMemory(path, FileAccess.Read);
@@ -125,7 +125,8 @@ using var memory = new HeapResizableDirectMemory(4096, zeroInitialize: false);
 
 With clearing disabled, new bytes may contain stale data from a previous
 allocation or uninitialized values. Write each byte before reading, copying,
-or exposing it. Changing `UsedCapacity` only updates the byte count.
+or exposing it. A byte-level `Resize` can also expose bytes from previously
+used space within the reservation.
 
 Pass a power-of-two byte alignment to request an aligned address, for example
 for SIMD. Alignment applies after growth, shrinking, and reallocation from
@@ -140,24 +141,35 @@ A heap allocation failure throws `AllocationException` with the original
 `OutOfMemoryException` in `InnerException`. A failed heap resize keeps the
 previous pointer, capacities, and contents.
 
-## Reservation growth
+## Size and reservation
 
 Heap, file-mapped, and temporary-file memories have a positive byte
 `GrowthStep`. Set it to `ResizableDirectMemoryBase.MinimumCapacity` for
 page-sized increments. The default step of one byte gives exact growth.
 Each growth adds the smallest whole number of steps to the current
-reservation that meets the request. Initial reservations and explicit
-shrinks follow their usual rules.
+reservation that meets the request.
 
 ```csharp
 using var memory = new HeapResizableDirectMemory { GrowthStep = 1024 };
-memory.Reserve(memory.ReservedCapacity + 1); // Adds one 1024-byte step.
+memory.Resize(memory.ReservedCapacity + 1); // Adds one 1024-byte step.
+memory.Reserve(512); // Makes room for 512 additional bytes beyond Size.
+memory.Resize(3); // Keeps the reservation.
+memory.ShrinkToFit(); // Keeps exactly three bytes reserved.
 ```
 
-`Reserve(additional)` is an extension on `IResizableDirectMemory`. It
-resizes only when the existing spare capacity is insufficient and leaves
-`UsedCapacity` alone. After any resize, read `Pointer` again before accessing
-the storage. Setting `UsedCapacity` still requires enough reserved space.
+Read `Size` for the used byte count and `ReservedCapacity` for the current
+reservation. `Resize(size)` grows the reservation when needed. Initialize
+newly used bytes before reading or exposing them. `Reserve(additional)` is
+an extension on `IResizableDirectMemory` that ensures room beyond `Size`
+without changing it. `ShrinkToFit()` releases all spare capacity, including
+the whole reservation when `Size` is zero. Read `Pointer` again after a
+reservation change.
+
+The `ReservedCapacity` and `UsedCapacity` setters are obsolete and retain
+their previous behavior. To migrate a reservation increase to a target
+byte count, call `Reserve(target - memory.Size)`. To release spare capacity,
+use `ShrinkToFit()`. To change the used byte count, use `Resize(size)` or
+`TryGrow(additional)` for growth within the existing reservation.
 
 ## Capacity errors
 
@@ -214,7 +226,7 @@ absolute index of each new element and can inspect the existing elements.
 Keep the backing memory alive while using spans, and reacquire spans after any
 length or reservation change or failed resize attempt. Synchronize changes
 through the adapter and the underlying storage, and make those changes outside
-factory calls and reservation notifications. The byte-level `UsedCapacity`
+factory calls and reservation notifications. The byte-level `Resize`
 and `TryGrow` APIs leave initialization to the caller.
 
 ## Reservation events
@@ -235,7 +247,7 @@ exception.
 using IResizableDirectMemory memory = new HeapResizableDirectMemory();
 var cached = memory.Pointer;
 memory.PointerChanged += (_, current) => cached = current;
-memory.ReservedCapacity = 0;
+memory.ShrinkToFit();
 ```
 
 ## Array memory

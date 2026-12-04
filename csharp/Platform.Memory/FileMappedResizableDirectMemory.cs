@@ -169,8 +169,8 @@ namespace Platform.Memory
             {
                 throw new CapacityOverflowException(nameof(minimumReservedCapacity), minimumReservedCapacity);
             }
-            ReservedCapacity = requiredCapacity + padding;
-            UsedCapacity = size;
+            this.Reserve(requiredCapacity + padding);
+            Resize(size);
         }
 
         /// <summary>

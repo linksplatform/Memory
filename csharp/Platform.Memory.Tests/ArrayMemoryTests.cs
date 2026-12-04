@@ -88,10 +88,10 @@ namespace Platform.Memory.Tests
             using var memory = new DirectMemoryAsArrayMemoryAdapter<long>(heapMemory);
             AssertEmpty(memory);
 
-            heapMemory.UsedCapacity = 24;
+            heapMemory.Resize(24);
             AssertArrayContract(memory);
 
-            heapMemory.UsedCapacity = 17;
+            heapMemory.Resize(17);
             Assert.Equal(17L, memory.Size);
             Assert.Equal(2L, memory.Length);
             Assert.Equal(11L, memory[1]);
@@ -104,7 +104,7 @@ namespace Platform.Memory.Tests
             using var heap = new HeapResizableDirectMemory();
             using (var memory = new DirectMemoryAsArrayMemoryAdapter<long>(heap))
             {
-                heap.UsedCapacity = sizeof(long);
+                heap.Resize(sizeof(long));
                 memory[0] = 42;
                 Assert.Equal(42L, memory[0]);
             }

@@ -64,7 +64,7 @@ namespace Platform.Memory
             if (start != end)
             {
                 NativeMemory.Clear(ReserveTail(start, end), (nuint)(end - start));
-                _memory.UsedCapacity = end;
+                ResizableDirectMemoryExtensions.SetUsedCapacityWithinReservation(_memory, end);
             }
         }
 
@@ -89,7 +89,7 @@ namespace Platform.Memory
                 }
                 tail[offset] = value;
             }
-            _memory.UsedCapacity = end;
+            ResizableDirectMemoryExtensions.SetUsedCapacityWithinReservation(_memory, end);
         }
 
         /// <inheritdoc/>
@@ -118,7 +118,7 @@ namespace Platform.Memory
                 source = new ReadOnlySpan<T>(tail - start + sourceOffset, source.Length);
             }
             source.CopyTo(new Span<T>(tail, source.Length));
-            _memory.UsedCapacity = end;
+            ResizableDirectMemoryExtensions.SetUsedCapacityWithinReservation(_memory, end);
         }
 
         /// <inheritdoc/>
@@ -127,7 +127,7 @@ namespace Platform.Memory
             ArgumentOutOfRangeException.ThrowIfNegative(count);
             var length = Length;
             ArgumentOutOfRangeException.ThrowIfGreaterThan(count, length);
-            _memory.UsedCapacity = (length - count) * ElementSize;
+            _memory.Resize((length - count) * ElementSize);
         }
 
         /// <inheritdoc/>
@@ -136,7 +136,7 @@ namespace Platform.Memory
             ArgumentOutOfRangeException.ThrowIfNegative(length);
             if (length < Length)
             {
-                _memory.UsedCapacity = length * ElementSize;
+                _memory.Resize(length * ElementSize);
             }
         }
 
@@ -151,7 +151,7 @@ namespace Platform.Memory
             var current = start / ElementSize;
             if (length < current)
             {
-                _memory.UsedCapacity = length * ElementSize;
+                _memory.Resize(length * ElementSize);
             }
             else
             {
@@ -167,7 +167,11 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        public void ShrinkToFit() => _memory.ReservedCapacity = GetUsedCapacity();
+        public void ShrinkToFit()
+        {
+            _ = GetUsedCapacity();
+            _memory.ShrinkToFit();
+        }
 
         private long GetUsedCapacity()
         {
@@ -230,7 +234,7 @@ namespace Platform.Memory
                 tail += length;
                 remaining -= length;
             }
-            _memory.UsedCapacity = end;
+            ResizableDirectMemoryExtensions.SetUsedCapacityWithinReservation(_memory, end);
         }
     }
 }
