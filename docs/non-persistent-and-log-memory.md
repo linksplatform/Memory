@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # Non-persistent and append-only memory
 
 [Issue #130](https://github.com/linksplatform/Memory/issues/130) explores
@@ -56,7 +57,8 @@ diagnostics report lifecycle events such as map, resize, and flush. Writes
 through the pointer bypass those events. [C# resize contract][csharp-resize],
 [C++ resize contract][cpp-resize], [C# size contract][csharp-memory],
 [C++ size contract][cpp-memory], [C# file arrays][csharp-file-array],
-[C++ file arrays][cpp-file-array], [C# mapping diagnostics][mapping-diagnostics].
+[C++ file arrays][cpp-file-array],
+[C# mapping diagnostics][mapping-diagnostics].
 
 **Decision.** Keep an append-only log out of the memory backends. If a
 consumer needs a shared journal or replay facility, define a dedicated
