@@ -44,6 +44,18 @@ namespace Platform::Memory
         std::shared_future<void> _completion = _disposed.get_future().share();
         std::thread _worker;
 
+        // Check the backend type directly. Keeping detection outside the nested factory
+        // lambdas also makes optional operations reliable with MSVC's template instantiation.
+        template <typename Storage> static void FlushStorage(Storage& storage)
+        {
+            if constexpr (requires(Storage& value) { value.Flush(); }) storage.Flush();
+        }
+
+        template <typename Storage> static void CloseStorage(Storage& storage)
+        {
+            if constexpr (requires(Storage& value) { value.Close(); }) storage.Close();
+        }
+
         void Process(IRawMemory<T>& memory)
         {
             _ready.set_value();
@@ -115,20 +127,17 @@ namespace Platform::Memory
                     try
                     {
                         RawMemory<T, storage_type, IRawMemory<T>> memory(*storage);
-                        self._flush = [&]
-                        {
-                            if constexpr (requires { storage->Flush(); }) storage->Flush();
-                        };
+                        self._flush = [&] { FlushStorage(*storage); };
                         self.Process(memory);
                     }
                     catch (...)
                     {
                         const auto operationError = std::current_exception();
-                        try { if constexpr (requires { storage->Close(); }) storage->Close(); }
+                        try { CloseStorage(*storage); }
                         catch (...) { throw MemoryCleanupException(operationError, std::current_exception()); }
                         std::rethrow_exception(operationError);
                     }
-                    if constexpr (requires { storage->Close(); }) storage->Close();
+                    CloseStorage(*storage);
                 }));
             });
         }

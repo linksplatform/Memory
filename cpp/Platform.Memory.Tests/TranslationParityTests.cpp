@@ -407,4 +407,50 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(state->FactoryThread, state->DestructionThread);
     }
 
+    TEST(TranslationParity, CustomAsyncBackendUsesWorkerCallbacks)
+    {
+        struct OwnedTypedMemory
+        {
+            std::shared_ptr<AsyncLifecycle> State;
+            HeapResizableDirectMemory Storage;
+            RawMemory<int, HeapResizableDirectMemory, IRawMemory<int>> Values;
+            explicit OwnedTypedMemory(std::shared_ptr<AsyncLifecycle> state) : State(std::move(state)), Values(Storage) {}
+            ~OwnedTypedMemory() { State->DestructionThread = std::this_thread::get_id(); }
+        };
+        for (bool withFlush : {false, true})
+        {
+            auto state = std::make_shared<AsyncLifecycle>();
+            auto factory = [state]() -> std::shared_ptr<IRawMemory<int>>
+            {
+                state->FactoryThread = std::this_thread::get_id();
+                auto owner = std::make_shared<OwnedTypedMemory>(state);
+                return {owner, &owner->Values};
+            };
+            auto dispose = [state](auto&)
+            {
+                ++state->Closes;
+                state->CloseThread = std::this_thread::get_id();
+            };
+            auto flush = [state](auto&)
+            {
+                ++state->Flushes;
+                state->FlushThread = std::this_thread::get_id();
+            };
+            auto memory = withFlush ? AsyncMemory<int>::CreateAsync(factory, dispose, flush).get()
+                                    : AsyncMemory<int>::CreateAsync(factory, dispose).get();
+            memory->GrowAsync(1, 42).get();
+            EXPECT_EQ((std::vector<int>{42}), memory->ReadAsync(0, 1).get());
+            memory->FlushAsync().get();
+            memory->DisposeAsync().get();
+            EXPECT_EQ(withFlush ? 1 : 0, state->Flushes);
+            EXPECT_EQ(1, state->Closes);
+            EXPECT_EQ(state->FactoryThread, state->CloseThread);
+            EXPECT_EQ(state->FactoryThread, state->DestructionThread);
+            if (withFlush)
+            {
+                EXPECT_EQ(state->FactoryThread, state->FlushThread);
+            }
+        }
+    }
+
 }

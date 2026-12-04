@@ -93,5 +93,11 @@ shared setup selecting the installed Xcode 26.3. Codacy's example heading
 finding follows the same narrow Markdown directive as existing examples.
 The final current-commit CI results are linked from PR #82.
 
+Windows lifecycle tests then exposed optional flush/close detection being
+discarded inside nested factory lambdas. Backend-type helper functions keep
+that detection outside the lambdas. The regression cases assert virtual
+dispatch, worker affinity, both initialization/cleanup errors, and explicit
+custom-backend callbacks. All 15 focused cases pass locally under ASan/UBSan.
+
 Finalization checklist: current-SHA CI, updated PR title/body, main ancestry,
 clean tree, final diff inspection, ready transition, and review-app findings.
