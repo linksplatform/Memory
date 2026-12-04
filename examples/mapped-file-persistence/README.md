@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # C# mapped-file persistence
 
 From the repository root, run the example with the .NET SDK pinned in `global.json`.

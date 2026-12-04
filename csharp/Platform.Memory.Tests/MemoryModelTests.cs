@@ -10,6 +10,7 @@ namespace Platform.Memory.Tests
     {
         private const int Samples = 40;
         private const int MaxCommands = 24;
+        private const int MaxResize = 8;
 
         private enum Operation { Grow, Shrink, Write, Reopen, TrimReservation }
 
@@ -30,8 +31,9 @@ namespace Platform.Memory.Tests
                 var memory = new FileArrayMemory<int>(path);
                 try
                 {
-                    foreach (var (kind, amount, value) in commands)
+                    foreach (var (kind, offset, value) in commands)
                     {
+                        int amount = offset % MaxResize + 1;
                         switch (kind)
                         {
                             case Operation.Grow:
@@ -49,8 +51,10 @@ namespace Platform.Memory.Tests
                                 }
                                 memory = new FileArrayMemory<int>(path);
                                 break;
-                            case Operation.Write when model.Count > 0:
-                                int index = (amount - 1) % model.Count;
+                            case Operation.Write when model.Count == 0:
+                                break;
+                            case Operation.Write:
+                                int index = offset % model.Count;
                                 memory[index] = value;
                                 model[index] = value;
                                 break;
@@ -58,6 +62,8 @@ namespace Platform.Memory.Tests
                                 memory.Dispose();
                                 memory = new FileArrayMemory<int>(path);
                                 break;
+                            default:
+                                throw new InvalidOperationException($"Unexpected file-array operation {kind}.");
                         }
 
                         AssertArrayMatchesList(model, memory);
@@ -90,9 +96,9 @@ namespace Platform.Memory.Tests
             SampleResizes(() => new FileMappedResizableDirectMemory(path, mapper, 1) { FlushOnDispose = false }, path);
         }
 
-        private static Gen<(Operation Kind, int Amount, int Value)[]> Commands(params Operation[] operations) =>
-            Gen.Select(Gen.OneOf(operations), Gen.Int[1, 8], Gen.Int, (kind, amount, value) => (kind, amount, value))
-                .Array[1, MaxCommands];
+        private static Gen<(Operation Kind, int Offset, int Value)[]> Commands(params Operation[] operations) =>
+            Gen.Select(Gen.OneOf(operations), Gen.Int[0, MaxCommands * MaxResize - 1], Gen.Int,
+                (kind, offset, value) => (kind, offset, value)).Array[1, MaxCommands];
 
         private static void SampleArrayWrites(Func<IArrayMemory<int>> create)
         {
@@ -132,8 +138,9 @@ namespace Platform.Memory.Tests
                 try
                 {
                     var memory = storage.AsRawMemory<int>();
-                    foreach (var (kind, amount, value) in sequence)
+                    foreach (var (kind, offset, value) in sequence)
                     {
+                        int amount = offset % MaxResize + 1;
                         switch (kind)
                         {
                             case Operation.Grow:
@@ -144,8 +151,10 @@ namespace Platform.Memory.Tests
                                 memory.Shrink(Math.Min(amount, model.Count));
                                 ShrinkList(model, amount);
                                 break;
-                            case Operation.Write when model.Count > 0:
-                                int index = (amount - 1) % model.Count;
+                            case Operation.Write when model.Count == 0:
+                                break;
+                            case Operation.Write:
+                                int index = offset % model.Count;
                                 memory.AsSpan()[index] = value;
                                 model[index] = value;
                                 break;
@@ -159,6 +168,8 @@ namespace Platform.Memory.Tests
                                 storage = open();
                                 memory = storage.AsRawMemory<int>();
                                 break;
+                            default:
+                                throw new InvalidOperationException($"Unexpected direct-memory operation {kind}.");
                         }
 
                         Assert.Equal(model.Count, memory.Length);
