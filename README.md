@@ -21,6 +21,9 @@ or in non-volatile memory:
 
 Namespace: [Platform.Memory](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.html)
 
+Use [`AsyncMemory<T>`](csharp/README.md#asynchronous-memory) for typed allocation,
+access, resizing, and flushing on a dedicated I/O thread, with asynchronous disposal.
+
 Forked from: [Konard/LinksPlatform/Platform/Platform.Memory](https://github.com/Konard/LinksPlatform/tree/1af617ce19994e78e7ed5c980075c18f8f6cf7f9/Platform/Platform.Memory)
 
 NuGet package: [Platform.Memory](https://www.nuget.org/packages/Platform.Memory)
