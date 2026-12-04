@@ -17,9 +17,9 @@ dotnet run -c Release --no-restore --project csharp/Platform.Memory.Benchmarks -
   --filter '*MemoryAccessBenchmarks*' --job Dry
 ```
 
-Once the workflow is on the default branch, open GitHub's Actions tab, select **C# benchmarks** and choose **Run workflow**
-to collect measurements on Ubuntu. Download `csharp-benchmark-results` from
-the completed run. The same workflow runs the Dry job on relevant pull
+In GitHub's Actions tab, open **C# benchmarks**, choose **Run workflow**,
+and select a branch to measure on Ubuntu. Download `csharp-benchmark-results`
+from the completed run. The same workflow runs the Dry job on relevant pull
 requests and uploads its reports.
 
 ## Comparison with mem-rs
