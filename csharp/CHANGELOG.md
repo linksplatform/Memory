@@ -1,6 +1,12 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.10.0
+
+- `FileArrayMemory<T>` uses positional I/O for its indexer and exposes
+  `Read(long, Span<T>)` and `Write(long, ReadOnlySpan<T>)`. Disjoint ranges can
+  be accessed concurrently, and writes that grow the file are serialized.
+
 ## 0.9.1
 
 - Support .NET 10 and .NET 11 using the framework memory-mapping APIs.

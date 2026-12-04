@@ -85,4 +85,15 @@ Reading a negative index or an index at or beyond `Length` throws
 `ArgumentOutOfRangeException`. Writing to `FileArrayMemory<T>` at or beyond
 `Length` extends the file to hold the new element.
 
+`FileArrayMemory<T>.Read(index, destination)` fills a `Span<T>` with consecutive
+elements and throws `ArgumentOutOfRangeException` if the range extends beyond
+`Length`. An empty read can start at `Length`. `Write(index, source)` writes a
+`ReadOnlySpan<T>` and extends the file as needed. An empty write leaves the file
+unchanged. Both methods use element indices and the same binary representation
+as the indexer, for value types without managed references.
+
+On a shared `FileArrayMemory<T>` instance, threads can access disjoint ranges
+concurrently. The instance serializes writes that extend the file. Synchronize
+overlapping ranges when any access is a write.
+
 See the [C# changelog](CHANGELOG.md) for migration guidance.

@@ -27,6 +27,20 @@ namespace Platform.Memory.Tests
         }
 
         [Fact]
+        public void FileIndexerDoesNotSeekSuppliedStream()
+        {
+            using var stream = new SeekTrackingFileStream();
+            using var memory = new FileArrayMemory<long>(stream);
+
+            memory[2] = 7;
+            memory[0] = 13;
+
+            Assert.Equal(7L, memory[2]);
+            Assert.Equal(13L, memory[0]);
+            Assert.Equal(0, stream.SeekCount);
+        }
+
+        [Fact]
         public void ManagedArrayUsesElementLengthAndChecksReads()
         {
             AssertArrayContract(new ArrayMemory<long>(3));
@@ -109,5 +123,18 @@ namespace Platform.Memory.Tests
         private static FileStream OpenTemporaryFile() => new FileStream(
             Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
             FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 4096, FileOptions.DeleteOnClose);
+
+        private sealed class SeekTrackingFileStream() : FileStream(
+            Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
+            FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 4096, FileOptions.DeleteOnClose)
+        {
+            public int SeekCount { get; private set; }
+
+            public override long Seek(long offset, SeekOrigin origin)
+            {
+                SeekCount++;
+                return base.Seek(offset, origin);
+            }
+        }
     }
 }
