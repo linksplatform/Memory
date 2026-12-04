@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Logging;
@@ -50,6 +51,22 @@ namespace Platform.Memory
             FlushOnDispose = false;
         }
 
+        /// <inheritdoc cref="TemporaryFileMappedResizableDirectMemory(IMapper, long, ILogger)"/>
+        public TemporaryFileMappedResizableDirectMemory(IMapper mapper, long minimumReservedCapacity)
+            : this(mapper, minimumReservedCapacity, null) { }
+
+        /// <summary>Creates a temporary writable file mapping using the supplied backend.</summary>
+        /// <param name="mapper">The backend that creates and releases views.</param>
+        /// <param name="minimumReservedCapacity">The requested minimum initial reservation in bytes.</param>
+        /// <param name="logger">The optional logger for mapped-file diagnostics.</param>
+        /// <exception cref="CapacityOverflowException">The page-rounded initial reservation exceeds the supported maximum.</exception>
+        /// <exception cref="AllocationException">An I/O or memory allocation error occurred while creating or mapping the temporary file.</exception>
+        public TemporaryFileMappedResizableDirectMemory(IMapper mapper, long minimumReservedCapacity, ILogger? logger)
+            : base(CreateTemporaryPath(mapper), mapper, minimumReservedCapacity, logger)
+        {
+            FlushOnDispose = false;
+        }
+
         /// <summary>
         /// <para>Initializes a new instance of the <see cref="TemporaryFileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="TemporaryFileMappedResizableDirectMemory"/>.</para>
@@ -57,6 +74,12 @@ namespace Platform.Memory
         /// <exception cref="AllocationException"><para>An I/O or memory allocation error occurred while creating or mapping the temporary file.</para><para>При создании или отображении временного файла произошла ошибка ввода-вывода или выделения памяти.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public TemporaryFileMappedResizableDirectMemory() : this(MinimumCapacity) { }
+
+        private static string CreateTemporaryPath(IMapper mapper)
+        {
+            ArgumentNullException.ThrowIfNull(mapper);
+            return CreateTemporaryFile();
+        }
 
         #endregion
 
@@ -84,7 +107,7 @@ namespace Platform.Memory
             }
             finally
             {
-                if (!wasDisposed)
+                if (!wasDisposed && Path is not null)
                 {
                     File.Delete(Path);
                 }

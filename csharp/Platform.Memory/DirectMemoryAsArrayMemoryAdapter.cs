@@ -22,6 +22,9 @@ namespace Platform.Memory
 
         #region Properties
 
+        /// <inheritdoc/>
+        public bool IsReadOnly => _memory.IsReadOnly;
+
         /// <summary>
         /// <para>Gets the size in bytes reported by the underlying direct memory.</para>
         /// <para>Возвращает размер в байтах, сообщаемый блоком памяти с прямым доступом.</para>
@@ -62,7 +65,14 @@ namespace Platform.Memory
                 return Pointer.ReadElementValue<TElement>(index);
             }
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set => Pointer.WriteElementValue(index, value);
+            set
+            {
+                if (IsReadOnly)
+                {
+                    throw new NotSupportedException("The memory is read-only.");
+                }
+                Pointer.WriteElementValue(index, value);
+            }
         }
 
         #endregion

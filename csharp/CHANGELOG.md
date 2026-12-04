@@ -1,7 +1,7 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.15.0
+## 0.16.0
 
 - Resizable direct memory reports `CapacityOverflowException`,
   `CapacityBelowUsedException`, and `OverGrowException` for invalid capacity
@@ -13,6 +13,13 @@
   `AllocationException`, respectively.
 - Use `TryGrow(additional)` to increase the used byte count when the current
   reservation has enough space.
+
+## 0.15.0
+
+- Add interchangeable .NET and native file-mapping backends. The native
+  backend uses `mremap` for reservation growth on Linux when available.
+- Open existing files with `FileAccess.Read` and read typed data through
+  `AsReadOnlySpan<T>()`.
 
 ## 0.14.0
 

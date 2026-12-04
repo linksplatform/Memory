@@ -21,6 +21,7 @@ namespace Platform.Memory
         /// <exception cref="ArgumentNullException"><para><paramref name="memory"/> is null.</para><para><paramref name="memory"/> равен null.</para></exception>
         /// <exception cref="ArgumentOutOfRangeException"><para><paramref name="additional"/> is negative.</para><para><paramref name="additional"/> меньше нуля.</para></exception>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        /// <exception cref="NotSupportedException">The memory is read-only and the request would increase its reservation.</exception>
         /// <exception cref="CapacityOverflowException"><para>The resulting reservation exceeds the supported maximum.</para><para>Итоговая ёмкость превышает поддерживаемый максимум.</para></exception>
         /// <exception cref="AllocationException"><para>The backing storage could not be allocated or resized.</para><para>Не удалось выделить хранилище или изменить его размер.</para></exception>
         public static void Reserve(this IResizableDirectMemory memory, long additional)
@@ -49,7 +50,7 @@ namespace Platform.Memory
         /// </remarks>
         /// <param name="memory"><para>The memory block.</para><para>Блок памяти.</para></param>
         /// <param name="additional"><para>The number of bytes to add to the used capacity.</para><para>Количество байтов, добавляемых к используемой ёмкости.</para></param>
-        /// <returns><para><see langword="true"/> if the bytes fit, or <see langword="false"/> if there is insufficient space.</para><para><see langword="true"/>, если байты помещаются, или <see langword="false"/>, если места недостаточно.</para></returns>
+        /// <returns><para><see langword="true"/> if the bytes fit, or <see langword="false"/> if there is insufficient space. For a read-only mapping, only a request for zero bytes fits.</para><para><see langword="true"/>, если байты помещаются, или <see langword="false"/>, если места недостаточно. В отображении только для чтения помещается только запрос на ноль байтов.</para></returns>
         /// <exception cref="ArgumentNullException"><para><paramref name="memory"/> is null.</para><para><paramref name="memory"/> равен null.</para></exception>
         /// <exception cref="ArgumentOutOfRangeException"><para><paramref name="additional"/> is negative.</para><para><paramref name="additional"/> меньше нуля.</para></exception>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>

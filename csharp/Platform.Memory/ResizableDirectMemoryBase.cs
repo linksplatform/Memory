@@ -40,6 +40,9 @@ namespace Platform.Memory
 
         #region Properties
 
+        /// <inheritdoc/>
+        public bool IsReadOnly { get; private set; }
+
         /// <summary>
         /// <para>Gets the used capacity in bytes. This is the value of <see cref="UsedCapacity"/>.</para>
         /// <para>Возвращает используемую ёмкость в байтах. Она равна значению <see cref="UsedCapacity"/>.</para>
@@ -90,6 +93,10 @@ namespace Platform.Memory
                 Ensure.Always.NotDisposed(this);
                 if (value != _reservedCapacity)
                 {
+                    if (IsReadOnly)
+                    {
+                        throw new NotSupportedException("The memory is read-only.");
+                    }
                     ArgumentOutOfRangeException.ThrowIfNegative(value);
                     if (value < _usedCapacity)
                     {
@@ -188,6 +195,14 @@ namespace Platform.Memory
             set
             {
                 Ensure.Always.NotDisposed(this);
+                if (value == _usedCapacity)
+                {
+                    return;
+                }
+                if (IsReadOnly)
+                {
+                    throw new NotSupportedException("The memory is read-only.");
+                }
                 ArgumentOutOfRangeException.ThrowIfNegative(value);
                 if (value > _reservedCapacity)
                 {
@@ -211,6 +226,13 @@ namespace Platform.Memory
         #endregion
 
         #region Methods
+
+        private protected void InitializeReadOnlyCapacity(long capacity)
+        {
+            _usedCapacity = capacity;
+            _reservedCapacity = capacity;
+            IsReadOnly = true;
+        }
 
         /// <summary>
         /// <para>Resizes the underlying storage before the new <see cref="ReservedCapacity"/> value is stored.</para>
