@@ -1,13 +1,22 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.11.0
+## 0.12.0
 
 - Use `NativeMemory` for heap reservations. The default initial allocation
   uses `AllocZeroed`, and growth clears only the newly reserved bytes.
 - Add an optional power-of-two byte alignment for
   `HeapResizableDirectMemory` allocations and resizes. A failed native resize
   preserves the previous address, capacities, and contents.
+
+## 0.11.0
+
+- Add whole-view, byte-range, asynchronous, and periodic flushing to
+  `FileMappedResizableDirectMemory`. Call `Sync()` to also persist file
+  data and metadata.
+- Explicit disposal flushes persistent mappings and syncs the final file
+  length by default. Set `FlushOnDispose = false` to skip this step.
+  Temporary mapped files default to skipping it because disposal deletes them.
 
 ## 0.10.0
 
