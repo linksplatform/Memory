@@ -96,7 +96,7 @@ namespace Platform.Memory.Tests
                 var error = Assert.Throws<AllocationException>(() => new FileMappedResizableDirectMemory(path, mapper, FileAccess.Read));
 
                 Assert.Same(mapError, error.InnerException);
-                using var handle = File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                using var handle = File.OpenHandle(path, access: FileAccess.ReadWrite, share: FileShare.None);
                 var stored = new byte[contents.Length];
                 Assert.Equal(contents.Length, RandomAccess.Read(handle, stored, 0));
                 Assert.Equal(contents, stored);
