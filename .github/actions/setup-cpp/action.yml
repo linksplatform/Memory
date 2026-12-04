@@ -7,6 +7,14 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Select a macOS standard library with C++ stop tokens
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        developer_dir=/Applications/Xcode_26.3.app/Contents/Developer
+        test -d "$developer_dir"
+        echo "DEVELOPER_DIR=$developer_dir" >> "$GITHUB_ENV"
+        DEVELOPER_DIR="$developer_dir" xcrun clang++ --version
     - name: Set up GCC on Linux
       if: runner.os == 'Linux' && inputs.compiler == 'gcc'
       shell: bash

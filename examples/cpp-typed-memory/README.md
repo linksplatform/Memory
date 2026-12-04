@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # Typed and shared C++ memory
 
 This example reserves a 64-byte-aligned heap block, initializes one integer,
