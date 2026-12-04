@@ -78,3 +78,25 @@ review threads after pushing/marking ready.
 
 [pr]: https://github.com/linksplatform/Memory/pull/178
 [measurements]: https://github.com/linksplatform/Memory/actions/runs/47396186897
+
+## CI repair follow-up
+
+- [complete] Reread issue #105, its comment, the sub-issue inventory (empty),
+  and every PR conversation, inline comment, and review (no review findings).
+- [complete] Fetch main and verify 165e23e is already merged into this branch.
+- [complete] Preserve failed-run metadata, annotations, and available logs in
+  ci-logs. The macOS Rust job has no steps or runner assignment. Its annotations
+  report failure to acquire a hosted runner and macOS ARM64 capacity constraints.
+- [complete] Use the supported macos-15-intel pool for interoperability and
+  C# jobs, retaining all operating-system matrices and test commands.
+- [complete] Make the protected-main release error give the exact App setup and
+  retry instructions. Keep release preparation skipped on pull requests.
+- [complete] Run focused workflow/release checks and commit atomic fixes. The
+  protected-main regression failed before the diagnostic change for both
+  packages; all five release tests pass afterward. Workflow trigger and comment
+  checks pass. Actionlint passes for both edited workflows with only its known
+  lack of support for the existing concurrency.queue field excluded.
+- [in progress] Push only the prepared
+  branch, update PR #178, and mark it ready.
+- [pending] Verify passing hosted checks on the final SHA, wait for automated
+  review, address findings, and confirm the final diff and clean working tree.
