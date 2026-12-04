@@ -1,13 +1,18 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.10.0
+## 0.11.0
 
 - Use `NativeMemory` for heap reservations. The default initial allocation
   uses `AllocZeroed`, and growth clears only the newly reserved bytes.
 - Add an optional power-of-two byte alignment for
   `HeapResizableDirectMemory` allocations and resizes. A failed native resize
   preserves the previous address, capacities, and contents.
+
+## 0.10.0
+
+- Growing a file-mapped reservation leaves the new region sparse on file
+  systems that support sparse files, including NTFS.
 
 ## 0.9.1
 
