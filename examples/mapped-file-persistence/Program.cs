@@ -8,16 +8,8 @@ try
 {
     var byteCount = (long)expected.Length * sizeof(int);
     using (var writer = new FileMappedResizableDirectMemory(path))
-    using (var values = new DirectMemoryAsArrayMemoryAdapter<int>(writer))
     {
-        writer.Reserve(byteCount);
-        for (var index = 0; index < expected.Length; index++)
-        {
-            values[index] = expected[index];
-        }
-
-        // On disposal, the file is truncated to the initialized bytes.
-        writer.UsedCapacity = byteCount;
+        writer.AsRawMemory<int>().GrowFrom(expected);
     }
 
     using var reader = new FileMappedResizableDirectMemory(path, FileAccess.Read);
