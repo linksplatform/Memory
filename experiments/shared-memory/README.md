@@ -8,7 +8,8 @@ callback to finish.
 
 This probe temporarily removes the wrapper's write locking and runs only
 those exclusion tests against managed storage. That reproduces the race
-without dangling native pointers. All 12 cases must fail. A shell trap restores
+without dangling native pointers. All 12 cases must fail on each target
+framework. A shell trap restores
 the original source; rebuild afterward before running the normal tests.
 
 Run from the repository root with its pinned SDK:

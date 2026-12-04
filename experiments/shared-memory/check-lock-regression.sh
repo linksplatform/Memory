@@ -23,8 +23,18 @@ dotnet test --project "$repo_dir/csharp/Platform.Memory.Tests/Platform.Memory.Te
 result=$?
 set -e
 cat "$probe_dir/mutant.log"
-if [[ $result -eq 0 ]] || ! grep -Eq 'failed: +12' "$probe_dir/mutant.log"; then
-  echo 'Expected all 12 managed-storage exclusion cases to detect the removed write lock.' >&2
+if [[ $result -eq 0 ]] || ! python3 - "$probe_dir/mutant.log" <<'PY'
+import pathlib
+import re
+import sys
+log = pathlib.Path(sys.argv[1]).read_text()
+summary = re.search(r'Test run summary: Failed!\s+total: (\d+)\s+failed: (\d+)\s+succeeded: (\d+)\s+skipped: (\d+)', log)
+assert summary, 'Missing test failure summary'
+total, failed, succeeded, skipped = map(int, summary.groups())
+assert total > 0 and total % 12 == 0 and failed == total and succeeded == skipped == 0
+PY
+then
+  echo 'Expected all 12 managed-storage exclusion cases per framework to detect the removed write lock.' >&2
   exit 1
 fi
-echo 'All 12 exclusion cases detected the removed write lock; the source will be restored.'
+echo 'All 12 exclusion cases per framework detected the removed write lock; the source will be restored.'

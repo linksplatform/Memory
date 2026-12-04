@@ -60,7 +60,7 @@ namespace Platform.Memory.Tests
             finally
             {
                 release.Set();
-                await Task.WhenAll(second is null ? [first] : [first, second]);
+                await Task.WhenAll(first, second ?? Task.CompletedTask);
             }
         }
 
@@ -107,7 +107,7 @@ namespace Platform.Memory.Tests
             finally
             {
                 release.Set();
-                await Task.WhenAll(mutation is null ? [reader] : [reader, mutation]);
+                await Task.WhenAll(reader, mutation ?? Task.CompletedTask);
             }
         }
 
@@ -149,7 +149,7 @@ namespace Platform.Memory.Tests
             finally
             {
                 release.Set();
-                await Task.WhenAll(second is null ? [first] : [first, second]);
+                await Task.WhenAll(first, second ?? Task.CompletedTask);
             }
         }
 
@@ -378,8 +378,14 @@ namespace Platform.Memory.Tests
             public void Truncate(long length) => _values = _values[..(int)length];
             public void Clear() => _values = [];
             public void Resize(long length, int fill) => GrowFilled(length - Length, fill);
-            public void Reserve(long additional) { }
-            public void ShrinkToFit() { }
+            public void Reserve(long additional)
+            {
+                // The managed test backend has no separate reservation.
+            }
+            public void ShrinkToFit()
+            {
+                // Managed arrays already have exactly the initialized length.
+            }
         }
     }
 }
