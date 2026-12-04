@@ -1,0 +1,13 @@
+{
+    "version": "0.5",
+    "requires": [
+        "ms-gsl/5.0.1#f0f97a261155a672980aa2c05252449e%1791965286.433",
+        "mio/cci.20230303#5282b6d56ac5f9601e17186dbd763db1%1701388788.407",
+        "gtest/1.18.0#c90cf4afa960901aae4923bb63a56e56%1796037113.765"
+    ],
+    "build_requires": [
+        "cmake/4.5.1#60efa24751433668330c83a45b149047%1795694694.031"
+    ],
+    "python_requires": [],
+    "config_requires": []
+}

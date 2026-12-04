@@ -2,24 +2,48 @@ name: Test cpp
 
 on:
   push:
-    branches:
-      - 'main'
+    branches: [main]
     paths:
-      - 'cpp/**.h'
-      - 'cpp/**.cpp'
-      - 'cpp/CMakeLists.txt'
-      - 'cpp/conanfile.txt'
+      - 'cpp/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
+      - '.github/workflows/cpp-test.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
   pull_request:
-    types:
-      - edited
-    branches:
-      - 'main'
+    branches: [main]
     paths:
-      - 'cpp/**.h'
-      - 'cpp/**.cpp'
-      - 'cpp/CMakeLists.txt'
-      - 'cpp/conanfile.txt'
-      
+      - 'cpp/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
+      - '.github/workflows/cpp-test.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
+      - '.github/workflows/deploy-cpp.yml'
+
+permissions:
+  contents: read
+
 jobs:
-  main:
-    uses: linksplatform/Workflows/.github/workflows/cpp-test.yml@main
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-cpp
+      - name: Configure, build and test
+        shell: bash
+        run: |
+          bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
+          cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
+            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
+          cmake --build build/cpp --config Release --parallel 2
+          ctest --test-dir build/cpp -C Release --output-on-failure --no-tests=error
+  sanitizers:
+    uses: ./.github/workflows/cpp-sanitizers.yml

@@ -1,18 +1,65 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+#include <cstring>
+#include <format>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <utility>
+
+#include "CDirectMemory.h"
+#include "IArrayMemory.h"
+#include "IDirectMemory.h"
+
+namespace Platform::Memory
 {
     template <typename ...> class DirectMemoryAsArrayMemoryAdapter;
-    template <typename TElement> class DirectMemoryAsArrayMemoryAdapter<TElement> :
-        public IArrayMemory<TElement>, public IDirectMemory
+
+    // Views a direct memory block of type TMemory as an array of TElement values. The adapter does
+    // not own the block: the wrapped memory must outlive the adapter. Size() is the current byte
+    // size of the block and Length() is the number of complete elements in it, so the adapter
+    // follows later changes to UsedCapacity().
+    //
+    // The C# class is constrained with `where TElement : struct`. Elements are read and written as
+    // raw bytes, so in C++ TElement must be trivially copyable; other types select the undefined
+    // primary template and fail to compile.
+    //
+    // TMemory is any CDirectMemory type, for example HeapResizableDirectMemory, or IDirectMemory to
+    // wrap any memory that implements that interface. TBase is the optional list of interfaces to
+    // implement (issue #75): with no TBase the adapter derives from no interface and is used
+    // through the CArrayMemory and CDirectMemory concepts. List IArrayMemory<TElement> and
+    // IDirectMemory as TBase to also use it through those interfaces.
+    template <typename TElement, typename TMemory, typename... TBase>
+        requires std::is_trivially_copyable_v<TElement> && CDirectMemory<TMemory>
+    class DirectMemoryAsArrayMemoryAdapter<TElement, TMemory, TBase...> : public TBase...
     {
-        using Self = DirectMemoryAsArrayMemoryAdapter<TElement>;
-        using IDirectMemory::pointer_t;
+        using pointer_t = void*;
 
-        private: IDirectMemory& _memory;
+        private: TMemory& _memory;
 
-        public: std::size_t Size() final
+        private: void EnsureIndex(std::size_t index) const
+        {
+            if (index >= Length())
+            {
+                throw std::out_of_range("Direct memory array index must be less than Length().");
+            }
+        }
+
+        public: std::size_t Size() const
         {
             return _memory.Size();
         }
+
+        public: std::size_t size() const { return Size(); }
+
+        public: std::size_t Length() const
+        {
+            return Size() / sizeof(TElement);
+        }
+
+        public: std::size_t length() const { return Length(); }
 
         public: pointer_t& Pointer()
         {
@@ -21,35 +68,47 @@
 
         public: const pointer_t& Pointer() const
         {
-            return _memory.Pointer();
+            return std::as_const(_memory).Pointer();
         }
 
-        //public: TElement this[std::int64_t index]
-        //{
-        //    get => Pointer.ReadElementValue<TElement>(index);
-        //    set => Pointer.WriteElementValue(index, value);
-        //}
-
-        //protected: override std::string ObjectName
-        //{
-        //    get => std::string("Array as memory block at '").append(Platform::Converters::To<std::string>(Pointer)).append("' address.");
-        //}
-
-        public: TElement& operator[](std::size_t index) override
+        // Description for diagnostics, like ObjectName in the C# class.
+        public: std::string ObjectName() const
         {
-            return reinterpret_cast<TElement*>(_memory.Pointer())[index];
+            return std::format("Array as memory block at '{}' address.", static_cast<const void*>(Pointer()));
         }
 
-        public: const TElement& operator[](std::size_t index) const override
+        public: TElement Get(std::size_t index) const
         {
-            return reinterpret_cast<const TElement*>(_memory.Pointer())[index];
+            EnsureIndex(index);
+            TElement value;
+            std::memcpy(std::addressof(value), static_cast<const std::byte*>(Pointer()) + index * sizeof(TElement), sizeof(TElement));
+            return value;
         }
 
-        public: DirectMemoryAsArrayMemoryAdapter(IDirectMemory &memory)
-            :_memory(memory)
+        public: void Set(std::size_t index, TElement value)
         {
-            if ((memory.Size() % sizeof(TElement)) != 0) {
-                throw std::invalid_argument("Memory is not aligned to element size.");
+            EnsureIndex(index);
+            std::memcpy(static_cast<std::byte*>(Pointer()) + index * sizeof(TElement), std::addressof(value), sizeof(TElement));
+        }
+
+        // Unchecked access, like the subscript operator of std::vector. Use Get and Set for
+        // bounds-checked access.
+        public: TElement& operator[](std::size_t index)
+        {
+            return static_cast<TElement*>(_memory.Pointer())[index];
+        }
+
+        public: const TElement& operator[](std::size_t index) const
+        {
+            return static_cast<const TElement*>(std::as_const(_memory).Pointer())[index];
+        }
+
+        public: explicit DirectMemoryAsArrayMemoryAdapter(TMemory& memory)
+            : _memory(memory)
+        {
+            if (memory.Size() % sizeof(TElement) != 0)
+            {
+                throw std::invalid_argument("Invalid memory argument: Memory is not aligned to element size.");
             }
         }
     };

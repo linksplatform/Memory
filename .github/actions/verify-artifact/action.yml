@@ -1,0 +1,23 @@
+name: Verify the archived packages
+description: Download the exact uploaded artifact and compare it with the staged files
+inputs:
+  artifact-id:
+    description: ID returned by upload-artifact
+    required: true
+  artifact-digest:
+    description: SHA-256 digest returned by upload-artifact
+    required: true
+  source:
+    description: Original directory used for the upload
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Download and compare the archived packages
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ARTIFACT_ID: ${{ inputs.artifact-id }}
+        ARTIFACT_DIGEST: ${{ inputs.artifact-digest }}
+        SOURCE: ${{ inputs.source }}
+      run: bash "$GITHUB_ACTION_PATH/verify.sh"
