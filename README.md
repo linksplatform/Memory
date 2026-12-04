@@ -69,6 +69,11 @@ and [Rust](rust).
 The [fixture check](examples/mapped-file-interop/README.md) exercises every
 writer and reader combination.
 
+## Benchmarks
+
+See the [C# benchmark guide](csharp/Platform.Memory.Benchmarks/README.md) to
+run BenchmarkDotNet locally or on demand in GitHub Actions.
+
 ## [Documentation](https://linksplatform.github.io/Memory/csharp)
 [PDF file](https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf) with code for e-readers.
 

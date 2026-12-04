@@ -1,0 +1,45 @@
+name: C# benchmarks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'csharp/Platform.Memory.Benchmarks/**'
+      - 'csharp/Platform.Memory/**'
+      - 'csharp/Directory.Build.props'
+      - 'global.json'
+      - '.github/workflows/csharp-benchmarks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.x'
+      - name: Restore and audit the locked packages
+        run: >-
+          dotnet restore csharp/Platform.Memory.Benchmarks --locked-mode
+          -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
+      - name: Run benchmarks
+        env:
+          BENCHMARK_JOB: ${{ github.event_name == 'pull_request' && 'Dry' || 'Default' }}
+        run: >-
+          dotnet run --project csharp/Platform.Memory.Benchmarks --configuration Release --no-restore
+          -p:ContinuousIntegrationBuild=true --
+          --job "$BENCHMARK_JOB" --filter '*' --artifacts "$RUNNER_TEMP/csharp-benchmarks"
+      - name: Upload benchmark reports and logs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: csharp-benchmark-results
+          path: ${{ runner.temp }}/csharp-benchmarks
+          if-no-files-found: error
