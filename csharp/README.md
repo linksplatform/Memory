@@ -20,6 +20,25 @@ For a typed array, compute the element count as `UsedCapacity / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme).
 
+## Reservation growth
+
+Heap, file-mapped, and temporary-file memories have a positive byte
+`GrowthStep`. Set it to `ResizableDirectMemoryBase.MinimumCapacity` for
+page-sized increments. The default step of one byte gives exact growth.
+Each growth adds the smallest whole number of steps to the current
+reservation that meets the request. Initial reservations and explicit
+shrinks follow their usual rules.
+
+```csharp
+using var memory = new HeapResizableDirectMemory { GrowthStep = 1024 };
+memory.Reserve(memory.ReservedCapacity + 1); // Adds one 1024-byte step.
+```
+
+`Reserve(additional)` is an extension on `IResizableDirectMemory`. It
+resizes only when the existing spare capacity is insufficient and leaves
+`UsedCapacity` alone. After any resize, read `Pointer` again before accessing
+the storage. Setting `UsedCapacity` still requires enough reserved space.
+
 ## Reservation events
 
 `IResizableDirectMemory.PointerChanged` lets callers refresh cached

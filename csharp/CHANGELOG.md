@@ -1,10 +1,16 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.7.2
+## 0.8.1
 
 - Support .NET 10 and .NET 11 using the framework memory-mapping APIs.
 - Enable the SDK's latest recommended .NET analyzers for the library.
+
+## 0.8.0
+
+- Add a configurable byte growth step to heap, file-mapped, and temporary-file
+  memory. Use `Reserve(additional)` to make room beyond the used byte count
+  before adding data.
 
 ## 0.7.1
 

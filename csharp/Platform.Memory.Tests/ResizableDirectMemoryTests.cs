@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Xml.Linq;
 using Xunit;
 
@@ -9,6 +10,104 @@ namespace Platform.Memory.Tests
 {
     public class ResizableDirectMemoryTests
     {
+        [Fact]
+        public void ReserveUsesSpareCapacityAndDefaultsToExactGrowth()
+        {
+            using var memory = new TestResizableMemory { FailResize = false, ReservedCapacity = 9, UsedCapacity = 3 };
+            Assert.Equal(1, memory.GrowthStep);
+
+            memory.Reserve(0);
+            memory.Reserve(6);
+            Assert.Equal(9, memory.ReservedCapacity);
+            Assert.Equal((0L, 9L), memory.LastResize);
+
+            memory.Reserve(7);
+            Assert.Equal(10, memory.ReservedCapacity);
+            Assert.Equal(3, memory.UsedCapacity);
+            Assert.Equal((9L, 10L), memory.LastResize);
+        }
+
+        [Theory]
+        [InlineData("heap")]
+        [InlineData("mapped")]
+        [InlineData("temporary")]
+        public void GrowthStepRoundsGrowthFromTheCurrentReservation(string storage)
+        {
+            var path = storage == "mapped" ? Path.GetTempFileName() : null;
+            try
+            {
+                using (ResizableDirectMemoryBase memory = storage switch
+                {
+                    "heap" => new HeapResizableDirectMemory(),
+                    "mapped" => new FileMappedResizableDirectMemory(path!),
+                    "temporary" => new TemporaryFileMappedResizableDirectMemory(),
+                    _ => throw new ArgumentOutOfRangeException(nameof(storage))
+                })
+                {
+                    var initial = memory.ReservedCapacity;
+                    memory.GrowthStep = 4;
+                    Assert.Equal(initial, memory.ReservedCapacity);
+                    memory.UsedCapacity = 3;
+                    memory.ReservedCapacity = 9;
+                    Assert.Equal(9, memory.ReservedCapacity);
+                    Marshal.WriteByte(memory.Pointer, 2, 42);
+
+                    IResizableDirectMemory resizable = memory;
+                    var changes = new List<(long Old, long New)>();
+                    resizable.CapacityChanged += (oldCapacity, newCapacity) => changes.Add((oldCapacity, newCapacity));
+                    resizable.Reserve(6);
+                    resizable.Reserve(15);
+                    Assert.Equal(21, memory.ReservedCapacity);
+                    Assert.Equal((9L, 21L), Assert.Single(changes));
+                    memory.ReservedCapacity = 25;
+                    Assert.Equal(25, memory.ReservedCapacity);
+                    memory.ReservedCapacity = 26;
+                    Assert.Equal(29, memory.ReservedCapacity);
+                    Assert.Equal(3, memory.UsedCapacity);
+                    Assert.Equal(42, Marshal.ReadByte(memory.Pointer, 2));
+                    if (path is not null)
+                    {
+                        Assert.Equal(29, new FileInfo(path).Length);
+                    }
+                }
+
+                if (path is not null)
+                {
+                    Assert.Equal(new byte[] { 0, 0, 42 }, File.ReadAllBytes(path));
+                }
+            }
+            finally
+            {
+                if (path is not null)
+                {
+                    File.Delete(path);
+                }
+            }
+        }
+
+        [Fact]
+        public void InvalidGrowthRequestsDoNotResize()
+        {
+            using var memory = new TestResizableMemory
+            {
+                FailResize = false,
+                ReservedCapacity = 9,
+                UsedCapacity = 3,
+                GrowthStep = long.MaxValue
+            };
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => memory.GrowthStep = 0);
+            Assert.Throws<ArgumentOutOfRangeException>(() => memory.GrowthStep = -1);
+            Assert.Throws<ArgumentOutOfRangeException>(() => memory.Reserve(-1));
+            Assert.Throws<OverflowException>(() => memory.Reserve(long.MaxValue));
+            Assert.Throws<OverflowException>(() => memory.Reserve(7));
+
+            Assert.Equal(long.MaxValue, memory.GrowthStep);
+            Assert.Equal(9, memory.ReservedCapacity);
+            Assert.Equal(3, memory.UsedCapacity);
+            Assert.Equal((0L, 9L), memory.LastResize);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -91,7 +190,8 @@ namespace Platform.Memory.Tests
 
             memory.PointerChanged += (_, _) => throw new InvalidOperationException("Simulated handler failure.");
             memory.FailedResizePointer = new IntPtr(128);
-            var error = Assert.Throws<AggregateException>(() => { memory.ReservedCapacity = 1; });
+            memory.GrowthStep = 4;
+            var error = Assert.Throws<AggregateException>(() => memory.Reserve(1));
             Assert.IsType<IOException>(error.InnerExceptions[0]);
             Assert.IsType<InvalidOperationException>(error.InnerExceptions[1]);
             Assert.Equal((new IntPtr(64), new IntPtr(128)), pointers[1]);
@@ -102,6 +202,7 @@ namespace Platform.Memory.Tests
         private sealed class TestResizableMemory : ResizableDirectMemoryBase
         {
             public bool FailResize { get; set; } = true;
+            public (long OldCapacity, long NewCapacity) LastResize { get; private set; }
             public IntPtr FailedResizePointer { get; set; }
             protected override string ObjectName => nameof(TestResizableMemory);
 
@@ -117,6 +218,7 @@ namespace Platform.Memory.Tests
                     }
                     throw new IOException($"Simulated storage resize failure from {oldReservedCapacity} to {newReservedCapacity} bytes.");
                 }
+                LastResize = (oldReservedCapacity, newReservedCapacity);
             }
 
             protected override void DisposePointer(IntPtr pointer, long usedCapacity) =>
