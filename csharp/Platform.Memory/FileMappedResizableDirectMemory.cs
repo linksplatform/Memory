@@ -74,7 +74,7 @@ namespace Platform.Memory
         /// <para>При округлении начальной ёмкости до целой страницы результат превысил бы <see cref="long.MaxValue"/>.</para>
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity = 0, ILogger? logger = null)
+        public FileMappedResizableDirectMemory(string path, long minimumReservedCapacity, ILogger? logger)
         {
             Ensure.Always.ArgumentNotEmptyAndNotWhiteSpace(path, nameof(path));
             Path = path;

@@ -14,7 +14,9 @@ namespace Platform.Memory
         EnableFailed
     }
 
+#pragma warning disable S2333 // LoggerMessage generates the other partial declaration.
     internal sealed partial class FileMappedMemoryLog
+#pragma warning restore S2333
     {
         private readonly ILogger _logger;
 

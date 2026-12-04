@@ -31,7 +31,8 @@ its file path and the byte counts involved in each operation. Logging is
 disabled by default.
 
 ```csharp
-using var memory = new FileMappedResizableDirectMemory(path, logger: logger);
+using var memory = new FileMappedResizableDirectMemory(
+    path, ResizableDirectMemoryBase.MinimumCapacity, logger);
 ```
 
 Enable `Debug` to see reservation changes and truncations, or `Trace` to

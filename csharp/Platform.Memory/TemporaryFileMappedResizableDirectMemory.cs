@@ -42,7 +42,7 @@ namespace Platform.Memory
         /// </param>
         /// <param name="logger"><para>The logger for mapped-file diagnostics. The default is <see cref="NullLogger.Instance"/>.</para><para>Журнал диагностики отображённого файла. По умолчанию используется <see cref="NullLogger.Instance"/>.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity = 0, ILogger? logger = null)
+        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity, ILogger? logger)
             : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity, logger) { }
 
         /// <summary>
