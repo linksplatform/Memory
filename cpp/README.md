@@ -4,18 +4,18 @@
 `FileMappedResizableDirectMemory` stores the native-endian bytes of the values
 without a header. See the [shared format](../README.md#mapped-file-format).
 
-On open, `UsedCapacity()` is the existing length in bytes. The initial
+On open, `Size()` is the existing length in bytes. The initial
 reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
 If the rounded reservation exceeds the supported capacity, the constructor
 throws `std::length_error` before resizing the file.
-Set `UsedCapacity(bytes)` to the number of initialized bytes before closing.
+Use `Resize(bytes)` to record the number of initialized bytes before closing.
 `Close()` flushes and unmaps the view before truncating to that length.
 Closing again is harmless, and the destructor attempts the same operation
 when the owner leaves scope. Call `Close()` explicitly to handle errors.
 
-`ReservedCapacity(bytes)` resizes the working file and maps the resulting
-reservation. A zero reservation releases the view. A successful resize may
+A reservation change resizes the working file and maps the resulting range.
+A zero reservation releases the view. A successful resize may
 change `Pointer()`. If creating a replacement view fails on POSIX or during
 Windows growth, the current pointer stays valid. A failed Windows growth
 can leave the working file longer until the next successful resize or close.
@@ -25,7 +25,7 @@ at its original address. Read `Pointer()` again after a Windows shrink attempt.
 If Windows also rejects the recovery mapping, `Pointer()` is null and the
 resize reports the recovery error.
 
-For a typed array, compute the element count as `UsedCapacity() / sizeof(T)`
+For a typed array, compute the element count as `Size() / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](../examples/mapped-file-interop/README.md).
 
@@ -43,7 +43,8 @@ ConfigurableHeapResizableDirectMemory<> memory{4096, HeapMemoryInitialization::U
 
 With clearing disabled, new bytes may contain stale data from a previous
 allocation or uninitialized values. Write each byte before reading, copying,
-or exposing it. Changing `UsedCapacity()` only updates the byte count.
+or exposing it. `Resize()` can also expose previously used bytes within
+the reservation.
 
 Copies reserve the same capacity and copy the used bytes. Copies and moves
 carry the source's initialization setting and growth step. Moving transfers
@@ -52,26 +53,34 @@ and the default growth step.
 The configurable type accepts the same optional interfaces and callback
 support as the default heap type.
 
-## Reservation growth
+## Size and reservation
 
 Heap, file-mapped, and temporary-file memories have a positive byte
 `GrowthStep()`. Set it with `GrowthStep(bytes)`, using the memory type's
 `MinimumCapacity` for page-sized increments. The default step of one byte
 gives exact growth. Each growth adds the smallest whole number of steps to
-the current reservation that meets the request. Initial reservations and
-explicit shrinks follow their usual rules.
+the current reservation that meets the request.
 
 ```cpp
 Platform::Memory::HeapResizableDirectMemory memory;
 memory.GrowthStep(1024);
-memory.Reserve(memory.ReservedCapacity() + 1); // Adds one 1024-byte step.
+memory.Resize(memory.ReservedCapacity() + 1); // Adds one 1024-byte step.
+memory.Reserve(512); // Makes room for 512 additional bytes beyond Size().
+memory.Resize(3); // Keeps the reservation.
+memory.ShrinkToFit(); // Keeps exactly three bytes reserved.
 ```
 
-`Reserve(additional)` is available on the concrete types and on
-`IResizableDirectMemory`. It resizes only when the existing spare capacity
-is insufficient and leaves `UsedCapacity()` alone. After any resize, read
-`Pointer()` again before accessing the storage. Setting
-`UsedCapacity(bytes)` still requires enough reserved space.
+Read `Size()` for the used byte count and `ReservedCapacity()` for the
+current reservation. `Resize(size)` grows the reservation when needed.
+Initialize newly used bytes before reading or exposing them.
+`Reserve(additional)` ensures room beyond `Size()` without changing it.
+`ShrinkToFit()` releases all spare capacity, including the whole reservation
+when `Size()` is zero. Read `Pointer()` again after a reservation change.
+
+The two capacity setter overloads are deprecated and retain their previous
+behavior. To migrate a reservation increase to a target byte count, call
+`Reserve(target - memory.Size())`. To release spare capacity, use
+`ShrinkToFit()`. To change the used byte count, use `Resize(size)`.
 
 ## Array memories
 
@@ -121,9 +130,9 @@ its concept.
 
 ```cpp
 template <Platform::Memory::CResizableDirectMemory TMemory>
-void Grow(TMemory& memory)
+std::size_t SpareCapacity(const TMemory& memory)
 {
-    memory.ReservedCapacity(memory.ReservedCapacity() * 2);
+    return memory.ReservedCapacity() - memory.Size();
 }
 ```
 
@@ -150,7 +159,7 @@ using namespace Platform::Memory;
 
 std::unique_ptr<IResizableDirectMemory> memory =
     std::make_unique<BasicHeapResizableDirectMemory<IResizableDirectMemory>>();
-Grow(*memory); // TMemory = IResizableDirectMemory, so calls are virtual.
+auto spare = SpareCapacity(*memory); // TMemory = IResizableDirectMemory.
 ```
 
 The interfaces declare a virtual destructor, so deleting through them is safe.
@@ -181,7 +190,7 @@ memory.SetPointerChangedCallback([&cached](void*, void* current)
 {
     cached = static_cast<std::byte*>(current);
 });
-memory.ReservedCapacity(0);
+memory.ShrinkToFit();
 ```
 
 The callbacks run synchronously after a successful change to

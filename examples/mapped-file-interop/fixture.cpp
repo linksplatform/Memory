@@ -31,8 +31,8 @@ void Write(const std::filesystem::path& path, std::size_t count, std::size_t res
     FileMappedResizableDirectMemory source(path.string());
     FileMappedResizableDirectMemory memory(std::move(source));
     source.Close();
-    memory.ReservedCapacity(reservation);
-    memory.UsedCapacity(count * sizeof(std::uint64_t));
+    memory.Reserve(reservation - memory.Size());
+    memory.Resize(count * sizeof(std::uint64_t));
     Check(std::filesystem::file_size(path) == reservation, path, "unexpected open file length");
     auto* values = reinterpret_cast<std::uint64_t*>(memory.Pointer());
     for (std::size_t i = 0; i < count; ++i)
@@ -130,7 +130,7 @@ void CheckResize(const std::filesystem::path& path)
     FileMappedResizableDirectMemory memory(path.string());
     const auto page = FileMappedResizableDirectMemory::MinimumCapacity;
     constexpr std::size_t used = 3;
-    memory.UsedCapacity(used);
+    memory.Resize(used);
     auto* original = static_cast<unsigned char*>(memory.Pointer());
     original[0] = 42;
     original[used - 1] = 17;
@@ -145,7 +145,7 @@ void CheckResize(const std::filesystem::path& path)
     std::error_code resizeError;
     try
     {
-        memory.ReservedCapacity(2 * page);
+        memory.Reserve(2 * page - used);
     }
     catch (const std::system_error& error)
     {
@@ -187,11 +187,13 @@ void CheckResize(const std::filesystem::path& path)
     Check(bytes[0] == 42 && bytes[used - 1] == 17, path, "failed resize lost data");
     bytes[1] = 23;
 
-    memory.ReservedCapacity(2 * page + 1);
+    memory.Reserve(2 * page + 1 - used);
     Check(std::filesystem::file_size(path) == 2 * page + 1, path, "growth ignored the reservation");
     bytes = static_cast<unsigned char*>(memory.Pointer());
     bytes[2 * page] = 99;
-    memory.ReservedCapacity(used + 1);
+    memory.Resize(used + 1);
+    memory.ShrinkToFit();
+    memory.Resize(used);
     Check(memory.ReservedCapacity() == used + 1, path, "shrink ignored the reservation");
     Check(std::filesystem::file_size(path) == used + 1, path, "shrink left the file too long");
     memory.Close();
@@ -201,11 +203,11 @@ void CheckResize(const std::filesystem::path& path)
     Check(reopened.UsedCapacity() == used, path, "reopen lost the used length");
     bytes = static_cast<unsigned char*>(reopened.Pointer());
     Check(bytes[0] == 42 && bytes[1] == 23 && bytes[used - 1] == 17, path, "reopen lost resized data");
-    reopened.UsedCapacity(0);
-    reopened.ReservedCapacity(0);
+    reopened.Resize(0);
+    reopened.ShrinkToFit();
     Check(reopened.Pointer() == nullptr, path, "zero capacity left a mapped pointer");
     Check(std::filesystem::file_size(path) == 0, path, "zero capacity left a nonempty file");
-    reopened.ReservedCapacity(1);
+    reopened.Reserve(1);
     Check(reopened.Pointer() != nullptr, path, "growth from zero left no view");
     Check(std::filesystem::file_size(path) == 1, path, "growth from zero changed the requested length");
 }

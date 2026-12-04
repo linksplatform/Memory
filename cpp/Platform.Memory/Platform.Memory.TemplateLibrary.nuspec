@@ -5,8 +5,8 @@
     <title>LinksPlatform's Platform.Memory Template Library</title>
     <summary>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping.</summary>
     <description>LinksPlatform's Platform.Memory is a Template Library what contains crossplatform class API for memory mapping. Use Platform.Memory.h file to include the library.</description>
-    <releaseNotes>Add ConfigurableHeapResizableDirectMemory with an opt-in to skip zero-initialization of newly reserved heap memory. Zero-initialization remains the default.</releaseNotes>
-    <version>0.8.0</version>
+    <releaseNotes>Add automatic reservation growth through Resize and explicit release through ShrinkToFit. Deprecate the legacy capacity setters.</releaseNotes>
+    <version>0.9.0</version>
     <authors>konard</authors>
     <owners>konard</owners>
     <copyright>konard</copyright>

@@ -49,6 +49,57 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(8u, memory.UsedCapacity());
     }
 
+    TEST(ResizableDirectMemoryBase, ResizeCommitsSizeAndReservationBeforeNotifying)
+    {
+        TestResizableMemory memory;
+        memory.Resize(3);
+        memory.GrowthStep(4);
+        std::vector<std::pair<std::size_t, std::size_t>> changes;
+        memory.SetCapacityChangedCallback([&](std::size_t, std::size_t reserved)
+        {
+            changes.emplace_back(memory.Size(), reserved);
+        });
+
+        memory.FailResize = true;
+        EXPECT_THROW(memory.Resize(8), std::runtime_error);
+        EXPECT_EQ(3u, memory.Size());
+        EXPECT_EQ(3u, memory.ReservedCapacity());
+        EXPECT_TRUE(changes.empty());
+
+        memory.FailResize = false;
+        memory.Resize(8);
+        EXPECT_EQ(8u, memory.Size());
+        EXPECT_EQ(11u, memory.ReservedCapacity());
+        memory.Resize(3);
+        EXPECT_EQ(11u, memory.ReservedCapacity());
+        memory.ShrinkToFit();
+        memory.ShrinkToFit();
+
+        EXPECT_EQ(3u, memory.ReservedCapacity());
+        EXPECT_EQ(3, memory.Resizes);
+        const std::vector<std::pair<std::size_t, std::size_t>> expected{{8, 11}, {3, 3}};
+        EXPECT_EQ(expected, changes);
+    }
+
+    TEST(ResizableDirectMemoryBase, ShrinkToFitReleasesSpareCapacityThroughTheInterface)
+    {
+        BasicTemporaryFileMappedResizableDirectMemory<IResizableDirectMemory> backing;
+        IResizableDirectMemory& memory = backing;
+        memory.ShrinkToFit();
+        ASSERT_EQ(0u, memory.ReservedCapacity());
+        backing.GrowthStep(4);
+        memory.Resize(3);
+        auto* pointer = static_cast<std::byte*>(memory.Pointer());
+        pointer[2] = std::byte{42};
+
+        memory.Reserve(2);
+        EXPECT_EQ(8u, memory.ReservedCapacity());
+        EXPECT_EQ(3u, memory.Size());
+        memory.ShrinkToFit();
+        EXPECT_EQ(3u, memory.ReservedCapacity());
+        EXPECT_EQ(std::byte{42}, static_cast<std::byte*>(memory.Pointer())[2]);
+    }
+
     TEST(ResizableDirectMemoryBase, ReserveUsesSpareCapacityAndDefaultsToExactGrowth)
     {
         TestResizableMemory memory;
