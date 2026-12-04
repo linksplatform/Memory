@@ -17,6 +17,39 @@ namespace Platform.Memory.Tests
         }
 
         [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void CanInitializeAndUseNewBytesWithEitherSetting(bool zeroInitialize)
+        {
+            using var memory = new HeapResizableDirectMemory(1, zeroInitialize);
+            Assert.Equal(HeapResizableDirectMemory.MinimumCapacity, memory.ReservedCapacity);
+            var capacity = checked((int)memory.ReservedCapacity);
+            var bytes = new Span<byte>((void*)memory.Pointer, capacity);
+            if (zeroInitialize)
+            {
+                Assert.Equal(-1, bytes.IndexOfAnyExcept((byte)0));
+            }
+            bytes.Fill(0x5a);
+            memory.UsedCapacity = capacity;
+
+            const int growthStep = 7;
+            memory.GrowthStep = growthStep;
+            memory.ReservedCapacity = capacity + 1;
+
+            Assert.Equal(capacity + growthStep, memory.ReservedCapacity);
+            Assert.Equal(capacity, memory.UsedCapacity);
+            bytes = new Span<byte>((void*)memory.Pointer, capacity + growthStep);
+            Assert.Equal(-1, bytes[..capacity].IndexOfAnyExcept((byte)0x5a));
+            if (zeroInitialize)
+            {
+                Assert.Equal(-1, bytes[capacity..].IndexOfAnyExcept((byte)0));
+            }
+            bytes[capacity..].Fill(0x7f);
+            memory.UsedCapacity = memory.ReservedCapacity;
+            Assert.Equal(0x7f, bytes[capacity]);
+        }
+
+        [Theory]
         [InlineData(0)]
         [InlineData(1024)]
         public void ShrinkPreservesRetainedBytes(long usedCapacity)

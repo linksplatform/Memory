@@ -1,6 +1,11 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.9.0
+
+- Add a heap constructor option to skip zero-initialization on allocation and
+  reservation growth. Existing constructors keep clearing new bytes.
+
 ## 0.8.0
 
 - Add a configurable byte growth step to heap, file-mapped, and temporary-file

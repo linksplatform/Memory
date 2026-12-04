@@ -29,6 +29,29 @@ For a typed array, compute the element count as `UsedCapacity() / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](../examples/mapped-file-interop/README.md).
 
+## Heap memory initialization
+
+`HeapResizableDirectMemory` clears the initial reservation and newly reserved
+bytes when the reservation grows. Use `ConfigurableHeapResizableDirectMemory<>`
+to select the setting per instance. It also clears by default. Pass
+`HeapMemoryInitialization::Uninitialized` for a caller that writes the new bytes.
+
+```cpp
+using namespace Platform::Memory;
+ConfigurableHeapResizableDirectMemory<> memory{4096, HeapMemoryInitialization::Uninitialized};
+```
+
+With clearing disabled, new bytes may contain stale data from a previous
+allocation or uninitialized values. Write each byte before reading, copying,
+or exposing it. Changing `UsedCapacity()` only updates the byte count.
+
+Copies reserve the same capacity and copy the used bytes. Copies and moves
+carry the source's initialization setting and growth step. Moving transfers
+the block and leaves the source empty with its original initialization setting
+and the default growth step.
+The configurable type accepts the same optional interfaces and callback
+support as the default heap type.
+
 ## Reservation growth
 
 Heap, file-mapped, and temporary-file memories have a positive byte
@@ -81,10 +104,6 @@ The constructor throws `std::invalid_argument` unless the size at that moment
 is a whole number of elements. `Get` and `Set` check the index and copy bytes
 with `std::memcpy`. `operator[]` returns a reference into the block and is
 invalidated by any reallocation.
-
-`HeapResizableDirectMemory` copies are deep. A copy reserves the same capacity,
-copies the used bytes and keeps the configured growth step. Moving transfers
-the block and growth step and leaves the source empty with the default step.
 
 Like `ObjectName` in C#, the adapter, `FileArrayMemory`,
 `HeapResizableDirectMemory`, `FileMappedResizableDirectMemory` and
