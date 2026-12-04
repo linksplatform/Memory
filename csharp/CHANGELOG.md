@@ -1,6 +1,14 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.13.0
+
+- Use `NativeMemory` for heap reservations. The default initial allocation
+  uses `AllocZeroed`, and growth clears only the newly reserved bytes.
+- Add an optional power-of-two byte alignment for
+  `HeapResizableDirectMemory` allocations and resizes. A failed native resize
+  preserves the previous address, capacities, and contents.
+
 ## 0.12.0
 
 - Accept an optional `ILogger` for file-mapped and temporary-file diagnostics
