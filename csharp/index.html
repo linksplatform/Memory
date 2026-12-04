@@ -136,6 +136,14 @@ pass <code>zeroInitialize: false</code> to skip clearing.</p>
 <p>With clearing disabled, new bytes may contain stale data from a previous
 allocation or uninitialized values. Write each byte before reading, copying,
 or exposing it. Changing <code>UsedCapacity</code> only updates the byte count.</p>
+<p>Pass a power-of-two byte alignment to request an aligned address, for example
+for SIMD. Alignment applies after growth, shrinking, and reallocation from
+zero capacity. <code>ReservedCapacity</code> still reports the logical byte count.</p>
+<pre><code class="lang-csharp">using var memory = new HeapResizableDirectMemory(
+    4096, zeroInitialize: true, alignment: 64);
+</code></pre>
+<p>An allocation failure throws <code>OutOfMemoryException</code>. A failed heap resize
+keeps the previous pointer, capacities, and contents.</p>
 <h2 id="reservation-growth">Reservation growth</h2>
 <p>Heap, file-mapped, and temporary-file memories have a positive byte
 <code>GrowthStep</code>. Set it to <code>ResizableDirectMemoryBase.MinimumCapacity</code> for
