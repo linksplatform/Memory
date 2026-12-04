@@ -73,6 +73,13 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="0170">0.17.0</h2>
+<ul>
+<li>Add <code>IRawMemory&lt;T&gt;</code> and <code>AsRawMemory&lt;T&gt;()</code> for writable typed spans,
+initialized growth, element-based resizing, and capacity management over
+any writable resizable direct memory block. <code>GrowZeroed</code> clears newly used
+bytes even when reusing a reservation after a shrink.</li>
+</ul>
 <h2 id="0160">0.16.0</h2>
 <ul>
 <li>Resizable direct memory reports <code>CapacityOverflowException</code>,

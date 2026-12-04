@@ -201,6 +201,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.IRawMemory-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.IRawMemory-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.IRawMemory<T>",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.IRawMemory-1.yml\" sourcestartlinenumber=\"1\">Provides typed access to the initialized elements of a resizable memory block.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.IResizableDirectMemory.yml",
       "output": {
         ".html": {
@@ -254,6 +268,20 @@
       "IsMRef": true,
       "Title": "Platform.Memory.OverGrowException",
       "Summary": "<p>There is too little space in the current reservation to grow the used capacity.</p>\n<p>В текущей зарезервированной области недостаточно места для увеличения используемой ёмкости.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.RawMemory-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.RawMemory-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.RawMemory<T>",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.RawMemory-1.yml\" sourcestartlinenumber=\"1\">Exposes a writable resizable direct memory block as initialized unmanaged elements.</p>\n"
     },
     {
       "type": "ManagedReference",

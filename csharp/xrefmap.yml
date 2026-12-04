@@ -1034,6 +1034,245 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.IMemory.Size
   nameWithType: IMemory.Size
+- uid: Platform.Memory.IRawMemory`1
+  name: IRawMemory<T>
+  href: api/Platform.Memory.IRawMemory-1.html
+  commentId: T:Platform.Memory.IRawMemory`1
+  name.vb: IRawMemory(Of T)
+  fullName: Platform.Memory.IRawMemory<T>
+  fullName.vb: Platform.Memory.IRawMemory(Of T)
+  nameWithType: IRawMemory<T>
+  nameWithType.vb: IRawMemory(Of T)
+- uid: Platform.Memory.IRawMemory`1.AsSpan
+  name: AsSpan()
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_AsSpan
+  commentId: M:Platform.Memory.IRawMemory`1.AsSpan
+  fullName: Platform.Memory.IRawMemory<T>.AsSpan()
+  fullName.vb: Platform.Memory.IRawMemory(Of T).AsSpan()
+  nameWithType: IRawMemory<T>.AsSpan()
+  nameWithType.vb: IRawMemory(Of T).AsSpan()
+- uid: Platform.Memory.IRawMemory`1.AsSpan*
+  name: AsSpan
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_AsSpan_
+  commentId: Overload:Platform.Memory.IRawMemory`1.AsSpan
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.AsSpan
+  fullName.vb: Platform.Memory.IRawMemory(Of T).AsSpan
+  nameWithType: IRawMemory<T>.AsSpan
+  nameWithType.vb: IRawMemory(Of T).AsSpan
+- uid: Platform.Memory.IRawMemory`1.Clear
+  name: Clear()
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Clear
+  commentId: M:Platform.Memory.IRawMemory`1.Clear
+  fullName: Platform.Memory.IRawMemory<T>.Clear()
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Clear()
+  nameWithType: IRawMemory<T>.Clear()
+  nameWithType.vb: IRawMemory(Of T).Clear()
+- uid: Platform.Memory.IRawMemory`1.Clear*
+  name: Clear
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Clear_
+  commentId: Overload:Platform.Memory.IRawMemory`1.Clear
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.Clear
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Clear
+  nameWithType: IRawMemory<T>.Clear
+  nameWithType.vb: IRawMemory(Of T).Clear
+- uid: Platform.Memory.IRawMemory`1.GrowFilled(System.Int64,`0)
+  name: GrowFilled(long, T)
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_GrowFilled_System_Int64__0_
+  commentId: M:Platform.Memory.IRawMemory`1.GrowFilled(System.Int64,`0)
+  name.vb: GrowFilled(Long, T)
+  fullName: Platform.Memory.IRawMemory<T>.GrowFilled(long, T)
+  fullName.vb: Platform.Memory.IRawMemory(Of T).GrowFilled(Long, T)
+  nameWithType: IRawMemory<T>.GrowFilled(long, T)
+  nameWithType.vb: IRawMemory(Of T).GrowFilled(Long, T)
+- uid: Platform.Memory.IRawMemory`1.GrowFilled*
+  name: GrowFilled
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_GrowFilled_
+  commentId: Overload:Platform.Memory.IRawMemory`1.GrowFilled
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.GrowFilled
+  fullName.vb: Platform.Memory.IRawMemory(Of T).GrowFilled
+  nameWithType: IRawMemory<T>.GrowFilled
+  nameWithType.vb: IRawMemory(Of T).GrowFilled
+- uid: Platform.Memory.IRawMemory`1.GrowFrom(System.ReadOnlySpan{`0})
+  name: GrowFrom(ReadOnlySpan<T>)
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_GrowFrom_System_ReadOnlySpan__0__
+  commentId: M:Platform.Memory.IRawMemory`1.GrowFrom(System.ReadOnlySpan{`0})
+  name.vb: GrowFrom(ReadOnlySpan(Of T))
+  fullName: Platform.Memory.IRawMemory<T>.GrowFrom(System.ReadOnlySpan<T>)
+  fullName.vb: Platform.Memory.IRawMemory(Of T).GrowFrom(System.ReadOnlySpan(Of T))
+  nameWithType: IRawMemory<T>.GrowFrom(ReadOnlySpan<T>)
+  nameWithType.vb: IRawMemory(Of T).GrowFrom(ReadOnlySpan(Of T))
+- uid: Platform.Memory.IRawMemory`1.GrowFrom*
+  name: GrowFrom
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_GrowFrom_
+  commentId: Overload:Platform.Memory.IRawMemory`1.GrowFrom
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.GrowFrom
+  fullName.vb: Platform.Memory.IRawMemory(Of T).GrowFrom
+  nameWithType: IRawMemory<T>.GrowFrom
+  nameWithType.vb: IRawMemory(Of T).GrowFrom
+- uid: Platform.Memory.IRawMemory`1.GrowWith(System.Int64,System.Func{System.Int64,`0})
+  name: GrowWith(long, Func<long, T>)
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_GrowWith_System_Int64_System_Func_System_Int64__0__
+  commentId: M:Platform.Memory.IRawMemory`1.GrowWith(System.Int64,System.Func{System.Int64,`0})
+  name.vb: GrowWith(Long, Func(Of Long, T))
+  fullName: Platform.Memory.IRawMemory<T>.GrowWith(long, System.Func<long, T>)
+  fullName.vb: Platform.Memory.IRawMemory(Of T).GrowWith(Long, System.Func(Of Long, T))
+  nameWithType: IRawMemory<T>.GrowWith(long, Func<long, T>)
+  nameWithType.vb: IRawMemory(Of T).GrowWith(Long, Func(Of Long, T))
+- uid: Platform.Memory.IRawMemory`1.GrowWith*
+  name: GrowWith
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_GrowWith_
+  commentId: Overload:Platform.Memory.IRawMemory`1.GrowWith
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.GrowWith
+  fullName.vb: Platform.Memory.IRawMemory(Of T).GrowWith
+  nameWithType: IRawMemory<T>.GrowWith
+  nameWithType.vb: IRawMemory(Of T).GrowWith
+- uid: Platform.Memory.IRawMemory`1.GrowZeroed(System.Int64)
+  name: GrowZeroed(long)
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_GrowZeroed_System_Int64_
+  commentId: M:Platform.Memory.IRawMemory`1.GrowZeroed(System.Int64)
+  name.vb: GrowZeroed(Long)
+  fullName: Platform.Memory.IRawMemory<T>.GrowZeroed(long)
+  fullName.vb: Platform.Memory.IRawMemory(Of T).GrowZeroed(Long)
+  nameWithType: IRawMemory<T>.GrowZeroed(long)
+  nameWithType.vb: IRawMemory(Of T).GrowZeroed(Long)
+- uid: Platform.Memory.IRawMemory`1.GrowZeroed*
+  name: GrowZeroed
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_GrowZeroed_
+  commentId: Overload:Platform.Memory.IRawMemory`1.GrowZeroed
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.GrowZeroed
+  fullName.vb: Platform.Memory.IRawMemory(Of T).GrowZeroed
+  nameWithType: IRawMemory<T>.GrowZeroed
+  nameWithType.vb: IRawMemory(Of T).GrowZeroed
+- uid: Platform.Memory.IRawMemory`1.Length
+  name: Length
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Length
+  commentId: P:Platform.Memory.IRawMemory`1.Length
+  fullName: Platform.Memory.IRawMemory<T>.Length
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Length
+  nameWithType: IRawMemory<T>.Length
+  nameWithType.vb: IRawMemory(Of T).Length
+- uid: Platform.Memory.IRawMemory`1.Length*
+  name: Length
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Length_
+  commentId: Overload:Platform.Memory.IRawMemory`1.Length
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.Length
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Length
+  nameWithType: IRawMemory<T>.Length
+  nameWithType.vb: IRawMemory(Of T).Length
+- uid: Platform.Memory.IRawMemory`1.Reserve(System.Int64)
+  name: Reserve(long)
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Reserve_System_Int64_
+  commentId: M:Platform.Memory.IRawMemory`1.Reserve(System.Int64)
+  name.vb: Reserve(Long)
+  fullName: Platform.Memory.IRawMemory<T>.Reserve(long)
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Reserve(Long)
+  nameWithType: IRawMemory<T>.Reserve(long)
+  nameWithType.vb: IRawMemory(Of T).Reserve(Long)
+- uid: Platform.Memory.IRawMemory`1.Reserve*
+  name: Reserve
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Reserve_
+  commentId: Overload:Platform.Memory.IRawMemory`1.Reserve
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.Reserve
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Reserve
+  nameWithType: IRawMemory<T>.Reserve
+  nameWithType.vb: IRawMemory(Of T).Reserve
+- uid: Platform.Memory.IRawMemory`1.Resize(System.Int64,`0)
+  name: Resize(long, T)
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Resize_System_Int64__0_
+  commentId: M:Platform.Memory.IRawMemory`1.Resize(System.Int64,`0)
+  name.vb: Resize(Long, T)
+  fullName: Platform.Memory.IRawMemory<T>.Resize(long, T)
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Resize(Long, T)
+  nameWithType: IRawMemory<T>.Resize(long, T)
+  nameWithType.vb: IRawMemory(Of T).Resize(Long, T)
+- uid: Platform.Memory.IRawMemory`1.Resize*
+  name: Resize
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Resize_
+  commentId: Overload:Platform.Memory.IRawMemory`1.Resize
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.Resize
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Resize
+  nameWithType: IRawMemory<T>.Resize
+  nameWithType.vb: IRawMemory(Of T).Resize
+- uid: Platform.Memory.IRawMemory`1.Shrink(System.Int64)
+  name: Shrink(long)
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Shrink_System_Int64_
+  commentId: M:Platform.Memory.IRawMemory`1.Shrink(System.Int64)
+  name.vb: Shrink(Long)
+  fullName: Platform.Memory.IRawMemory<T>.Shrink(long)
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Shrink(Long)
+  nameWithType: IRawMemory<T>.Shrink(long)
+  nameWithType.vb: IRawMemory(Of T).Shrink(Long)
+- uid: Platform.Memory.IRawMemory`1.Shrink*
+  name: Shrink
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Shrink_
+  commentId: Overload:Platform.Memory.IRawMemory`1.Shrink
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.Shrink
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Shrink
+  nameWithType: IRawMemory<T>.Shrink
+  nameWithType.vb: IRawMemory(Of T).Shrink
+- uid: Platform.Memory.IRawMemory`1.ShrinkToFit
+  name: ShrinkToFit()
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_ShrinkToFit
+  commentId: M:Platform.Memory.IRawMemory`1.ShrinkToFit
+  fullName: Platform.Memory.IRawMemory<T>.ShrinkToFit()
+  fullName.vb: Platform.Memory.IRawMemory(Of T).ShrinkToFit()
+  nameWithType: IRawMemory<T>.ShrinkToFit()
+  nameWithType.vb: IRawMemory(Of T).ShrinkToFit()
+- uid: Platform.Memory.IRawMemory`1.ShrinkToFit*
+  name: ShrinkToFit
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_ShrinkToFit_
+  commentId: Overload:Platform.Memory.IRawMemory`1.ShrinkToFit
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.ShrinkToFit
+  fullName.vb: Platform.Memory.IRawMemory(Of T).ShrinkToFit
+  nameWithType: IRawMemory<T>.ShrinkToFit
+  nameWithType.vb: IRawMemory(Of T).ShrinkToFit
+- uid: Platform.Memory.IRawMemory`1.Slice(System.Int64,System.Int32)
+  name: Slice(long, int)
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Slice_System_Int64_System_Int32_
+  commentId: M:Platform.Memory.IRawMemory`1.Slice(System.Int64,System.Int32)
+  name.vb: Slice(Long, Integer)
+  fullName: Platform.Memory.IRawMemory<T>.Slice(long, int)
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Slice(Long, Integer)
+  nameWithType: IRawMemory<T>.Slice(long, int)
+  nameWithType.vb: IRawMemory(Of T).Slice(Long, Integer)
+- uid: Platform.Memory.IRawMemory`1.Slice*
+  name: Slice
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Slice_
+  commentId: Overload:Platform.Memory.IRawMemory`1.Slice
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.Slice
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Slice
+  nameWithType: IRawMemory<T>.Slice
+  nameWithType.vb: IRawMemory(Of T).Slice
+- uid: Platform.Memory.IRawMemory`1.Truncate(System.Int64)
+  name: Truncate(long)
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Truncate_System_Int64_
+  commentId: M:Platform.Memory.IRawMemory`1.Truncate(System.Int64)
+  name.vb: Truncate(Long)
+  fullName: Platform.Memory.IRawMemory<T>.Truncate(long)
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Truncate(Long)
+  nameWithType: IRawMemory<T>.Truncate(long)
+  nameWithType.vb: IRawMemory(Of T).Truncate(Long)
+- uid: Platform.Memory.IRawMemory`1.Truncate*
+  name: Truncate
+  href: api/Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Truncate_
+  commentId: Overload:Platform.Memory.IRawMemory`1.Truncate
+  isSpec: "True"
+  fullName: Platform.Memory.IRawMemory<T>.Truncate
+  fullName.vb: Platform.Memory.IRawMemory(Of T).Truncate
+  nameWithType: IRawMemory<T>.Truncate
+  nameWithType.vb: IRawMemory(Of T).Truncate
 - uid: Platform.Memory.IResizableDirectMemory
   name: IResizableDirectMemory
   href: api/Platform.Memory.IResizableDirectMemory.html
@@ -1243,6 +1482,264 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.OverGrowException.ToGrow
   nameWithType: OverGrowException.ToGrow
+- uid: Platform.Memory.RawMemory`1
+  name: RawMemory<T>
+  href: api/Platform.Memory.RawMemory-1.html
+  commentId: T:Platform.Memory.RawMemory`1
+  name.vb: RawMemory(Of T)
+  fullName: Platform.Memory.RawMemory<T>
+  fullName.vb: Platform.Memory.RawMemory(Of T)
+  nameWithType: RawMemory<T>
+  nameWithType.vb: RawMemory(Of T)
+- uid: Platform.Memory.RawMemory`1.#ctor(Platform.Memory.IResizableDirectMemory)
+  name: RawMemory(IResizableDirectMemory)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1__ctor_Platform_Memory_IResizableDirectMemory_
+  commentId: M:Platform.Memory.RawMemory`1.#ctor(Platform.Memory.IResizableDirectMemory)
+  name.vb: New(IResizableDirectMemory)
+  fullName: Platform.Memory.RawMemory<T>.RawMemory(Platform.Memory.IResizableDirectMemory)
+  fullName.vb: Platform.Memory.RawMemory(Of T).New(Platform.Memory.IResizableDirectMemory)
+  nameWithType: RawMemory<T>.RawMemory(IResizableDirectMemory)
+  nameWithType.vb: RawMemory(Of T).New(IResizableDirectMemory)
+- uid: Platform.Memory.RawMemory`1.#ctor*
+  name: RawMemory
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1__ctor_
+  commentId: Overload:Platform.Memory.RawMemory`1.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Platform.Memory.RawMemory<T>.RawMemory
+  fullName.vb: Platform.Memory.RawMemory(Of T).New
+  nameWithType: RawMemory<T>.RawMemory
+  nameWithType.vb: RawMemory(Of T).New
+- uid: Platform.Memory.RawMemory`1.AsSpan
+  name: AsSpan()
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_AsSpan
+  commentId: M:Platform.Memory.RawMemory`1.AsSpan
+  fullName: Platform.Memory.RawMemory<T>.AsSpan()
+  fullName.vb: Platform.Memory.RawMemory(Of T).AsSpan()
+  nameWithType: RawMemory<T>.AsSpan()
+  nameWithType.vb: RawMemory(Of T).AsSpan()
+- uid: Platform.Memory.RawMemory`1.AsSpan*
+  name: AsSpan
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_AsSpan_
+  commentId: Overload:Platform.Memory.RawMemory`1.AsSpan
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.AsSpan
+  fullName.vb: Platform.Memory.RawMemory(Of T).AsSpan
+  nameWithType: RawMemory<T>.AsSpan
+  nameWithType.vb: RawMemory(Of T).AsSpan
+- uid: Platform.Memory.RawMemory`1.Clear
+  name: Clear()
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Clear
+  commentId: M:Platform.Memory.RawMemory`1.Clear
+  fullName: Platform.Memory.RawMemory<T>.Clear()
+  fullName.vb: Platform.Memory.RawMemory(Of T).Clear()
+  nameWithType: RawMemory<T>.Clear()
+  nameWithType.vb: RawMemory(Of T).Clear()
+- uid: Platform.Memory.RawMemory`1.Clear*
+  name: Clear
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Clear_
+  commentId: Overload:Platform.Memory.RawMemory`1.Clear
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.Clear
+  fullName.vb: Platform.Memory.RawMemory(Of T).Clear
+  nameWithType: RawMemory<T>.Clear
+  nameWithType.vb: RawMemory(Of T).Clear
+- uid: Platform.Memory.RawMemory`1.GrowFilled(System.Int64,`0)
+  name: GrowFilled(long, T)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_GrowFilled_System_Int64__0_
+  commentId: M:Platform.Memory.RawMemory`1.GrowFilled(System.Int64,`0)
+  name.vb: GrowFilled(Long, T)
+  fullName: Platform.Memory.RawMemory<T>.GrowFilled(long, T)
+  fullName.vb: Platform.Memory.RawMemory(Of T).GrowFilled(Long, T)
+  nameWithType: RawMemory<T>.GrowFilled(long, T)
+  nameWithType.vb: RawMemory(Of T).GrowFilled(Long, T)
+- uid: Platform.Memory.RawMemory`1.GrowFilled*
+  name: GrowFilled
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_GrowFilled_
+  commentId: Overload:Platform.Memory.RawMemory`1.GrowFilled
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.GrowFilled
+  fullName.vb: Platform.Memory.RawMemory(Of T).GrowFilled
+  nameWithType: RawMemory<T>.GrowFilled
+  nameWithType.vb: RawMemory(Of T).GrowFilled
+- uid: Platform.Memory.RawMemory`1.GrowFrom(System.ReadOnlySpan{`0})
+  name: GrowFrom(ReadOnlySpan<T>)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_GrowFrom_System_ReadOnlySpan__0__
+  commentId: M:Platform.Memory.RawMemory`1.GrowFrom(System.ReadOnlySpan{`0})
+  name.vb: GrowFrom(ReadOnlySpan(Of T))
+  fullName: Platform.Memory.RawMemory<T>.GrowFrom(System.ReadOnlySpan<T>)
+  fullName.vb: Platform.Memory.RawMemory(Of T).GrowFrom(System.ReadOnlySpan(Of T))
+  nameWithType: RawMemory<T>.GrowFrom(ReadOnlySpan<T>)
+  nameWithType.vb: RawMemory(Of T).GrowFrom(ReadOnlySpan(Of T))
+- uid: Platform.Memory.RawMemory`1.GrowFrom*
+  name: GrowFrom
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_GrowFrom_
+  commentId: Overload:Platform.Memory.RawMemory`1.GrowFrom
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.GrowFrom
+  fullName.vb: Platform.Memory.RawMemory(Of T).GrowFrom
+  nameWithType: RawMemory<T>.GrowFrom
+  nameWithType.vb: RawMemory(Of T).GrowFrom
+- uid: Platform.Memory.RawMemory`1.GrowWith(System.Int64,System.Func{System.Int64,`0})
+  name: GrowWith(long, Func<long, T>)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_GrowWith_System_Int64_System_Func_System_Int64__0__
+  commentId: M:Platform.Memory.RawMemory`1.GrowWith(System.Int64,System.Func{System.Int64,`0})
+  name.vb: GrowWith(Long, Func(Of Long, T))
+  fullName: Platform.Memory.RawMemory<T>.GrowWith(long, System.Func<long, T>)
+  fullName.vb: Platform.Memory.RawMemory(Of T).GrowWith(Long, System.Func(Of Long, T))
+  nameWithType: RawMemory<T>.GrowWith(long, Func<long, T>)
+  nameWithType.vb: RawMemory(Of T).GrowWith(Long, Func(Of Long, T))
+- uid: Platform.Memory.RawMemory`1.GrowWith*
+  name: GrowWith
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_GrowWith_
+  commentId: Overload:Platform.Memory.RawMemory`1.GrowWith
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.GrowWith
+  fullName.vb: Platform.Memory.RawMemory(Of T).GrowWith
+  nameWithType: RawMemory<T>.GrowWith
+  nameWithType.vb: RawMemory(Of T).GrowWith
+- uid: Platform.Memory.RawMemory`1.GrowZeroed(System.Int64)
+  name: GrowZeroed(long)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_GrowZeroed_System_Int64_
+  commentId: M:Platform.Memory.RawMemory`1.GrowZeroed(System.Int64)
+  name.vb: GrowZeroed(Long)
+  fullName: Platform.Memory.RawMemory<T>.GrowZeroed(long)
+  fullName.vb: Platform.Memory.RawMemory(Of T).GrowZeroed(Long)
+  nameWithType: RawMemory<T>.GrowZeroed(long)
+  nameWithType.vb: RawMemory(Of T).GrowZeroed(Long)
+- uid: Platform.Memory.RawMemory`1.GrowZeroed*
+  name: GrowZeroed
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_GrowZeroed_
+  commentId: Overload:Platform.Memory.RawMemory`1.GrowZeroed
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.GrowZeroed
+  fullName.vb: Platform.Memory.RawMemory(Of T).GrowZeroed
+  nameWithType: RawMemory<T>.GrowZeroed
+  nameWithType.vb: RawMemory(Of T).GrowZeroed
+- uid: Platform.Memory.RawMemory`1.Length
+  name: Length
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Length
+  commentId: P:Platform.Memory.RawMemory`1.Length
+  fullName: Platform.Memory.RawMemory<T>.Length
+  fullName.vb: Platform.Memory.RawMemory(Of T).Length
+  nameWithType: RawMemory<T>.Length
+  nameWithType.vb: RawMemory(Of T).Length
+- uid: Platform.Memory.RawMemory`1.Length*
+  name: Length
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Length_
+  commentId: Overload:Platform.Memory.RawMemory`1.Length
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.Length
+  fullName.vb: Platform.Memory.RawMemory(Of T).Length
+  nameWithType: RawMemory<T>.Length
+  nameWithType.vb: RawMemory(Of T).Length
+- uid: Platform.Memory.RawMemory`1.Reserve(System.Int64)
+  name: Reserve(long)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Reserve_System_Int64_
+  commentId: M:Platform.Memory.RawMemory`1.Reserve(System.Int64)
+  name.vb: Reserve(Long)
+  fullName: Platform.Memory.RawMemory<T>.Reserve(long)
+  fullName.vb: Platform.Memory.RawMemory(Of T).Reserve(Long)
+  nameWithType: RawMemory<T>.Reserve(long)
+  nameWithType.vb: RawMemory(Of T).Reserve(Long)
+- uid: Platform.Memory.RawMemory`1.Reserve*
+  name: Reserve
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Reserve_
+  commentId: Overload:Platform.Memory.RawMemory`1.Reserve
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.Reserve
+  fullName.vb: Platform.Memory.RawMemory(Of T).Reserve
+  nameWithType: RawMemory<T>.Reserve
+  nameWithType.vb: RawMemory(Of T).Reserve
+- uid: Platform.Memory.RawMemory`1.Resize(System.Int64,`0)
+  name: Resize(long, T)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Resize_System_Int64__0_
+  commentId: M:Platform.Memory.RawMemory`1.Resize(System.Int64,`0)
+  name.vb: Resize(Long, T)
+  fullName: Platform.Memory.RawMemory<T>.Resize(long, T)
+  fullName.vb: Platform.Memory.RawMemory(Of T).Resize(Long, T)
+  nameWithType: RawMemory<T>.Resize(long, T)
+  nameWithType.vb: RawMemory(Of T).Resize(Long, T)
+- uid: Platform.Memory.RawMemory`1.Resize*
+  name: Resize
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Resize_
+  commentId: Overload:Platform.Memory.RawMemory`1.Resize
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.Resize
+  fullName.vb: Platform.Memory.RawMemory(Of T).Resize
+  nameWithType: RawMemory<T>.Resize
+  nameWithType.vb: RawMemory(Of T).Resize
+- uid: Platform.Memory.RawMemory`1.Shrink(System.Int64)
+  name: Shrink(long)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Shrink_System_Int64_
+  commentId: M:Platform.Memory.RawMemory`1.Shrink(System.Int64)
+  name.vb: Shrink(Long)
+  fullName: Platform.Memory.RawMemory<T>.Shrink(long)
+  fullName.vb: Platform.Memory.RawMemory(Of T).Shrink(Long)
+  nameWithType: RawMemory<T>.Shrink(long)
+  nameWithType.vb: RawMemory(Of T).Shrink(Long)
+- uid: Platform.Memory.RawMemory`1.Shrink*
+  name: Shrink
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Shrink_
+  commentId: Overload:Platform.Memory.RawMemory`1.Shrink
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.Shrink
+  fullName.vb: Platform.Memory.RawMemory(Of T).Shrink
+  nameWithType: RawMemory<T>.Shrink
+  nameWithType.vb: RawMemory(Of T).Shrink
+- uid: Platform.Memory.RawMemory`1.ShrinkToFit
+  name: ShrinkToFit()
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_ShrinkToFit
+  commentId: M:Platform.Memory.RawMemory`1.ShrinkToFit
+  fullName: Platform.Memory.RawMemory<T>.ShrinkToFit()
+  fullName.vb: Platform.Memory.RawMemory(Of T).ShrinkToFit()
+  nameWithType: RawMemory<T>.ShrinkToFit()
+  nameWithType.vb: RawMemory(Of T).ShrinkToFit()
+- uid: Platform.Memory.RawMemory`1.ShrinkToFit*
+  name: ShrinkToFit
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_ShrinkToFit_
+  commentId: Overload:Platform.Memory.RawMemory`1.ShrinkToFit
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.ShrinkToFit
+  fullName.vb: Platform.Memory.RawMemory(Of T).ShrinkToFit
+  nameWithType: RawMemory<T>.ShrinkToFit
+  nameWithType.vb: RawMemory(Of T).ShrinkToFit
+- uid: Platform.Memory.RawMemory`1.Slice(System.Int64,System.Int32)
+  name: Slice(long, int)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Slice_System_Int64_System_Int32_
+  commentId: M:Platform.Memory.RawMemory`1.Slice(System.Int64,System.Int32)
+  name.vb: Slice(Long, Integer)
+  fullName: Platform.Memory.RawMemory<T>.Slice(long, int)
+  fullName.vb: Platform.Memory.RawMemory(Of T).Slice(Long, Integer)
+  nameWithType: RawMemory<T>.Slice(long, int)
+  nameWithType.vb: RawMemory(Of T).Slice(Long, Integer)
+- uid: Platform.Memory.RawMemory`1.Slice*
+  name: Slice
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Slice_
+  commentId: Overload:Platform.Memory.RawMemory`1.Slice
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.Slice
+  fullName.vb: Platform.Memory.RawMemory(Of T).Slice
+  nameWithType: RawMemory<T>.Slice
+  nameWithType.vb: RawMemory(Of T).Slice
+- uid: Platform.Memory.RawMemory`1.Truncate(System.Int64)
+  name: Truncate(long)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Truncate_System_Int64_
+  commentId: M:Platform.Memory.RawMemory`1.Truncate(System.Int64)
+  name.vb: Truncate(Long)
+  fullName: Platform.Memory.RawMemory<T>.Truncate(long)
+  fullName.vb: Platform.Memory.RawMemory(Of T).Truncate(Long)
+  nameWithType: RawMemory<T>.Truncate(long)
+  nameWithType.vb: RawMemory(Of T).Truncate(Long)
+- uid: Platform.Memory.RawMemory`1.Truncate*
+  name: Truncate
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Truncate_
+  commentId: Overload:Platform.Memory.RawMemory`1.Truncate
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.Truncate
+  fullName.vb: Platform.Memory.RawMemory(Of T).Truncate
+  nameWithType: RawMemory<T>.Truncate
+  nameWithType.vb: RawMemory(Of T).Truncate
 - uid: Platform.Memory.ResizableDirectMemoryBase
   name: ResizableDirectMemoryBase
   href: api/Platform.Memory.ResizableDirectMemoryBase.html
@@ -1412,6 +1909,22 @@ references:
   commentId: T:Platform.Memory.ResizableDirectMemoryExtensions
   fullName: Platform.Memory.ResizableDirectMemoryExtensions
   nameWithType: ResizableDirectMemoryExtensions
+- uid: Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory*
+  name: AsRawMemory
+  href: api/Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_AsRawMemory_
+  commentId: Overload:Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory
+  isSpec: "True"
+  fullName: Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory
+  nameWithType: ResizableDirectMemoryExtensions.AsRawMemory
+- uid: Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory``1(Platform.Memory.IResizableDirectMemory)
+  name: AsRawMemory<T>(IResizableDirectMemory)
+  href: api/Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_AsRawMemory__1_Platform_Memory_IResizableDirectMemory_
+  commentId: M:Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory``1(Platform.Memory.IResizableDirectMemory)
+  name.vb: AsRawMemory(Of T)(IResizableDirectMemory)
+  fullName: Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory<T>(Platform.Memory.IResizableDirectMemory)
+  fullName.vb: Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory(Of T)(Platform.Memory.IResizableDirectMemory)
+  nameWithType: ResizableDirectMemoryExtensions.AsRawMemory<T>(IResizableDirectMemory)
+  nameWithType.vb: ResizableDirectMemoryExtensions.AsRawMemory(Of T)(IResizableDirectMemory)
 - uid: Platform.Memory.ResizableDirectMemoryExtensions.Reserve(Platform.Memory.IResizableDirectMemory,System.Int64)
   name: Reserve(IResizableDirectMemory, long)
   href: api/Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_Reserve_Platform_Memory_IResizableDirectMemory_System_Int64_

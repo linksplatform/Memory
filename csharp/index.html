@@ -88,9 +88,9 @@ cannot hold the requested length, the capacity, the file length, and the
 mapping remain usable. On Windows, read <code>Pointer</code> again after a failed
 resize, because the restored view can have a different address.
 <code>PointerChanged</code> reports that address before the exception propagates.</p>
-<p>For a typed array, compute the element count as <code>UsedCapacity / sizeof(T)</code>
-after checking for a whole number of elements. An empty file represents zero
-elements. See the <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">fixture check</a>.</p>
+<p>Use the <a href="#typed-resizable-memory">typed view</a> to work with elements in a writable
+mapping. An empty file represents zero elements. The interop fixture uses the
+same byte layout. <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">Mapped-file fixture</a></p>
 <h2 id="read-only-mappings">Read-only mappings</h2>
 <p><code>FileAccess.Read</code> opens an existing file for reading. Both capacities equal
 the exact file length, including zero for an empty file. Opening and disposing
@@ -203,6 +203,37 @@ code of an underlying <code>IOException</code>.</p>
 <p>Use <code>TryGrow(additional)</code> to update the used byte count within the current
 reservation. It returns <code>false</code> when the bytes exceed the available space.
 Initialize the bytes before reading or exposing them.</p>
+<h2 id="typed-resizable-memory">Typed resizable memory</h2>
+<p>Use <code>AsRawMemory&lt;T&gt;()</code> or <code>new RawMemory&lt;T&gt;(storage)</code> over a writable heap,
+file-mapped, or temporary-file memory block. <code>T</code> is unmanaged. The adapter
+adopts the existing used bytes as initialized elements and requires the used
+byte count to be a multiple of the element size. Dispose the backing memory
+when finished.</p>
+<pre><code class="lang-csharp">using var storage = new HeapResizableDirectMemory();
+IRawMemory&lt;int&gt; values = storage.AsRawMemory&lt;int&gt;();
+values.GrowFilled(3, 42);
+values.Shrink(2);
+values.GrowZeroed(2); // The elements are now 42, 0, 0.
+values.GrowWith(2, index =&gt; (int)index); // Appends 3 and 4.
+Span&lt;int&gt; tail = values.Slice(3, 2);
+</code></pre>
+<p><code>Length</code>, <code>Slice</code>, and all resize and reserve arguments use element counts.
+<code>AsSpan()</code> views the whole initialized range when it fits in one span. Use
+<code>Slice(start, length)</code> for smaller views at <code>long</code> indices. <code>GrowFrom(source)</code>
+copies a span, including a slice of the same memory. <code>Resize(length, fill)</code>
+fills new elements or truncates to the requested length. <code>Shrink</code>, <code>Truncate</code>,
+and <code>Clear</code> change the logical length. <code>Reserve</code> makes room for additional
+elements using the backing growth policy, and <code>ShrinkToFit</code> releases spare
+bytes.</p>
+<p>Typed growth initializes the newly used tail before publishing the new length,
+including after a shrink within the same reservation. A failed <code>GrowWith</code>
+factory leaves the original length in effect. Its factory receives the
+absolute index of each new element and can inspect the existing elements.
+Keep the backing memory alive while using spans, and reacquire spans after any
+length or reservation change or failed resize attempt. Synchronize changes
+through the adapter and the underlying storage, and make those changes outside
+factory calls and reservation notifications. The byte-level <code>UsedCapacity</code>
+and <code>TryGrow</code> APIs leave initialization to the caller.</p>
 <h2 id="reservation-events">Reservation events</h2>
 <p><code>IResizableDirectMemory.PointerChanged</code> lets callers refresh cached
 addresses when a successful change to <code>ReservedCapacity</code> moves the block.

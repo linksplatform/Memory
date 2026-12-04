@@ -124,10 +124,102 @@
 </h3>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_ResizableDirectMemoryExtensions_AsRawMemory__1_Platform_Memory_IResizableDirectMemory_.md&amp;value=---%0Auid%3A%20Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory%60%601(Platform.Memory.IResizableDirectMemory)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/ResizableDirectMemoryExtensions.cs/#L18">View Source</a>
+  </span>
+  <a id="Platform_Memory_ResizableDirectMemoryExtensions_AsRawMemory_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory*"></a>
+  <h4 id="Platform_Memory_ResizableDirectMemoryExtensions_AsRawMemory__1_Platform_Memory_IResizableDirectMemory_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.AsRawMemory``1(Platform.Memory.IResizableDirectMemory)">AsRawMemory&lt;T&gt;(IResizableDirectMemory)</h4>
+  <div class="markdown level1 summary"><p>Wraps a writable memory block for typed access and initialized growth.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static IRawMemory&lt;T&gt; AsRawMemory&lt;T&gt;(this IResizableDirectMemory memory) where T : unmanaged</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a></td>
+        <td><span class="parametername">memory</span></td>
+        <td><p>The backing memory, which remains owned by the caller.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.IRawMemory-1.html">IRawMemory</a>&lt;T&gt;</td>
+        <td><p>A typed view of the initialized elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="typeParameters">Type Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="parametername">T</span></td>
+        <td><p>The unmanaged element type.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentnullexception">ArgumentNullException</a></td>
+        <td><p><code class="paramref">memory</code> is null.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></td>
+        <td><p><code class="paramref">memory</code> is read-only.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></td>
+        <td><p>The used byte count is not a multiple of the element size.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_ResizableDirectMemoryExtensions_Reserve_Platform_Memory_IResizableDirectMemory_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.ResizableDirectMemoryExtensions.Reserve(Platform.Memory.IResizableDirectMemory%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/ResizableDirectMemoryExtensions.cs/#L27">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/ResizableDirectMemoryExtensions.cs/#L37">View Source</a>
   </span>
   <a id="Platform_Memory_ResizableDirectMemoryExtensions_Reserve_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.Reserve*"></a>
   <h4 id="Platform_Memory_ResizableDirectMemoryExtensions_Reserve_Platform_Memory_IResizableDirectMemory_System_Int64_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.Reserve(Platform.Memory.IResizableDirectMemory,System.Int64)">Reserve(IResizableDirectMemory, long)</h4>
@@ -213,7 +305,7 @@
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_Platform_Memory_IResizableDirectMemory_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.ResizableDirectMemoryExtensions.TryGrow(Platform.Memory.IResizableDirectMemory%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
-    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/ResizableDirectMemoryExtensions.cs/#L57">View Source</a>
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/ResizableDirectMemoryExtensions.cs/#L67">View Source</a>
   </span>
   <a id="Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.TryGrow*"></a>
   <h4 id="Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_Platform_Memory_IResizableDirectMemory_System_Int64_" data-uid="Platform.Memory.ResizableDirectMemoryExtensions.TryGrow(Platform.Memory.IResizableDirectMemory,System.Int64)">TryGrow(IResizableDirectMemory, long)</h4>
