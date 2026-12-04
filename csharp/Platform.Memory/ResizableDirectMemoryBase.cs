@@ -1,9 +1,10 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Threading;
 using System.Runtime.CompilerServices;
 using Platform.Exceptions;
 using Platform.Disposables;
-using Platform.Ranges;
 
 namespace Platform.Memory
 {
@@ -16,8 +17,8 @@ namespace Platform.Memory
         #region Constants
 
         /// <summary>
-        /// <para>Gets minimum capacity in bytes.</para>
-        /// <para>Возвращает минимальную емкость в байтах.</para>
+        /// <para>The system page size in bytes, used as the minimum initial reservation by the built-in implementations.</para>
+        /// <para>Размер системной страницы в байтах, который встроенные реализации используют как минимальную начальную ёмкость.</para>
         /// </summary>
         public static readonly long MinimumCapacity = Environment.SystemPageSize;
 
@@ -27,13 +28,25 @@ namespace Platform.Memory
         private IntPtr _pointer;
         private long _reservedCapacity;
         private long _usedCapacity;
+        private long _growthStep = 1;
 
         #endregion
+
+        /// <inheritdoc/>
+        public event Action<IntPtr, IntPtr>? PointerChanged;
+
+        /// <inheritdoc/>
+        public event Action<long, long>? CapacityChanged;
 
         #region Properties
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IMemory.Size"]/*'/>
+        public bool IsReadOnly { get; private set; }
+
+        /// <summary>
+        /// <para>Gets the used capacity in bytes. This is the value of <see cref="UsedCapacity"/>.</para>
+        /// <para>Возвращает используемую ёмкость в байтах. Она равна значению <see cref="UsedCapacity"/>.</para>
+        /// </summary>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
         public long Size
         {
@@ -41,13 +54,13 @@ namespace Platform.Memory
             get
             {
                 Ensure.Always.NotDisposed(this);
-                return UsedCapacity;
+                return _usedCapacity;
             }
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IDirectMemory.Pointer"]/*'/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Implements the existing IDirectMemory.Pointer property.")]
         public IntPtr Pointer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -65,9 +78,7 @@ namespace Platform.Memory
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IResizableDirectMemory.ReservedCapacity"]/*'/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
-        /// <exception cref="ArgumentOutOfRangeException"><para>Attempted to set the reserved capacity to a value that is less than the used capacity.</para><para>Была выполнена попытка установить зарезервированную емкость на значение, которое меньше используемой емкости.</para></exception>
         public long ReservedCapacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -76,23 +87,38 @@ namespace Platform.Memory
                 Ensure.Always.NotDisposed(this);
                 return _reservedCapacity;
             }
+            [Obsolete("Use Reserve(additional) to grow the reservation or ShrinkToFit() to release spare capacity.")]
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set => SetReservedCapacity(value);
+        }
+
+        /// <summary>
+        /// <para>Gets or sets the positive byte increment used when increasing <see cref="ReservedCapacity"/>. The default is one byte.</para>
+        /// <para>Возвращает или задаёт положительный шаг в байтах для увеличения <see cref="ReservedCapacity"/>. По умолчанию шаг равен одному байту.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>Growth adds the smallest whole number of increments to the current reservation that meets the requested capacity. Changing this property affects future growth only.</para>
+        /// <para>При увеличении к текущей ёмкости прибавляется минимальное целое число шагов, достаточное для запрошенной ёмкости. Изменение свойства влияет только на последующее увеличение.</para>
+        /// </remarks>
+        /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        /// <exception cref="ArgumentOutOfRangeException"><para>The assigned value is less than one.</para><para>Заданное значение меньше единицы.</para></exception>
+        public long GrowthStep
+        {
+            get
+            {
+                Ensure.Always.NotDisposed(this);
+                return _growthStep;
+            }
             set
             {
                 Ensure.Always.NotDisposed(this);
-                if (value != _reservedCapacity)
-                {
-                    Ensure.Always.ArgumentInRange(value, new Range<long>(_usedCapacity, long.MaxValue));
-                    OnReservedCapacityChanged(_reservedCapacity, value);
-                    _reservedCapacity = value;
-                }
+                ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
+                _growthStep = value;
             }
         }
 
         /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IResizableDirectMemory.UsedCapacity"]/*'/>
         /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
-        /// <exception cref="ArgumentOutOfRangeException"><para>Attempted to set the used capacity to a value that is greater than the reserved capacity or less than zero.</para><para>Была выполнена попытка установить используемую емкость на значение, которое больше, чем зарезервированная емкость или меньше нуля.</para></exception>
         public long UsedCapacity
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -101,16 +127,9 @@ namespace Platform.Memory
                 Ensure.Always.NotDisposed(this);
                 return _usedCapacity;
             }
+            [Obsolete("Use Resize(size) to change the used capacity or TryGrow(additional) to grow within the reservation.")]
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            set
-            {
-                Ensure.Always.NotDisposed(this);
-                if (value != _usedCapacity)
-                {
-                    Ensure.Always.ArgumentInRange(value, new Range<long>(0, _reservedCapacity));
-                    _usedCapacity = value;
-                }
-            }
+            set => SetUsedCapacityWithinReservation(value);
         }
 
         #endregion
@@ -128,10 +147,126 @@ namespace Platform.Memory
 
         #region Methods
 
+        /// <inheritdoc/>
+        public void Resize(long size) => ChangeUsedCapacity(size, grow: true, nameof(size));
+
+        /// <inheritdoc/>
+        public void ShrinkToFit() => SetReservedCapacity(_usedCapacity);
+
+        internal void SetReservedCapacity(long value) => ChangeReservation(value);
+
+        internal void SetUsedCapacityWithinReservation(long value) => ChangeUsedCapacity(value, grow: false, nameof(value));
+
+        private void ChangeUsedCapacity(long value, bool grow, string parameterName)
+        {
+            Ensure.Always.NotDisposed(this);
+            if (value == _usedCapacity)
+            {
+                return;
+            }
+            if (IsReadOnly)
+            {
+                throw new NotSupportedException("The memory is read-only.");
+            }
+            ArgumentOutOfRangeException.ThrowIfNegative(value, parameterName);
+            if (value > _reservedCapacity)
+            {
+                if (!grow)
+                {
+                    throw new OverGrowException(value - _usedCapacity, _reservedCapacity - _usedCapacity, parameterName, value);
+                }
+                ChangeReservation(value, value);
+                return;
+            }
+            _usedCapacity = value;
+        }
+
+        private void ChangeReservation(long value, long? newUsedCapacity = null)
+        {
+            Ensure.Always.NotDisposed(this);
+            if (value == _reservedCapacity)
+            {
+                return;
+            }
+            if (IsReadOnly)
+            {
+                throw new NotSupportedException("The memory is read-only.");
+            }
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            if (value < _usedCapacity)
+            {
+                throw new CapacityBelowUsedException(nameof(value), value, _usedCapacity);
+            }
+            if (value > _reservedCapacity)
+            {
+                var remainder = (value - _reservedCapacity) % _growthStep;
+                if (remainder != 0)
+                {
+                    var padding = _growthStep - remainder;
+                    if (value > long.MaxValue - padding)
+                    {
+                        throw new CapacityOverflowException(nameof(value), value);
+                    }
+                    value += padding;
+                }
+            }
+
+            var pointerChanged = PointerChanged;
+            var capacityChanged = CapacityChanged;
+            var oldPointer = pointerChanged is null ? IntPtr.Zero : _pointer;
+            var oldCapacity = _reservedCapacity;
+
+            try
+            {
+                try
+                {
+                    OnReservedCapacityChanged(oldCapacity, value);
+                }
+                catch (Exception error) when (error is (OutOfMemoryException or IOException) and not AllocationException)
+                {
+                    throw new AllocationException($"Could not resize memory from {oldCapacity} to {value} bytes.", error);
+                }
+            }
+            catch (Exception resizeError) when (pointerChanged is not null && oldPointer != _pointer)
+            {
+                // A failed resize can restore the block at another address.
+                try
+                {
+                    pointerChanged(oldPointer, _pointer);
+                }
+                catch (Exception handlerError)
+                {
+                    throw new AggregateException(resizeError, handlerError);
+                }
+                throw;
+            }
+            _reservedCapacity = value;
+            _usedCapacity = newUsedCapacity ?? _usedCapacity;
+
+            if (pointerChanged is not null && oldPointer != _pointer)
+            {
+                pointerChanged(oldPointer, _pointer);
+            }
+            capacityChanged?.Invoke(oldCapacity, value);
+        }
+
+        private protected void InitializeReadOnlyCapacity(long capacity)
+        {
+            _usedCapacity = capacity;
+            _reservedCapacity = capacity;
+            IsReadOnly = true;
+        }
+
         /// <summary>
-        /// <para>Executed on the event of change for <see cref="ReservedCapacity"/> property.</para>
-        /// <para>Выполняется в случае изменения свойства <see cref="ReservedCapacity"/>.</para>
+        /// <para>Resizes the underlying storage before the new <see cref="ReservedCapacity"/> value is stored.</para>
+        /// <para>Изменяет размер хранилища перед сохранением нового значения <see cref="ReservedCapacity"/>.</para>
         /// </summary>
+        /// <remarks>
+        /// <para>If this method throws, <see cref="ReservedCapacity"/> keeps its old value. Implementations should leave <see cref="Pointer"/> and the storage usable at the old capacity. If the pointer still changes, <see cref="PointerChanged"/> reports it before the exception propagates.</para>
+        /// <para>Если метод выбрасывает исключение, <see cref="ReservedCapacity"/> сохраняет прежнее значение. Реализации должны оставлять <see cref="Pointer"/> и хранилище пригодными для использования с прежней ёмкостью. Если указатель всё же изменился, <see cref="PointerChanged"/> сообщает об этом до распространения исключения.</para>
+        /// <para>The capacity operations wrap storage failures reported as <see cref="OutOfMemoryException"/> or <see cref="IOException"/> in <see cref="AllocationException"/>.</para>
+        /// <para>Операции с ёмкостью оборачивают ошибки хранилища <see cref="OutOfMemoryException"/> и <see cref="IOException"/> в <see cref="AllocationException"/>.</para>
+        /// </remarks>
         /// <param name="oldReservedCapacity"><para>The old reserved capacity of the memory block in bytes.</para><para>Старая зарезервированная емкость блока памяти в байтах.</para></param>
         /// <param name="newReservedCapacity"><para>The new reserved capacity of the memory block in bytes.</para><para>Новая зарезервированная емкость блока памяти в байтах.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -143,6 +278,7 @@ namespace Platform.Memory
         /// </summary>
         /// <param name="pointer"><para>The pointer to a memory block.</para><para>Указатель на блок памяти.</para></param>
         /// <param name="usedCapacity"><para>The used capacity of the memory block in bytes.</para><para>Используемая емкость блока памяти в байтах.</para></param>
+        [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Preserves named arguments for callers of this protected method.")]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected abstract void DisposePointer(IntPtr pointer, long usedCapacity);
 
