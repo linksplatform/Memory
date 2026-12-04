@@ -45,6 +45,54 @@ namespace Platform::Memory::Tests
         return std::all_of(pointer, pointer + size, [value](auto byte) { return byte == value; });
     }
 
+    TEST(HeapResizableDirectMemory, CallerCanInitializeNewBytesWhenZeroingIsDisabled)
+    {
+        ConfigurableHeapResizableDirectMemory<> memory{1, HeapMemoryInitialization::Uninitialized};
+        const auto capacity = memory.ReservedCapacity();
+        ASSERT_EQ(HeapResizableDirectMemory::MinimumCapacity, capacity);
+        std::fill_n(static_cast<std::byte*>(memory.Pointer()), capacity, std::byte{0x5a});
+        memory.UsedCapacity(capacity);
+
+        memory.ReservedCapacity(capacity * 2);
+
+        ASSERT_EQ(capacity * 2, memory.ReservedCapacity());
+        EXPECT_EQ(capacity, memory.UsedCapacity());
+        auto* bytes = static_cast<std::byte*>(memory.Pointer());
+        EXPECT_TRUE(IsFilledWith(bytes, capacity, std::byte{0x5a}));
+        std::fill_n(bytes + capacity, capacity, std::byte{0x7f});
+        memory.UsedCapacity(capacity * 2);
+        EXPECT_EQ(std::byte{0x7f}, bytes[capacity]);
+    }
+
+    TEST(HeapResizableDirectMemory, ConfigurableCopiesAndMovesUseTheSourceSetting)
+    {
+        ConfigurableHeapResizableDirectMemory<> source{4096, HeapMemoryInitialization::Zero};
+        constexpr std::size_t growthStep = 7;
+        source.GrowthStep(growthStep);
+        const auto capacity = source.ReservedCapacity();
+        source.UsedCapacity(1);
+        *static_cast<std::byte*>(source.Pointer()) = std::byte{0x5a};
+        ConfigurableHeapResizableDirectMemory<> copy{4096, HeapMemoryInitialization::Uninitialized};
+        ConfigurableHeapResizableDirectMemory<> moved{4096, HeapMemoryInitialization::Uninitialized};
+
+        copy = source;
+        moved = std::move(source);
+
+        ASSERT_EQ(capacity, copy.ReservedCapacity());
+        ASSERT_EQ(capacity, moved.ReservedCapacity());
+        copy.ReservedCapacity(capacity + 1);
+        moved.ReservedCapacity(capacity + 1);
+        for (const auto* memory : {&copy, &moved})
+        {
+            EXPECT_EQ(growthStep, memory->GrowthStep());
+            ASSERT_EQ(capacity + growthStep, memory->ReservedCapacity());
+            ASSERT_EQ(1u, memory->UsedCapacity());
+            const auto* bytes = static_cast<const std::byte*>(memory->Pointer());
+            EXPECT_EQ(std::byte{0x5a}, *bytes);
+            EXPECT_TRUE(IsFilledWith(bytes + capacity, growthStep, std::byte{0}));
+        }
+    }
+
     class BoundedHeapResize : public testing::Test
     {
     protected:
