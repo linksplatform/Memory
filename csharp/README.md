@@ -24,6 +24,42 @@ For a typed array, compute the element count as `UsedCapacity / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme).
 
+## Mapped-file durability
+
+`Flush()` flushes the whole mapped view. `Flush(offset, length)` flushes
+the pages intersecting a byte range of `ReservedCapacity`, including
+unaligned ranges. An empty range is a no-op, including at the end of the
+reservation. On Windows, a view flush can return before the hardware cache
+is written and does not flush file metadata.
+[Windows view flush documentation][flush-view]
+
+Use `Sync()` to flush the view and ask the operating system to persist
+file data and metadata. The file keeps its current reserved length until
+it is resized or disposed. The durability guarantee depends on the file
+system and storage device honoring flush requests. A newly created file's
+directory entry may require a separate directory sync on Unix.
+[Linux file sync documentation][file-sync]
+
+Explicit disposal flushes the view, unmaps it, truncates the file to
+`UsedCapacity`, and syncs the final file length. I/O errors can propagate
+from `Dispose()`. To skip the explicit flush and sync while keeping the
+truncation, set `FlushOnDispose = false` when constructing the mapping.
+Temporary mapped files skip the disposal flush by default because they
+are deleted on disposal.
+
+`FlushAsync()` runs a view flush on the thread pool. Use
+`FlushPeriodicallyAsync(interval, cancellationToken)` to start one
+periodic view flush per mapping. The returned task reports flush errors
+and stops on cancellation or disposal. Cancellation can prevent a flush
+from starting. A native flush that has started runs to completion.
+Coordinate writes through `Pointer` with flushes when you need a specific
+set of writes to reach disk.
+
+[flush-view]:
+    https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-flushviewoffile
+[file-sync]:
+    https://man7.org/linux/man-pages/man2/fsync.2.html
+
 ## Mapped-file diagnostics
 
 Pass an `ILogger` to a file-mapped or temporary-file memory constructor to log
@@ -36,8 +72,8 @@ using var memory = new FileMappedResizableDirectMemory(
 ```
 
 Enable `Debug` to see reservation changes and truncations, or `Trace` to
-also see mappings, view flushes on release, unmaps, and sparse growth
-decisions. Failures to resize or release a view are logged at `Warning`.
+also see mappings, flushes, syncs, unmaps, and sparse growth decisions.
+Failures to resize or release a view are logged at `Warning`.
 
 ## Heap memory initialization
 

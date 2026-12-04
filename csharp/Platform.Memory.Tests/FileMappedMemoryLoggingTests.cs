@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -40,6 +41,7 @@ namespace Platform.Memory.Tests
                 Assert.Contains(logger.Entries, entry => entry.Name == "Unmapped" && Equals(entry.Properties["Capacity"], 2 * pageSize));
                 Assert.Contains(logger.Entries, entry => entry.Name == "Truncated" && Equals(entry.Properties["Length"], pageSize));
                 Assert.Contains(logger.Entries, entry => entry.Name == "Truncated" && Equals(entry.Properties["Length"], 1L));
+                Assert.Single(logger.Entries, entry => entry.Name == "Synced");
             }
             finally
             {
@@ -64,24 +66,82 @@ namespace Platform.Memory.Tests
             Assert.All(logger.Entries, entry => Assert.True(entry.Level >= LogLevel.Debug));
         }
 
-        [Fact]
-        public void FailedResizeReportsTheOriginalException()
+        [Fact(Timeout = 10000)]
+        public async Task LogsWholeViewAndRangeFlushesAndDiskSync()
         {
-            var path = Path.GetTempFileName();
+            var logger = new RecordingLogger();
+            var pageSize = ResizableDirectMemoryBase.MinimumCapacity;
+            using var memory = new TemporaryFileMappedResizableDirectMemory(pageSize, logger);
+
+            memory.Flush();
+            memory.Flush(1, 2);
+            memory.Flush(pageSize, 0);
+            await memory.FlushAsync(TestContext.Current.CancellationToken);
+            memory.Sync();
+
+            Assert.Collection(logger.Entries.Where(entry => entry.Name == "Flushed"),
+                AssertWholeView,
+                entry =>
+                {
+                    Assert.Equal(1L, entry.Properties["Offset"]);
+                    Assert.Equal(2L, entry.Properties["Length"]);
+                },
+                AssertWholeView,
+                AssertWholeView);
+            Assert.Single(logger.Entries, entry => entry.Name == "Synced");
+
+            void AssertWholeView(LogEntry entry)
+            {
+                Assert.Equal(0L, entry.Properties["Offset"]);
+                Assert.Equal(pageSize, entry.Properties["Length"]);
+            }
+        }
+
+        [Fact(Timeout = 10000)]
+        public async Task LogsPeriodicFlushes()
+        {
+            var flushed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var logger = new RecordingLogger
+            {
+                OnEntry = entry =>
+                {
+                    if (entry.Name == "Flushed")
+                    {
+                        flushed.TrySetResult();
+                    }
+                }
+            };
+            using var memory = new TemporaryFileMappedResizableDirectMemory(ResizableDirectMemoryBase.MinimumCapacity, logger);
+            var cancellationToken = TestContext.Current.CancellationToken;
+            var periodicFlush = memory.FlushPeriodicallyAsync(TimeSpan.FromMilliseconds(10), cancellationToken);
+            try
+            {
+                await flushed.Task.WaitAsync(cancellationToken);
+            }
+            finally
+            {
+                memory.Dispose();
+                await periodicFlush;
+            }
+
+            Assert.Contains(logger.Entries, entry => entry.Name == "Flushed");
+            Assert.DoesNotContain(logger.Entries, entry => entry.Name == "Synced");
+        }
+
+        [Fact]
+        public void FailedInitialResizeReportsTheOriginalException()
+        {
+            var path = Directory.CreateTempSubdirectory().FullName;
             var logger = new RecordingLogger();
             var pageSize = ResizableDirectMemoryBase.MinimumCapacity;
             try
             {
-                using var memory = new FileMappedResizableDirectMemory(path, pageSize, logger);
-                memory.ReservedCapacity = 0;
-                File.Delete(path);
-                Directory.CreateDirectory(path);
-                logger.Entries.Clear();
-
-                var error = Record.Exception(() => memory.ReservedCapacity = pageSize);
+                var error = Record.Exception(() =>
+                {
+                    using var memory = new FileMappedResizableDirectMemory(path, pageSize, logger);
+                });
 
                 Assert.NotNull(error);
-                Assert.Equal(0, memory.ReservedCapacity);
                 var failure = Assert.Single(logger.Entries);
                 Assert.Equal("ResizeFailed", failure.Name);
                 Assert.Equal(LogLevel.Warning, failure.Level);
@@ -92,14 +152,7 @@ namespace Platform.Memory.Tests
             }
             finally
             {
-                if (Directory.Exists(path))
-                {
-                    Directory.Delete(path);
-                }
-                else
-                {
-                    File.Delete(path);
-                }
+                Directory.Delete(path);
             }
         }
 
@@ -141,6 +194,7 @@ namespace Platform.Memory.Tests
         private sealed class RecordingLogger(LogLevel minimumLevel = LogLevel.Trace, LoggerFailure failure = LoggerFailure.None) : ILogger
         {
             internal List<LogEntry> Entries { get; } = new();
+            internal Action<LogEntry>? OnEntry { get; init; }
 
             public IDisposable? BeginScope<TState>(TState state) where TState : notnull => NullLogger.Instance.BeginScope(state);
 
@@ -162,8 +216,10 @@ namespace Platform.Memory.Tests
                 }
 
                 var properties = (IReadOnlyList<KeyValuePair<string, object?>>)state!;
-                Entries.Add(new LogEntry(eventId.Name, logLevel, properties.ToDictionary(p => p.Key, p => p.Value),
-                    exception, formatter(state, exception)));
+                var entry = new LogEntry(eventId.Name, logLevel, properties.ToDictionary(p => p.Key, p => p.Value),
+                    exception, formatter(state, exception));
+                Entries.Add(entry);
+                OnEntry?.Invoke(entry);
             }
         }
     }

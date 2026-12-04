@@ -49,8 +49,14 @@ namespace Platform.Memory
         [LoggerMessage(8, LogLevel.Warning, "Failed to resize the reservation of {Path} from {PreviousCapacity} to {Capacity} bytes")]
         internal partial void ResizeFailed(string path, long previousCapacity, long capacity, Exception error);
 
-        [LoggerMessage(9, LogLevel.Warning, "An error occurred while flushing and releasing the {Capacity}-byte view of {Path}")]
+        [LoggerMessage(9, LogLevel.Warning, "An error occurred while releasing the {Capacity}-byte view of {Path}")]
         internal partial void ViewReleaseFailed(string path, long capacity);
+
+        [LoggerMessage(10, LogLevel.Trace, "Flushed {Length} bytes at offset {Offset} of {Path}")]
+        internal partial void Flushed(string path, long offset, long length);
+
+        [LoggerMessage(11, LogLevel.Trace, "Synced {Path} to disk")]
+        internal partial void Synced(string path);
 
         // Keep resize, rollback, and cleanup running when a logging provider throws.
         private sealed class SafeLogger(ILogger logger) : ILogger
