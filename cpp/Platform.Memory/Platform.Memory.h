@@ -16,5 +16,6 @@
 #include "HeapResizableDirectMemory.h"
 
 #include "FileMappedResizableDirectMemory.h"
+#include "DistributedDirectMemory.h"
 #include "TemporaryFileMappedResizableDirectMemory.h"
 #include "DirectMemoryAsArrayMemoryAdapter.h"
