@@ -1,6 +1,11 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.11.0
+
+- Accept an optional `ILogger` for file-mapped and temporary-file diagnostics
+  such as resizing, truncation, and sparse growth. Logging is off by default.
+
 ## 0.10.0
 
 - Growing a file-mapped reservation leaves the new region sparse on file

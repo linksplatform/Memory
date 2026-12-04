@@ -24,6 +24,20 @@ For a typed array, compute the element count as `UsedCapacity / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
 elements. See the [fixture check](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme).
 
+## Mapped-file diagnostics
+
+Pass an `ILogger` to a file-mapped or temporary-file memory constructor to log
+its file path and the byte counts involved in each operation. Logging is
+disabled by default.
+
+```csharp
+using var memory = new FileMappedResizableDirectMemory(path, logger: logger);
+```
+
+Enable `Debug` to see reservation changes and truncations, or `Trace` to
+also see mappings, view flushes on release, unmaps, and sparse growth
+decisions. Failures to resize or release a view are logged at `Warning`.
+
 ## Heap memory initialization
 
 `HeapResizableDirectMemory` clears the initial reservation and newly reserved
