@@ -11,6 +11,9 @@ namespace Platform.Memory
     /// </remarks>
     public sealed class DistributedDirectMemory : IDisposable
     {
+        /// <summary>Gets the system page size, the minimum size for file segments.</summary>
+        public static readonly long MinimumCapacity = ResizableDirectMemoryBase.MinimumCapacity;
+
         private readonly DistributedSegmentFiles _files;
         private readonly DistributedDirectMemory<byte> _storage;
         private long _reserved;
@@ -25,13 +28,13 @@ namespace Platform.Memory
         public DistributedDirectMemory(string[] basePaths, string namePrefix, long segmentSize, long minimumReservedCapacity)
         {
             _files = new DistributedSegmentFiles(basePaths, namePrefix);
-            _storage = new DistributedDirectMemory<byte>(Math.Max(segmentSize, ResizableDirectMemoryBase.MinimumCapacity), _files.Create);
-            SetReservation(Math.Max(minimumReservedCapacity, ResizableDirectMemoryBase.MinimumCapacity));
+            _storage = new DistributedDirectMemory<byte>(Math.Max(segmentSize, MinimumCapacity), _files.Create);
+            SetReservation(Math.Max(minimumReservedCapacity, MinimumCapacity));
         }
 
         /// <summary>Uses sixteen pages per segment and reserves one page initially.</summary>
         public DistributedDirectMemory(string[] basePaths, string namePrefix)
-            : this(basePaths, namePrefix, ResizableDirectMemoryBase.MinimumCapacity * 16, ResizableDirectMemoryBase.MinimumCapacity)
+            : this(basePaths, namePrefix, MinimumCapacity * 16, MinimumCapacity)
         {
         }
 

@@ -294,14 +294,16 @@ and file resizing.
 string[] paths = { firstStorageDirectory, secondStorageDirectory };
 const int segmentLength = 1_024; // Elements per file.
 long length;
-using (var values = DistributedDirectMemory<int>.CreateFileBacked(segmentLength, paths, "values"))
+using (var values = DistributedDirectMemory<int>.CreateFileBacked(
+    segmentLength, paths, "values"))
 {
     values.GrowFilled(2_000, 7);
     values[1_500] = 42;
     length = values.Length;
 }
 
-using var reopened = DistributedDirectMemory<int>.OpenFiles(segmentLength, paths, "values", length);
+using var reopened = DistributedDirectMemory<int>.OpenFiles(
+    segmentLength, paths, "values", length);
 reopened.Push(19);
 ```
 

@@ -227,8 +227,11 @@ namespace Platform.Memory
             return false;
         }
 
+        /// <summary>Enumerates the elements in forward order.</summary>
+        public IEnumerable<T> Enumerate() => Enumerate(reverse: false);
+
         /// <summary>Enumerates the elements in forward or reverse order.</summary>
-        public IEnumerable<T> Enumerate(bool reverse = false)
+        public IEnumerable<T> Enumerate(bool reverse)
         {
             var length = Length;
             for (long i = 0; i < length; i++)
@@ -237,10 +240,13 @@ namespace Platform.Memory
             }
         }
 
+        /// <summary>Visits writable chunks in forward segment order.</summary>
+        public void ForEachChunk(SpanAction<T, int> action) => ForEachChunk(action, reverse: false);
+
         /// <summary>Visits writable chunks in forward or reverse segment order.</summary>
         /// <param name="action">Receives the chunk and its zero-based segment index. Leave the array length unchanged.</param>
         /// <param name="reverse">Whether to visit the last segment first.</param>
-        public void ForEachChunk(SpanAction<T, int> action, bool reverse = false)
+        public void ForEachChunk(SpanAction<T, int> action, bool reverse)
         {
             ArgumentNullException.ThrowIfNull(action);
             EnsureCanChange();
@@ -404,6 +410,7 @@ namespace Platform.Memory
         public void Clear() => Truncate(0);
 
         /// <summary>Releases the owned segments and preserves their current used lengths on file backings.</summary>
+        /// <exception cref="AggregateException">One or more backings failed to close or flush.</exception>
         public void Dispose()
         {
             if (_disposed)
@@ -421,12 +428,16 @@ namespace Platform.Memory
                 }
                 catch (Exception error)
                 {
-                    (errors ??= new List<Exception>()).Add(error);
+                    errors ??= new List<Exception>();
+                    errors.Add(error);
                 }
             }
             if (errors is not null)
             {
+                // A failed backing-file flush must be visible to the caller.
+#pragma warning disable S3877
                 throw new AggregateException("One or more segments could not be disposed.", errors);
+#pragma warning restore S3877
             }
         }
 

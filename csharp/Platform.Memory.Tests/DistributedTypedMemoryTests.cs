@@ -9,7 +9,7 @@ namespace Platform.Memory.Tests
 {
     public sealed class DistributedTypedMemoryTests
     {
-        private static IResizableDirectMemory Heap(int _) => new HeapResizableDirectMemory();
+        private static readonly Func<int, IResizableDirectMemory> Heap = _ => new HeapResizableDirectMemory();
 
         [Fact]
         public void UsesTheSameInitializedOperationsAsSegmented()
@@ -223,15 +223,20 @@ namespace Platform.Memory.Tests
                                     memory.Shrink(remove);
                                     model.RemoveRange(model.Count - remove, remove);
                                     break;
-                                case 3 when model.Count != 0:
-                                    int index = count % model.Count;
-                                    memory[index] = value;
-                                    model[index] = value;
+                                case 3:
+                                    if (model.Count != 0)
+                                    {
+                                        int index = count % model.Count;
+                                        memory[index] = value;
+                                        model[index] = value;
+                                    }
                                     break;
                                 case 4:
                                     memory.Dispose();
                                     memory = DistributedDirectMemory<int>.OpenFiles(segmentLength, paths, prefix, model.Count);
                                     break;
+                                default:
+                                    throw new InvalidOperationException($"Unexpected segmented-memory operation {kind}.");
                             }
                             Assert.Equal(model, memory.Enumerate());
                             Assert.Equal((model.Count + segmentLength - 1) / segmentLength, memory.SegmentCount);

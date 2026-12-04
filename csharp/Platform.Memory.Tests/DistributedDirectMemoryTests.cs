@@ -33,33 +33,12 @@ namespace Platform.Memory.Tests
         {
             var tempPaths = new[]
             {
-                Path.Combine(Path.GetTempPath(), "DistributedMemoryTest1", Guid.NewGuid().ToString()),
-                Path.Combine(Path.GetTempPath(), "DistributedMemoryTest2", Guid.NewGuid().ToString())
+                Path.Combine(_testDirectory, "new-first"),
+                Path.Combine(_testDirectory, "new-second")
             };
 
-            try
-            {
-                using var memory = new DistributedDirectMemory(tempPaths, "test");
-
-                foreach (var path in tempPaths)
-                {
-                    Assert.True(Directory.Exists(path));
-                }
-            }
-            finally
-            {
-                foreach (var path in tempPaths)
-                {
-                    try
-                    {
-                        if (Directory.Exists(path))
-                        {
-                            Directory.Delete(path, recursive: true);
-                        }
-                    }
-                    catch { }
-                }
-            }
+            using var memory = new DistributedDirectMemory(tempPaths, "test");
+            Assert.All(tempPaths, path => Assert.True(Directory.Exists(path)));
         }
 
         [Fact]
