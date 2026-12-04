@@ -22,6 +22,13 @@ release after correcting its cause, dispatch `csharp.yml` on `main`, or dispatch
 `deploy-cpp.yml` on `main` with **publish** selected. The workflow resumes the
 saved version, then dispatches another run if that package has queued fragments.
 
+Saving the release commit requires write access to `main`. If the branch
+restricts pushes, install a release GitHub App on this repository with
+**Contents: Read and write** and allow that App to push in the `main` branch
+rule. Set the repository variable `RELEASE_APP_CLIENT_ID` to the App's client ID
+and the repository secret `RELEASE_APP_PRIVATE_KEY` to its private key. With no
+App configured, the workflow uses its built-in GitHub Actions token.
+
 NuGet.org publication requires a valid `NUGET_TOKEN` with permission for the
 package, or a NuGet Trusted Publishing policy for the corresponding workflow
 file and the `NUGET_USER` repository variable.

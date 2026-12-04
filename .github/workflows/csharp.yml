@@ -56,6 +56,8 @@ jobs:
     uses: ./.github/workflows/prepare-release.yml
     with:
       target: csharp
+    secrets:
+      release-app-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
   test:
     needs: prepare-release

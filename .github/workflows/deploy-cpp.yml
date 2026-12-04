@@ -49,6 +49,8 @@ jobs:
     uses: ./.github/workflows/prepare-release.yml
     with:
       target: cpp
+    secrets:
+      release-app-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
   sanitizers:
     needs: prepare-release

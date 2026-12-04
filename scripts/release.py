@@ -165,7 +165,8 @@ def prepare(target):
             return release_ref, False
         git("fetch", "origin", "main")
         if current == git("rev-parse", "FETCH_HEAD").strip():
-            raise ValueError("Could not push the release commit to main. Check GitHub Actions contents: write and main branch protection.")
+            raise ValueError("Could not push the release commit to main. Check GitHub Actions write access. "
+                             "For a restricted branch, configure an approved release App as described in changelog.d/README.md.")
     raise ValueError("Main kept advancing while preparing the release. Rerun the release workflow.")
 
 

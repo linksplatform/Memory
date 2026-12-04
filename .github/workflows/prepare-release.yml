@@ -6,6 +6,9 @@ on:
       target:
         type: string
         required: true
+    secrets:
+      release-app-key:
+        required: false
     outputs:
       ref:
         value: ${{ jobs.prepare.outputs.ref }}
@@ -24,10 +27,19 @@ jobs:
       ref: ${{ steps.prepare.outputs.ref }}
       waiting: ${{ steps.prepare.outputs.waiting }}
     steps:
+      - name: Authenticate the release App for protected branches
+        if: vars.RELEASE_APP_CLIENT_ID != ''
+        id: release-app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.release-app-key }}
+          permission-contents: write
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: main
+          token: ${{ steps.release-app.outputs.token || github.token }}
       - name: Save the version and changelog on main
         id: prepare
         env:
