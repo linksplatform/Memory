@@ -11,14 +11,18 @@ namespace Platform.Memory
 
         /// <summary>Creates an anonymous array of the specified length.</summary>
         /// <param name="length">The number of elements.</param>
-        /// <param name="mapper">The anonymous mapping backend, or null to use <see cref="NativeMapper"/>.</param>
-        public VirtualArrayMemory(long length, IVirtualMemoryMapper? mapper = null) : this(length, length, mapper) { }
+        public VirtualArrayMemory(long length) : this(length, length) { }
+
+        /// <summary>Creates a fixed-capacity array with the specified number of zero-filled elements.</summary>
+        /// <param name="capacity">The maximum number of elements.</param>
+        /// <param name="initialLength">The initial logical length in elements.</param>
+        public VirtualArrayMemory(long capacity, long initialLength) : this(capacity, initialLength, null) { }
 
         /// <summary>Creates a fixed-capacity array with the specified number of zero-filled elements.</summary>
         /// <param name="capacity">The maximum number of elements.</param>
         /// <param name="initialLength">The initial logical length in elements.</param>
         /// <param name="mapper">The anonymous mapping backend, or null to use <see cref="NativeMapper"/>.</param>
-        public VirtualArrayMemory(long capacity, long initialLength, IVirtualMemoryMapper? mapper = null)
+        public VirtualArrayMemory(long capacity, long initialLength, IVirtualMemoryMapper? mapper)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(capacity);
             ArgumentOutOfRangeException.ThrowIfNegative(initialLength);
@@ -56,8 +60,12 @@ namespace Platform.Memory
 
         /// <summary>Changes the logical length within the fixed capacity and fills newly used elements.</summary>
         /// <param name="length">The desired logical length in elements.</param>
+        public void Resize(long length) => Resize(length, default);
+
+        /// <summary>Changes the logical length within the fixed capacity and fills newly used elements.</summary>
+        /// <param name="length">The desired logical length in elements.</param>
         /// <param name="fill">The value for new elements.</param>
-        public void Resize(long length, T fill = default)
+        public void Resize(long length, T fill)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(length);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(length, Capacity);

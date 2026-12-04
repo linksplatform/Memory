@@ -55,12 +55,23 @@ that limit. With the default automatic range, growth beyond the range
 can relocate the block. The C# and C++ reservation notifications report
 the new pointer when the address changes.
 
-| | C# | C++ |
-|---|---|---|
-| Reserve a fixed range | `new VirtualResizableDirectMemory(0, maxBytes)` | `VirtualResizableDirectMemory memory{0, maxBytes};` |
-| Reserve and initialize elements | `memory.AsRawMemory<uint>()` | `Resize` and initialize bytes through `Pointer()` |
-| Own a fixed array | `new VirtualArrayMemory<uint>(count)` | `VirtualArrayMemory<std::uint32_t> array{count};` |
-| Select a mapping backend | `IVirtualMemoryMapper` | `MappedVirtualResizableDirectMemory` and `MappedVirtualArrayMemory` |
+In C#, use `AsRawMemory<T>()` for initialized growth and
+`IVirtualMemoryMapper` to supply a mapping backend.
+
+```csharp
+using var memory = new VirtualResizableDirectMemory(0, maxBytes);
+memory.AsRawMemory<uint>().GrowFilled(3, 7);
+using var array = new VirtualArrayMemory<uint>(count);
+```
+
+In C++, initialize the used bytes through `Pointer()` after `Resize()`.
+`MappedVirtualResizableDirectMemory` and `MappedVirtualArrayMemory` accept
+a custom reservation type.
+
+```cpp
+VirtualResizableDirectMemory memory{0, maxBytes};
+VirtualArrayMemory<std::uint32_t> array{count};
+```
 
 Pass the capacity and an initial length of zero to start with an empty array.
 Use `Resize(length, fill)` to change the used length up to its fixed capacity.

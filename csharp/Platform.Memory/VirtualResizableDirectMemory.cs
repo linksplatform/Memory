@@ -30,13 +30,21 @@ namespace Platform.Memory
         /// <param name="minimumReservedCapacity">The initial accessible capacity, rounded up to whole pages.</param>
         public VirtualResizableDirectMemory(long minimumReservedCapacity) : this(minimumReservedCapacity, null) { }
 
+        /// <summary>Creates a block with an optional fixed address range.</summary>
+        /// <param name="minimumReservedCapacity">The initial accessible capacity, rounded up to whole pages.</param>
+        /// <param name="maximumReservedCapacity">
+        /// The fixed positive address range, rounded up to whole pages, or null to allow relocation as the block grows.
+        /// </param>
+        public VirtualResizableDirectMemory(long minimumReservedCapacity, long? maximumReservedCapacity)
+            : this(minimumReservedCapacity, maximumReservedCapacity, null) { }
+
         /// <summary>Creates a block with an optional fixed address range and a selectable mapper.</summary>
         /// <param name="minimumReservedCapacity">The initial accessible capacity, rounded up to whole pages.</param>
         /// <param name="maximumReservedCapacity">
         /// The fixed positive address range, rounded up to whole pages, or null to allow relocation as the block grows.
         /// </param>
         /// <param name="mapper">The anonymous mapping backend, or null to use <see cref="NativeMapper"/>.</param>
-        public VirtualResizableDirectMemory(long minimumReservedCapacity, long? maximumReservedCapacity, IVirtualMemoryMapper? mapper = null)
+        public VirtualResizableDirectMemory(long minimumReservedCapacity, long? maximumReservedCapacity, IVirtualMemoryMapper? mapper)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(minimumReservedCapacity);
             if (maximumReservedCapacity is long maximum)

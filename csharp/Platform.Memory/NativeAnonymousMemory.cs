@@ -2,24 +2,25 @@ using System;
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
+using static Platform.Memory.NativeMapper;
 
 namespace Platform.Memory
 {
-    public sealed partial class NativeMapper
+    internal static class NativeAnonymousMemory
     {
         private const uint MemCommit = 0x1000;
         private const uint MemReserve = 0x2000;
         private const uint MemDecommit = 0x4000;
         private const uint MemRelease = 0x8000;
         private const uint PageNoAccess = 0x01;
+        private const uint PageReadWrite = 0x04;
         private const int ProtNone = 0;
         private const int MapPrivate = 0x02;
         private const int MapFixed = 0x10;
         private const int MapAnonymousLinux = 0x20;
         private const int MapAnonymousMacOS = 0x1000;
 
-        /// <inheritdoc/>
-        public VirtualMemoryReservation ReserveAddressSpace(long capacity)
+        internal static VirtualMemoryReservation ReserveAddressSpace(long capacity)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
             if (capacity > nint.MaxValue || capacity % Environment.SystemPageSize != 0)

@@ -212,10 +212,6 @@ namespace Platform.Memory.Tests
                 {
                     _mapper = mapper;
                     var address = NativeMemory.AlignedAlloc((nuint)capacity, (nuint)Page);
-                    if (address == null)
-                    {
-                        throw new OutOfMemoryException();
-                    }
                     SetHandle((nint)address);
                 }
 
@@ -228,7 +224,8 @@ namespace Platform.Memory.Tests
                     NativeMemory.Clear((byte*)handle + offset, (nuint)length);
                 }
 
-                protected override void Decommit(long offset, long length) { }
+                protected override void Decommit(long offset, long length) =>
+                    NativeMemory.Clear((byte*)handle + offset, (nuint)length);
 
                 protected override bool ReleaseHandle()
                 {
