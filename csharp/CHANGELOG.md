@@ -1,12 +1,18 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
-## 0.14.0
+## 0.15.0
 
 - Add interchangeable .NET and native file-mapping backends. The native
   backend uses `mremap` for reservation growth on Linux when available.
 - Open existing files with `FileAccess.Read` and read typed data through
   `AsReadOnlySpan<T>()`.
+
+## 0.14.0
+
+- `FileArrayMemory<T>` uses positional I/O for its indexer and exposes
+  `Read(long, Span<T>)` and `Write(long, ReadOnlySpan<T>)`. Disjoint ranges can
+  be accessed concurrently, and writes that grow the file are serialized.
 
 ## 0.13.0
 
