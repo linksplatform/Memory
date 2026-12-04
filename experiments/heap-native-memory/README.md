@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # Heap allocator benchmark
 
 BenchmarkDotNet compares the default `HeapResizableDirectMemory` with the

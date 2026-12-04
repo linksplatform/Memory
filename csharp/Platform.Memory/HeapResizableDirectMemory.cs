@@ -118,7 +118,7 @@ namespace Platform.Memory
                 return;
             }
 
-            var size = checked((nuint)(nint)newReservedCapacity);
+            var size = (nuint)new IntPtr(newReservedCapacity);
             // NativeMemory throws on allocation failure, leaving the old block intact.
             void* pointer;
             if (_alignment == 0)
