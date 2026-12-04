@@ -22,6 +22,16 @@ Forked from: [Konard/LinksPlatform/Platform/Platform.Memory](https://github.com/
 
 NuGet package: [Platform.Memory](https://www.nuget.org/packages/Platform.Memory)
 
+## Rust
+
+The Rust implementation lives in [mem-rs](https://github.com/linksplatform/mem-rs)
+and is published on crates.io as [`platform-mem`](https://crates.io/crates/platform-mem).
+To check out the version used by this repository, run
+`git submodule update --init rust`.
+The current pin includes the exact-length mapped-file exchange API added after
+`v0.8.0`. The [Rust submodule workflow](.github/workflows/update-rust-submodule.yml)
+checks for new upstream releases weekly and opens a pull request for updates.
+
 ## Mapped file format
 
 C# `FileMappedResizableDirectMemory`, C++ `FileMappedResizableDirectMemory`, and
@@ -55,8 +65,7 @@ values. Recovering the original logical length requires information from the
 application that wrote it.
 
 See the implementation notes for [C#](csharp/README.md), [C++](cpp/README.md),
-and Rust in the [`rust` submodule](rust). The Rust implementation is published
-separately as [`platform-mem`](https://crates.io/crates/platform-mem).
+and [Rust](rust).
 The [fixture check](examples/mapped-file-interop/README.md) exercises every
 writer and reader combination.
 
