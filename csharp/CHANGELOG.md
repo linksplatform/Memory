@@ -1,6 +1,12 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.12.0
+
+- Accept an optional `ILogger` for file-mapped and temporary-file diagnostics
+  such as resizing, truncation, flushing, and sparse growth. Logging is off
+  by default.
+
 ## 0.11.0
 
 - Add whole-view, byte-range, asynchronous, and periodic flushing to

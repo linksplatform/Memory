@@ -1,5 +1,7 @@
 using System.IO;
 using System.Runtime.CompilerServices;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Platform.Memory
 {
@@ -26,6 +28,10 @@ namespace Platform.Memory
 
         #region Constructors
 
+        /// <inheritdoc cref="TemporaryFileMappedResizableDirectMemory(long, ILogger)"/>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity) : this(minimumReservedCapacity, null) { }
+
         /// <summary>
         /// <para>Initializes a new instance of the <see cref="TemporaryFileMappedResizableDirectMemory"/> class.</para>
         /// <para>Инициализирует новый экземпляр класса <see cref="TemporaryFileMappedResizableDirectMemory"/>.</para>
@@ -34,8 +40,10 @@ namespace Platform.Memory
         /// <para>The requested minimum initial reservation in bytes, rounded up to whole pages with a minimum of one page.</para>
         /// <para>Запрошенная минимальная начальная ёмкость в байтах, округлённая вверх до целых страниц, минимум до одной страницы.</para>
         /// </param>
+        /// <param name="logger"><para>The logger for mapped-file diagnostics. The default is <see cref="NullLogger.Instance"/>.</para><para>Журнал диагностики отображённого файла. По умолчанию используется <see cref="NullLogger.Instance"/>.</para></param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity) : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity)
+        public TemporaryFileMappedResizableDirectMemory(long minimumReservedCapacity, ILogger? logger)
+            : base(System.IO.Path.GetTempFileName(), minimumReservedCapacity, logger)
         {
             FlushOnDispose = false;
         }

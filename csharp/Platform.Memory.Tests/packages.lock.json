@@ -586,6 +586,7 @@
       "platform.memory": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.15, )",
           "Platform.IO": "[0.5.1, )",
           "Platform.Unsafe": "[0.6.2, )"
         }
