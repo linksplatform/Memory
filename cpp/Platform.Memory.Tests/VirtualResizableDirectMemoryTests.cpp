@@ -180,7 +180,8 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(456u, array.Get(0));
         EXPECT_THROW(array.Get(count), std::out_of_range);
         EXPECT_THROW(array.Set(count, 7), std::out_of_range);
-        EXPECT_THROW(VirtualArrayMemory<std::uint32_t>((std::numeric_limits<std::size_t>::max)()), std::length_error);
+        const auto oversizedLength = (std::numeric_limits<std::size_t>::max)();
+        EXPECT_THROW(VirtualArrayMemory<std::uint32_t>{oversizedLength}, std::length_error);
         VirtualArrayMemory<std::uint32_t> empty;
         EXPECT_EQ(0u, empty.Length());
     }
