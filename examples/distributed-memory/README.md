@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # Distributed memory over two file shares
 
 Mount two writable shares from separate file servers and give each mount a
