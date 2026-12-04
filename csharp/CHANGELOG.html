@@ -73,6 +73,11 @@
 <h1 id="c-changelog">C# changelog</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<h2 id="090">0.9.0</h2>
+<ul>
+<li>Add a heap constructor option to skip zero-initialization on allocation and
+reservation growth. Existing constructors keep clearing new bytes.</li>
+</ul>
 <h2 id="080">0.8.0</h2>
 <ul>
 <li>Add a configurable byte growth step to heap, file-mapped, and temporary-file

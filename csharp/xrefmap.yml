@@ -455,6 +455,15 @@ references:
   fullName.vb: Platform.Memory.HeapResizableDirectMemory.New(Long)
   nameWithType: HeapResizableDirectMemory.HeapResizableDirectMemory(long)
   nameWithType.vb: HeapResizableDirectMemory.New(Long)
+- uid: Platform.Memory.HeapResizableDirectMemory.#ctor(System.Int64,System.Boolean)
+  name: HeapResizableDirectMemory(long, bool)
+  href: api/Platform.Memory.HeapResizableDirectMemory.html#Platform_Memory_HeapResizableDirectMemory__ctor_System_Int64_System_Boolean_
+  commentId: M:Platform.Memory.HeapResizableDirectMemory.#ctor(System.Int64,System.Boolean)
+  name.vb: New(Long, Boolean)
+  fullName: Platform.Memory.HeapResizableDirectMemory.HeapResizableDirectMemory(long, bool)
+  fullName.vb: Platform.Memory.HeapResizableDirectMemory.New(Long, Boolean)
+  nameWithType: HeapResizableDirectMemory.HeapResizableDirectMemory(long, bool)
+  nameWithType.vb: HeapResizableDirectMemory.New(Long, Boolean)
 - uid: Platform.Memory.HeapResizableDirectMemory.#ctor*
   name: HeapResizableDirectMemory
   href: api/Platform.Memory.HeapResizableDirectMemory.html#Platform_Memory_HeapResizableDirectMemory__ctor_

@@ -88,6 +88,15 @@ truncation, because the restored view can have a different address.
 <p>For a typed array, compute the element count as <code>UsedCapacity / sizeof(T)</code>
 after checking for a whole number of elements. An empty file represents zero
 elements. See the <a href="https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme">fixture check</a>.</p>
+<h2 id="heap-memory-initialization">Heap memory initialization</h2>
+<p><code>HeapResizableDirectMemory</code> clears the initial reservation and newly reserved
+bytes when the reservation grows. For a caller that overwrites these bytes,
+pass <code>zeroInitialize: false</code> to skip clearing.</p>
+<pre><code class="lang-csharp">using var memory = new HeapResizableDirectMemory(4096, zeroInitialize: false);
+</code></pre>
+<p>With clearing disabled, new bytes may contain stale data from a previous
+allocation or uninitialized values. Write each byte before reading, copying,
+or exposing it. Changing <code>UsedCapacity</code> only updates the byte count.</p>
 <h2 id="reservation-growth">Reservation growth</h2>
 <p>Heap, file-mapped, and temporary-file memories have a positive byte
 <code>GrowthStep</code>. Set it to <code>ResizableDirectMemoryBase.MinimumCapacity</code> for
