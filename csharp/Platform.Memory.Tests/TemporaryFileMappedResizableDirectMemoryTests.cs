@@ -1,0 +1,40 @@
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using Xunit;
+
+namespace Platform.Memory.Tests
+{
+    public class TemporaryFileMappedResizableDirectMemoryTests
+    {
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ResizesAndDeletesItsBackingFileOnDispose(bool native)
+        {
+            var pageSize = Environment.SystemPageSize;
+            using var memory = new TemporaryFileMappedResizableDirectMemory(FileMappingTests.CreateMapper(native), 1);
+            var path = memory.Path;
+            Assert.True(File.Exists(path));
+            Assert.False(memory.FlushOnDispose);
+            Assert.Equal(0, memory.UsedCapacity);
+            Assert.Equal(pageSize, memory.ReservedCapacity);
+            memory.UsedCapacity = 1;
+            Marshal.WriteByte(memory.Pointer, 42);
+
+            memory.ReservedCapacity = 2L * pageSize;
+            Assert.Equal(2L * pageSize, new FileInfo(path).Length);
+            Assert.Equal(42, Marshal.ReadByte(memory.Pointer));
+
+            Assert.Throws<CapacityBelowUsedException>(() => memory.ReservedCapacity = 0);
+            Assert.Equal(2L * pageSize, memory.ReservedCapacity);
+            memory.ReservedCapacity = pageSize;
+            Assert.Equal(pageSize, new FileInfo(path).Length);
+            Assert.Equal(42, Marshal.ReadByte(memory.Pointer));
+
+            memory.Dispose();
+            Assert.False(File.Exists(path));
+            Assert.Throws<ObjectDisposedException>(() => memory.Pointer);
+        }
+    }
+}
