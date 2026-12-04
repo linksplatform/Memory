@@ -59,9 +59,9 @@ submodule. [Pinned Criterion workloads][criterion].
 C# async cases use `AsyncMemory<T>` with a channel and a dedicated I/O thread
 per instance, like Rust's `AsyncFileMem`. Allocation, mapping, access, and
 disposal run on that thread. The C# comparison dispatches one request per
-indexed write, matching the operation granularity of Rust. Mapped growth and persistence include
-temporary file creation and cleanup, and a flush and file sync on
-disposal. The package heap and mapped backends initially reserve at least
+indexed write, matching the operation granularity of Rust. Mapped growth and
+persistence include temporary file creation and cleanup, and a flush and file
+sync on disposal. The package heap and mapped backends initially reserve at least
 one page. BenchmarkDotNet's memory diagnostics report managed allocations.
 
 ## Additional C# comparisons

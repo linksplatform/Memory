@@ -64,7 +64,16 @@ namespace Platform.Memory
             });
         }
 
-        /// <summary>Creates a custom typed backend on a dedicated thread with explicit cleanup and optional flushing.</summary>
+        /// <summary>Creates a custom typed backend on a dedicated thread with explicit cleanup and no flushing.</summary>
+        /// <param name="memoryFactory">Creates the exclusively owned typed backend.</param>
+        /// <param name="dispose">Releases the backend and its backing storage on the I/O thread.</param>
+        /// <returns>The initialized asynchronous memory, or the factory error.</returns>
+        [SuppressMessage("Design", "CA1000:Do not declare static members on generic types",
+            Justification = "The asynchronous factory constructs the enclosing element-specific type.")]
+        public static ValueTask<AsyncMemory<T>> CreateAsync(Func<IRawMemory<T>> memoryFactory,
+            Action<IRawMemory<T>> dispose) => CreateAsync(memoryFactory, dispose, null);
+
+        /// <summary>Creates a custom typed backend on a dedicated thread with explicit cleanup and flushing.</summary>
         /// <param name="memoryFactory">Creates the exclusively owned typed backend.</param>
         /// <param name="dispose">Releases the backend and its backing storage on the I/O thread.</param>
         /// <param name="flush">Flushes the backend on the I/O thread, or null for a no-op.</param>
@@ -72,7 +81,7 @@ namespace Platform.Memory
         [SuppressMessage("Design", "CA1000:Do not declare static members on generic types",
             Justification = "The asynchronous factory constructs the enclosing element-specific type.")]
         public static ValueTask<AsyncMemory<T>> CreateAsync(Func<IRawMemory<T>> memoryFactory,
-            Action<IRawMemory<T>> dispose, Action<IRawMemory<T>>? flush = null)
+            Action<IRawMemory<T>> dispose, Action<IRawMemory<T>>? flush)
         {
             ArgumentNullException.ThrowIfNull(memoryFactory);
             ArgumentNullException.ThrowIfNull(dispose);
@@ -102,18 +111,28 @@ namespace Platform.Memory
         public ValueTask WriteAsync(long start, ReadOnlyMemory<T> source) =>
             Execute(owner => source.Span.CopyTo(owner.Memory.Slice(start, source.Length)));
 
+        /// <summary>Appends elements initialized to their default value on the I/O thread.</summary>
+        /// <param name="count">The number of elements to append.</param>
+        /// <returns>Completion of the growth.</returns>
+        public ValueTask GrowAsync(long count) => GrowAsync(count, default);
+
         /// <summary>Appends initialized elements on the I/O thread.</summary>
         /// <param name="count">The number of elements to append.</param>
         /// <param name="fill">The value for each new element.</param>
         /// <returns>Completion of the growth.</returns>
-        public ValueTask GrowAsync(long count, T fill = default) =>
+        public ValueTask GrowAsync(long count, T fill) =>
             Execute(owner => owner.Memory.GrowFilled(count, fill));
+
+        /// <summary>Changes the initialized length, initializing new elements to their default value.</summary>
+        /// <param name="length">The desired number of initialized elements.</param>
+        /// <returns>Completion of the resize.</returns>
+        public ValueTask ResizeAsync(long length) => ResizeAsync(length, default);
 
         /// <summary>Changes the initialized length, filling new elements and retaining spare capacity.</summary>
         /// <param name="length">The desired number of initialized elements.</param>
         /// <param name="fill">The value for each new element.</param>
         /// <returns>Completion of the resize.</returns>
-        public ValueTask ResizeAsync(long length, T fill = default) =>
+        public ValueTask ResizeAsync(long length, T fill) =>
             Execute(owner => owner.Memory.Resize(length, fill));
 
         /// <summary>Reserves room beyond the initialized length without adding elements.</summary>
