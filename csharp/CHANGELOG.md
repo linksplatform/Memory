@@ -1,6 +1,15 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# changelog
 
+## 0.11.0
+
+- Add whole-view, byte-range, asynchronous, and periodic flushing to
+  `FileMappedResizableDirectMemory`. Call `Sync()` to also persist file
+  data and metadata.
+- Explicit disposal flushes persistent mappings and syncs the final file
+  length by default. Set `FlushOnDispose = false` to skip this step.
+  Temporary mapped files default to skipping it because disposal deletes them.
+
 ## 0.10.0
 
 - Growing a file-mapped reservation leaves the new region sparse on file

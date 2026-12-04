@@ -1,8 +1,12 @@
 using System;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Win32.SafeHandles;
 using Platform.Disposables;
 using Platform.Exceptions;
@@ -21,13 +25,16 @@ namespace Platform.Memory
     /// <para>If a <see cref="ResizableDirectMemoryBase.ReservedCapacity"/> change fails, the memory keeps its previous capacity and stays mapped. Read <see cref="ResizableDirectMemoryBase.Pointer"/> again after a successful resize, or after a failed truncation on Windows, where restoring the view can change its address. <see cref="ResizableDirectMemoryBase.PointerChanged"/> reports both cases.</para>
     /// <para>Если изменение <see cref="ResizableDirectMemoryBase.ReservedCapacity"/> не удалось, память сохраняет прежнюю ёмкость и остаётся отображённой. Повторно читайте <see cref="ResizableDirectMemoryBase.Pointer"/> после успешного изменения размера или после неудачного усечения в Windows, где восстановленное представление может получить другой адрес. <see cref="ResizableDirectMemoryBase.PointerChanged"/> сообщает об обоих случаях.</para>
     /// </remarks>
-    public unsafe class FileMappedResizableDirectMemory : ResizableDirectMemoryBase
+    public class FileMappedResizableDirectMemory : ResizableDirectMemoryBase
     {
         #region Fields
         private const int UserMappedFileHResult = unchecked((int)0x800704C8);
+        private readonly Lock _mappingLock = new();
         private SafeFileHandle? _fileHandle;
         private MemoryMappedViewAccessor? _accessor;
+        private PeriodicTimer? _flushTimer;
         private bool _checkedForSparseFile;
+        private bool _syncOnDispose;
 
         /// <summary>
         /// <para>The path to the memory-mapped file.</para>
@@ -37,6 +44,12 @@ namespace Platform.Memory
         protected readonly string Path;
 
         #endregion
+
+        /// <summary>
+        /// <para>Gets whether explicit disposal flushes the view and syncs the file after truncation. Defaults to <see langword="true"/>.</para>
+        /// <para>Указывает, сбрасывает ли явное высвобождение представление и синхронизирует ли файл после усечения. По умолчанию <see langword="true"/>.</para>
+        /// </summary>
+        public bool FlushOnDispose { get; init; } = true;
 
         #region DisposableBase Properties
 
@@ -91,8 +104,179 @@ namespace Platform.Memory
 
         #endregion
 
+        #region Durability
+
+        /// <summary>
+        /// <para>Flushes the entire mapped view, including the unused part of the reservation.</para>
+        /// <para>Сбрасывает всё отображение, включая неиспользуемую часть зарезервированной ёмкости.</para>
+        /// </summary>
+        /// <remarks>
+        /// <para>Use <see cref="Sync"/> for file data and metadata durability.</para>
+        /// <para>Для надёжного сохранения данных и метаданных файла используйте <see cref="Sync"/>.</para>
+        /// </remarks>
+        /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        public void Flush()
+        {
+            lock (_mappingLock)
+            {
+                Ensure.Always.NotDisposed(this);
+                _accessor?.Flush();
+            }
+        }
+
+        /// <summary>
+        /// <para>Flushes the pages intersecting a byte range of the mapped view.</para>
+        /// <para>Сбрасывает страницы, пересекающие диапазон байтов отображения.</para>
+        /// </summary>
+        /// <param name="offset"><para>The byte offset from the beginning of the mapping.</para><para>Смещение в байтах от начала отображения.</para></param>
+        /// <param name="length"><para>The number of bytes to flush. An empty range is allowed at any valid offset, including the end.</para><para>Количество сбрасываемых байтов. Пустой диапазон допустим при любом допустимом смещении, включая конец отображения.</para></param>
+        /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        /// <exception cref="ArgumentOutOfRangeException"><para>The byte range is outside the reserved capacity.</para><para>Диапазон байтов выходит за пределы зарезервированной ёмкости.</para></exception>
+        public void Flush(long offset, long length)
+        {
+            lock (_mappingLock)
+            {
+                Ensure.Always.NotDisposed(this);
+                var capacity = _accessor?.Capacity ?? 0;
+                ArgumentOutOfRangeException.ThrowIfNegative(offset);
+                ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, capacity);
+                ArgumentOutOfRangeException.ThrowIfNegative(length);
+                ArgumentOutOfRangeException.ThrowIfGreaterThan(length, capacity - offset);
+                if (length != 0)
+                {
+                    FlushRange(Pointer, offset, length);
+                }
+            }
+        }
+
+        /// <summary>
+        /// <para>Flushes the mapped view and requests that the operating system persist file data and metadata to disk.</para>
+        /// <para>Сбрасывает отображение и запрашивает у операционной системы запись данных и метаданных файла на диск.</para>
+        /// </summary>
+        /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        public void Sync()
+        {
+            lock (_mappingLock)
+            {
+                Ensure.Always.NotDisposed(this);
+                _accessor?.Flush();
+                RandomAccess.FlushToDisk(_fileHandle!);
+            }
+        }
+
+        /// <summary>
+        /// <para>Runs <see cref="Flush()"/> on the thread pool and completes when the view flush finishes.</para>
+        /// <para>Выполняет <see cref="Flush()"/> в пуле потоков и завершается после сброса отображения.</para>
+        /// </summary>
+        /// <returns><para>A task representing the view flush.</para><para>Задача сброса отображения.</para></returns>
+        public Task FlushAsync() => FlushAsync(CancellationToken.None);
+
+        /// <summary>
+        /// <para>Runs <see cref="Flush()"/> on the thread pool and completes when the view flush finishes.</para>
+        /// <para>Выполняет <see cref="Flush()"/> в пуле потоков и завершается после сброса отображения.</para>
+        /// </summary>
+        /// <param name="cancellationToken"><para>Cancels a flush that has yet to start.</para><para>Отменяет сброс до начала его выполнения.</para></param>
+        /// <returns><para>A task representing the view flush.</para><para>Задача сброса отображения.</para></returns>
+        public Task FlushAsync(CancellationToken cancellationToken) =>
+            Task.Run(Flush, cancellationToken);
+
+        /// <summary>
+        /// <para>Flushes the view on each timer tick until the memory is disposed.</para>
+        /// <para>Сбрасывает отображение при каждом срабатывании таймера до высвобождения памяти.</para>
+        /// </summary>
+        /// <param name="interval"><para>The interval between timer ticks.</para><para>Интервал между срабатываниями таймера.</para></param>
+        /// <returns><para>A task that completes when the periodic flush stops and reports any flush error.</para><para>Задача, которая завершается при остановке периодического сброса и сообщает об ошибках сброса.</para></returns>
+        public Task FlushPeriodicallyAsync(TimeSpan interval) => FlushPeriodicallyAsync(interval, CancellationToken.None);
+
+        /// <summary>
+        /// <para>Flushes the view on each timer tick until canceled or the memory is disposed.</para>
+        /// <para>Сбрасывает отображение при каждом срабатывании таймера до отмены или высвобождения памяти.</para>
+        /// </summary>
+        /// <param name="interval"><para>The interval between timer ticks.</para><para>Интервал между срабатываниями таймера.</para></param>
+        /// <param name="cancellationToken"><para>Cancels the timer wait.</para><para>Отменяет ожидание таймера.</para></param>
+        /// <returns><para>A task that completes when the periodic flush stops and reports any flush error.</para><para>Задача, которая завершается при остановке периодического сброса и сообщает об ошибках сброса.</para></returns>
+        /// <exception cref="InvalidOperationException"><para>A periodic flush is already running.</para><para>Периодический сброс уже запущен.</para></exception>
+        /// <exception cref="ObjectDisposedException"><para>The memory block is disposed.</para><para>Блок памяти уже высвобожден.</para></exception>
+        public async Task FlushPeriodicallyAsync(TimeSpan interval, CancellationToken cancellationToken)
+        {
+            PeriodicTimer timer;
+            lock (_mappingLock)
+            {
+                Ensure.Always.NotDisposed(this);
+                if (_flushTimer != null)
+                {
+                    throw new InvalidOperationException("A periodic flush is already running.");
+                }
+                _flushTimer = timer = new PeriodicTimer(interval);
+            }
+
+            try
+            {
+                while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+                {
+                    lock (_mappingLock)
+                    {
+                        if (IsDisposed)
+                        {
+                            return;
+                        }
+                        _accessor?.Flush();
+                    }
+                }
+            }
+            finally
+            {
+                timer.Dispose();
+                lock (_mappingLock)
+                {
+                    _flushTimer = null;
+                }
+            }
+        }
+
+        private static unsafe void FlushRange(IntPtr viewAddress, long offset, long length)
+        {
+            // The mapping starts at file offset zero. msync requires a page-aligned address.
+            var remainder = offset % MinimumCapacity;
+            var address = (byte*)viewAddress + (offset - remainder);
+            var byteCount = (nuint)(length + remainder);
+
+            if (OperatingSystem.IsWindows())
+            {
+                if (FlushViewOfFile(address, byteCount))
+                {
+                    return;
+                }
+            }
+            else
+            {
+                // MS_SYNC has different values in the Unix platform headers.
+                const int linuxMsSync = 0x04;
+                const int darwinMsSync = 0x10;
+                const int freeBsdMsSync = 0;
+                var flags = OperatingSystem.IsMacOS() || OperatingSystem.IsMacCatalyst()
+                    || OperatingSystem.IsIOS() || OperatingSystem.IsTvOS()
+                    ? darwinMsSync : OperatingSystem.IsFreeBSD() ? freeBsdMsSync : linuxMsSync;
+                if (MSync(address, byteCount, flags) == 0)
+                {
+                    return;
+                }
+            }
+            throw new IOException("Unable to flush the mapped byte range.", new Win32Exception(Marshal.GetLastPInvokeError()));
+        }
+
+        [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static unsafe extern bool FlushViewOfFile(byte* address, nuint length);
+
+        [DllImport("libc", EntryPoint = "msync", ExactSpelling = true, SetLastError = true)]
+        private static unsafe extern int MSync(byte* address, nuint length, int flags);
+
+        #endregion
+
         #region Methods
-        private static MemoryMappedViewAccessor CreateView(
+        private static unsafe MemoryMappedViewAccessor CreateView(
             SafeFileHandle fileHandle, long fileLength, long capacity, out IntPtr pointer)
         {
             using var mapping = MemoryMappedFile.CreateFromFile(fileHandle, null, Math.Max(fileLength, capacity),
@@ -112,11 +296,17 @@ namespace Platform.Memory
             }
         }
 
-        private static void ReleaseView(MemoryMappedViewAccessor? accessor)
+        private static void ReleaseView(MemoryMappedViewAccessor? accessor, bool flush = true)
         {
             if (accessor != null)
             {
-                accessor.SafeMemoryMappedViewHandle.ReleasePointer();
+                var view = accessor.SafeMemoryMappedViewHandle;
+                view.ReleasePointer();
+                if (!flush)
+                {
+                    // Closing the handle skips the accessor's implicit flush on disposal.
+                    view.Dispose();
+                }
                 Disposable.TryDisposeAndResetToDefault(ref accessor);
             }
         }
@@ -212,6 +402,7 @@ namespace Platform.Memory
                 }
                 catch (Exception restoreError)
                 {
+                    _fileHandle = null;
                     fileHandle.Dispose();
                     Destruct();
                     throw new AggregateException("The view could not be resized or restored.", resizeError, restoreError);
@@ -233,40 +424,85 @@ namespace Platform.Memory
                 throw new ArgumentOutOfRangeException(nameof(newReservedCapacity));
             }
 
-            var fileHandle = _fileHandle ??= File.OpenHandle(Path, FileMode.OpenOrCreate, FileAccess.ReadWrite);
-            try
+            lock (_mappingLock)
             {
-                var fileLength = RandomAccess.GetLength(fileHandle);
-                if (OperatingSystem.IsWindows() && newReservedCapacity < fileLength)
+                Ensure.Always.NotDisposed(this);
+                var fileHandle = _fileHandle ?? File.OpenHandle(Path, FileMode.OpenOrCreate, FileAccess.ReadWrite);
+                try
                 {
-                    TruncateOnWindows(fileHandle, fileLength, oldReservedCapacity, newReservedCapacity);
+                    var fileLength = RandomAccess.GetLength(fileHandle);
+                    if (OperatingSystem.IsWindows() && newReservedCapacity < fileLength)
+                    {
+                        TruncateOnWindows(fileHandle, fileLength, oldReservedCapacity, newReservedCapacity);
+                    }
+                    else
+                    {
+                        ResizeKeepingView(fileHandle, fileLength, newReservedCapacity);
+                    }
+                    _fileHandle = fileHandle;
                 }
-                else
+                catch
                 {
-                    ResizeKeepingView(fileHandle, fileLength, newReservedCapacity);
-                }
-            }
-            finally
-            {
-                if (_accessor == null)
-                {
-                    _fileHandle = null;
-                    _checkedForSparseFile = false;
-                    fileHandle.Dispose();
+                    if (_fileHandle == null)
+                    {
+                        fileHandle.Dispose();
+                    }
+                    throw;
                 }
             }
         }
 
         /// <inheritdoc/>
+        protected override void Dispose(bool manual)
+        {
+            lock (_mappingLock)
+            {
+                base.Dispose(manual);
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void Dispose(bool manual, bool wasDisposed)
+        {
+            _flushTimer?.Dispose();
+            _syncOnDispose = manual && FlushOnDispose;
+            base.Dispose(manual, wasDisposed);
+            if (_fileHandle != null)
+            {
+                // A zero-size reservation still has a file handle, but no pointer to dispose.
+                DisposeBackingFile(0);
+            }
+        }
+
+        /// <inheritdoc/>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected override void DisposePointer(IntPtr pointer, long usedCapacity)
+        protected override void DisposePointer(IntPtr pointer, long usedCapacity) => DisposeBackingFile(usedCapacity);
+
+        private void DisposeBackingFile(long usedCapacity)
         {
             using var fileHandle = _fileHandle!;
             var accessor = _accessor;
             _fileHandle = null;
             _accessor = null;
-            ReleaseView(accessor);
-            RandomAccess.SetLength(fileHandle, usedCapacity);
+            try
+            {
+                if (_syncOnDispose)
+                {
+                    accessor?.Flush();
+                }
+            }
+            finally
+            {
+                ReleaseView(accessor, flush: false);
+                if (accessor != null)
+                {
+                    RandomAccess.SetLength(fileHandle, usedCapacity);
+                }
+                if (_syncOnDispose)
+                {
+                    RandomAccess.FlushToDisk(fileHandle);
+                }
+            }
         }
 
         #endregion
