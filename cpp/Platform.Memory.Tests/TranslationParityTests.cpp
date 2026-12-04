@@ -7,6 +7,17 @@
 
 namespace Platform::Memory::Tests
 {
+    TEST(TranslationParity, BlankMappedPathsAreRejected)
+    {
+        for (const std::string path : {"", " \t\r\n", "\v\f"})
+        {
+            EXPECT_THROW(FileMappedResizableDirectMemory{path}, std::invalid_argument);
+            // A regression can create a whitespace-named file on POSIX. Keep the probe tidy.
+            std::error_code ignored;
+            if (!path.empty()) std::filesystem::remove(path, ignored);
+        }
+    }
+
     TEST(TranslationParity, AlignedTypedGrowthInitializesReusedTailAndAliasedSource)
     {
         ConfigurableHeapResizableDirectMemory<> storage(4096, HeapMemoryInitialization::Uninitialized, 64);

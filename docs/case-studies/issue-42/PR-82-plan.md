@@ -97,7 +97,10 @@ Windows lifecycle tests then exposed optional flush/close detection being
 discarded inside nested factory lambdas. Backend-type helper functions keep
 that detection outside the lambdas. The regression cases assert virtual
 dispatch, worker affinity, both initialization/cleanup errors, and explicit
-custom-backend callbacks. All 15 focused cases pass locally under ASan/UBSan.
+custom-backend callbacks. A final compatibility check also reproduced a path
+validation regression: form-feed/vertical-tab-only paths reached file creation.
+Restoring the original locale-based whitespace classification rejects those
+paths before opening a file. All 16 focused cases pass locally under ASan/UBSan.
 
 Finalization checklist: current-SHA CI, updated PR title/body, main ancestry,
 clean tree, final diff inspection, ready transition, and review-app findings.

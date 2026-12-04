@@ -240,7 +240,11 @@ namespace Platform::Memory
         {
             if (!_mapper) throw std::invalid_argument("A mapper is required.");
             FileMapping::ValidateAccess(access);
-            if (path.find_first_not_of(" \t\n\r") == std::string::npos)
+            const std::locale locale;
+            const auto& ctype = std::use_facet<std::ctype<wchar_t>>(locale);
+            if (!std::ranges::any_of(path, [&ctype](char c) {
+                return !ctype.is(std::ctype_base::space, c);
+            }))
                 throw std::invalid_argument("A mapped file path is required.");
             OpenFile();
             InitializeCapacity(minimumReservedCapacity);
