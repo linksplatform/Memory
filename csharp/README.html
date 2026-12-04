@@ -80,6 +80,9 @@ reservation is the smallest whole number of system pages that fits the
 existing file and the requested minimum, with at least one page reserved.
 Set <code>UsedCapacity</code> to the number of initialized bytes before calling
 <code>Dispose</code> or leaving the <code>using</code> block. The file is truncated to that length.</p>
+<p>Newly reserved space reads as zero. On file systems that support sparse files,
+such as NTFS, the file can grow without allocating disk space for untouched
+regions.</p>
 <p>If setting <code>ReservedCapacity</code> throws, for example because the file system
 cannot hold the requested length, the capacity, the file length, and the
 mapping stay as they were. On Windows, read <code>Pointer</code> again after a failed
