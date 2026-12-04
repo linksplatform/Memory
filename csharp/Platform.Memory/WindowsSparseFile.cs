@@ -7,7 +7,7 @@ using Microsoft.Win32.SafeHandles;
 namespace Platform.Memory
 {
     [SupportedOSPlatform("windows")]
-    internal static partial class WindowsSparseFile
+    internal static class WindowsSparseFile
     {
         private const uint FileSupportsSparseFiles = 0x00000040;
         private const uint FsctlSetSparse = 0x000900C4;
@@ -37,13 +37,13 @@ namespace Platform.Memory
             _ = DeviceIoControl(file, FsctlSetSparse, IntPtr.Zero, 0, IntPtr.Zero, 0, out _, IntPtr.Zero);
         }
 
-        [LibraryImport("kernel32.dll", EntryPoint = "GetVolumeInformationByHandleW")]
-        private static partial int GetVolumeInformationByHandle(SafeFileHandle file, IntPtr volumeName,
+        [DllImport("kernel32.dll", EntryPoint = "GetVolumeInformationByHandleW", ExactSpelling = true)]
+        private static extern int GetVolumeInformationByHandle(SafeFileHandle file, IntPtr volumeName,
             uint volumeNameSize, IntPtr serialNumber, IntPtr maximumComponentLength, out uint flags,
             IntPtr fileSystemName, uint fileSystemNameSize);
 
-        [LibraryImport("kernel32.dll")]
-        private static partial int DeviceIoControl(SafeFileHandle file, uint controlCode, IntPtr input,
+        [DllImport("kernel32.dll", ExactSpelling = true)]
+        private static extern int DeviceIoControl(SafeFileHandle file, uint controlCode, IntPtr input,
             uint inputSize, IntPtr output, uint outputSize, out uint bytesReturned, IntPtr overlapped);
     }
 }

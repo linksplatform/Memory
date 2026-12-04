@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Platform.Memory.Tests
 {
-    public partial class SparseMappedFileTests
+    public class SparseMappedFileTests
     {
         [Fact]
         public unsafe void InitialReservationAndRepeatedGrowthLeaveTheZeroTailSparse()
@@ -84,7 +84,7 @@ namespace Platform.Memory.Tests
 
             if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() || OperatingSystem.IsFreeBSD())
             {
-                using (var file = File.OpenHandle(path, FileMode.Open, FileAccess.Write))
+                using (var file = File.OpenHandle(path, access: FileAccess.Write))
                 {
                     RandomAccess.SetLength(file, probeLength);
                 }
@@ -120,12 +120,12 @@ namespace Platform.Memory.Tests
             return long.Parse(blocks, CultureInfo.InvariantCulture) * 512;
         }
 
-        [LibraryImport("kernel32.dll", EntryPoint = "GetVolumeInformationByHandleW", SetLastError = true)]
-        private static partial int GetVolumeInformationByHandle(SafeFileHandle file, IntPtr volumeName,
+        [DllImport("kernel32.dll", EntryPoint = "GetVolumeInformationByHandleW", ExactSpelling = true, SetLastError = true)]
+        private static extern int GetVolumeInformationByHandle(SafeFileHandle file, IntPtr volumeName,
             uint volumeNameSize, IntPtr serialNumber, IntPtr maximumComponentLength, out uint flags,
             IntPtr fileSystemName, uint fileSystemNameSize);
 
-        [LibraryImport("kernel32.dll", EntryPoint = "GetCompressedFileSizeW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
-        private static partial uint GetCompressedFileSize(string path, IntPtr highWord);
+        [DllImport("kernel32.dll", EntryPoint = "GetCompressedFileSizeW", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+        private static extern uint GetCompressedFileSize(string path, IntPtr highWord);
     }
 }
