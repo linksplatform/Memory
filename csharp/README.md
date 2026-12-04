@@ -52,7 +52,8 @@ The address may change, and `PointerChanged` reports any move. Supply an
 `IMapper` implementation to use a custom backend.
 
 ```csharp
-using var memory = new FileMappedResizableDirectMemory(path, FileAccess.ReadWrite, new NativeMapper());
+using var memory = new FileMappedResizableDirectMemory(
+    path, FileAccess.ReadWrite, new NativeMapper());
 ```
 
 ## Mapped-file durability
@@ -71,10 +72,11 @@ system and storage device honoring flush requests. A newly created file's
 directory entry may require a separate directory sync on Unix.
 [Linux file sync documentation][file-sync]
 
-Explicit disposal of a writable mapping flushes the view, unmaps it, truncates the file to
-`UsedCapacity`, and syncs the final file length. I/O errors can propagate
-from `Dispose()`. To skip the explicit flush and sync while keeping the
-truncation, set `FlushOnDispose = false` when constructing the mapping.
+Explicit disposal of a writable mapping flushes the view, unmaps it,
+truncates the file to `UsedCapacity`, and syncs the final file length.
+I/O errors can propagate from `Dispose()`. Set `FlushOnDispose = false`
+when constructing the mapping to truncate it without the explicit flush and
+sync.
 Temporary mapped files skip the disposal flush by default because they
 are deleted on disposal.
 

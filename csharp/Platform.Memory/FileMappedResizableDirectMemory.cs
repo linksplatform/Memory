@@ -319,7 +319,7 @@ namespace Platform.Memory
 
         private void OpenReadOnly()
         {
-            var fileHandle = File.OpenHandle(Path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            var fileHandle = File.OpenHandle(Path, access: FileAccess.Read, share: FileShare.ReadWrite);
             try
             {
                 var capacity = RandomAccess.GetLength(fileHandle);
@@ -343,12 +343,20 @@ namespace Platform.Memory
         private void ReplaceView(SafeBuffer? view)
         {
             var previous = _view;
-            Pointer = view?.DangerousGetHandle() ?? IntPtr.Zero;
+            Pointer = view is null ? IntPtr.Zero : GetViewAddress(view);
             _view = view;
             if (previous is not null)
             {
                 _mapper.Unmap(previous);
             }
+        }
+
+        private static unsafe IntPtr GetViewAddress(SafeBuffer view)
+        {
+            byte* address = null;
+            view.AcquirePointer(ref address);
+            view.ReleasePointer();
+            return (IntPtr)address;
         }
 
         private void ResizeKeepingView(SafeFileHandle fileHandle, long fileLength, long oldCapacity, long capacity)
@@ -376,7 +384,7 @@ namespace Platform.Memory
             {
                 if (capacity > oldCapacity && _view is not null && _mapper is NativeMapper && NativeMapper.TryGrow(_view, capacity))
                 {
-                    Pointer = _view.DangerousGetHandle();
+                    Pointer = GetViewAddress(_view);
                     return;
                 }
                 if (capacity > 0)

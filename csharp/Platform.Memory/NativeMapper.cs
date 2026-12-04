@@ -7,7 +7,7 @@ using Microsoft.Win32.SafeHandles;
 namespace Platform.Memory
 {
     /// <summary>Maps file views using native Windows, Linux, and macOS operating system calls.</summary>
-    public sealed partial class NativeMapper : IMapper
+    public sealed class NativeMapper : IMapper
     {
         private const uint PageReadOnly = 0x02;
         private const uint PageReadWrite = 0x04;
@@ -44,26 +44,13 @@ namespace Platform.Memory
             }
             else if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
             {
-                var fileReference = false;
-                try
+                var protection = access == FileAccess.Read ? ProtRead : ProtRead | ProtWrite;
+                var address = MMap(IntPtr.Zero, (nuint)capacity, protection, MapShared, fileHandle, 0);
+                if (address == -1)
                 {
-                    fileHandle.DangerousAddRef(ref fileReference);
-                    var protection = access == FileAccess.Read ? ProtRead : ProtRead | ProtWrite;
-                    var address = MMap(IntPtr.Zero, (nuint)capacity, protection, MapShared,
-                        fileHandle.DangerousGetHandle().ToInt32(), 0);
-                    if (address == -1)
-                    {
-                        throw MappingError("mmap");
-                    }
-                    view.SetAddress(address);
+                    throw MappingError("mmap");
                 }
-                finally
-                {
-                    if (fileReference)
-                    {
-                        fileHandle.DangerousRelease();
-                    }
-                }
+                view.SetAddress(address);
             }
             else
             {
@@ -89,7 +76,7 @@ namespace Platform.Memory
             FileMapping.FlushRange(nativeView, offset, length, nativeView.Access == FileAccess.ReadWrite);
         }
 
-        internal static bool TryGrow(SafeBuffer view, long capacity) => OperatingSystem.IsLinux() && GetView(view).TryGrow(capacity);
+        internal static bool TryGrow(SafeBuffer view, long capacity) => OperatingSystem.IsLinux() && GetView(view).TryRemap(capacity);
 
         private static View GetView(SafeBuffer view) => view as View ??
             throw new ArgumentException("The view belongs to a different mapping backend.", nameof(view));
@@ -109,7 +96,7 @@ namespace Platform.Memory
 
             internal void SetAddress(IntPtr address) => SetHandle(address);
 
-            internal bool TryGrow(long capacity)
+            internal bool TryRemap(long capacity)
             {
                 IntPtr address;
                 try
@@ -135,27 +122,28 @@ namespace Platform.Memory
                 : MUnmap(handle, (nuint)ByteLength) == 0;
         }
 
-        [LibraryImport("kernel32.dll", EntryPoint = "CreateFileMappingW", SetLastError = true)]
+        [DllImport("kernel32.dll", EntryPoint = "CreateFileMappingW", ExactSpelling = true, SetLastError = true)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        private static partial SafeMemoryMappedFileHandle CreateFileMapping(SafeFileHandle file,
+        private static extern SafeMemoryMappedFileHandle CreateFileMapping(SafeFileHandle file,
             IntPtr attributes, uint protection, uint sizeHigh, uint sizeLow, IntPtr name);
 
-        [LibraryImport("kernel32.dll", SetLastError = true)]
+        [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        private static partial IntPtr MapViewOfFile(SafeMemoryMappedFileHandle mapping, uint access,
+        private static extern IntPtr MapViewOfFile(SafeMemoryMappedFileHandle mapping, uint access,
             uint offsetHigh, uint offsetLow, nuint length);
 
-        [LibraryImport("kernel32.dll")]
+        [DllImport("kernel32.dll", ExactSpelling = true)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        private static partial int UnmapViewOfFile(IntPtr address);
+        private static extern int UnmapViewOfFile(IntPtr address);
 
-        [LibraryImport("libc", EntryPoint = "mmap", SetLastError = true)]
-        private static partial IntPtr MMap(IntPtr address, nuint length, int protection, int flags, int fileDescriptor, nint offset);
+        // The marshaller holds the Unix file descriptor open for the duration of mmap.
+        [DllImport("libc", EntryPoint = "mmap", ExactSpelling = true, SetLastError = true)]
+        private static extern IntPtr MMap(IntPtr address, nuint length, int protection, int flags, SafeFileHandle fileDescriptor, nint offset);
 
-        [LibraryImport("libc", EntryPoint = "mremap")]
-        private static partial IntPtr MRemap(SafeBuffer address, nuint oldLength, nuint newLength, int flags);
+        [DllImport("libc", EntryPoint = "mremap", ExactSpelling = true)]
+        private static extern IntPtr MRemap(SafeBuffer address, nuint oldLength, nuint newLength, int flags);
 
-        [LibraryImport("libc", EntryPoint = "munmap")]
-        private static partial int MUnmap(IntPtr address, nuint length);
+        [DllImport("libc", EntryPoint = "munmap", ExactSpelling = true)]
+        private static extern int MUnmap(IntPtr address, nuint length);
     }
 }

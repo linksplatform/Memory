@@ -6,7 +6,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace Platform.Memory
 {
-    internal static partial class FileMapping
+    internal static class FileMapping
     {
         internal static void ValidateAccess(FileAccess access)
         {
@@ -95,11 +95,11 @@ namespace Platform.Memory
             }
         }
 
-        [LibraryImport("kernel32.dll", SetLastError = true)]
+        [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-        private static partial int FlushViewOfFile(IntPtr address, nuint length);
+        private static extern int FlushViewOfFile(IntPtr address, nuint length);
 
-        [LibraryImport("libc", EntryPoint = "msync", SetLastError = true)]
-        private static partial int MSync(IntPtr address, nuint length, int flags);
+        [DllImport("libc", EntryPoint = "msync", ExactSpelling = true, SetLastError = true)]
+        private static extern int MSync(IntPtr address, nuint length, int flags);
     }
 }
