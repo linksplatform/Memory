@@ -1,0 +1,130 @@
+using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+using Xunit;
+
+namespace Platform.Memory.Tests
+{
+    public partial class SparseMappedFileTests
+    {
+        [Fact]
+        public unsafe void InitialReservationAndRepeatedGrowthLeaveTheZeroTailSparse()
+        {
+            const int initialCapacity = 16 * 1024 * 1024;
+            const int finalCapacity = 2 * initialCapacity;
+            var path = Path.GetTempFileName();
+            try
+            {
+                var supportsSparseFiles = SupportsSparseFiles(path, initialCapacity);
+                byte[] prefix = [11, 22, 33];
+                File.WriteAllBytes(path, prefix);
+
+                using (var memory = new FileMappedResizableDirectMemory(path, initialCapacity))
+                {
+                    Assert.Equal(prefix.Length, memory.UsedCapacity);
+                    Assert.Equal(initialCapacity, new FileInfo(path).Length);
+                    var initial = new Span<byte>((void*)memory.Pointer, initialCapacity);
+                    Assert.True(initial[..prefix.Length].SequenceEqual(prefix));
+                    Assert.Equal(-1, initial[prefix.Length..].IndexOfAnyExcept((byte)0));
+                    initial[^1] = 42;
+
+                    memory.ReservedCapacity = finalCapacity;
+
+                    var grown = new ReadOnlySpan<byte>((void*)memory.Pointer, finalCapacity);
+                    Assert.True(grown[..prefix.Length].SequenceEqual(prefix));
+                    Assert.Equal(42, grown[initialCapacity - 1]);
+                    Assert.Equal(-1, grown[initialCapacity..].IndexOfAnyExcept((byte)0));
+                    Assert.Equal(prefix.Length, memory.UsedCapacity);
+                    memory.UsedCapacity = finalCapacity;
+                }
+
+                Assert.Equal(finalCapacity, new FileInfo(path).Length);
+                if (supportsSparseFiles)
+                {
+                    var allocated = GetAllocatedBytes(path);
+                    Assert.True(allocated < 1024 * 1024, $"Allocated {allocated} bytes for a {finalCapacity}-byte file.");
+                    if (OperatingSystem.IsWindows())
+                    {
+                        Assert.True((File.GetAttributes(path) & FileAttributes.SparseFile) != 0);
+                    }
+                }
+
+                using var reopened = new FileMappedResizableDirectMemory(path);
+                Assert.Equal(finalCapacity, reopened.UsedCapacity);
+                var persisted = new ReadOnlySpan<byte>((void*)reopened.Pointer, finalCapacity);
+                Assert.True(persisted[..prefix.Length].SequenceEqual(prefix));
+                Assert.Equal(42, persisted[initialCapacity - 1]);
+                Assert.Equal(-1, persisted[initialCapacity..].IndexOfAnyExcept((byte)0));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        private static bool SupportsSparseFiles(string path, long probeLength)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                using var file = File.OpenHandle(path);
+                if (GetVolumeInformationByHandle(file, IntPtr.Zero, 0, IntPtr.Zero, IntPtr.Zero,
+                    out var flags, IntPtr.Zero, 0) == 0)
+                {
+                    throw new Win32Exception(Marshal.GetLastPInvokeError());
+                }
+
+                const uint FileSupportsSparseFiles = 0x00000040;
+                return (flags & FileSupportsSparseFiles) != 0;
+            }
+
+            if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS() || OperatingSystem.IsFreeBSD())
+            {
+                using (var file = File.OpenHandle(path, FileMode.Open, FileAccess.Write))
+                {
+                    RandomAccess.SetLength(file, probeLength);
+                }
+
+                return GetAllocatedBytes(path) < 1024 * 1024;
+            }
+
+            return false;
+        }
+
+        private static long GetAllocatedBytes(string path)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                // This test uses files smaller than 4 GiB, so only the low word is needed.
+                var allocated = GetCompressedFileSize(path, IntPtr.Zero);
+                if (allocated == uint.MaxValue)
+                {
+                    throw new Win32Exception(Marshal.GetLastPInvokeError());
+                }
+                return allocated;
+            }
+
+            var startInfo = new ProcessStartInfo("stat")
+            {
+                RedirectStandardOutput = true,
+                ArgumentList = { OperatingSystem.IsLinux() ? "-c" : "-f", "%b", path }
+            };
+            using var stat = Process.Start(startInfo)!;
+            var blocks = stat.StandardOutput.ReadToEnd();
+            stat.WaitForExit();
+            Assert.Equal(0, stat.ExitCode);
+            return long.Parse(blocks, CultureInfo.InvariantCulture) * 512;
+        }
+
+        [LibraryImport("kernel32.dll", EntryPoint = "GetVolumeInformationByHandleW", SetLastError = true)]
+        private static partial int GetVolumeInformationByHandle(SafeFileHandle file, IntPtr volumeName,
+            uint volumeNameSize, IntPtr serialNumber, IntPtr maximumComponentLength, out uint flags,
+            IntPtr fileSystemName, uint fileSystemNameSize);
+
+        [LibraryImport("kernel32.dll", EntryPoint = "GetCompressedFileSizeW", StringMarshalling = StringMarshalling.Utf16, SetLastError = true)]
+        private static partial uint GetCompressedFileSize(string path, IntPtr highWord);
+    }
+}
