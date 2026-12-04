@@ -1,0 +1,314 @@
+<!-- markdownlint-disable-next-line MD043 -->
+# C# mapped files
+
+`FileMappedResizableDirectMemory` stores the native-endian bytes of the values
+without a header. See the [shared format](https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format).
+
+On writable open, `Size` is the existing length in bytes. The initial
+reservation is the smallest whole number of system pages that fits the
+existing file and the requested minimum, with at least one page reserved.
+Use `Resize` to record the number of initialized bytes before calling
+`Dispose` or leaving the `using` block. The file is truncated to that length.
+
+Newly reserved space reads as zero. On file systems that support sparse files,
+such as NTFS, the file can grow without allocating disk space for untouched
+regions.
+
+If changing the reservation throws, for example because the file system
+cannot hold the requested length, the capacity, the file length, and the
+mapping remain usable. On Windows, read `Pointer` again after a failed
+resize, because the restored view can have a different address.
+`PointerChanged` reports that address before the exception propagates.
+
+Use the [typed view](#typed-resizable-memory) to work with elements in a writable
+mapping. An empty file represents zero elements. The interop fixture uses the
+same byte layout. [Mapped-file fixture](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-interop#readme)
+
+The runnable [C# persistence example](https://github.com/linksplatform/Memory/tree/main/examples/mapped-file-persistence#readme)
+writes values, closes the file, and verifies the data after reopening it.
+
+## Read-only mappings
+
+`FileAccess.Read` opens an existing file for reading. Both capacities equal
+the exact file length, including zero for an empty file. Opening and disposing
+the mapping leave the file bytes and length intact. Changing the size or
+growing the reservation throws `NotSupportedException`.
+
+```csharp
+using var memory = new FileMappedResizableDirectMemory(path, FileAccess.Read);
+ReadOnlySpan<int> values = memory.AsReadOnlySpan<int>();
+```
+
+Spans cover whole unmanaged elements in the used bytes in native byte order.
+Use `AsReadOnlySpan<T>(byteOffset, length)` to read a range, including from
+a file with more elements than one span can hold. Keep the mapping alive
+while using a span. Resizing, disposing, or truncating the backing file in
+another process can invalidate the span. Coordinate changes to the file while
+readers hold it open.
+
+## Mapping backends
+
+The default `MemoryMappedFileMapper` uses the .NET mapping APIs. Pass
+`new NativeMapper()` to select native file mappings on Windows, Linux, or
+macOS. Linux first attempts to grow the existing native view with `mremap`.
+The address may change, and `PointerChanged` reports any move. Supply an
+`IMapper` implementation to use a custom backend.
+
+```csharp
+using var memory = new FileMappedResizableDirectMemory(
+    path, new NativeMapper(), FileAccess.ReadWrite);
+```
+
+## Mapped-file durability
+
+`Flush()` flushes the whole mapped view. `Flush(offset, length)` flushes
+the pages intersecting a byte range of `ReservedCapacity`, including
+unaligned ranges. An empty range is a no-op, including at the end of the
+reservation. On Windows, a view flush can return before the hardware cache
+is written and does not flush file metadata.
+[Windows view flush documentation][flush-view]
+
+Use `Sync()` to flush the view and ask the operating system to persist
+file data and metadata. The file keeps its current reserved length until
+it is resized or disposed. The durability guarantee depends on the file
+system and storage device honoring flush requests. A newly created file's
+directory entry may require a separate directory sync on Unix.
+[Linux file sync documentation][file-sync]
+
+Explicit disposal of a writable mapping flushes the view, unmaps it,
+truncates the file to `UsedCapacity`, and syncs the final file length.
+I/O errors can propagate from `Dispose()`. Set `FlushOnDispose = false`
+when constructing the mapping to truncate it without the explicit flush and
+sync.
+Temporary mapped files skip the disposal flush by default because they
+are deleted on disposal.
+
+`FlushAsync()` runs a view flush on the thread pool. Use
+`FlushPeriodicallyAsync(interval, cancellationToken)` to start one
+periodic view flush per mapping. The returned task reports flush errors
+and stops on cancellation or disposal. Cancellation can prevent a flush
+from starting. A native flush that has started runs to completion.
+Coordinate writes through `Pointer` with flushes when you need a specific
+set of writes to reach disk.
+
+Read-only mappings treat flush and sync operations as no-ops.
+
+[flush-view]:
+    https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-flushviewoffile
+[file-sync]:
+    https://man7.org/linux/man-pages/man2/fsync.2.html
+
+## Mapped-file diagnostics
+
+Pass an `ILogger` to a file-mapped or temporary-file memory constructor to log
+its file path and the byte counts involved in each operation. Logging is
+disabled by default.
+
+```csharp
+using var memory = new FileMappedResizableDirectMemory(
+    path, ResizableDirectMemoryBase.MinimumCapacity, logger);
+```
+
+Enable `Debug` to see reservation changes and truncations, or `Trace` to
+also see mappings, flushes, syncs, unmaps, and sparse growth decisions.
+Failures to resize or release a view are logged at `Warning`.
+
+## Heap memory initialization
+
+`HeapResizableDirectMemory` clears the initial reservation and newly reserved
+bytes when the reservation grows. For a caller that overwrites these bytes,
+pass `zeroInitialize: false` to skip clearing.
+
+```csharp
+using var memory = new HeapResizableDirectMemory(4096, zeroInitialize: false);
+```
+
+With clearing disabled, new bytes may contain stale data from a previous
+allocation or uninitialized values. Write each byte before reading, copying,
+or exposing it. A byte-level `Resize` can also expose bytes from previously
+used space within the reservation.
+
+Pass a power-of-two byte alignment to request an aligned address, for example
+for SIMD. Alignment applies after growth, shrinking, and reallocation from
+zero capacity. `ReservedCapacity` still reports the logical byte count.
+
+```csharp
+using var memory = new HeapResizableDirectMemory(
+    4096, zeroInitialize: true, alignment: 64);
+```
+
+A heap allocation failure throws `AllocationException` with the original
+`OutOfMemoryException` in `InnerException`. A failed heap resize keeps the
+previous pointer, capacities, and contents.
+
+## Size and reservation
+
+Heap, file-mapped, and temporary-file memories have a positive byte
+`GrowthStep`. Set it to `ResizableDirectMemoryBase.MinimumCapacity` for
+page-sized increments. The default step of one byte gives exact growth.
+Each growth adds the smallest whole number of steps to the current
+reservation that meets the request.
+
+```csharp
+using var memory = new HeapResizableDirectMemory { GrowthStep = 1024 };
+memory.Resize(memory.ReservedCapacity + 1); // Adds one 1024-byte step.
+memory.Reserve(512); // Makes room for 512 additional bytes beyond Size.
+memory.Resize(3); // Keeps the reservation.
+memory.ShrinkToFit(); // Keeps exactly three bytes reserved.
+```
+
+Read `Size` for the used byte count and `ReservedCapacity` for the current
+reservation. `Resize(size)` grows the reservation when needed. Initialize
+newly used bytes before reading or exposing them. `Reserve(additional)` is
+an extension on `IResizableDirectMemory` that ensures room beyond `Size`
+without changing it. `ShrinkToFit()` releases all spare capacity, including
+the whole reservation when `Size` is zero. Read `Pointer` again after a
+reservation change.
+
+The `ReservedCapacity` and `UsedCapacity` setters are obsolete and retain
+their previous behavior. To migrate a reservation increase to a target
+byte count, call `Reserve(target - memory.Size)`. To release spare capacity,
+use `ShrinkToFit()`. To change the used byte count, use `Resize(size)` or
+`TryGrow(additional)` for growth within the existing reservation.
+
+## Capacity errors
+
+- `CapacityOverflowException` means the byte count or rounded reservation
+  exceeds an arithmetic, native, or backing-file limit.
+- `OverGrowException` means setting `UsedCapacity` would exceed the
+  reservation. `ToGrow` is the requested increase and `Available` is the spare
+  capacity, both in bytes.
+- `CapacityBelowUsedException` means a nonnegative reservation would discard
+  used bytes. `RequestedCapacity` and `UsedCapacity` give the two byte counts.
+- `AllocationException` wraps an `OutOfMemoryException` or `IOException`
+  from a heap or backing-file operation. `InnerException` exposes the cause.
+
+The capacity exceptions derive from `ArgumentOutOfRangeException`.
+Negative capacity assignments also throw `ArgumentOutOfRangeException`.
+`AllocationException` derives from `IOException` and preserves the error
+code of an underlying `IOException`.
+
+Use `TryGrow(additional)` to update the used byte count within the current
+reservation. It returns `false` when the bytes exceed the available space.
+Initialize the bytes before reading or exposing them.
+
+## Typed resizable memory
+
+Use `AsRawMemory<T>()` or `new RawMemory<T>(storage)` over a writable heap,
+file-mapped, or temporary-file memory block. `T` is unmanaged. The adapter
+adopts the existing used bytes as initialized elements and requires the used
+byte count to be a multiple of the element size. Dispose the backing memory
+when finished.
+
+```csharp
+using var storage = new HeapResizableDirectMemory();
+IRawMemory<int> values = storage.AsRawMemory<int>();
+values.GrowFilled(3, 42);
+values.Shrink(2);
+values.GrowZeroed(2); // The elements are now 42, 0, 0.
+values.GrowWith(2, index => (int)index); // Appends 3 and 4.
+Span<int> tail = values.Slice(3, 2);
+```
+
+`Length`, `Slice`, and all resize and reserve arguments use element counts.
+`AsSpan()` views the whole initialized range when it fits in one span. Use
+`Slice(start, length)` for smaller views at `long` indices. `GrowFrom(source)`
+copies a span, including a slice of the same memory. `Resize(length, fill)`
+fills new elements or truncates to the requested length. `Shrink`, `Truncate`,
+and `Clear` change the logical length. `Reserve` makes room for additional
+elements using the backing growth policy, and `ShrinkToFit` releases spare
+bytes.
+
+Typed growth initializes the newly used tail before publishing the new length,
+including after a shrink within the same reservation. A failed `GrowWith`
+factory leaves the original length in effect. Its factory receives the
+absolute index of each new element and can inspect the existing elements.
+Keep the backing memory alive while using spans, and reacquire spans after any
+length or reservation change or failed resize attempt. Synchronize changes
+through the adapter and the underlying storage, and make those changes outside
+factory calls and reservation notifications. The byte-level `Resize`
+and `TryGrow` APIs leave initialization to the caller.
+
+## Shared memory
+
+Share one `SharedMemory<T>` instance to synchronize access to an `IRawMemory<T>`
+over any writable backend. Read callbacks receive a `ReadOnlySpan<T>` under a
+read lock; write callbacks receive a `Span<T>` under an exclusive write lock.
+Growth, shrinking, reservation changes, and `Length` use the same lock.
+
+```csharp
+using var storage = new HeapResizableDirectMemory();
+using var shared = new SharedMemory<int>(storage.AsRawMemory<int>());
+shared.GrowZeroed(1);
+Parallel.For(0, 100, _ => shared.Write(values => values[0]++));
+int total = shared.Read(values => values[0]); // 100
+shared.GrowWith(3, index => (int)index);
+int[] snapshot = shared.Read(1, 3, values => values.ToArray());
+```
+
+`Read(start, length, callback)` and `Write(start, length, callback)` access a
+range, including memory with more elements than one span can hold. A callback
+can copy values into an array to keep a snapshot. The wrapper exposes no
+pointer or span outside its callbacks, and read results cannot be ref structs.
+Keep any source passed to `GrowFrom` stable until that call finishes.
+
+Callbacks are synchronous and must not reenter the wrapper, including through
+`Length`, growth factories, or backing-storage event handlers. Reentry throws
+`LockRecursionException`, so it cannot resize storage while a callback holds a
+span. Exceptions release the lock and propagate to the caller. Writes already
+performed remain visible; initialization failures follow the backing
+`IRawMemory<T>` behavior.
+
+The caller owns the backing storage. Keep it alive, route all concurrent
+access through the same wrapper, and finish all calls before disposing the
+wrapper and then the storage. Disposing the wrapper releases only its lock and
+must not run concurrently with other calls. To keep an optional weak handle,
+use `WeakReference<SharedMemory<T>>` and `TryGetTarget` to obtain a strong
+reference for a call; a weak reference does not manage disposal.
+
+## Reservation events
+
+`IResizableDirectMemory.PointerChanged` lets callers refresh cached
+addresses when a successful change to `ReservedCapacity` moves the block.
+`CapacityChanged` reports every successful change to the reservation in
+bytes. Both events carry the old and new values and run synchronously after
+the resize commits. The pointer event runs first when the address changes.
+Treat the old address only as a value for comparison. Handler exceptions
+propagate after the resize has committed. If a failed resize still moves the
+block, `PointerChanged` runs before the resize exception propagates and
+`CapacityChanged` does not run. If that handler throws, an
+`AggregateException` contains the resize exception and then the handler
+exception.
+
+```csharp
+using IResizableDirectMemory memory = new HeapResizableDirectMemory();
+var cached = memory.Pointer;
+memory.PointerChanged += (_, current) => cached = current;
+memory.ShrinkToFit();
+```
+
+## Array memory
+
+`IArrayMemory<T>.Length` counts complete elements and is the bound for
+indexed reads. `IMemory.Size` reports the number of bytes, including any
+trailing bytes in a file or direct-memory block. `ArrayMemory<T>` takes the
+element count as its constructor argument.
+
+Reading a negative index or an index at or beyond `Length` throws
+`ArgumentOutOfRangeException`. Writing to `FileArrayMemory<T>` at or beyond
+`Length` extends the file to hold the new element.
+
+`FileArrayMemory<T>.Read(index, destination)` fills a `Span<T>` with consecutive
+elements and throws `ArgumentOutOfRangeException` if the range extends beyond
+`Length`. An empty read can start at `Length`. `Write(index, source)` writes a
+`ReadOnlySpan<T>` and extends the file as needed. An empty write leaves the file
+unchanged. Both methods use element indices and the same binary representation
+as the indexer, for value types without managed references.
+
+On a shared `FileArrayMemory<T>` instance, threads can access disjoint ranges
+concurrently. The instance serializes writes that extend the file. Synchronize
+overlapping ranges when any access is a write.
+
+See the [changelog](https://github.com/linksplatform/Memory/blob/main/CHANGELOG.md)
+for recent releases and the [earlier C# changelog](CHANGELOG.md) for migration
+guidance on older versions.

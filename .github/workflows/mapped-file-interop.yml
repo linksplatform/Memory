@@ -1,0 +1,85 @@
+name: Mapped file interoperability
+
+on:
+  push:
+    branches: [main]
+    paths: &integration-paths
+      - 'csharp/**'
+      - 'cpp/**'
+      - 'rust'
+      - '.gitmodules'
+      - 'examples/mapped-file-interop/**'
+      - 'global.json'
+      - 'rust-toolchain.toml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
+      - '.github/workflows/mapped-file-interop.yml'
+  pull_request:
+    paths: *integration-paths
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: 1
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  fixtures:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build C# fixture
+        run: |
+          dotnet restore examples/mapped-file-interop/Fixture.csproj --locked-mode
+          dotnet build examples/mapped-file-interop/Fixture.csproj -c Release --no-restore
+      - uses: ./.github/actions/setup-cpp
+      - name: Build the C++ fixture and run CTest
+        run: |
+          bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
+          cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
+            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
+          cmake --build build/cpp --config Release --parallel 2
+          ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error
+      - name: Build Rust fixture
+        run: cargo build --locked --manifest-path examples/mapped-file-interop/rust-fixture/Cargo.toml
+      - name: Run all writer and reader combinations
+        run: |
+          extension=
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            extension=.exe
+          fi
+          cpp_fixture=$(find "$PWD/build/cpp/bin" -name "MappedFileFixture$extension" -print -quit)
+          bash examples/mapped-file-interop/check.sh \
+            "$PWD/examples/mapped-file-interop/bin/Release/net11.0/Fixture$extension" \
+            "$cpp_fixture" \
+            "$PWD/target/debug/mapped_file_fixture$extension"
+
+  rust-mappers:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - name: Verify Rust persistence and mapper behavior
+        run: cargo test --locked --workspace --all-features

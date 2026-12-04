@@ -1,0 +1,85 @@
+<!-- markdownlint-disable-next-line MD043 -->
+# C# memory benchmarks
+
+Run from the repository root with the SDK pinned by `global.json` and the
+.NET 10 runtime. BenchmarkDotNet writes CSV, GitHub Markdown, full JSON, and
+logs under `BenchmarkDotNet.Artifacts`.
+
+```sh
+dotnet restore csharp/Platform.Memory.Benchmarks --locked-mode
+dotnet run -c Release --no-restore \
+  --project csharp/Platform.Memory.Benchmarks -- --filter '*' \
+  --job Default --warmupCount 3 --iterationCount 15 --iterationTime 100
+```
+
+Add `-- --list flat` to list benchmark methods, or use a filter for a
+specific workload. The Dry job runs every selected case once for validation.
+
+```sh
+dotnet run -c Release --no-restore \
+  --project csharp/Platform.Memory.Benchmarks -- \
+  --filter '*MemoryAccessBenchmarks*' --job Dry
+```
+
+In GitHub's Actions tab, open **C# benchmarks**, choose **Run workflow**,
+and select a branch to measure on Ubuntu. The manual run uses the warmup and
+iteration settings shown above. Download `csharp-benchmark-results` from
+the completed run. The same workflow runs the Dry job on relevant pull
+requests and uploads its reports.
+
+## Comparison with mem-rs
+
+The C# `ulong` and Rust `u64` workloads use the same element counts. Use
+time per operation on the same machine and filesystem when comparing the
+two tools. One operation is one method invocation. In particular, both
+random-read workloads read **one element** per invocation. Criterion labels
+the Rust random-read cases as 1,000 elements per invocation, so use its time
+estimate for those comparisons. Sequential write visits the entire range.
+For file-backed cases, the operating system may cache data between calls.
+
+The corresponding BenchmarkDotNet cases are grouped by element counts.
+
+- 100, 1,000, 10,000, and 100,000 elements
+  - `sync_global_grow` → `HeapGrowthBenchmarks.ResizableHeap`
+  - `sync_file_mapped_grow` → `FileGrowthBenchmarks.Mapped`
+  - `async_file_mem_grow` → `FileGrowthBenchmarks.AsyncMapped`
+- 1,000, 10,000, and 100,000 elements
+  - `sync_random_read` → `MemoryAccessBenchmarks.HeapRandomRead`
+  - `sync_sequential_write` → `MemoryAccessBenchmarks.HeapSequentialWrite`
+  - `async_random_read` → `MemoryAccessBenchmarks.AsyncMappedRandomRead`
+- 100, 1,000, and 10,000 elements
+  - `sync_grow_shrink_cycle` → `GrowShrinkBenchmarks.ResizableHeap`
+- 1,000 and 10,000 elements
+  - `compare_sync_async` → `PersistenceBenchmarks.Mapped` and `AsyncMapped`
+
+To run the corresponding Criterion cases, run
+`cargo bench --bench memory_benchmarks --features async` from the `rust`
+submodule. [Pinned Criterion workloads][criterion].
+
+C# async cases dispatch mapped operations through the .NET thread pool
+with `Task.Run`. Rust's `AsyncFileMem` uses a dedicated I/O thread per
+instance. The C# comparison dispatches one task per indexed write, matching
+the operation granularity of Rust. Mapped growth and persistence include
+temporary file creation and cleanup, and a flush and file sync on
+disposal. The package heap and mapped backends initially reserve at least
+one page. BenchmarkDotNet's memory diagnostics report managed allocations.
+
+## Additional C# comparisons
+
+- `HeapGrowthBenchmarks` compares `HeapResizableDirectMemory`, a managed
+  array, direct `NativeMemory.AllocZeroed`, and `Marshal.AllocHGlobal` with
+  explicit clearing. All four then fill the requested elements with 42.
+- `FileGrowthBenchmarks` compares growing, zeroing, and syncing a mapping
+  with extending and syncing a `FileArrayMemory<ulong>`.
+  `SparseGrowthBenchmarks` extends a 16 or 64 MiB logical file and writes only
+  the final element. Allocation of the intervening range depends on the
+  filesystem and backend.
+- `MemoryAccessBenchmarks` compares pseudo-random reads and writes and
+  sequential writes on the heap, mapping, and file array. The sequential
+  file-array cases show both one indexed write per element and a bulk span
+  write from a prebuilt buffer. Access cases time an already-open backend.
+- `ReopenBenchmarks` opens the same persisted file through each file backend,
+  reads the last element, and closes it. Fixture creation and its sync run
+  during setup.
+
+[criterion]: https://github.com/linksplatform/mem-rs/blob/66fde555cecb9baa8a2c24f85f62c7f00ca85078/benches/memory_benchmarks.rs

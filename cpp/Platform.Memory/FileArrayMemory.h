@@ -1,62 +1,191 @@
-﻿namespace Platform::Memory
+#pragma once
+
+#include <array>
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <format>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <utility>
+
+#include "IArrayMemory.h"
+
+namespace Platform::Memory
 {
-    template<typename T>
-    struct PropertySetup
-    {
-        PropertySetup() = default;
-        PropertySetup(const PropertySetup&) = delete;
-        PropertySetup(PropertySetup&&) = delete;
-        auto&& self() { return reinterpret_cast<T&>(*this); }
-    };
-
     template <typename ...> class FileArrayMemory;
-    template <typename TElement> class FileArrayMemory<TElement> final : public IArrayMemory<TElement>
-        //where TElement : struct
+
+    // The C# class is constrained with `where TElement : struct`. Elements are stored as raw bytes,
+    // so in C++ TElement must be trivially copyable; other types select the undefined primary
+    // template and fail to compile.
+    //
+    // TBase is the optional list of interfaces to implement (issue #75): FileArrayMemory<TElement>
+    // derives from no interface and is used through the CArrayMemory concept, and
+    // FileArrayMemory<TElement, IArrayMemory<TElement>> can also be used through an
+    // IArrayMemory<TElement> reference.
+    template <typename TElement, typename... TBase>
+        requires std::is_trivially_copyable_v<TElement>
+    class FileArrayMemory<TElement, TBase...> final : public TBase...
     {
-        using Self = FileArrayMemory<TElement>;
-        private: std::fstream _file;
-        private: std::filesystem::path path;
 
-        public: std::size_t Size() final
+        // Reading moves the stream position, so const reads need a mutable stream.
+        mutable std::fstream _file;
+        std::filesystem::path _path;
+
+        class Index
         {
-            return std::filesystem::file_size(path);
-        }
+            FileArrayMemory& _memory;
+            std::size_t _index;
 
-        std::size_t current_index = 0;
-        [[no_unique_address]] struct : PropertySetup<Self> {
-            using PropertySetup<Self>::self;
+        public:
+            Index(FileArrayMemory& memory, std::size_t index) noexcept : _memory(memory), _index(index) {}
+            Index(const Index&) = default;
 
-            operator TElement()
+            operator TElement() const
             {
-                self()._file.seekg(self().current_index);
-                TElement element;
-                self()._file.read(reinterpret_cast<char*>(&element), sizeof(TElement));
-                return element;
+                return _memory.Read(_index);
             }
 
-            auto& operator=(TElement value)
+            Index& operator=(TElement value)
             {
-                self()._file.seekg(self().current_index);
-                self()._file.write(reinterpret_cast<char*>(&value), sizeof(TElement));
+                _memory.Write(_index, value);
                 return *this;
             }
-        } _Index;
 
-        auto&& operator[](std::size_t index)
+            Index& operator=(const Index& other)
+            {
+                return *this = static_cast<TElement>(other);
+            }
+        };
+
+        static std::fstream Open(const std::filesystem::path& path)
         {
-            current_index = index;
-            return _Index;
+            constexpr auto mode = std::ios::in | std::ios::out | std::ios::binary;
+            std::fstream file(path, mode);
+            if (!file.is_open())
+            {
+                // Append mode creates a missing file and preserves any contents if it already exists.
+                std::ofstream(path, std::ios::app | std::ios::binary).close();
+                file.open(path, mode);
+            }
+            return file;
         }
 
-        //protected: override std::string ObjectName
-        //{
-        //    get => "File stored memory block at '{_file.Name}' path.";
-        //}
+        static std::streamoff ByteOffset(std::size_t index)
+        {
+            constexpr auto maxBytes = static_cast<std::uintmax_t>((std::numeric_limits<std::streamoff>::max)());
+            if (index >= maxBytes / sizeof(TElement))
+            {
+                throw std::out_of_range("File array element is outside the stream offset range.");
+            }
+            return static_cast<std::streamoff>(static_cast<std::uintmax_t>(index) * sizeof(TElement));
+        }
 
-        public: FileArrayMemory(auto&& file, std::filesystem::path path)
-            : _file(std::forward<decltype(file)>(file)), path(std::move(path)) { }
+        [[noreturn]] void FileFailure(const char* operation) const
+        {
+            throw std::ios_base::failure(std::string(operation) + ObjectName());
+        }
 
-        public: explicit FileArrayMemory(std::filesystem::path path)
-            : FileArrayMemory(std::fstream(path), path) { }
+        TElement Read(std::size_t index) const
+        {
+            if (index >= Length())
+            {
+                throw std::out_of_range("File array index must be less than Length().");
+            }
+            std::array<std::byte, sizeof(TElement)> bytes;
+            _file.clear();
+            if (!_file.seekg(ByteOffset(index), std::ios::beg).read(reinterpret_cast<char*>(bytes.data()), sizeof(TElement)))
+            {
+                FileFailure("Cannot read file array element: ");
+            }
+            return std::bit_cast<TElement>(bytes);
+        }
+
+        void Write(std::size_t index, const TElement& value)
+        {
+            _file.clear();
+            if (!_file.seekp(ByteOffset(index), std::ios::beg)
+                     .write(reinterpret_cast<const char*>(std::addressof(value)), sizeof(TElement))
+                     .flush())
+            {
+                FileFailure("Cannot write file array element: ");
+            }
+        }
+
+    public:
+        FileArrayMemory(std::fstream&& file, std::filesystem::path path)
+            : _file(std::move(file)), _path(std::move(path))
+        {
+            if (!_file.is_open())
+            {
+                FileFailure("Cannot open file array: ");
+            }
+        }
+
+        explicit FileArrayMemory(const std::filesystem::path& path) : FileArrayMemory(Open(path), path) {}
+
+        FileArrayMemory(const FileArrayMemory&) = delete;
+        FileArrayMemory& operator=(const FileArrayMemory&) = delete;
+
+        // Description used in error messages, like ObjectName in the C# class.
+        std::string ObjectName() const
+        {
+            return std::format("File stored memory block at '{}' path.", _path.string());
+        }
+
+        // The file length in bytes, including a trailing incomplete element if there is one.
+        std::size_t Size() const
+        {
+            _file.clear();
+            _file.seekg(0, std::ios::end);
+            const std::streamoff bytes = _file.tellg();
+            if (bytes < 0)
+            {
+                FileFailure("Cannot determine file array size: ");
+            }
+            if (static_cast<std::uintmax_t>(bytes) > (std::numeric_limits<std::size_t>::max)())
+            {
+                throw std::overflow_error("File array is larger than can be represented by std::size_t.");
+            }
+            return static_cast<std::size_t>(bytes);
+        }
+
+        // The number of complete elements stored in the file.
+        std::size_t Length() const
+        {
+            return Size() / sizeof(TElement);
+        }
+
+        std::size_t size() const { return Size(); }
+
+        std::size_t length() const { return Length(); }
+
+        // Throws std::out_of_range when index >= Length().
+        TElement Get(std::size_t index) const
+        {
+            return Read(index);
+        }
+
+        // Writing at or past Length() extends the file, as in the C# FileArrayMemory.
+        void Set(std::size_t index, TElement value)
+        {
+            Write(index, value);
+        }
+
+        Index operator[](std::size_t index) noexcept
+        {
+            return Index(*this, index);
+        }
+
+        // Reads the element; throws std::out_of_range when index >= Length().
+        TElement operator[](std::size_t index) const
+        {
+            return Read(index);
+        }
     };
 }
