@@ -28,10 +28,12 @@ namespace Platform.Memory
     public class FileMappedResizableDirectMemory : ResizableDirectMemoryBase
     {
         #region Fields
+        private const int UserMappedFileHResult = unchecked((int)0x800704C8);
         private readonly Lock _mappingLock = new();
         private SafeFileHandle? _fileHandle;
         private MemoryMappedViewAccessor? _accessor;
         private PeriodicTimer? _flushTimer;
+        private bool _checkedForSparseFile;
         private bool _syncOnDispose;
 
         /// <summary>
@@ -319,11 +321,24 @@ namespace Platform.Memory
 
         private void ResizeKeepingView(SafeFileHandle fileHandle, long fileLength, long capacity)
         {
-            // On Windows, creating the larger mapping extends the file while the old view is live.
-            var extend = !OperatingSystem.IsWindows() && capacity > fileLength;
-            if (extend)
+            var extended = false;
+            if (capacity > fileLength)
             {
-                RandomAccess.SetLength(fileHandle, capacity);
+                if (OperatingSystem.IsWindows() && !_checkedForSparseFile)
+                {
+                    WindowsSparseFile.TryEnable(fileHandle);
+                    _checkedForSparseFile = true;
+                }
+
+                try
+                {
+                    RandomAccess.SetLength(fileHandle, capacity);
+                    extended = true;
+                }
+                catch (IOException error) when (OperatingSystem.IsWindows() && error.HResult == UserMappedFileHResult)
+                {
+                    // Creating the larger Windows mapping can extend the file while a view is live.
+                }
             }
 
             var pointer = IntPtr.Zero;
@@ -342,7 +357,7 @@ namespace Platform.Memory
             catch (Exception resizeError)
             {
                 ReleaseView(accessor);
-                if (extend)
+                if (extended)
                 {
                     try
                     {
