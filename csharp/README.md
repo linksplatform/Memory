@@ -111,6 +111,24 @@ using var memory = new FileMappedResizableDirectMemory(
     path, new NativeMapper(), FileAccess.ReadWrite);
 ```
 
+## Demand-paged memory
+
+`DemandPagedMemory` owns a volatile byte region of fixed `Capacity`.
+Request an in-bounds range with `Access` to read or write it using a
+synchronous callback. The callback keeps the region alive. Use any pointer
+derived from its span within that range and callback. Coordinate concurrent
+access when two callbacks might write or read the same bytes.
+
+```csharp
+using var memory = new DemandPagedMemory(16 * 1024 * 1024);
+memory.Access(8 * 1024 * 1024, 1, bytes => bytes[0] = 42);
+```
+
+Untouched bytes read as zero. Windows commits the pages of the requested
+range before invoking the callback. Linux and macOS supply pages when they
+are touched. Choose a maximum capacity at construction. For a block with a
+changeable size, use `IResizableDirectMemory.Resize`.
+
 ## Mapped-file durability
 
 `Flush()` flushes the whole mapped view. `Flush(offset, length)` flushes
