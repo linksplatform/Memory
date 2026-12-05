@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "IDirectMemory.h"
+#include "CapacityErrors.h"
 #include "ResizableDirectMemoryNotifications.h"
 
 namespace Platform::Memory
@@ -15,7 +16,7 @@ namespace Platform::Memory
         {
             if (additional > (std::numeric_limits<std::size_t>::max)() - used)
             {
-                throw std::length_error("Required capacity exceeds the maximum reserved capacity.");
+                throw CapacityOverflowException("Required capacity exceeds the maximum reserved capacity.");
             }
             return used + additional;
         }
@@ -26,6 +27,11 @@ namespace Platform::Memory
     protected:
         using capacity_t = std::size_t;
     public:
+        virtual bool IsReadOnly() const { return false; }
+        // Optional backend operations let an asynchronous owner flush and close through this
+        // interface. Heap backends need only their normal destructor.
+        virtual void Flush() {}
+        virtual void Close() {}
         virtual capacity_t ReservedCapacity() const = 0;
         [[deprecated("Use Reserve(additional) or ShrinkToFit().")]]
         virtual void ReservedCapacity(capacity_t) = 0;
@@ -62,6 +68,16 @@ namespace Platform::Memory
                 ReservedCapacity(size);
             }
             UsedCapacity(size);
+        }
+
+        bool TryGrow(capacity_t additional)
+        {
+            if (additional > ReservedCapacity() - UsedCapacity() || (IsReadOnly() && additional != 0))
+            {
+                return false;
+            }
+            UsedCapacity(UsedCapacity() + additional);
+            return true;
         }
 
         // Releases any spare reservation.

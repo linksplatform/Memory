@@ -68,6 +68,20 @@ namespace Platform::Memory
             return Size();
         }
 
+        public: bool IsReadOnly() const
+        {
+            if constexpr (requires(const TSelf& self) { self.ReadOnlyMode(); })
+            {
+                return static_cast<const TSelf&>(*this).ReadOnlyMode();
+            }
+            return false;
+        }
+
+        protected: void InitializeReadOnly(capacity_t size)
+        {
+            _reservedCapacity = _usedCapacity = size;
+        }
+
         public: pointer_t& Pointer()
         {
             return _pointer;
@@ -92,7 +106,11 @@ namespace Platform::Memory
         {
             if (value < _usedCapacity)
             {
-                throw std::invalid_argument("Reserved capacity cannot be less than used capacity.");
+                throw CapacityBelowUsedException(value, _usedCapacity);
+            }
+            if (IsReadOnly() && value != _reservedCapacity)
+            {
+                throw std::logic_error("The memory is read-only.");
             }
             if (value != _reservedCapacity)
             {
@@ -102,7 +120,7 @@ namespace Platform::Memory
                     const auto padding = remainder == 0 ? 0 : _growthStep - remainder;
                     if (padding > (std::numeric_limits<capacity_t>::max)() - value)
                     {
-                        throw std::length_error("Growth step would exceed the maximum reserved capacity.");
+                        throw CapacityOverflowException("Growth step would exceed the maximum reserved capacity.");
                     }
                     value += padding;
                 }
@@ -148,6 +166,10 @@ namespace Platform::Memory
         // Changes the used byte count. Shrinking leaves the reservation available for future growth.
         public: void Resize(capacity_t size)
         {
+            if (IsReadOnly() && size != _usedCapacity)
+            {
+                throw std::logic_error("The memory is read-only.");
+            }
             if (size > _reservedCapacity)
             {
                 ChangeReservation(size, size);
@@ -161,6 +183,16 @@ namespace Platform::Memory
         public: void ShrinkToFit()
         {
             ChangeReservation(_usedCapacity);
+        }
+
+        public: bool TryGrow(capacity_t additional)
+        {
+            if (additional > _reservedCapacity - _usedCapacity || (IsReadOnly() && additional != 0))
+            {
+                return false;
+            }
+            _usedCapacity += additional;
+            return true;
         }
 
         private: void CommitReservation(capacity_t value, std::optional<capacity_t> newUsedCapacity)
@@ -179,7 +211,7 @@ namespace Platform::Memory
         {
             if (value > _reservedCapacity)
             {
-                throw std::invalid_argument("Used capacity cannot exceed reserved capacity.");
+                throw OverGrowException(value - _usedCapacity, _reservedCapacity - _usedCapacity);
             }
             Resize(value);
         }
