@@ -22,6 +22,11 @@ if(${LINKS_PLATFORM_TESTS})
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE GTest::gtest_main)
     target_link_libraries(${PROJECT_NAME}.Tests PRIVATE ${PROJECT_NAME}.Library)
 
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(Clang|GNU)$")
+        target_compile_definitions(${PROJECT_NAME}.Tests PRIVATE PLATFORM_MEMORY_TEST_WRAP_REALLOC)
+        target_link_options(${PROJECT_NAME}.Tests PRIVATE "LINKER:--wrap=realloc")
+    endif()
+
     add_executable(MappedFileFixture ../examples/mapped-file-interop/fixture.cpp)
     set_target_properties(MappedFileFixture PROPERTIES CXX_STANDARD 20)
     target_link_libraries(MappedFileFixture PRIVATE ${PROJECT_NAME}.Library)

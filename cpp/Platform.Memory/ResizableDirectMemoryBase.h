@@ -1,8 +1,10 @@
-﻿namespace Platform::Memory
+﻿#include <utility>
+
+namespace Platform::Memory
 {
     namespace Internal
     {
-        std::size_t page_size() noexcept
+        inline std::size_t page_size() noexcept
         {
             std::size_t page_size;
         #if defined(WIN32)
@@ -16,8 +18,6 @@
         #endif
             return page_size;
         }
-
-        auto PageSize = page_size();
     }
 
     class ResizableDirectMemoryBase : public IResizableDirectMemory
@@ -25,7 +25,7 @@
         protected: using IResizableDirectMemory::pointer_t;
         protected: using IResizableDirectMemory::capacity_t;
 
-        public: inline static const std::size_t MinimumCapacity = Internal::PageSize;
+        public: inline static const std::size_t MinimumCapacity = Internal::page_size();
 
         private: pointer_t _pointer = nullptr;
         private: capacity_t _reservedCapacity = 0;
@@ -78,6 +78,13 @@
                 Ensure::Always::ArgumentInRange(value, Range(0, _reservedCapacity));
                 _usedCapacity = value;
             }
+        }
+
+        protected: void SwapState(ResizableDirectMemoryBase& other) noexcept
+        {
+            std::swap(_pointer, other._pointer);
+            std::swap(_reservedCapacity, other._reservedCapacity);
+            std::swap(_usedCapacity, other._usedCapacity);
         }
 
         protected: virtual void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) = 0;
