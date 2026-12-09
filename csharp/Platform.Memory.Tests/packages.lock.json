@@ -228,17 +228,17 @@
       },
       "OpenTelemetry.PersistentStorage.Abstractions": {
         "type": "Direct",
-        "requested": "[1.2.0, )",
-        "resolved": "1.2.0",
-        "contentHash": "erM335arhn1WhRaMrliZWzu5dRzlCIsD5mrXZUdlrtettjnuX+f1Reymk39e30FlGzNdRpkEuLTl5rdx1q9nVg=="
+        "requested": "[1.3.0, )",
+        "resolved": "1.3.0",
+        "contentHash": "JdHnqImWPssAS/y/Q8csxDwkD39A9W2X7jefIH1qTBJDIeMgclsEpKPT0QfKSIpY8wjS08JwJqK9EXXTA9ZflQ=="
       },
       "OpenTelemetry.PersistentStorage.FileSystem": {
         "type": "Direct",
-        "requested": "[1.2.0, )",
-        "resolved": "1.2.0",
-        "contentHash": "Ho6kaPYLyguCKjiyOTzmWn2WjIQwsen84IV0+wy9ejSu0BOz+/MvottAcEdN0ShGrebUijmguhU2dVy+d/nKoA==",
+        "requested": "[1.3.0, )",
+        "resolved": "1.3.0",
+        "contentHash": "hOPUVeaRjni15XZjRGDt0SWoeCsY/OFi2N+cncu/4XUdIIABMITTTr4WNmnQ8cx9G+9ZjuAdFFocpJ85FFsbiQ==",
         "dependencies": {
-          "OpenTelemetry.PersistentStorage.Abstractions": "1.2.0"
+          "OpenTelemetry.PersistentStorage.Abstractions": "1.3.0"
         }
       },
       "System.ClientModel": {
@@ -799,17 +799,17 @@
       },
       "OpenTelemetry.PersistentStorage.Abstractions": {
         "type": "Direct",
-        "requested": "[1.2.0, )",
-        "resolved": "1.2.0",
-        "contentHash": "erM335arhn1WhRaMrliZWzu5dRzlCIsD5mrXZUdlrtettjnuX+f1Reymk39e30FlGzNdRpkEuLTl5rdx1q9nVg=="
+        "requested": "[1.3.0, )",
+        "resolved": "1.3.0",
+        "contentHash": "JdHnqImWPssAS/y/Q8csxDwkD39A9W2X7jefIH1qTBJDIeMgclsEpKPT0QfKSIpY8wjS08JwJqK9EXXTA9ZflQ=="
       },
       "OpenTelemetry.PersistentStorage.FileSystem": {
         "type": "Direct",
-        "requested": "[1.2.0, )",
-        "resolved": "1.2.0",
-        "contentHash": "Ho6kaPYLyguCKjiyOTzmWn2WjIQwsen84IV0+wy9ejSu0BOz+/MvottAcEdN0ShGrebUijmguhU2dVy+d/nKoA==",
+        "requested": "[1.3.0, )",
+        "resolved": "1.3.0",
+        "contentHash": "hOPUVeaRjni15XZjRGDt0SWoeCsY/OFi2N+cncu/4XUdIIABMITTTr4WNmnQ8cx9G+9ZjuAdFFocpJ85FFsbiQ==",
         "dependencies": {
-          "OpenTelemetry.PersistentStorage.Abstractions": "1.2.0"
+          "OpenTelemetry.PersistentStorage.Abstractions": "1.3.0"
         }
       },
       "System.ClientModel": {
