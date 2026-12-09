@@ -38,7 +38,7 @@
     <PackageReference Include="OpenTelemetry.PersistentStorage.FileSystem" Version="1.2.0" PrivateAssets="All" />
     <PackageReference Include="System.ClientModel" Version="1.17.0" PrivateAssets="All" />
     <PackageReference Include="System.Memory.Data" Version="11.0.0" PrivateAssets="All" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.0" PrivateAssets="All" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup>
