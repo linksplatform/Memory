@@ -1,7 +1,6 @@
 [settings]
 arch=x86_64
 build_type=Release
-compiler.cppstd=23
 {% if os.getenv("RUNNER_OS") == "Windows" %}
 os=Windows
 compiler=msvc
@@ -14,7 +13,6 @@ compiler.version=21
 compiler.libcxx=libc++
 {% else %}
 os=Linux
-compiler.libcxx=libstdc++11
 {% if os.getenv("CXX") == "clang++-23" %}
 compiler=clang
 compiler.version=23
@@ -22,4 +20,6 @@ compiler.version=23
 compiler=gcc
 compiler.version=15
 {% endif %}
+compiler.libcxx=libstdc++11
 {% endif %}
+compiler.cppstd=23
