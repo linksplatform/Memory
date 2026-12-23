@@ -21,6 +21,7 @@
 #include <stdexcept>
 #include <string>
 #include <system_error>
+#include <type_traits>
 #include <utility>
 
 #include "MemoryMappedFileMapper.h"
@@ -48,11 +49,11 @@ namespace Platform::Memory
     // interface and is used through the CResizableDirectMemory concept, and
     // BasicFileMappedResizableDirectMemory<IResizableDirectMemory> can also be used through an
     // IResizableDirectMemory reference.
-    template <typename... TBase>
-    class BasicFileMappedResizableDirectMemory
-        : public ResizableDirectMemoryBase<BasicFileMappedResizableDirectMemory<TBase...>, TBase...>
+    template <typename TMapper, typename... TBase>
+    class FileMappedResizableDirectMemoryWithMapper
+        : public ResizableDirectMemoryBase<FileMappedResizableDirectMemoryWithMapper<TMapper, TBase...>, TBase...>
     {
-        using base = ResizableDirectMemoryBase<BasicFileMappedResizableDirectMemory<TBase...>, TBase...>;
+        using base = ResizableDirectMemoryBase<FileMappedResizableDirectMemoryWithMapper<TMapper, TBase...>, TBase...>;
         friend base;
         protected: using typename base::capacity_t;
 
@@ -170,7 +171,7 @@ namespace Platform::Memory
         bool _isTemporary = false;
         FileHandle _file;
         FileMapping _mapping;
-        std::shared_ptr<IMapper> _mapper = std::make_shared<MemoryMappedFileMapper>();
+        std::shared_ptr<TMapper> _mapper;
         FileAccess _access = FileAccess::ReadWrite;
         FileMappedMemoryLog _logger;
         mutable std::mutex _operationMutex;
@@ -206,17 +207,23 @@ namespace Platform::Memory
             for (auto& task : pending) task.wait();
         }
 
-        private: static BasicFileMappedResizableDirectMemory& PrepareMove(BasicFileMappedResizableDirectMemory& other)
+        private: static std::shared_ptr<TMapper> DefaultMapper()
+        {
+            if constexpr (std::is_same_v<TMapper, IMapper>) return std::make_shared<MemoryMappedFileMapper>();
+            else return std::make_shared<TMapper>();
+        }
+
+        private: static FileMappedResizableDirectMemoryWithMapper& PrepareMove(FileMappedResizableDirectMemoryWithMapper& other)
         {
             other.StopBackground();
             return other;
         }
 
         public:
-        BasicFileMappedResizableDirectMemory(const BasicFileMappedResizableDirectMemory&) = delete;
-        BasicFileMappedResizableDirectMemory& operator=(const BasicFileMappedResizableDirectMemory&) = delete;
+        FileMappedResizableDirectMemoryWithMapper(const FileMappedResizableDirectMemoryWithMapper&) = delete;
+        FileMappedResizableDirectMemoryWithMapper& operator=(const FileMappedResizableDirectMemoryWithMapper&) = delete;
 
-        BasicFileMappedResizableDirectMemory(BasicFileMappedResizableDirectMemory&& other)
+        FileMappedResizableDirectMemoryWithMapper(FileMappedResizableDirectMemoryWithMapper&& other)
             : base(std::move(PrepareMove(other))), Path(std::move(other.Path)), _temporaryFile(std::move(other._temporaryFile)),
               _file(std::move(other._file)), _mapping(std::move(other._mapping)), _mapper(std::move(other._mapper)),
               _access(other._access), _logger(std::move(other._logger)), FlushOnDispose(other.FlushOnDispose)
@@ -224,16 +231,16 @@ namespace Platform::Memory
             other.Pointer() = nullptr;
         }
 
-        public: BasicFileMappedResizableDirectMemory(const std::string& path, capacity_t minimumReservedCapacity)
-            : BasicFileMappedResizableDirectMemory(path, std::make_shared<MemoryMappedFileMapper>(),
+        public: FileMappedResizableDirectMemoryWithMapper(const std::string& path, capacity_t minimumReservedCapacity)
+            : FileMappedResizableDirectMemoryWithMapper(path, DefaultMapper(),
                 FileAccess::ReadWrite, minimumReservedCapacity) {}
 
-        public: BasicFileMappedResizableDirectMemory(const std::string& path, FileAccess access,
+        public: FileMappedResizableDirectMemoryWithMapper(const std::string& path, FileAccess access,
             capacity_t minimumReservedCapacity = MinimumCapacity, FileMappedMemoryLog logger = {})
-            : BasicFileMappedResizableDirectMemory(path, std::make_shared<MemoryMappedFileMapper>(),
+            : FileMappedResizableDirectMemoryWithMapper(path, DefaultMapper(),
                 access, minimumReservedCapacity, std::move(logger)) {}
 
-        public: BasicFileMappedResizableDirectMemory(const std::string& path, std::shared_ptr<IMapper> mapper,
+        public: FileMappedResizableDirectMemoryWithMapper(const std::string& path, std::shared_ptr<TMapper> mapper,
             FileAccess access = FileAccess::ReadWrite, capacity_t minimumReservedCapacity = MinimumCapacity,
             FileMappedMemoryLog logger = {})
             : Path(path), _mapper(std::move(mapper)), _access(access), _logger(std::move(logger))
@@ -250,8 +257,8 @@ namespace Platform::Memory
             InitializeCapacity(minimumReservedCapacity);
         }
 
-        protected: explicit BasicFileMappedResizableDirectMemory(capacity_t minimumReservedCapacity,
-            std::shared_ptr<IMapper> mapper = std::make_shared<MemoryMappedFileMapper>(), FileMappedMemoryLog logger = {})
+        protected: explicit FileMappedResizableDirectMemoryWithMapper(capacity_t minimumReservedCapacity,
+            std::shared_ptr<TMapper> mapper = DefaultMapper(), FileMappedMemoryLog logger = {})
             : _mapper(std::move(mapper)), _logger(std::move(logger))
         {
             if (!_mapper) throw std::invalid_argument("A mapper is required.");
@@ -286,7 +293,7 @@ namespace Platform::Memory
             }
         }
 
-        public: explicit BasicFileMappedResizableDirectMemory(const std::string& path) : BasicFileMappedResizableDirectMemory(path, MinimumCapacity) { }
+        public: explicit FileMappedResizableDirectMemoryWithMapper(const std::string& path) : FileMappedResizableDirectMemoryWithMapper(path, MinimumCapacity) { }
 
         // Description used in error messages, like ObjectName in the C# class.
         public: std::string ObjectName() const
@@ -618,12 +625,15 @@ namespace Platform::Memory
 
         // Not virtual unless an interface in TBase declares a virtual destructor, so delete a
         // TemporaryFileMappedResizableDirectMemory through its own type or through such an interface.
-        public: ~BasicFileMappedResizableDirectMemory()
+        public: ~FileMappedResizableDirectMemoryWithMapper()
         {
             try { Close(); }
             catch (...) { Log(FileMappedMemoryLogLevel::Warning, "release-failed", 0, _mapping.Capacity()); }
         }
     };
+
+    template <typename... TBase>
+    using BasicFileMappedResizableDirectMemory = FileMappedResizableDirectMemoryWithMapper<IMapper, TBase...>;
 
     using FileMappedResizableDirectMemory = BasicFileMappedResizableDirectMemory<>;
 }

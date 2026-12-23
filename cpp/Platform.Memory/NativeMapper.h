@@ -12,7 +12,8 @@
 
 namespace Platform::Memory
 {
-    class NativeMapper : public IMapper
+    template <typename... TBase>
+    class BasicNativeMapper : public TBase...
     {
         static std::function<void(void*)> Unmapper(std::size_t capacity)
         {
@@ -33,7 +34,7 @@ namespace Platform::Memory
         }
     public:
         FileMapping Map(NativeFileHandle file, std::size_t capacity, FileAccess access,
-            void* preferredAddress = nullptr) override
+            void* preferredAddress = nullptr)
         {
             FileMapping::ValidateAccess(access);
             FileMapping::ValidateCapacity(capacity);
@@ -62,8 +63,10 @@ namespace Platform::Memory
             return {data, capacity, access == FileAccess::Read, std::move(unmap)};
         }
 
-        void Flush(const FileMapping& view) override { Flush(view, 0, view.Capacity()); }
-        void Flush(const FileMapping& view, std::size_t offset, std::size_t length) override
+        void Unmap(FileMapping& view) noexcept { view = {}; }
+
+        void Flush(const FileMapping& view) { Flush(view, 0, view.Capacity()); }
+        void Flush(const FileMapping& view, std::size_t offset, std::size_t length)
         {
             if (!FileMapping::HasFlushRange(view, offset, length) || view.IsReadOnly()) return;
 #ifdef _WIN32
@@ -76,7 +79,7 @@ namespace Platform::Memory
 #endif
         }
 
-        bool TryRemap(FileMapping& view, std::size_t capacity) override
+        bool TryRemap(FileMapping& view, std::size_t capacity)
         {
 #if defined(__linux__) && defined(MREMAP_MAYMOVE)
             FileMapping::ValidateCapacity(capacity);
@@ -94,4 +97,6 @@ namespace Platform::Memory
 #endif
         }
     };
+
+    using NativeMapper = BasicNativeMapper<IMapper>;
 }

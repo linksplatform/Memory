@@ -3,6 +3,7 @@
 #include <array>
 #include <atomic>
 #include <thread>
+#include <type_traits>
 #include <vector>
 
 namespace Platform::Memory::Tests
@@ -80,6 +81,28 @@ namespace Platform::Memory::Tests
             EXPECT_EQ(sizeof(input), std::filesystem::file_size(path));
         }
     }
+    static_assert(!std::is_polymorphic_v<BasicNativeMapper<>>);
+    static_assert(!std::is_polymorphic_v<BasicMemoryMappedFileMapper<>>);
+    static_assert(std::derived_from<NativeMapper, IMapper>);
+    static_assert(std::derived_from<MemoryMappedFileMapper, IMapper>);
+
+    TEST(TranslationParity, ConcreteMappersWorkWithEitherMemoryDispatchMode)
+    {
+        TemporaryFileMappedResizableDirectMemoryWithMapper<BasicNativeMapper<>> writer(4096);
+        static_assert(!std::is_polymorphic_v<decltype(writer)>);
+        auto values = AsRawMemory<int>(writer);
+        values.GrowFilled(2, 42);
+        writer.Reserve(writer.ReservedCapacity());
+        writer.Flush();
+        writer.Close();
+
+        FileMappedResizableDirectMemoryWithMapper<BasicMemoryMappedFileMapper<>, IResizableDirectMemory>
+            reader(writer.Path.string(), FileAccess::Read);
+        IResizableDirectMemory& memory = reader;
+        ASSERT_EQ(2 * sizeof(int), memory.Size());
+        EXPECT_EQ(42, AsReadOnlySpan<int>(memory)[1]);
+    }
+
     class RecordingMapper : public NativeMapper
     {
     public:

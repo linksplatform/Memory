@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "CFixedDirectMemory.h"
+#include "IFixedDirectMemory.h"
 #include "FileMappedResizableDirectMemory.h"
 #include "HeapResizableDirectMemory.h"
 
@@ -12,8 +13,8 @@ namespace Platform::Memory
 {
     // Keep ownership, initialization and cleanup in the existing backends. Only the
     // constructor can change the used length, so dropping a view never trims a file.
-    template <typename TStorage>
-    class FixedDirectMemoryBase
+    template <typename TStorage, typename... TBase>
+    class FixedDirectMemoryBase : public TBase...
     {
         TStorage _storage;
 
@@ -38,19 +39,28 @@ namespace Platform::Memory
         const void* Pointer() const { return _storage.Pointer(); }
     };
 
-    class HeapFixedDirectMemory final : public FixedDirectMemoryBase<HeapResizableDirectMemory>
+    template <typename... TBase>
+    class BasicHeapFixedDirectMemory final : public FixedDirectMemoryBase<HeapResizableDirectMemory, TBase...>
     {
+        using base = FixedDirectMemoryBase<HeapResizableDirectMemory, TBase...>;
+
     public:
-        explicit HeapFixedDirectMemory(std::size_t capacity = MinimumCapacity)
-            : FixedDirectMemoryBase(capacity) {}
+        explicit BasicHeapFixedDirectMemory(std::size_t capacity = base::MinimumCapacity)
+            : base(capacity) {}
     };
 
-    class FileMappedFixedDirectMemory final : public FixedDirectMemoryBase<FileMappedResizableDirectMemory>
+    template <typename... TBase>
+    class BasicFileMappedFixedDirectMemory final : public FixedDirectMemoryBase<FileMappedResizableDirectMemory, TBase...>
     {
-    public:
-        explicit FileMappedFixedDirectMemory(const std::string& path, std::size_t capacity = MinimumCapacity)
-            : FixedDirectMemoryBase(path, capacity) {}
+        using base = FixedDirectMemoryBase<FileMappedResizableDirectMemory, TBase...>;
 
-        void Flush() { FlushMapping(); }
+    public:
+        explicit BasicFileMappedFixedDirectMemory(const std::string& path, std::size_t capacity = base::MinimumCapacity)
+            : base(path, capacity) {}
+
+        void Flush() { this->FlushMapping(); }
     };
+
+    using HeapFixedDirectMemory = BasicHeapFixedDirectMemory<>;
+    using FileMappedFixedDirectMemory = BasicFileMappedFixedDirectMemory<>;
 }
