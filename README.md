@@ -7,34 +7,54 @@
 
 # [Memory](https://github.com/linksplatform/Memory)
 
-LinksPlatform's Platform.Memory Class Library contains classes for memory management simplification. Here you can find multiple implementations of [IMemory](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IMemory.html) interface.
-
-The data can be accessed using [the raw pointer](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IDirectMemory.html) or [by element's index](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IArrayMemory-1.html) and can be stored in volatile memory:
-* [HeapResizableDirect](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.HeapResizableDirectMemory.html),
-* [VirtualResizableDirectMemory and VirtualArrayMemory](#anonymous-virtual-memory),
-* [ArrayMemory](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.ArrayMemory-1.html)
-
-or in non-volatile memory:
-* [FileMappedResizableDirectMemory](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileMappedResizableDirectMemory.html),
-* [TemporaryFileMappedResizableDirectMemory](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html),
-* [FileArrayMemory](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileArrayMemory-1.html).
-
-Namespace: [Platform.Memory](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.html)
-
-Use [`AsyncMemory<T>`](csharp/README.md#asynchronous-memory) for typed allocation,
-access, resizing, and flushing on a dedicated I/O thread, with asynchronous disposal.
-
-Forked from: [Konard/LinksPlatform/Platform/Platform.Memory](https://github.com/Konard/LinksPlatform/tree/1af617ce19994e78e7ed5c980075c18f8f6cf7f9/Platform/Platform.Memory)
-
-NuGet package: [Platform.Memory](https://www.nuget.org/packages/Platform.Memory)
-
-See the [changelog](CHANGELOG.md) for recent C# and C++ releases and the
+Platform.Memory provides byte storage, typed views and indexed arrays in C#,
+C++ and Rust. Start at the [documentation home](https://linksplatform.github.io/Memory/)
+or choose a language below. The guides describe the current source tree.
+Check the [changelog](CHANGELOG.md) for released features and the
 [fragment guide](changelog.d/README.md) when contributing a package change.
+
+| Language | Get started | Reference |
+| --- | --- | --- |
+| C# | [NuGet](https://www.nuget.org/packages/Platform.Memory) · [Guide](csharp/README.md) | [API by type](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.html) · [Source PDF](https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf) |
+| C++23 | [Native NuGet package](https://www.nuget.org/packages/Platform.Memory.TemplateLibrary) · [Conan](cpp/README.md#conan-releases) · [Guide](cpp/README.md) | [Public headers](cpp/Platform.Memory) |
+| Rust | [platform-mem](https://crates.io/crates/platform-mem) · [Guide](https://github.com/linksplatform/mem-rs#readme) | [Released API](https://docs.rs/platform-mem/) · [Pinned source](rust) |
+
+## Choose a memory type
+
+In C# and C++, `IMemory` reports size in bytes. Use `IDirectMemory` for a
+pointer or `IArrayMemory<T>` for element indices. C++ also supports
+[compile-time interfaces](cpp/README.md#static-polymorphism).
+
+| Task or type | C# | C++ |
+| --- | --- | --- |
+| `HeapResizableDirectMemory` | [Initialization](csharp/README.md#heap-memory-initialization) | [Alignment](cpp/README.md#heap-alignment-and-capacity-errors) |
+| `VirtualResizableDirectMemory`, `VirtualArrayMemory<T>` | [Anonymous pages](csharp/README.md#anonymous-virtual-memory) | [Anonymous pages](cpp/README.md#anonymous-virtual-memory) |
+| `HeapFixedDirectMemory`, `FileMappedFixedDirectMemory` | [Fixed allocations](csharp/README.md#fixed-allocations) | [Fixed allocations](cpp/README.md#fixed-allocations) |
+| `FileMappedResizableDirectMemory`, `TemporaryFileMappedResizableDirectMemory` | [Mapped files](csharp/README.md#mapped-files) | [Mapped files](cpp/README.md#mapped-files) |
+| Read an existing file without changing it | [Read-only views](csharp/README.md#read-only-mappings) · [Mappers](csharp/README.md#mapping-backends) | [Backends and views](cpp/README.md#mapping-backends-and-read-only-views) |
+| `ArrayMemory<T>`, `FileArrayMemory<T>` | [Arrays and bulk I/O](csharp/README.md#array-memory) | [Arrays](cpp/README.md#array-memories) · [Files](cpp/README.md#file-arrays) |
+| Convert between arrays and pointers | [Adapters](csharp/README.md#direct-access-to-array-memory) | [Adapters](cpp/README.md#direct-access-to-array-memory) |
+| Initialize elements and take slices | [Typed storage](csharp/README.md#typed-resizable-memory) | [Typed storage](cpp/README.md#typed-resizable-memory) |
+| Manage capacity and handle failures | [Reservation](csharp/README.md#size-and-reservation) · [Errors](csharp/README.md#capacity-errors) | [Reservation](cpp/README.md#size-and-reservation) · [Errors](cpp/README.md#heap-alignment-and-capacity-errors) |
+| Track reallocations | [Events](csharp/README.md#reservation-events) | [Callbacks](cpp/README.md#reservation-callbacks) |
+| Synchronize readers and writers | [Shared memory](csharp/README.md#shared-memory) | [Shared memory](cpp/README.md#shared-memory) |
+| Queue work on an I/O thread | [Async operations](csharp/README.md#asynchronous-memory) | [Futures](cpp/README.md#asynchronous-memory) |
+| Flush, sync and log file operations | [Durability](csharp/README.md#mapped-file-durability) · [Diagnostics](csharp/README.md#mapped-file-diagnostics) | [Durability and diagnostics](cpp/README.md#durability-and-diagnostics) |
+
+Try the [C# persistence example](examples/mapped-file-persistence/)
+or the [C++ typed and shared memory example](examples/cpp-typed-memory/).
 
 ## Rust
 
 The Rust implementation lives in [mem-rs](https://github.com/linksplatform/mem-rs)
 and is published on crates.io as [`platform-mem`](https://crates.io/crates/platform-mem).
+See the [backend table](https://github.com/linksplatform/mem-rs#backends)
+for allocator-backed, inline, borrowed, virtual, mapped, positional and
+segmented storage. Use `Shared` and `WeakShared` for synchronized access.
+Enable the `async` feature for `AsyncMem` and `AsyncFileMem`. The default
+mapping backend is `memmap2`. Disable default features for native mappings
+or select `mmap-rs` as described in the [installation guide](https://github.com/linksplatform/mem-rs#installation).
+
 To check out the version used by this repository, run
 `git submodule update --init rust`.
 The current pin includes the exact-length mapped-file exchange API added after
@@ -62,6 +82,7 @@ In C#, use `AsRawMemory<T>()` for initialized growth and
 `IVirtualMemoryMapper` to supply a mapping backend.
 
 ```csharp
+const int maxBytes = 65536, count = 16;
 using var memory = new VirtualResizableDirectMemory(0, maxBytes);
 memory.AsRawMemory<uint>().GrowFilled(3, 7);
 using var array = new VirtualArrayMemory<uint>(count);
@@ -72,6 +93,8 @@ In C++, initialize the used bytes through `Pointer()` after `Resize()`.
 a custom reservation type.
 
 ```cpp
+using namespace Platform::Memory;
+constexpr std::size_t maxBytes = 65536, count = 16;
 VirtualResizableDirectMemory memory{0, maxBytes};
 VirtualArrayMemory<std::uint32_t> array{count};
 ```
@@ -89,7 +112,7 @@ example, use C# `ulong`, C++ `std::uint64_t`, and Rust `u64`.
 
 On open, the file length is the stored byte length. For a typed reader, the
 element count is that length divided by `sizeof(T)` and the length must be a
-multiple of `sizeof(T)`. C# and C++ expose `UsedCapacity` in bytes and can open
+multiple of `sizeof(T)`. C# and C++ report the used length through `Size` and `Size()` in bytes and can open
 any byte length. If you interpret their pointers as a typed array, check the
 length before doing so. Rust `FileMapped::open_for_exchange` and
 `adopt_stored` on an exchange mapping return an invalid-data error for an
@@ -111,12 +134,6 @@ padding. Every complete element in that file counts as data, including zero
 values. Recovering the original logical length requires information from the
 application that wrote it.
 
-See the implementation notes for [C#](csharp/README.md), [C++](cpp/README.md),
-and [Rust](rust).
-The C++ API includes typed initialized growth, scoped shared-memory callbacks,
-queued asynchronous operations, aligned heap storage, pluggable read-only
-mappings, and durability controls. See the [C++ guide](cpp/README.md) and
-[runnable example](examples/cpp-typed-memory).
 The [fixture check](examples/mapped-file-interop/README.md) exercises every
 writer and reader combination.
 
@@ -125,13 +142,15 @@ writer and reader combination.
 See the [C# benchmark guide](csharp/Platform.Memory.Benchmarks/README.md) to
 run BenchmarkDotNet locally or on demand in GitHub Actions.
 
-## [Documentation](https://linksplatform.github.io/Memory/csharp)
-[PDF file](https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf) with code for e-readers.
+## C# dependencies
 
-## Depend on
+Target [.NET 10][dotnet-10] or [.NET 11][dotnet-11]. The
+[project](csharp/Platform.Memory/Platform.Memory.csproj) references
+[Platform.IO](https://github.com/linksplatform/IO),
+[Platform.Unsafe](https://www.nuget.org/packages/Platform.Unsafe) and
+[Microsoft.Extensions.Logging.Abstractions](https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions).
 
-* [.NET 10][dotnet-10] and [.NET 11][dotnet-11] provide the memory-mapping APIs.
-* [Platform.IO](https://github.com/linksplatform/IO)
+Originally forked from [Konard/LinksPlatform](https://github.com/Konard/LinksPlatform/tree/1af617ce19994e78e7ed5c980075c18f8f6cf7f9/Platform/Platform.Memory).
 
 ## Dependent libraries
 *   [Platform.Data.Doublets](https://github.com/linksplatform/Data.Doublets)
