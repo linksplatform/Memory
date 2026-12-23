@@ -1,0 +1,153 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <functional>
+#include <limits>
+#include <span>
+#include <stdexcept>
+#include <type_traits>
+
+#include "CResizableDirectMemory.h"
+#include "IRawMemory.h"
+#include "IResizableDirectMemory.h"
+
+namespace Platform::Memory
+{
+    // Initialized typed growth over caller-owned storage. TBase optionally includes IRawMemory<T>.
+    // A growth factory may inspect old elements, but must not mutate the backing storage.
+    template <typename T, CResizableDirectMemory TMemory = IResizableDirectMemory, typename... TBase>
+        requires std::is_trivially_copyable_v<T>
+    class RawMemory : public TBase...
+    {
+        TMemory& _memory;
+
+        std::size_t Used() const
+        {
+            if constexpr (requires { _memory.IsReadOnly(); })
+            {
+                if (_memory.IsReadOnly()) throw std::logic_error("The memory is read-only.");
+            }
+            const auto used = _memory.UsedCapacity();
+            if (used % sizeof(T) != 0) throw std::logic_error("Used capacity must contain whole elements.");
+            if (used > _memory.ReservedCapacity()) throw std::logic_error("Used capacity exceeds reservation.");
+            if (_memory.ReservedCapacity() != 0 && !_memory.Pointer())
+                throw std::logic_error("The backing memory is closed or unallocated.");
+            if (_memory.Pointer() && reinterpret_cast<std::uintptr_t>(_memory.Pointer()) % alignof(T) != 0)
+                throw std::logic_error("The backing pointer is not aligned for this element type.");
+            return used;
+        }
+
+        static std::size_t End(std::size_t start, std::size_t count)
+        {
+            constexpr auto maximum = static_cast<std::size_t>((std::numeric_limits<std::ptrdiff_t>::max)());
+            if (start > maximum || count > (maximum - start) / sizeof(T))
+                throw CapacityOverflowException("Typed capacity exceeds the addressable size.");
+            return start + count * sizeof(T);
+        }
+
+        std::byte* Tail(std::size_t start, std::size_t end)
+        {
+            if (Used() != start || _memory.ReservedCapacity() < end)
+                throw std::logic_error("The backing memory changed during growth.");
+            return static_cast<std::byte*>(_memory.Pointer()) + start;
+        }
+
+        std::byte* ReserveTail(std::size_t start, std::size_t end)
+        {
+            _memory.Reserve(end - start);
+            return Tail(start, end);
+        }
+
+    public:
+        explicit RawMemory(TMemory& memory) : _memory(memory) { (void)Used(); }
+
+        std::size_t Length() const { return Used() / sizeof(T); }
+        std::span<T> AsSpan() { return {static_cast<T*>(_memory.Pointer()), Length()}; }
+        std::span<T> Slice(std::size_t start, std::size_t length)
+        {
+            const auto available = Length();
+            if (start > available || length > available - start) throw std::out_of_range("Invalid typed slice.");
+            auto* pointer = static_cast<T*>(_memory.Pointer());
+            return {start == 0 ? pointer : pointer + start, length};
+        }
+
+        void GrowFilled(std::size_t count, T value)
+        {
+            const auto start = Used();
+            const auto end = End(start, count);
+            if (count == 0) return;
+            auto* tail = ReserveTail(start, end);
+            for (std::size_t i = 0; i < count; ++i) std::memcpy(tail + i * sizeof(T), &value, sizeof(T));
+            _memory.Resize(end);
+        }
+
+        void GrowZeroed(std::size_t count)
+        {
+            const auto start = Used();
+            const auto end = End(start, count);
+            if (count == 0) return;
+            std::memset(ReserveTail(start, end), 0, end - start);
+            _memory.Resize(end);
+        }
+
+        void GrowWith(std::size_t count, std::function<T(std::size_t)> factory)
+        {
+            if (!factory) throw std::invalid_argument("A growth factory is required.");
+            const auto start = Used();
+            const auto end = End(start, count);
+            if (count == 0) return;
+            auto* tail = ReserveTail(start, end);
+            const auto first = start / sizeof(T);
+            for (std::size_t i = 0; i < count; ++i)
+            {
+                auto value = factory(first + i);
+                if (Tail(start, end) != tail) throw std::logic_error("The backing pointer moved during initialization.");
+                std::memcpy(tail + i * sizeof(T), &value, sizeof(T));
+            }
+            _memory.Resize(end);
+        }
+
+        void GrowFrom(std::span<const T> source)
+        {
+            const auto start = Used();
+            const auto end = End(start, source.size());
+            if (source.empty()) return;
+            // Store an offset before reserving; the source can be a slice of this block.
+            const auto address = reinterpret_cast<std::uintptr_t>(_memory.Pointer());
+            const auto from = reinterpret_cast<std::uintptr_t>(source.data());
+            const auto reserved = _memory.ReservedCapacity();
+            const bool aliased = from >= address && from - address < reserved;
+            const auto offset = aliased ? from - address : 0;
+            if (aliased && source.size_bytes() > reserved - offset)
+                throw std::out_of_range("The source extends beyond the backing memory.");
+            auto* tail = ReserveTail(start, end);
+            const void* data = aliased ? static_cast<const void*>(static_cast<std::byte*>(_memory.Pointer()) + offset)
+                                      : static_cast<const void*>(source.data());
+            std::memmove(tail, data, end - start);
+            _memory.Resize(end);
+        }
+
+        void Shrink(std::size_t count)
+        {
+            const auto length = Length();
+            if (count > length) throw std::out_of_range("Cannot shrink beyond the initialized length.");
+            _memory.Resize((length - count) * sizeof(T));
+        }
+        void Truncate(std::size_t length) { if (length < Length()) _memory.Resize(length * sizeof(T)); }
+        void Clear() { Truncate(0); }
+        void Resize(std::size_t length, T fill)
+        {
+            const auto current = Length();
+            if (length < current) Truncate(length);
+            else GrowFilled(length - current, fill);
+        }
+        void Reserve(std::size_t additional)
+        {
+            const auto start = Used();
+            _memory.Reserve(End(start, additional) - start);
+        }
+        void ShrinkToFit() { (void)Used(); _memory.ShrinkToFit(); }
+    };
+}
