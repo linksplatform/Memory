@@ -1,0 +1,146 @@
+name: Documentation
+
+on:
+  pull_request:
+    paths: &sources
+      - '.github/workflows/documentation.yml'
+      - '.github/workflows/csharp.yml'
+      - '.github/workflows/deploy-cpp.yml'
+      - 'docs/**'
+      - 'README.md'
+      - 'examples/**/README.md'
+      - 'examples/csharp-api-docs/**'
+      - 'csharp/**'
+      - 'global.json'
+      - 'scripts/check-csharp-changes.sh'
+      - 'cpp/README.md'
+      - 'cpp/Platform.Memory/**'
+      - 'rust'
+      - 'rust-toolchain.toml'
+      - 'Cargo.*'
+  push:
+    branches: [main]
+    paths: *sources
+  workflow_dispatch:
+  # Releases created with GITHUB_TOKEN don't trigger a release event.
+  workflow_call:
+    inputs:
+      release-ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-${{ github.ref }}
+  queue: max
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release-ref || github.sha }}
+          submodules: true
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build and verify the C# API
+        working-directory: csharp
+        run: |
+          dotnet restore --locked-mode
+          dotnet restore Docs --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
+          dotnet build Platform.Memory -c Release --no-restore -p:ContinuousIntegrationBuild=true
+          dotnet run --project Docs -c Release --no-restore -p:ContinuousIntegrationBuild=true
+          bash ../examples/csharp-api-docs/check.sh obj/docfx/site
+          python3 ../examples/csharp-api-docs/check-coverage.py obj/docfx/site Platform.Memory/bin/Release/*/Platform.Memory.xml
+          cp obj/docfx/site/README.html obj/docfx/site/index.html
+          mkdir -p obj/pages
+          cp ../docs/index.html obj/pages/
+          mv obj/docfx/site obj/pages/csharp
+      - name: Detect C# source changes
+        id: changes
+        env:
+          BEFORE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          RELEASE_REF: ${{ inputs.release-ref }}
+        run: |
+          if [[ -n "$RELEASE_REF" || -z "$BEFORE_SHA" ]] ||
+             ! git diff --quiet "$BEFORE_SHA" HEAD -- csharp/source.typst .github/workflows/documentation.yml; then
+            echo 'isCsFilesChanged=true' >> "$GITHUB_OUTPUT"
+          else
+            bash scripts/check-csharp-changes.sh "$BEFORE_SHA" HEAD
+          fi
+      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+        if: steps.changes.outputs.isCsFilesChanged == 'true'
+        with:
+          typst-version: '0.15.1'
+      - name: Generate the C# source PDF
+        if: steps.changes.outputs.isCsFilesChanged == 'true'
+        working-directory: csharp
+        run: |
+          git ls-files 'Platform.Memory/*.cs' > obj/pdf-sources.txt
+          typst compile source.typst obj/pages/csharp/Platform.Memory.pdf
+          test -s obj/pages/csharp/Platform.Memory.pdf
+      - name: Generate the C++ header reference
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends doxygen
+          doxygen docs/Doxyfile
+      - name: Document the pinned Rust library
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: |
+          cargo doc --locked --all-features --no-deps -p platform-mem
+          mv target/doc csharp/obj/pages/rust
+      - name: Check the assembled site
+        run: python3 examples/csharp-api-docs/check-links.py csharp/obj/pages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: documentation
+          path: csharp/obj/pages
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: gh-pages
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: documentation
+          path: ${{ runner.temp }}/documentation-zip
+          skip-decompress: true
+      - name: Publish the checked site to GitHub Pages
+        working-directory: gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.release-ref || github.sha }}
+        run: |
+          unzip -q "$RUNNER_TEMP/documentation-zip"/* -d ../site
+          touch .nojekyll
+          cp ../site/index.html .
+          for language in csharp cpp rust; do
+            rsync -a --delete --filter='P /Platform.Memory.pdf' "../site/$language/" "$language/"
+          done
+          test -s csharp/Platform.Memory.pdf
+          git add -- .nojekyll index.html csharp cpp rust
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish API docs for $SOURCE_SHA"
+            git push origin HEAD:gh-pages
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
