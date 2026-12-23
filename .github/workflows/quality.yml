@@ -1,0 +1,107 @@
+name: Repository checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '40 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  quality:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/check-size.sh
+      - name: Scan the merge tree for secrets
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tgz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz' | sha256sum -c
+          tar xf gitleaks.tgz gitleaks
+          ./gitleaks dir --redact --no-banner "$GITHUB_WORKSPACE"
+      - name: Check Markdown links and fragments in this checkout
+        run: |
+          curl -fsSL --retry 3 https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz -o "$RUNNER_TEMP/lychee.tgz"
+          echo "1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a  $RUNNER_TEMP/lychee.tgz" | sha256sum -c
+          tar xf "$RUNNER_TEMP/lychee.tgz" -C "$RUNNER_TEMP" --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+          git ls-files -z '*.md' | xargs -0 "$RUNNER_TEMP/lychee" --offline --include-fragments --no-progress
+
+  audit:
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check PR dependency changes
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+      - name: Audit locked Rust, NuGet and Python dependencies against OSV
+        run: |
+          curl -fsSL --retry 3 https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64 -o "$RUNNER_TEMP/osv"
+          echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  $RUNNER_TEMP/osv" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/osv"
+          "$RUNNER_TEMP/osv" scan source --recursive .
+      - name: Check for stalled Dependabot updates
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[] | select(.user.login == "dependabot[bot]") | [.number,.created_at] | @tsv' > "$RUNNER_TEMP/bots"
+          status=0
+          while read -r number created; do
+            banners=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$number/comments" --jq '.[] | select(.user.login == "dependabot[bot]" and (.body | contains("Dependabot is rebasing this PR"))) | .id' | wc -l)
+            if (( $(date -d "$created" +%s) < $(date -d '14 days ago' +%s) || banners > 2 )); then
+              echo "::error::Review stalled Dependabot PR #$number, open since $created with $banners rebases."
+              status=1
+            fi
+          done < "$RUNNER_TEMP/bots"
+          exit "$status"
+
+  native-audit:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 experiments/ci-audit/test_audit.py
+          python3 scripts/audit-conan.py | tee "$RUNNER_TEMP/locked.cdx.json"
+      - name: Audit the SBOM on trusted main builds
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER: ${{ secrets.CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER }}
+        run: |
+          if [[ -z "$CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER" ]]; then
+            echo "::error::Native audit unavailable. Register at https://audit.conan.io/register and set CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER in Actions secrets."
+            exit 1
+          fi
+          python3 -m venv "$RUNNER_TEMP/audit"
+          "$RUNNER_TEMP/audit/bin/pip" install -r cpp/requirements.txt
+          "$RUNNER_TEMP/audit/bin/conan" audit list --sbom "$RUNNER_TEMP/locked.cdx.json" --format=json | tee "$RUNNER_TEMP/conan.json"
+          python3 scripts/audit-conan.py "$RUNNER_TEMP/conan.json"
+      - if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+        run: echo "::notice::Validated the native dependency inventory. Provider queries require the audit token on main."
