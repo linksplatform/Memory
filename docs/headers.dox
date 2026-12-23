@@ -141,3 +141,7 @@
 /** @file WindowsSparseFile.h
  *  @brief Attempt sparse file growth on Windows and allow ordinary growth when unavailable.
  */
+
+/** @file IFixedDirectMemory.h
+ *  @brief Query fixed capacity and obtain the storage address by value through a runtime interface.
+ */
