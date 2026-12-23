@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 
 namespace Platform.Memory
 {
@@ -10,7 +11,7 @@ namespace Platform.Memory
         where TElement : unmanaged
     {
         private MemoryHandle _pin;
-        private bool _disposed;
+        private int _disposed;
 
         /// <summary>Pins the storage without taking ownership of the source.</summary>
         public ArrayMemoryAsDirectMemoryAdapter(ArrayMemory<TElement> arrayMemory)
@@ -35,7 +36,7 @@ namespace Platform.Memory
         {
             get
             {
-                ObjectDisposedException.ThrowIf(_disposed, this);
+                ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
                 return (IntPtr)_pin.Pointer;
             }
         }
@@ -43,11 +44,10 @@ namespace Platform.Memory
         /// <inheritdoc/>
         public void Dispose()
         {
-            if (_disposed)
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
             {
                 return;
             }
-            _disposed = true;
             _pin.Dispose();
             GC.SuppressFinalize(this);
         }

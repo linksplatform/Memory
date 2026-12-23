@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 
 namespace Platform.Memory
 {
@@ -15,7 +16,7 @@ namespace Platform.Memory
         private readonly IArrayMemory<TElement> _source;
         private readonly ArrayMemory<TElement> _snapshot;
         private readonly ArrayMemoryAsDirectMemoryAdapter<TElement> _view;
-        private bool _disposed;
+        private int _disposed;
 
         /// <summary>Copies the source once. Read-only snapshots never write back.</summary>
         public ArrayMemoryAsDirectMemoryAdapterGeneral(IArrayMemory<TElement> arrayMemory, bool isReadOnly = false)
@@ -47,7 +48,12 @@ namespace Platform.Memory
         /// <summary>Copies the snapshot back unless read-only. Rejects a changed source length.</summary>
         public void SyncToArrayMemory()
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+            WriteBack();
+        }
+
+        private void WriteBack()
+        {
             if (IsReadOnly)
             {
                 return;
@@ -65,17 +71,16 @@ namespace Platform.Memory
         /// <summary>Writes back a writable snapshot and releases its pin even if writing fails.</summary>
         public void Dispose()
         {
-            if (_disposed)
+            if (Interlocked.Exchange(ref _disposed, 1) != 0)
             {
                 return;
             }
             try
             {
-                SyncToArrayMemory();
+                WriteBack();
             }
             finally
             {
-                _disposed = true;
                 _view.Dispose();
             }
         }
