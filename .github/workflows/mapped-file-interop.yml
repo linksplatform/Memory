@@ -69,7 +69,7 @@ jobs:
       - uses: $/.github/actions/setup-cpp
       - name: Build the C++ fixture and run CTest
         run: |
-          bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
+          bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp 2>&1 | python -u cpp/check-diagnostics.py
           cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
           cmake --build build/cpp --config Release --parallel 2

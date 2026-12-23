@@ -120,7 +120,8 @@ jobs:
       - name: Test artifact download retries and verification
         run: python experiments/verify-artifact/test_verify_artifact.py
       - name: Install Conan dependencies
-        run: bash cpp/install-local-conan-dependencies.sh --output-folder "$RUNNER_TEMP/cpp-build"
+        shell: bash
+        run: bash cpp/install-local-conan-dependencies.sh --output-folder "$RUNNER_TEMP/cpp-build" 2>&1 | python -u cpp/check-diagnostics.py
 
       - name: Build and run C++ tests
         run: |
@@ -136,7 +137,8 @@ jobs:
           CXXFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer
           ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
-        run: bash cpp/package-conan.sh "conan-center-index/$RECIPE_FOLDER" "$VERSION" "$RUNNER_TEMP/cpp-release"
+        shell: bash
+        run: bash cpp/package-conan.sh "conan-center-index/$RECIPE_FOLDER" "$VERSION" "$RUNNER_TEMP/cpp-release" 2>&1 | python -u cpp/check-diagnostics.py
 
       - name: Pack the native NuGet package
         env:
