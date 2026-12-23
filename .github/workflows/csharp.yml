@@ -99,34 +99,6 @@ jobs:
         run: |
           dotnet restore ../examples/mapped-file-persistence/Persistence.csproj --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
           dotnet run --project ../examples/mapped-file-persistence/Persistence.csproj --configuration Release --no-restore -p:ContinuousIntegrationBuild=true
-  docs:
-    if: github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-      - name: Build and verify API documentation
-        run: |
-          dotnet restore --locked-mode
-          dotnet restore Docs --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
-          dotnet run --project Docs -c Release --no-restore -p:ContinuousIntegrationBuild=true
-          bash ../examples/csharp-api-docs/check.sh obj/docfx/site
-          cp obj/docfx/site/README.html obj/docfx/site/index.html
-          mkdir -p obj/pages
-          cp ../docs/index.html obj/pages/
-          mv obj/docfx/site obj/pages/csharp
-          python3 ../examples/csharp-api-docs/check-links.py obj/pages
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push'
-        with:
-          name: csharp-docs
-          path: csharp/obj/pages
-          if-no-files-found: error
   pack:
     needs: prepare-release
     if: ${{ !cancelled() && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') }}
@@ -259,96 +231,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run csharp.yml --repo "$GITHUB_REPOSITORY" --ref main
 
-  generate-pdf:
-    if: github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      generated: ${{ steps.changes.outputs.isCsFilesChanged }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Detect changes relevant to the PDF build
-        id: changes
-        working-directory: .
-        env:
-          BEFORE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if ! git diff --quiet "$BEFORE_SHA" "$GITHUB_SHA" -- csharp/source.typst .github/workflows/csharp.yml; then
-            echo 'isCsFilesChanged=true' >> "$GITHUB_OUTPUT"
-          else
-            bash scripts/check-csharp-changes.sh "$BEFORE_SHA" "$GITHUB_SHA"
-          fi
-      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
-        if: steps.changes.outputs.isCsFilesChanged == 'true'
-        with:
-          typst-version: '0.15.1'
-      - name: Generate the C# source PDF
-        if: steps.changes.outputs.isCsFilesChanged == 'true'
-        run: |
-          mkdir -p obj
-          git ls-files 'Platform.Memory/*.cs' > obj/pdf-sources.txt
-          typst compile source.typst "$RUNNER_TEMP/Platform.Memory.pdf"
-          test -s "$RUNNER_TEMP/Platform.Memory.pdf"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.changes.outputs.isCsFilesChanged == 'true'
-        with:
-          name: csharp-source-pdf
-          path: ${{ runner.temp }}/Platform.Memory.pdf
-          if-no-files-found: error
-
-  publish-documentation:
-    runs-on: ubuntu-latest
-    needs: [test, docs, generate-pdf]
-    if: github.event_name == 'push'
-    concurrency: csharp-docs-publish
+  release-documentation:
+    needs: [prepare-release, publish-release]
     permissions:
       contents: write
       pages: write
-    steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        ref: gh-pages
-        path: gh-pages
-    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-      with:
-        name: csharp-docs
-        path: ${{ runner.temp }}/csharp-docs-zip
-        skip-decompress: true
-    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-      if: needs.generate-pdf.outputs.generated == 'true'
-      with:
-        name: csharp-source-pdf
-        path: ${{ runner.temp }}/csharp-source-pdf-zip
-        skip-decompress: true
-    - name: Extract the verified documentation archives
-      working-directory: .
-      env:
-        PDF_GENERATED: ${{ needs.generate-pdf.outputs.generated }}
-      run: |
-        unzip -q "$RUNNER_TEMP/csharp-docs-zip"/* -d csharp-docs
-        if [[ "$PDF_GENERATED" == true ]]; then
-          unzip -q "$RUNNER_TEMP/csharp-source-pdf-zip"/* -d csharp-docs/csharp
-        fi
-    - name: Publish documentation to gh-pages branch
-      working-directory: gh-pages
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: |
-        cp ../csharp-docs/index.html .
-        mkdir -p csharp
-        rsync -a --delete --exclude='/Platform.Memory.pdf' ../csharp-docs/csharp/ csharp/
-        if [[ -f ../csharp-docs/csharp/Platform.Memory.pdf ]]; then
-          cp ../csharp-docs/csharp/Platform.Memory.pdf csharp/
-        fi
-        test -s csharp/Platform.Memory.pdf
-        git add -- index.html csharp
-        if ! git diff --cached --quiet; then
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Publish C# API docs for $GITHUB_SHA"
-          git push origin HEAD:gh-pages
-        fi
-        gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+    uses: ./.github/workflows/documentation.yml
+    with:
+      release-ref: ${{ needs.prepare-release.outputs.ref }}

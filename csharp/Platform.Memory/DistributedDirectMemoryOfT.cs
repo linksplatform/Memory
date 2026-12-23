@@ -74,6 +74,8 @@ namespace Platform.Memory
         public bool IsEmpty => Length == 0;
 
         /// <summary>Gets a writable reference to one initialized element.</summary>
+        /// <param name="index">The zero-based index of the initialized element.</param>
+        /// <exception cref="ArgumentOutOfRangeException">The index is negative or at least <see cref="Length"/>.</exception>
         public ref T this[long index] => ref Slice(index, 1)[0];
 
         /// <summary>Adopts existing writable segments, such as mappings reopened from disk.</summary>

@@ -209,3 +209,12 @@ jobs:
           package: ${{ runner.temp }}/cpp-release/*.nupkg
           nuget-user: ${{ vars.NUGET_USER }}
           nuget-token: ${{ secrets.NUGET_TOKEN }}
+
+  release-documentation:
+    needs: [prepare-release, publish-release]
+    permissions:
+      contents: write
+      pages: write
+    uses: ./.github/workflows/documentation.yml
+    with:
+      release-ref: ${{ needs.prepare-release.outputs.ref }}
