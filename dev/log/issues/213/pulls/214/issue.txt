@@ -1,0 +1,75 @@
+title:	Check for all false positives, false negatives, warnings and errors in CI/CD and fix them all
+state:	OPEN
+author:	konard (Konstantin Diachenko)
+labels:	bug
+comments:	1
+assignees:
+projects:
+milestone:
+issue-type:	Bug
+parent:
+sub-issues:
+sub-issues-completed:
+blocked-by:
+blocking:
+number:	213
+--
+### Recent CI/CD runs on `main`
+
+| Workflow | Status | Conclusion | Commit | Run |
+| --- | --- | --- | --- | --- |
+| Check comments | completed | success | `aa181f7` | [run](https://github.com/linksplatform/Memory/actions/runs/51420126081) |
+| C# source change detection | completed | success | `aa181f7` | [run](https://github.com/linksplatform/Memory/actions/runs/51420125962) |
+| csharp | completed | failure | `aa181f7` | [run](https://github.com/linksplatform/Memory/actions/runs/51420126337) |
+| Deploy new cpp version | completed | failure | `aa181f7` | [run](https://github.com/linksplatform/Memory/actions/runs/51420126423) |
+| Documentation | in_progress | in_progress | `aa181f7` | [run](https://github.com/linksplatform/Memory/actions/runs/51420125857) |
+| Mapped file interoperability | in_progress | in_progress | `aa181f7` | [run](https://github.com/linksplatform/Memory/actions/runs/51420126074) |
+| Workflow triggers | completed | success | `aa181f7` | [run](https://github.com/linksplatform/Memory/actions/runs/51420125899) |
+| Test cpp | completed | success | `45f939d` | [run](https://github.com/linksplatform/Memory/actions/runs/51415337523) |
+| C++ file array regression | completed | success | `45f939d` | [run](https://github.com/linksplatform/Memory/actions/runs/51415337512) |
+| nuget in /csharp/Platform.Memory.Tests for xunit.v3 - Update #1818202400 | completed | success | `a685432` | [run](https://github.com/linksplatform/Memory/actions/runs/51409572593) |
+| Configured Graph Update: pip in /cpp #1818199623 | completed | success | `a685432` | [run](https://github.com/linksplatform/Memory/actions/runs/51409273590) |
+| Update Rust submodule | completed | failure | `6d61b82` | [run](https://github.com/linksplatform/Memory/actions/runs/50865812887) |
+
+Use all the best practices from CI/CD templates (check full file tree to compare for all GitHub workflow and CI/CD scripts file), if the same issue is found in template report issue also in templates:
+
+- https://github.com/link-foundation/csharp-ai-driven-development-pipeline-template
+- https://github.com/link-foundation/cpp-ai-driven-development-pipeline-template
+- https://github.com/link-foundation/python-ai-driven-development-pipeline-template
+
+We should compare all files, so we don't have more CI/CD errors in the future and reuse all the best practices from these templates.
+
+Follow the CI/CD best practices collected in [https://github.com/link-assistant/hive-mind/blob/main/docs/CI-CD-BEST-PRACTICES.md](https://github.com/link-assistant/hive-mind/blob/main/docs/CI-CD-BEST-PRACTICES.md).
+
+Please plan and execute everything in this single pull request, you have unlimited time and context, as context auto-compacts and you can continue indefinitely, until it is each and every requirement fully addressed, and everything is totally done.
+
+---
+
+<details>
+<summary>Context collected by <code>/fix --ci-cd</code></summary>
+
+- **Repository:** [linksplatform/Memory](https://github.com/linksplatform/Memory)
+- **Default branch:** `main`
+- **Latest commit:** `aa181f7` ([commit](https://github.com/linksplatform/Memory/commit/aa181f757767a1ab6a4e49d96c364ccd5c091152)) — Merge pull request #85 from linksplatform/issue-16-f79a2ea7
+- **CI/CD runs found:** 12 (3 not passing)
+
+**Detected languages**
+
+- **C#** — 59.0%
+- **C++** — 33.8%
+- **Python** — 3.4%
+- **Shell** — 3.3%
+- **CMake** — 0.3%
+- **C** — 0.1%
+
+**Recommended CI/CD templates**
+
+Apply the best practices from these templates, in priority order (most-used language first):
+
+1. **C#** — [link-foundation/csharp-ai-driven-development-pipeline-template](https://github.com/link-foundation/csharp-ai-driven-development-pipeline-template) _(detected: C#)_
+2. **C / C++** — [link-foundation/cpp-ai-driven-development-pipeline-template](https://github.com/link-foundation/cpp-ai-driven-development-pipeline-template) _(detected: C++, CMake, C)_
+3. **Python** — [link-foundation/python-ai-driven-development-pipeline-template](https://github.com/link-foundation/python-ai-driven-development-pipeline-template) _(detected: Python)_
+
+Other detected languages without a dedicated template: Shell.
+
+</details>

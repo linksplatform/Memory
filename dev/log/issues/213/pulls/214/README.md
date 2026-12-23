@@ -1,0 +1,68 @@
+# CI investigation for Memory 213
+
+[Issue and follow-up](https://github.com/linksplatform/Memory/issues/213) · [Single implementation PR](https://github.com/linksplatform/Memory/pull/214)
+
+## Evidence and scope
+
+The initial issue, its comment, the empty sub-issue list, the original PR and all three PR discussion endpoints are preserved here. The comment confirmed both pending jobs finished successfully. There were no additional requirements in reviews at intake. The scope includes successful runs with diagnostics, all package, test, updater, documentation and automation paths, three full template trees, upstream reports and the linked practices. Publishing remains an operator prerequisite on protected main.
+
+[runs.tsv](runs.tsv) records UTC times, revisions, results, line counts and uncompressed SHA-256 digests. The first 12 rows cover every run requested. Subsequent rows cover draft verification through 18e4644. Use the run number in `https://github.com/linksplatform/Memory/actions/runs/RUN` or read `gzip -dc ci-logs/RUN.log.gz | nl -ba | sed -n '260,269p'`. Skipped workflows have no job logs. For the two cancelled runs GitHub omitted the cancelled job from the archive and returned HTTP 404 BlobNotFound on direct log requests. Their files contain all remaining aggregate job transcripts from the run ZIP. Job and annotation JSON preserve the last known steps. The [live checks](https://github.com/linksplatform/Memory/pull/214/checks) cover subsequent changes, since committing those results would trigger another run.
+
+## Sequence, diagnoses and verification
+
+All times below are UTC in December 2026.
+
+- **21 Dec 18:08**. The Rust updater selected mem-rs v0.9.0, 0a5b7b2 (50865812887 lines 163–164). Cargo reported ignored nested profiles and redundant homepage metadata (192–213), then E0599 for removed exchange methods (258, 286, exit 101 at 316). Reproduce with the old fixture at 6d61b82 and the selected submodule. [PR 198](https://github.com/linksplatform/Memory/pull/198) already updated the pin, replaced those calls with from_path and open and explicitly truncated on close. Keep the fixture and pin together. For [mem-rs 60](https://github.com/linksplatform/mem-rs/issues/60), prepare only the disposable checkout after verifying the TOML changes. Restore its manifest before staging a gitlink. The update tests reject drift. The mapper suite and all nine C#/C++/Rust writer-reader pairs run on three systems.
+- **23 Dec 18:39–18:43**. The two managed Dependabot runs completed. Certificate rehash skipped a multi-certificate bundle (51409273590 line 68, 51409572593 line 69). Proxy resets during NuGet discovery (51409572593 lines 726–761) were followed by discovery at 762 and completion at 2272. These messages originate in hosted images. Follow [proxy 402](https://github.com/dependabot/proxy/issues/402) and [the bundle report](https://github.com/dependabot/dependabot-core/issues/16738#issuecomment-8006995664). Keep TLS verification and monitor stalled updates independently. Upstream image changes remain outstanding.
+- **19:10**. Test cpp and file array regression passed at 45f939d. The tests and the later interop build called deprecated setters repeatedly (e.g. 51415337523 line 1168). Use Resize, Reserve and ShrinkToFit throughout ordinary tests. LegacyCapacity.h isolates the exact legacy contract calls. Compiler warnings in test targets now fail the build. GCC, Clang with ASan/UBSan, Apple Clang and MSVC exercise the code. The bounded allocation test requires exactly one expected 128 MiB rejection under its 64 MiB limit.
+- **19:10 and 19:33**. Homebrew reduced its sandbox for the host Landlock ABI (51415337512 line 474, 51415337523 line 1957, 51420126074 line 4828). Use the hosted GCC 15 toolchain. Replace unstable Conan detection (51415337523 line 227) with explicit profiles for each compiler. [C++ template 75](https://github.com/link-foundation/cpp-ai-driven-development-pipeline-template/issues/75) documents the shared detection problem. Keep the published platform.memory name and identify the pinned ms-gsl/5.0.1 cpp_info.names no-op precisely, per [the Conan maintainers](https://github.com/conan-io/conan-center-index/issues/31442#issuecomment-6913852445) and [31362](https://github.com/conan-io/conan-center-index/issues/31362). Unknown warnings or unexpected ASan outcomes fail the diagnostic tests.
+- **19:33:50**. At aa181f7, comments, source detection, workflow triggers, documentation and interop finished green. Adversarial fixtures exposed missed quoted event keys, unrelated inline types treated as PR triggers, prose mistaken for declarations and commented assignments escaping detection. Parse YAML and test both key forms, defaults, queues, deadlines and checkout policy. Stop on git enumeration errors. Keep the independent C# source and documentation checks. A dry benchmark invokes each method once, so duration guidance is reserved for measured runs.
+- **19:34:02–04**. Both release preparations were rejected before compilation (51420126337 and 51420126423 lines 260–269, GH006). The default Actions identity lacked permission and the [branch snapshot](protection.json) showed zero allowed actors. No release App credentials were configured. Permanent denials previously followed the retry path for racing pushes. Reproduce in a disposable remote with a rejecting pre-receive hook using the release test below. Stop immediately for GH006/GH013 and unknown errors. Retry only an advancing tip. Queue both package writers, stage only expected paths, preserve the saved commit across retries and require explicit registry configuration. Fail unexpected release lookups and verify download separately from upload. See operational limits below.
+- **19:41–19:56**. PR opened at aee5f3d. The first explicit Conan profile assigned a nested setting before its compiler (51423072071 line 303, 51423072081 line 582, 51423072085 line 239, 51423072201 line 211). Reproduced with conan profile show. Set the compiler first and rechecked all four variants at 5c8cddd. Later matrices passed.
+- **19:53–20:28**. Two older macOS Intel jobs stalled at different steps, fixture build/test (158897831229) and NuGet restore (158912638882). These jobs acquired runners. No evidence identifies a common underlying command failure. Later runs 51426754665 and 51426754516 passed. Separate install/configure/build/test steps and set the Actions variable CI_VERBOSE=true to enable extra build, CTest and restore output on recurrence. Default is off. Keep time limits. Give PRs independent groups and serialize publishing. Only confirmed runner acquisition failures with no steps or assigned runner can be automatically retried, at most three attempts.
+- **20:07–20:12**. The first analysis run 51426754689 warned about missing lib-dynload at 1485 ([CodeQL 23293](https://github.com/github/codeql/issues/23293)). Use setup-python with a shared _json extension for the extractor. The C++ gate failed at 8319–8325. [Original SARIF](cpp.sarif.gz) records six cpp/suspicious-add-sizeof findings. std::byte has size one, so a record index needs byte conversion. Use checked offsets and subspans while keeping memcpy and alias-safe growth. Array, virtual memory, distributed and translation parity tests exercise multi-byte values. [CodeQL 23528](https://github.com/github/codeql/issues/23528) includes a reproducer. The SARIF regressions reject missing results, incomplete invocation data and warnings. Codacy also flagged validator complexity, type testing and docstring style. Split the checks and test malformed input.
+
+## Template comparison and implementation plan
+
+Compared each downloaded blob against its Git object and both Memory trees by path. The inventories record exact object IDs and group paths for the functional comparison. A different path can provide the same control. Tree responses were complete. Revision links identify the source of each inventory.
+
+| Inventory | Template revision | Reused practices and Memory equivalents |
+| --- | --- | --- |
+| [376 C# files](csharp.tsv) | [33dced9](https://github.com/link-foundation/csharp-ai-driven-development-pipeline-template/tree/33dced997cebcdd6b660a4e080ef42f6f9a073af) | Merge checkout, locked restore, audit, warning gates, release metadata validation, direct version commit with push error classification, authenticated publishing, independent public verification and retriable asset checks. Keep the existing .NET solution and benchmark matrix. |
+| [556 C++ files](cpp.tsv) | [d91bf24](https://github.com/link-foundation/cpp-ai-driven-development-pipeline-template/tree/d91bf24b5d48e170730a8eb50aecae08567978e7) | Hosted compiler, pinned tools, package consumption, sanitizers, traced CodeQL, SARIF checks, runner recovery, dependency health and native audit. The template's detection warning was reported. Memory distributes Conan and NuGet packages. |
+| [355 Python files](python.tsv) | [d22a817](https://github.com/link-foundation/python-ai-driven-development-pipeline-template/tree/d22a817e26884b15314a2244057d44caa358c09f) | Pinned interpreter and tools, Ruff checks, smoke tests, dependency scans, health checks and bounded recovery. Python is build tooling here. PyPI release, template bootstrapping, npm, Bun, vcpkg and example application scaffolds have no matching product in Memory. |
+
+The templates share docs, links, release, security, workflows and infrastructure recovery jobs. Memory uses documentation.yml plus quality.yml, package-specific workflows plus prepare-release.yml, analysis.yml, workflow-triggers.yml and runner-recovery.yml. C++ and Python add Dependabot health and Python separates dependency audit. Both live in quality.yml here. The C# and Python templates already distinguish push denial from concurrent updates. The Conan CLI's lockfile audit omitted build requirements in a reduced fixture. [Conan 20669](https://github.com/conan-io/conan/issues/20669) documents the reproducer, SBOM workaround and proposed fix.
+
+### Coverage of the [17 practices](https://github.com/link-assistant/hive-mind/blob/main/docs/CI-CD-BEST-PRACTICES.md)
+
+| Sections | Action and evidence |
+| --- | --- |
+| 1–5 | Limit costly builds to their source and shared inputs. Keep merge-wide checks for fragments, repository size, secrets and links. Enforce 1,500 code and 2,500 Markdown lines, Ruff formatting, ShellCheck, compiler diagnostics and CodeQL. Validate metadata before packaging and run independent checks concurrently. |
+| 6–10 | Add both patch fragments. Test the synthetic merge commit. Enable the optional staged checks with `git config core.hooksPath .githooks`. Keep release source and artifact identity across retries. Use queued, non-cancelling writers for version commits. |
+| 11–14 | Redacted Gitleaks, restricted tokens, pinned actions, local Lychee links and fragments, documentation builds and actionlint with zizmor. No container image is shipped. Translate commit-relative local uses in a disposable lint checkout pending [actionlint 711](https://github.com/rhysd/actionlint/issues/711). The YAML regression suite covers queue policy separately. |
+| 15–17 | Dependency review, locked NuGet audit, scheduled OSV, complete Conan inventory and provider response checks. Require App configuration consistency, actual version push and registry configuration before a release build. Preserve actionable denials, classify only known diagnostics and bound retries. |
+
+Design references include [branch restrictions](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), [Cargo workspace profiles](https://doc.rust-lang.org/cargo/reference/profiles.html), [Conan profile guidance](https://docs.conan.io/2/reference/commands/profile.html), [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh/).
+
+## Reproduce the checks
+
+From the repository root with the pinned Python dependencies in scripts/requirements.txt installed, run the focused regressions below. Hosted CI builds and tests the actual merge across operating systems.
+
+```sh
+python3 experiments/release-automation/test_release.py
+bash experiments/release-automation/verify-nuget.sh
+python3 experiments/rust-submodule-updates/test_manifest.py
+bash experiments/workflow-triggers/check.sh
+bash experiments/comment-check/check.sh
+bash experiments/ci-audit/check-runner.sh
+python3 experiments/ci-audit/test_diagnostics.py
+python3 experiments/ci-audit/test_audit.py
+python3 experiments/ci-audit/test_sarif.py
+```
+
+## Blocked verification on main
+
+The PR cannot authorize itself. Install a release App with Contents read/write and allow it to push to main under branch protection and applicable rulesets. Set RELEASE_APP_CLIENT_ID as a variable and RELEASE_APP_PRIVATE_KEY as a secret. Confirm package ownership and NuGet Trusted Publishing with NUGET_USER or verify the existing NUGET_TOKEN. A configured token alone cannot prove publication rights. After integration, run csharp.yml and deploy-cpp.yml (publish=true for C++) on main and confirm registry downloads and assets. See the [release guide](../../../../../../changelog.d/README.md). Live release checks remain blocked.
+
+Set the [Conan audit](https://audit.conan.io/register) secret CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER on main. OSV alone cannot attest coverage of the four locked Conan packages. The PR verifies the SBOM and simulated good, missing and vulnerable responses. Trusted main fails explicitly without provider access. Scheduled health checks and workflow_run recovery require the default branch. Branch rules, credentials and published versions were left unchanged.
