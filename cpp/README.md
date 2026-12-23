@@ -9,8 +9,8 @@ for other languages.
 
 Build with C++23 and a standard library providing `std::jthread` and stop
 tokens. On macOS, use Xcode 26 or newer; CI selects Xcode 26.3 on both Intel
-and ARM runners. Link the in-tree CMake target `Platform.Memory.Library` or Conan package to inherit
-the required threading dependency.
+and ARM runners. Link the in-tree CMake target `Platform.Memory.Library`
+or the Conan package to inherit the required threading dependency.
 
 ```cpp
 #include <Platform.Memory.h>
@@ -362,8 +362,8 @@ Keep append sources stable for the call and route all concurrent access
 through the same wrapper. Finish calls before destroying it or its storage.
 Use `std::shared_ptr` and `std::weak_ptr` for shared or weak wrapper handles.
 
-The [typed/shared example](https://github.com/linksplatform/Memory/tree/main/examples/cpp-typed-memory) is built and run by
-CTest when tests are enabled.
+The [typed/shared example](https://github.com/linksplatform/Memory/tree/main/examples/cpp-typed-memory)
+is built and run by CTest when tests are enabled.
 
 ## Asynchronous memory
 

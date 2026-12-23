@@ -21,8 +21,13 @@ Check the [changelog](CHANGELOG.md) for released features and the
 
 ## Choose a memory type
 
-The type links below open the C# API. In C# and C++, [`IMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IMemory.html) reports size in bytes. Use [`IDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IDirectMemory.html) for a
-pointer or [`IArrayMemory<T>`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IArrayMemory-1.html) for element indices. C++ also supports
+The type links below open the C# API. In C# and C++,
+[`IMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IMemory.html)
+reports size in bytes. Use
+[`IDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IDirectMemory.html)
+for a pointer or
+[`IArrayMemory<T>`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IArrayMemory-1.html)
+for element indices. C++ also supports
 [compile-time interfaces](cpp/README.md#static-polymorphism).
 
 | Task or type | C# | C++ |
@@ -113,8 +118,8 @@ example, use C# `ulong`, C++ `std::uint64_t`, and Rust `u64`.
 On open, the file length is the stored byte length. For a typed reader, the
 element count is that length divided by `sizeof(T)` and the length must be a
 multiple of `sizeof(T)`. C# and C++ accept any byte length and report it
-through `Size` and `Size()` respectively. If you interpret their pointers as a typed array, check the
-length before doing so. Rust `FileMapped::open_for_exchange` and
+through `Size` and `Size()` respectively. Check the length before
+treating a pointer as a typed array. Rust `FileMapped::open_for_exchange` and
 `adopt_stored` on an exchange mapping return an invalid-data error for an
 incomplete element. A byte-oriented reader can access all bytes.
 

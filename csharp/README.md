@@ -444,8 +444,9 @@ concurrently. The instance serializes writes that extend the file. Synchronize
 overlapping ranges when any access is a write.
 
 See the [changelog](https://github.com/linksplatform/Memory/blob/main/CHANGELOG.md)
-for recent releases and the [earlier C# changelog](https://github.com/linksplatform/Memory/blob/main/csharp/CHANGELOG.md) for migration
-guidance on older versions.
+for recent releases and the
+[earlier C# changelog](https://github.com/linksplatform/Memory/blob/main/csharp/CHANGELOG.md)
+for migration guidance on older versions.
 
 ## Fixed allocations
 
