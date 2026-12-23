@@ -7,9 +7,9 @@ import yaml
 
 
 def check(path):
-    # BaseLoader keeps 'on' and boolean-looking scalar values as written.
-    workflow = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
-    events = workflow.get("on", {})
+    workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+    # YAML 1.1 interprets an unquoted on key as True.
+    events = workflow.get("on", workflow.get(True, {}))
     if isinstance(events, dict):
         pr = events.get("pull_request") or {}
         if "types" in pr:
@@ -22,7 +22,7 @@ def check(path):
         if (
             isinstance(concurrency, dict)
             and "queue" in concurrency
-            and (concurrency["queue"] != "max" or concurrency.get("cancel-in-progress") != "false")
+            and (concurrency["queue"] != "max" or concurrency.get("cancel-in-progress") not in (False, "false"))
         ):
             raise ValueError("queued writers require queue: max and cancel-in-progress: false")
         if "runs-on" in job and "timeout-minutes" not in job:
@@ -30,7 +30,7 @@ def check(path):
         for step in job.get("steps", []):
             if (
                 step.get("uses", "").startswith("actions/checkout@")
-                and step.get("with", {}).get("persist-credentials") != "false"
+                and step.get("with", {}).get("persist-credentials") not in (False, "false")
                 and not (path.name == "prepare-release.yml" or step.get("with", {}).get("ref") == "gh-pages")
             ):
                 raise ValueError("disable persisted checkout credentials in read-only steps")
