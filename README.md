@@ -16,8 +16,8 @@ Check the [changelog](CHANGELOG.md) for released features and the
 | Language | Get started | Reference |
 | --- | --- | --- |
 | C# | [NuGet](https://www.nuget.org/packages/Platform.Memory) · [Guide](csharp/README.md) | [API by type](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.html) · [Source PDF](https://linksplatform.github.io/Memory/csharp/Platform.Memory.pdf) |
-| C++23 | [Native NuGet package](https://www.nuget.org/packages/Platform.Memory.TemplateLibrary) · [Conan](cpp/README.md#conan-releases) · [Guide](cpp/README.md) | [Public headers](cpp/Platform.Memory) |
-| Rust | [platform-mem](https://crates.io/crates/platform-mem) · [Guide](https://github.com/linksplatform/mem-rs#readme) | [Released API](https://docs.rs/platform-mem/) · [Pinned source](rust) |
+| C++23 | [Native NuGet package](https://www.nuget.org/packages/Platform.Memory.TemplateLibrary) · [Conan](cpp/README.md#conan-releases) · [Guide](cpp/README.md) | [API by header](https://linksplatform.github.io/Memory/cpp/files.html) · [Public headers](cpp/Platform.Memory) |
+| Rust | [platform-mem](https://crates.io/crates/platform-mem) · [Guide](https://github.com/linksplatform/mem-rs#readme) | [Pinned API](https://linksplatform.github.io/Memory/rust/platform_mem/) · [Released API](https://docs.rs/platform-mem/) · [Pinned source](rust) |
 
 ## Choose a memory type
 
