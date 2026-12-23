@@ -11,6 +11,7 @@ LinksPlatform's Platform.Memory Class Library contains classes for memory manage
 
 The data can be accessed using [the raw pointer](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IDirectMemory.html) or [by element's index](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IArrayMemory-1.html) and can be stored in volatile memory:
 * [HeapResizableDirect](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.HeapResizableDirectMemory.html),
+* [VirtualResizableDirectMemory and VirtualArrayMemory](#anonymous-virtual-memory),
 * [ArrayMemory](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.ArrayMemory-1.html)
 
 or in non-volatile memory:
@@ -39,6 +40,44 @@ To check out the version used by this repository, run
 The current pin includes the exact-length mapped-file exchange API added after
 `v0.8.0`. The [Rust submodule workflow](.github/workflows/update-rust-submodule.yml)
 checks for new upstream releases weekly and opens a pull request for updates.
+
+## Anonymous virtual memory
+
+C# and C++ provide `VirtualResizableDirectMemory` for growable byte storage
+and `VirtualArrayMemory<T>` for fixed-capacity element storage on Windows,
+Linux, and macOS. Their Rust counterparts are `VirtualMem` and `VirtualArray`.
+Both types use anonymous system pages. A new growable block maps pages on
+its first reservation. Growth commits zero-filled pages, and
+`ShrinkToFit` releases whole spare pages while keeping the used bytes
+accessible. Shrinking to zero and calling `ShrinkToFit` releases the whole
+mapping.
+
+The pointer stays stable while growth fits the current address range.
+Pass an explicit maximum reservation to keep the address stable up to
+that limit. With the default automatic range, growth beyond the range
+can relocate the block. The C# and C++ reservation notifications report
+the new pointer when the address changes.
+
+In C#, use `AsRawMemory<T>()` for initialized growth and
+`IVirtualMemoryMapper` to supply a mapping backend.
+
+```csharp
+using var memory = new VirtualResizableDirectMemory(0, maxBytes);
+memory.AsRawMemory<uint>().GrowFilled(3, 7);
+using var array = new VirtualArrayMemory<uint>(count);
+```
+
+In C++, initialize the used bytes through `Pointer()` after `Resize()`.
+`MappedVirtualResizableDirectMemory` and `MappedVirtualArrayMemory` accept
+a custom reservation type.
+
+```cpp
+VirtualResizableDirectMemory memory{0, maxBytes};
+VirtualArrayMemory<std::uint32_t> array{count};
+```
+
+Pass the capacity and an initial length of zero to start with an empty array.
+Use `Resize(length, fill)` to change the used length up to its fixed capacity.
 
 ## Mapped file format
 
