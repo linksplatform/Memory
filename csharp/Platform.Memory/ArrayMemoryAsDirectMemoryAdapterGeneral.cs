@@ -18,8 +18,12 @@ namespace Platform.Memory
         private readonly ArrayMemoryAsDirectMemoryAdapter<TElement> _view;
         private int _disposed;
 
+        /// <summary>Creates a snapshot that inherits the source's read-only status.</summary>
+        public ArrayMemoryAsDirectMemoryAdapterGeneral(IArrayMemory<TElement> arrayMemory)
+            : this(arrayMemory, false) { }
+
         /// <summary>Copies the source once. Read-only snapshots never write back.</summary>
-        public ArrayMemoryAsDirectMemoryAdapterGeneral(IArrayMemory<TElement> arrayMemory, bool isReadOnly = false)
+        public ArrayMemoryAsDirectMemoryAdapterGeneral(IArrayMemory<TElement> arrayMemory, bool isReadOnly)
         {
             ArgumentNullException.ThrowIfNull(arrayMemory);
             _source = arrayMemory;

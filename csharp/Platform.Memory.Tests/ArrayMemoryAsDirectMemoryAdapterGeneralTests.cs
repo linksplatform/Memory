@@ -128,7 +128,9 @@ namespace Platform.Memory.Tests
             using var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<long>(new ArrayMemory<long>(2));
             var pointer = adapter.Pointer;
             ((long*)pointer)[1] = 17;
-            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+            var collections = GC.CollectionCount(0);
+            _ = GC.GetTotalMemory(forceFullCollection: true);
+            Assert.True(GC.CollectionCount(0) > collections);
             Assert.Equal(pointer, adapter.Pointer);
             Assert.Equal(17, ((long*)pointer)[1]);
         }

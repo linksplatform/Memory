@@ -34,11 +34,9 @@ namespace Platform.Memory.Tests
 
             Assert.Equal(pointer1, pointer2);
 
-            // Force garbage collection
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
-
+            var collections = GC.CollectionCount(0);
+            _ = GC.GetTotalMemory(forceFullCollection: true);
+            Assert.True(GC.CollectionCount(0) > collections);
             var pointer3 = adapter.Pointer;
             Assert.Equal(pointer1, pointer3);
             Assert.Equal(77, ((long*)pointer1)[99]);
