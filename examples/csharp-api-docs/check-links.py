@@ -56,5 +56,6 @@ for guide in [ROOT / "README.md", *GUIDES, *ROOT.glob("examples/*/README.md")]:
 # Doxygen can succeed with an incomplete INPUT or FILE_PATTERNS selection.
 files = (SITE / "cpp/files.html").read_text()
 for header in (ROOT / "cpp/Platform.Memory").rglob("*.h"):
-    if f">{header.name}</a>" not in files:
+    entry = re.search(rf'>{re.escape(header.name)}</a></td><td class="desc">(.+?)</td>', files)
+    if not entry or not entry[1].strip():
         raise ValueError(f"Missing Doxygen reference for {header}")

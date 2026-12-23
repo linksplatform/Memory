@@ -1,6 +1,6 @@
 PROJECT_NAME           = "Platform.Memory C++"
-INPUT                  = cpp/Platform.Memory
-FILE_PATTERNS          = *.h
+INPUT                  = cpp/Platform.Memory docs/headers.dox
+FILE_PATTERNS          = *.h *.dox
 RECURSIVE              = YES
 EXTRACT_ALL            = YES
 SOURCE_BROWSER         = YES
