@@ -127,6 +127,30 @@ Like `ObjectName` in C#, the adapter, `FileArrayMemory`,
 describes the object, for example `Heap stored memory block at 0x5600...
 address.` The file-backed classes include it in their error messages.
 
+### Direct access to array memory
+
+For trivially copyable elements, borrow contiguous array storage as follows.
+
+```cpp
+ArrayMemory<int> source(2);
+ArrayMemoryAsDirectMemoryAdapter<int, IDirectMemory> view(source);
+static_cast<int*>(view.Pointer())[1] = 42; // source.Get(1) now returns 42
+```
+
+Keep the array alive and in place until the last pointer use. Packed
+`vector<bool>` storage cannot supply a live address.
+
+For any `CArrayMemory` source, use
+`ArrayMemoryAsDirectMemoryAdapterGeneral<T, TMemory, IDirectMemory>`.
+Omit the last base to use static dispatch. This owns a contiguous copy of
+the complete elements. Keep the source alive and exclusively borrowed.
+Call `SyncToArrayMemory()` to replace the source elements. The destructor
+discards pending edits so I/O failures can be handled at the call site.
+A changed length rejects synchronization. An I/O failure may leave partial
+writes. Pass `true` as the second constructor argument for a read-only
+snapshot that skips synchronization. Both adapters report bytes and return
+a null pointer for empty storage. Never reassign the pointer reference.
+
 ## Static polymorphism
 
 The concepts `CMemory<T>`, `CDirectMemory<T>`, `CResizableDirectMemory<T>` and

@@ -245,3 +245,50 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(12, static_cast<const Int64*>(asDirect.Pointer())[2]);
     }
 }
+
+namespace Platform::Memory::Tests
+{
+    TEST(ArrayMemoryAsDirectMemoryAdapter, SharesStorageThroughDirectInterface)
+    {
+        DynamicArrayMemory source(3);
+        ArrayMemoryAsDirectMemoryAdapter<Int64, IDirectMemory> view(source);
+        static_assert(CDirectMemory<decltype(view)>);
+        IDirectMemory& direct = view;
+        ASSERT_EQ(3 * sizeof(Int64), direct.Size());
+        auto* values = static_cast<Int64*>(direct.Pointer());
+        source.Set(2, 99);
+        EXPECT_EQ(99, values[2]);
+        values[0] = 77;
+        EXPECT_EQ(77, source.Get(0));
+
+        ArrayMemory<Int64> empty;
+        ArrayMemoryAsDirectMemoryAdapter<Int64> zero(empty);
+        EXPECT_EQ(nullptr, zero.Pointer());
+        EXPECT_EQ(0u, zero.Size());
+    }
+
+    TEST(ArrayMemoryAsDirectMemoryAdapter, SnapshotSupportsInterfacesAndStaticDispatch)
+    {
+        DynamicArrayMemory source(2);
+        source.Set(1, 23);
+        ArrayMemoryAsDirectMemoryAdapterGeneral<Int64, IArrayMemory<Int64>, IDirectMemory> snapshot(source);
+        const IDirectMemory& direct = snapshot;
+        ASSERT_EQ(2 * sizeof(Int64), direct.Size());
+        auto* values = static_cast<Int64*>(snapshot.Pointer());
+        EXPECT_EQ(23, values[1]);
+        values[1] = 45;
+        EXPECT_EQ(values, direct.Pointer());
+        EXPECT_EQ(23, source.Get(1));
+        snapshot.SyncToArrayMemory();
+        EXPECT_EQ(45, source.Get(1));
+
+        ArrayMemoryAsDirectMemoryAdapterGeneral<Int64, DynamicArrayMemory> copy(source, true);
+        static_assert(CDirectMemory<decltype(copy)>);
+        EXPECT_TRUE(copy.IsReadOnly());
+        source.Set(1, 66);
+        copy.SyncToArrayMemory();
+        EXPECT_EQ(66, source.Get(1));
+        source = DynamicArrayMemory(1);
+        EXPECT_THROW(snapshot.SyncToArrayMemory(), std::logic_error);
+    }
+}
