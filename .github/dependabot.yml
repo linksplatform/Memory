@@ -1,7 +1,26 @@
 version: 2
 updates:
-- package-ecosystem: nuget
-  directory: "/"
-  schedule:
-    interval: daily
-  open-pull-requests-limit: 10
+  - package-ecosystem: nuget
+    directories:
+      - '/'
+      - '/csharp/Platform.Memory'
+      - '/csharp/Platform.Memory.Tests'
+      - '/csharp/Platform.Memory.Benchmarks'
+      - '/examples/mapped-file-interop'
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+  - package-ecosystem: github-actions
+    directories:
+      - '/'
+      - '/.github/actions/*'
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: '/cpp'
+    schedule:
+      interval: weekly
+  - package-ecosystem: cargo
+    directory: '/'
+    schedule:
+      interval: weekly
