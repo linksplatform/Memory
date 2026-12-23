@@ -5,11 +5,8 @@ on:
     branches: [main]
     paths:
       - 'csharp/**'
-      - 'docs/index.html'
-      - 'README.md'
-      - 'cpp/README.md'
+      - 'LICENSE'
       - 'changelog.d/*.csharp.*.md'
-      - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
       - 'global.json'
       - '.github/actions/publish-nuget/**'
@@ -18,17 +15,13 @@ on:
       - '.github/workflows/prepare-release.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
-      - 'scripts/check-csharp-changes.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   pull_request:
     branches: [main]
     paths:
       - 'csharp/**'
-      - 'docs/index.html'
-      - 'README.md'
-      - 'cpp/README.md'
+      - 'LICENSE'
       - 'changelog.d/*.csharp.*.md'
-      - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
       - 'global.json'
       - '.github/actions/publish-nuget/**'
@@ -37,7 +30,6 @@ on:
       - '.github/workflows/prepare-release.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
-      - 'scripts/check-csharp-changes.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   workflow_dispatch:
 
@@ -46,6 +38,7 @@ permissions:
 
 concurrency:
   group: csharp-${{ github.ref }}
+  cancel-in-progress: false
   queue: max
 
 defaults:
@@ -62,6 +55,7 @@ jobs:
       target: csharp
     secrets:
       release-app-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      nuget-token: ${{ secrets.NUGET_TOKEN }}
 
   test:
     needs: prepare-release
@@ -127,7 +121,7 @@ jobs:
         id: pack
         run: |
           project=Platform.Memory/Platform.Memory.csproj
-          dotnet restore "$project" --locked-mode
+          dotnet restore "$project" --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
           dotnet pack "$project" --configuration Release --no-restore \
             -p:ContinuousIntegrationBuild=true --output "$RUNNER_TEMP/csharp-package"
           version=$(dotnet msbuild "$project" -getProperty:PackageVersion)
@@ -154,6 +148,7 @@ jobs:
     needs: [prepare-release, test, pack]
     if: needs.prepare-release.outputs.ref != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: write
@@ -187,6 +182,7 @@ jobs:
     needs: [prepare-release, test, pack]
     if: needs.prepare-release.outputs.ref != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       id-token: write

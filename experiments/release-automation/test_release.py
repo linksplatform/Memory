@@ -81,6 +81,39 @@ class ReleaseTest(unittest.TestCase):
         self.write("changelog.d/new.csharp.patch.md", "Update the C# package.\n")
         self.release("check", base, self.commit())
 
+    def test_fragment_does_not_authorize_manual_version_edits(self):
+        for target, manifest in zip(("csharp", "cpp"), MANIFESTS):
+            base = self.git("rev-parse", "HEAD")
+            self.write(f"changelog.d/new.{target}.patch.md", "Fix a defect.")
+            self.write(manifest, self.read(manifest).replace(self.release("version", target), "99.99.99"))
+            result = self.run_command((sys.executable, RELEASE, "check", base, self.commit()))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("request the version bump", result.stderr)
+
+    def test_prepare_rejects_unrelated_staged_changes(self):
+        self.write("changelog.d/1.cpp.patch.md", "A patch.")
+        original = self.commit()
+        self.add_origin()
+        self.write("unrelated", "Must stay local.")
+        self.git("add", "unrelated")
+        result = self.run_command((sys.executable, RELEASE, "prepare", "cpp"))
+        self.assertIn("unexpected release files", result.stderr)
+        self.assertEqual(self.git("rev-parse", "origin/main"), original)
+
+    def test_push_failures_preserve_the_actual_reason(self):
+        self.write("changelog.d/1.cpp.patch.md", "A patch.")
+        self.commit()
+        self.add_origin()
+        hook = self.working / "remote.git/hooks/pre-receive"
+        for reason in ("GH006 (non-fast-forward)", "GH013 (fetch first)", "Storage unavailable"):
+            hook.write_text(f'#!/bin/sh\necho "{reason}" >&2\nexit 1\n', encoding="utf-8")
+            hook.chmod(0o755)
+            result = self.run_command((sys.executable, RELEASE, "prepare", "cpp"))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(reason, result.stderr)
+            self.assertNotIn("Recomputing", result.stdout)
+            self.assertEqual("RELEASE_APP_CLIENT_ID" in result.stderr, reason.startswith("GH"))
+
     def test_releases_bump_independently_and_consume_fragments_once(self):
         cs_major = int(self.release("version", "csharp").split(".")[0])
         cpp_major, cpp_minor, _ = map(int, self.release("version", "cpp").split("."))

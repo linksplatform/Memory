@@ -3,30 +3,25 @@ name: Deploy new cpp version
 on:
   push:
     branches: [main]
-    paths:
-      - 'cpp/**/*.nuspec'
+    paths: &package-paths
+      - 'cpp/**'
+      - 'LICENSE'
+      - 'examples/cpp-typed-memory/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
       - 'changelog.d/*.cpp.*.md'
       - '.github/workflows/deploy-cpp.yml'
       - '.github/workflows/prepare-release.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
-  pull_request:
-    paths:
-      - '.github/workflows/deploy-cpp.yml'
-      - '.github/workflows/prepare-release.yml'
-      - 'changelog.d/*.cpp.*.md'
-      - 'scripts/release.py'
-      - 'scripts/publish-github-release.sh'
-      - 'cpp/**/*.nuspec'
-      - 'cpp/*conan*'
-      - 'cpp/requirements.txt'
       - 'global.json'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
       - '.github/actions/publish-nuget/**'
       - '.github/actions/verify-artifact/**'
-      - 'cpp/platform.memory-release.patch'
       - 'experiments/verify-artifact/**'
+  pull_request:
+    paths: *package-paths
   workflow_dispatch:
     inputs:
       publish:
@@ -39,6 +34,7 @@ permissions:
 
 concurrency:
   group: deploy-cpp-${{ github.ref }}
+  cancel-in-progress: false
   queue: max
 
 jobs:
@@ -51,6 +47,7 @@ jobs:
       target: cpp
     secrets:
       release-app-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      nuget-token: ${{ secrets.NUGET_TOKEN }}
 
   sanitizers:
     needs: prepare-release
@@ -121,6 +118,8 @@ jobs:
         run: bash cpp/package-conan.sh "conan-center-index/$RECIPE_FOLDER" "$VERSION" "$RUNNER_TEMP/cpp-release"
 
       - name: Pack the native NuGet package
+        env:
+          VERSION: ${{ steps.metadata.outputs.version }}
         run: |
           pack_dir="$RUNNER_TEMP/cpp-nuget"
           mkdir -p "$pack_dir"
@@ -133,6 +132,7 @@ jobs:
             https://raw.githubusercontent.com/linksplatform/Files/ed0dc702f52d56d80ea2f19c93df5cf2fdcbccbf/TemplateLibrary.targets \
             -o "$pack_dir/Platform.Memory.TemplateLibrary.targets"
           dotnet pack "$pack_dir/Platform.Memory.TemplateLibrary.nuspec" --output "$RUNNER_TEMP/cpp-release"
+          unzip -t "$RUNNER_TEMP/cpp-release/Platform.Memory.TemplateLibrary.$VERSION.nupkg"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload-package

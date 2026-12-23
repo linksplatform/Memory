@@ -7,6 +7,8 @@ on:
         type: string
         required: true
     secrets:
+      nuget-token:
+        required: false
       release-app-key:
         required: false
     outputs:
@@ -21,12 +23,25 @@ permissions:
 jobs:
   prepare:
     if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: memory-version-commit
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       ref: ${{ steps.prepare.outputs.ref }}
       waiting: ${{ steps.prepare.outputs.waiting }}
     steps:
+      - name: Check release App configuration
+        env:
+          CLIENT_ID: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          HAS_KEY: ${{ secrets.release-app-key != '' }}
+        run: |
+          if [[ -n "$CLIENT_ID" && "$HAS_KEY" != true || -z "$CLIENT_ID" && "$HAS_KEY" == true ]]; then
+            echo "::error::Set both RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY for the App allowed to push to main."
+            exit 1
+          fi
       - name: Authenticate the release App for protected branches
         if: vars.RELEASE_APP_CLIENT_ID != ''
         id: release-app
@@ -46,3 +61,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ inputs.target }}
         run: python3 scripts/release.py prepare "$TARGET"
+      - name: Check NuGet configuration before building a saved release
+        if: steps.prepare.outputs.ref != ''
+        env:
+          NUGET_USER: ${{ vars.NUGET_USER }}
+          HAS_TOKEN: ${{ secrets.nuget-token != '' }}
+        run: |
+          if [[ -z "$NUGET_USER" && "$HAS_TOKEN" != true ]]; then
+            echo "::error::Configure NuGet Trusted Publishing with NUGET_USER or set NUGET_TOKEN for this package, then rerun the saved release."
+            exit 1
+          fi
