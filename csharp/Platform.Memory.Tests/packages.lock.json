@@ -255,11 +255,11 @@
       },
       "System.Memory.Data": {
         "type": "Direct",
-        "requested": "[11.0.0, )",
-        "resolved": "11.0.0",
-        "contentHash": "BLnJlx9acLjAKut+lpxv5TLwqs4nDWNRkpF3OPy6+Uq7/lHVytiXfvLgQyyuXyDq74O/Tlvx9sTpwUUA8Tq1Fg==",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "Bw7SYts3nF6iJIQtNIs2bXtOJysVDI5W7HTc2gJDjF/KMBkDdMjdCp+0mG9IS+rO4mgyx+x6GmgyJWtVCw+pmg==",
         "dependencies": {
-          "System.Text.Json": "11.0.0"
+          "System.Text.Json": "11.0.1"
         }
       },
       "System.Security.Cryptography.ProtectedData": {
@@ -824,9 +824,9 @@
       },
       "System.Memory.Data": {
         "type": "Direct",
-        "requested": "[11.0.0, )",
-        "resolved": "11.0.0",
-        "contentHash": "BLnJlx9acLjAKut+lpxv5TLwqs4nDWNRkpF3OPy6+Uq7/lHVytiXfvLgQyyuXyDq74O/Tlvx9sTpwUUA8Tq1Fg=="
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "Bw7SYts3nF6iJIQtNIs2bXtOJysVDI5W7HTc2gJDjF/KMBkDdMjdCp+0mG9IS+rO4mgyx+x6GmgyJWtVCw+pmg=="
       },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Direct",
