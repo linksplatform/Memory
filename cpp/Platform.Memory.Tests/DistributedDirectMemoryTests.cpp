@@ -187,6 +187,24 @@ namespace Platform::Memory::Tests
         EXPECT_THROW(HeapArray::FromSegments(2, std::move(invalid), HeapFactory), std::invalid_argument);
     }
 
+    TEST(DistributedDirectMemory, RejectsReadOnlyMappingsBeforeExposingWritableElements)
+    {
+        SegmentDirectories directories;
+        using FileArray = DistributedDirectMemory<int>;
+        {
+            auto memory = FileArray::CreateFileBacked(2, directories.Paths, "input");
+            memory.Push(42);
+        }
+        const auto path = directories.Paths[0] / "input_segment_00000000.dat";
+        FileArray::Segments segments;
+        segments.push_back(std::make_unique<FileMappedResizableDirectMemory>(path.string(), FileAccess::Read));
+        const auto factory = [&](std::size_t)
+        {
+            return std::make_unique<FileMappedResizableDirectMemory>(path.string(), FileAccess::Read);
+        };
+        EXPECT_THROW(FileArray::FromSegments(2, std::move(segments), factory), std::invalid_argument);
+    }
+
     TEST(DistributedDirectMemory, PlacesFilesRoundRobinAndReopensTheirExactLengths)
     {
         SegmentDirectories directories;

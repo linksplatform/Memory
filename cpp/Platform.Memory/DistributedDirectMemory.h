@@ -65,6 +65,7 @@ namespace Platform::Memory
                 {
                     throw std::invalid_argument("A segment is missing.");
                 }
+                RequireWritable(*segments[i]);
                 const auto bytes = segments[i]->UsedCapacity();
                 const auto length = bytes / sizeof(T);
                 if (bytes % sizeof(T) != 0 || length > segmentLength ||
@@ -215,6 +216,7 @@ namespace Platform::Memory
                     {
                         throw std::invalid_argument("The factory must create an empty segment.");
                     }
+                    RequireWritable(*segment);
                     _segments.push_back(std::move(segment));
                 }
                 auto& segment = *_segments.back();
@@ -335,6 +337,17 @@ namespace Platform::Memory
         SegmentFactory _factory;
         Segments _segments;
         bool _changing = false;
+
+        static void RequireWritable(const Segment& segment)
+        {
+            if constexpr (requires { segment.IsReadOnly(); })
+            {
+                if (segment.IsReadOnly())
+                {
+                    throw std::invalid_argument("Distributed memory requires writable segments.");
+                }
+            }
+        }
 
         void CheckMutation() const
         {
