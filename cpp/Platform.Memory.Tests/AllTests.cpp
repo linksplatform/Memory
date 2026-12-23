@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 #include "HeapResizableDirectMemoryTests.cpp"
+#include "FixedDirectMemoryTests.cpp"
+#include "VirtualResizableDirectMemoryTests.cpp"
 #include "TemporaryFileMappedResizableDirectMemoryTests.cpp"
 #include "ArrayMemoryTests.cpp"
 #include "ConceptsTests.cpp"

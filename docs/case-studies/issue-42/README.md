@@ -3,6 +3,9 @@
 Issue: [#42](https://github.com/linksplatform/Memory/issues/42) ·
 Pull request: [#139](https://github.com/linksplatform/Memory/pull/139)
 
+This records the original translation audit. The [PR #82 completion audit](PR-82-plan.md)
+inventories the current C# APIs and their C++ implementation and verification.
+
 ## 1. Summary
 
 Issue #42 asks for a C++ translation of the C# `Platform.Memory` library. The

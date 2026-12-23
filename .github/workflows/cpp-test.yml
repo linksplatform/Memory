@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'cpp/**'
+      - 'examples/cpp-typed-memory/**'
       - 'examples/mapped-file-interop/fixture.cpp'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
@@ -14,6 +15,7 @@ on:
     branches: [main]
     paths:
       - 'cpp/**'
+      - 'examples/cpp-typed-memory/**'
       - 'examples/mapped-file-interop/fixture.cpp'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
@@ -29,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:

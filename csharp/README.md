@@ -1,6 +1,83 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# memory
 
+Install [Platform.Memory](https://www.nuget.org/packages/Platform.Memory)
+with `dotnet add package Platform.Memory` in a .NET 10 or .NET 11 project.
+Import `Platform.Memory`. See the [API reference](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.html)
+for signatures and the [documentation home](https://linksplatform.github.io/Memory/)
+for other languages. Check the package version against the changelog when
+using examples from the development branch.
+
+```csharp
+using Platform.Memory;
+
+using var storage = new HeapResizableDirectMemory();
+var numbers = storage.AsRawMemory<int>();
+numbers.GrowFilled(3, 7);
+numbers.AsSpan()[1] = 42; // 7, 42, 7
+```
+
+Choose [heap storage](#heap-memory-initialization) for a growable buffer,
+[fixed allocations](#fixed-allocations) for a stable capacity or
+[mapped files](#mapped-files) for persistence. Use [shared memory](#shared-memory)
+for concurrent callbacks or [asynchronous memory](#asynchronous-memory)
+to move operations to an I/O thread.
+
+## Anonymous virtual memory
+
+`VirtualResizableDirectMemory` reserves address space on Windows, Linux and
+macOS. `Size` counts used bytes and `ReservedCapacity` counts accessible
+whole pages. Fresh pages are zeroed. Initialize reused bytes explicitly or
+use [typed growth](#typed-resizable-memory). Pass a positive second argument
+to bound the address range and prevent relocation until the mapping is
+released. With automatic sizing, growth can move the pointer.
+`ShrinkToFit()` releases spare whole pages and releases the mapping at size
+zero. Supply an `IVirtualMemoryMapper` to customize page management.
+
+`VirtualArrayMemory<T>` has fixed capacity in unmanaged elements. One
+argument sets both capacity and length. To start empty, pass zero as the
+initial length. `Resize` fills new elements and `AsSpan()` exposes the
+current range. Finish using the span before resizing or disposing.
+
+```csharp
+using var array = new VirtualArrayMemory<int>(1024, 0);
+array.Resize(3, 7);
+array[1] = 42;
+```
+
+## Direct access to array memory
+
+For indexed access to an `IDirectMemory` block, construct
+`DirectMemoryAsArrayMemoryAdapter<T>` with a whole number of elements.
+`Length` follows the current byte size divided by the element size.
+Reads check bounds. For writes, check `0 <= index && index < Length`
+yourself and use writable storage. Disposing this adapter also disposes
+the underlying block when it implements `IDisposable`.
+
+Use a live pin for an `ArrayMemory<T>` of unmanaged elements. Both access
+paths see the same writes. Keep the adapter alive for every use of its
+address and release the pin promptly.
+
+```csharp
+var source = new ArrayMemory<int>(2);
+using var view = new ArrayMemoryAsDirectMemoryAdapter<int>(source);
+System.Runtime.InteropServices.Marshal.WriteInt32(view.Pointer, 42);
+// source[0] is now 42.
+```
+
+For any `IArrayMemory<T>`, including file-backed storage, use
+`ArrayMemoryAsDirectMemoryAdapterGeneral<T>`. It copies `Length` complete
+elements into one managed array. Repeated pointer reads keep pending edits.
+`SyncToArrayMemory()` and `Dispose()` each write the entire snapshot back.
+Pass `isReadOnly: true` to skip both writes. A read-only direct source also
+makes the snapshot read-only. Respect `IsReadOnly` when using raw pointers.
+
+Keep the source open and exclusively borrowed until disposal. A changed
+element count rejects write-back. An I/O error can leave a partial update.
+Neither adapter owns the source. Both expose a zero address for empty views
+and report byte sizes. Never race access with disposal or use a saved
+address afterwards.
+
 ## Asynchronous memory
 
 `AsyncMemory<T>` runs allocation, mapping, typed access, resizing, flushing,
@@ -9,6 +86,7 @@ and disposal on one dedicated I/O thread. Calls enqueue requests through
 large resize occupies the I/O thread while the caller can await its result.
 
 ```csharp
+// Use a new file for this example.
 await using var memory = await AsyncMemory<int>.CreateAsync(
     () => new FileMappedResizableDirectMemory(path));
 await memory.GrowAsync(3, 42);
@@ -52,6 +130,10 @@ See the [benchmark guide](https://github.com/linksplatform/Memory/blob/main/csha
 for synchronous versus dedicated-thread comparisons.
 
 ## Mapped files
+
+Use `TemporaryFileMappedResizableDirectMemory` for scratch space. It creates
+its own file and deletes it on disposal. To reopen data later, supply a
+path to the persistent type below.
 
 `FileMappedResizableDirectMemory` stores the native-endian bytes of the values
 without a header. See the [shared format](https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format).
@@ -247,7 +329,7 @@ Initialize the bytes before reading or exposing them.
 ## Typed resizable memory
 
 Use `AsRawMemory<T>()` or `new RawMemory<T>(storage)` over a writable heap,
-file-mapped, or temporary-file memory block. `T` is unmanaged. The adapter
+virtual, file-mapped, or temporary-file memory block. `T` is unmanaged. The adapter
 adopts the existing used bytes as initialized elements and requires the used
 byte count to be a multiple of the element size. Dispose the backing memory
 when finished.
@@ -400,5 +482,28 @@ concurrently. The instance serializes writes that extend the file. Synchronize
 overlapping ranges when any access is a write.
 
 See the [changelog](https://github.com/linksplatform/Memory/blob/main/CHANGELOG.md)
-for recent releases and the [earlier C# changelog](CHANGELOG.md) for migration
-guidance on older versions.
+for recent releases and the
+[earlier C# changelog](https://github.com/linksplatform/Memory/blob/main/csharp/CHANGELOG.md)
+for migration guidance on older versions.
+
+## Fixed allocations
+
+Use `HeapFixedDirectMemory` for zeroed RAM or
+`FileMappedFixedDirectMemory(path, capacity)` for persistent storage.
+Both allocate at least one system page. A mapping covers
+the entire existing file and rounds up to whole pages. Its full size persists on
+close. Choose a byte budget explicitly. A mapping does not guarantee resident RAM
+or physical disk space for every page.
+
+```csharp
+using var block = new HeapFixedDirectMemory(64 * 1024);
+var values = block.AsRawMemory<int>();
+values.Clear();
+values.GrowFrom([3, 5]);
+values.GrowZeroed(2);
+```
+
+Each typed view initially covers the full block, which must contain a whole
+number of elements. Its logical length is local to the view. Views share bytes.
+Growth past capacity throws `OverGrowException` and `ShrinkToFit` keeps the
+allocation. Keep the owner alive while using pointers and spans.

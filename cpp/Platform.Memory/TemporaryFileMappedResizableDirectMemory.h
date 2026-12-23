@@ -19,6 +19,10 @@ namespace Platform::Memory
         {
         }
 
+        public: BasicTemporaryFileMappedResizableDirectMemory(std::size_t minimumReservedCapacity,
+            std::shared_ptr<IMapper> mapper, FileMappedMemoryLog logger = {})
+            : base(minimumReservedCapacity, std::move(mapper), std::move(logger)) {}
+
         public: BasicTemporaryFileMappedResizableDirectMemory()
             : BasicTemporaryFileMappedResizableDirectMemory(base::MinimumCapacity) { }
     };
