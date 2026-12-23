@@ -26,3 +26,4 @@ jobs:
           persist-credentials: false
       - name: Fail on TODO markers and commented-out code
         run: ./scripts/check-comments.sh
+      - run: bash experiments/comment-check/check.sh
