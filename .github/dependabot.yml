@@ -3,10 +3,15 @@ updates:
   - package-ecosystem: nuget
     directories:
       - '/'
+      - '/csharp'
       - '/csharp/Platform.Memory'
       - '/csharp/Platform.Memory.Tests'
       - '/csharp/Platform.Memory.Benchmarks'
       - '/examples/mapped-file-interop'
+      - '/examples/mapped-file-persistence'
+      - '/experiments/csharp-resize-rollback'
+      - '/experiments/heap-native-memory'
+      - '/experiments/heap-zero-initialization'
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
@@ -21,6 +26,20 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: cargo
+    directories:
+      - '/'
+      - '/examples/mapped-file-interop/rust-fixture'
+    schedule:
+      interval: weekly
+  - package-ecosystem: dotnet-sdk
+    directory: '/'
+    schedule:
+      interval: weekly
+  - package-ecosystem: rust-toolchain
+    directory: '/'
+    schedule:
+      interval: weekly
+  - package-ecosystem: gitsubmodule
     directory: '/'
     schedule:
       interval: weekly
