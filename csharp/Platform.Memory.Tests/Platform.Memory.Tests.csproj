@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="CsCheck" Version="5.0.2" />
-    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
     <PackageReference Include="coverlet.MTP" Version="10.1.1" PrivateAssets="All" />
     <!-- Pin the test runner's minimum-version dependencies to the audited releases. -->
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" PrivateAssets="All" />
