@@ -39,6 +39,7 @@ for element indices. C++ also supports
 | Read an existing file without changing it | [Read-only views](csharp/README.md#read-only-mappings) · [Mappers](csharp/README.md#mapping-backends) | [Backends and views](cpp/README.md#mapping-backends-and-read-only-views) |
 | [`ArrayMemory<T>`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.ArrayMemory-1.html), [`FileArrayMemory<T>`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileArrayMemory-1.html) | [Arrays and bulk I/O](csharp/README.md#array-memory) | [Arrays](cpp/README.md#array-memories) · [Files](cpp/README.md#file-arrays) |
 | Convert between arrays and pointers | [Adapters](csharp/README.md#direct-access-to-array-memory) | [Adapters](cpp/README.md#direct-access-to-array-memory) |
+| Spread an array across drives or file shares | [Distributed memory](csharp/README.md#distributed-direct-memory) | [Distributed memory](cpp/README.md#distributed-direct-memory) |
 | Initialize elements and take slices | [Typed storage](csharp/README.md#typed-resizable-memory) | [Typed storage](cpp/README.md#typed-resizable-memory) |
 | Manage capacity and handle failures | [Reservation](csharp/README.md#size-and-reservation) · [Errors](csharp/README.md#capacity-errors) | [Reservation](cpp/README.md#size-and-reservation) · [Errors](cpp/README.md#heap-alignment-and-capacity-errors) |
 | Track reallocations | [Events](csharp/README.md#reservation-events) | [Callbacks](cpp/README.md#reservation-callbacks) |

@@ -13,13 +13,15 @@ namespace Platform.Memory
     /// Reacquire references and spans after growth, truncation, or a failed resize that could remap a segment.
     /// File segments can live on separate drives or file shares that support writable memory mapping.
     /// </remarks>
-    public sealed class DistributedDirectMemory<T> : IDisposable where T : unmanaged
+    public sealed class DistributedDirectMemory<T> : IRawMemory<T>, IDisposable where T : unmanaged
     {
         private static readonly unsafe int ElementSize = sizeof(T);
 
         private Func<int, IResizableDirectMemory> _factory;
         private readonly List<IResizableDirectMemory> _segments = new();
         private readonly HashSet<IResizableDirectMemory> _owned = new(ReferenceEqualityComparer.Instance);
+        // Reserved segments after this prefix are empty and invisible to traversal.
+        private int _active;
         private bool _changing;
         private bool _disposed;
 
@@ -54,19 +56,19 @@ namespace Platform.Memory
         /// <summary>Gets the maximum number of elements per segment.</summary>
         public long SegmentLength { get; }
 
-        /// <summary>Gets the number of allocated segments.</summary>
+        /// <summary>Gets the number of segments containing initialized elements.</summary>
         public int SegmentCount
         {
             get
             {
                 ObjectDisposedException.ThrowIf(_disposed, this);
-                return _segments.Count;
+                return _active;
             }
         }
 
         /// <summary>Gets the number of initialized elements.</summary>
         public long Length => SegmentCount == 0 ? 0
-            : (_segments.Count - 1L) * SegmentLength + _segments[^1].UsedCapacity / ElementSize;
+            : (_active - 1L) * SegmentLength + _segments[_active - 1].UsedCapacity / ElementSize;
 
         /// <summary>Gets whether the array has any initialized elements.</summary>
         public bool IsEmpty => Length == 0;
@@ -117,6 +119,7 @@ namespace Platform.Memory
                 {
                     memory.DropLastSegment();
                 }
+                memory._active = memory._segments.Count;
                 return memory;
             }
             catch
@@ -161,6 +164,7 @@ namespace Platform.Memory
                     memory.EnsureCapacityForNextSegment();
                     memory.Add(new FileMappedResizableDirectMemory(path));
                 }
+                memory._active = memory._segments.Count;
                 return memory;
             }
             catch
@@ -175,6 +179,7 @@ namespace Platform.Memory
         public (IResizableDirectMemory[] Segments, Func<int, IResizableDirectMemory> Factory) IntoParts()
         {
             EnsureCanChange();
+            Truncate(Length);
             var segments = _segments.ToArray();
             _segments.Clear();
             _owned.Clear();
@@ -186,7 +191,7 @@ namespace Platform.Memory
         /// <remarks>Leave its used length and ownership with this array. A reservation change can invalidate spans.</remarks>
         public IResizableDirectMemory GetSegment(int index)
         {
-            _ = SegmentCount;
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, SegmentCount);
             return _segments[index];
         }
 
@@ -197,6 +202,15 @@ namespace Platform.Memory
             var segment = GetSegment(index);
             return View(segment, 0, checked((int)(segment.UsedCapacity / ElementSize)));
         }
+
+        /// <summary>Views the entire initialized array when it fits in one segment.</summary>
+        /// <exception cref="NotSupportedException">The array spans multiple independent allocations.</exception>
+        public Span<T> AsSpan() => SegmentCount switch
+        {
+            0 => Span<T>.Empty,
+            1 => GetChunk(0),
+            _ => throw new NotSupportedException("Use GetChunk or ForEachChunk for a multi-segment array.")
+        };
 
         /// <summary>Gets a writable view of an initialized range contained in a single segment.</summary>
         public Span<T> Slice(long start, int length)
@@ -253,9 +267,9 @@ namespace Platform.Memory
             _changing = true;
             try
             {
-                for (int i = 0; i < _segments.Count; i++)
+                for (int i = 0; i < _active; i++)
                 {
-                    var index = reverse ? _segments.Count - 1 - i : i;
+                    var index = reverse ? _active - 1 - i : i;
                     action(GetChunk(index), index);
                 }
             }
@@ -290,11 +304,13 @@ namespace Platform.Memory
                 while (done < count)
                 {
                     var offset = (length + done) % SegmentLength;
-                    if (offset == 0)
+                    var index = offset == 0 ? _active : _active - 1;
+                    var created = index == _segments.Count;
+                    if (created)
                     {
                         CreateSegment();
                     }
-                    var segment = _segments[^1];
+                    var segment = _segments[index];
                     var take = (int)Math.Min(int.MaxValue, Math.Min(count - done, SegmentLength - offset));
                     try
                     {
@@ -302,7 +318,7 @@ namespace Platform.Memory
                         initialize(View(segment, offset, take), done);
                         ResizableDirectMemoryExtensions.SetUsedCapacityWithinReservation(segment, (offset + take) * ElementSize);
                     }
-                    catch (Exception error) when (offset == 0)
+                    catch (Exception error) when (created)
                     {
                         try
                         {
@@ -314,6 +330,7 @@ namespace Platform.Memory
                         }
                         throw;
                     }
+                    _active = index + 1;
                     done += take;
                 }
             }
@@ -351,7 +368,7 @@ namespace Platform.Memory
             // Only the last existing segment can move. Keep a copy of aliases into that segment before reserving.
             if (Length % SegmentLength != 0 && !source.IsEmpty)
             {
-                var last = _segments[^1];
+                var last = _segments[_active - 1];
                 fixed (T* start = source)
                 {
                     if ((nuint)start - (nuint)last.Pointer < (nuint)last.ReservedCapacity)
@@ -371,17 +388,105 @@ namespace Platform.Memory
         /// <summary>Appends one element.</summary>
         public void Push(T value) => GrowFilled(1, value);
 
+        /// <inheritdoc/>
+        public void Reserve(long additional)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(additional);
+            EnsureCanChange();
+            var length = Length;
+            if (additional > long.MaxValue - length)
+            {
+                throw new CapacityOverflowException(nameof(additional), additional);
+            }
+            var count = RequiredSegmentCount(length + additional);
+            _changing = true;
+            try
+            {
+                for (int i = (int)(length / SegmentLength); i < count; i++)
+                {
+                    if (i == _segments.Count)
+                    {
+                        CreateSegment();
+                    }
+                    var end = Math.Min(SegmentLength, length + additional - i * SegmentLength);
+                    var segment = _segments[i];
+                    segment.Reserve(end * ElementSize - segment.UsedCapacity);
+                }
+            }
+            finally
+            {
+                _changing = false;
+            }
+        }
+
+        /// <inheritdoc/>
+        public void ShrinkToFit()
+        {
+            EnsureCanChange();
+            _changing = true;
+            try
+            {
+                DropSpareSegments();
+                foreach (var segment in _segments)
+                {
+                    segment.ShrinkToFit();
+                }
+            }
+            finally
+            {
+                _changing = false;
+            }
+        }
+
+        /// <inheritdoc/>
+        public void Resize(long length, T fill)
+        {
+            if (length > Length)
+            {
+                GrowFilled(length - Length, fill);
+            }
+            else
+            {
+                TruncateCore(length, release: false);
+            }
+        }
+
+        // Raw memory retains reservations on shrink and rolls back a failed initializer.
+        // Direct segmented operations follow mem-rs and commit one chunk at a time.
+        void IRawMemory<T>.GrowWith(long count, Func<long, T> factory)
+        {
+            EnsureCanChange();
+            var start = Length;
+            try
+            {
+                GrowWith(count, factory);
+            }
+            catch
+            {
+                TruncateCore(start, release: false);
+                throw;
+            }
+        }
+
+        void IRawMemory<T>.Shrink(long count) => ShrinkCore(count, release: false);
+        void IRawMemory<T>.Truncate(long length) => TruncateCore(length, release: false);
+        void IRawMemory<T>.Clear() => TruncateCore(0, release: false);
+
         /// <summary>Removes the requested number of elements from the end and releases any empty segments.</summary>
-        public void Shrink(long count)
+        public void Shrink(long count) => ShrinkCore(count, release: true);
+
+        private void ShrinkCore(long count, bool release)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(count);
             var length = Length;
             ArgumentOutOfRangeException.ThrowIfGreaterThan(count, length);
-            Truncate(length - count);
+            TruncateCore(length - count, release);
         }
 
         /// <summary>Keeps at most the specified number of elements and releases any empty segments.</summary>
-        public void Truncate(long length)
+        public void Truncate(long length) => TruncateCore(length, release: true);
+
+        private void TruncateCore(long length, bool release)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(length);
             EnsureCanChange();
@@ -390,14 +495,18 @@ namespace Platform.Memory
             _changing = true;
             try
             {
-                while (_segments.Count > count)
+                while (_active > count)
                 {
-                    _segments[^1].Resize(0);
-                    DropLastSegment();
+                    _segments[_active - 1].Resize(0);
+                    _active--;
                 }
                 if (count > 0 && length < current)
                 {
-                    _segments[^1].Resize((length - (count - 1L) * SegmentLength) * ElementSize);
+                    _segments[count - 1].Resize((length - (count - 1L) * SegmentLength) * ElementSize);
+                }
+                if (release)
+                {
+                    DropSpareSegments();
                 }
             }
             finally
@@ -408,6 +517,14 @@ namespace Platform.Memory
 
         /// <summary>Removes all elements and releases their segments.</summary>
         public void Clear() => Truncate(0);
+
+        private void DropSpareSegments()
+        {
+            while (_segments.Count > _active)
+            {
+                DropLastSegment();
+            }
+        }
 
         /// <summary>Releases the owned segments and preserves their current used lengths on file backings.</summary>
         /// <exception cref="AggregateException">One or more backings failed to close or flush.</exception>

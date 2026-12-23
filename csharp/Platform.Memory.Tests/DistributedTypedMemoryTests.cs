@@ -12,6 +12,42 @@ namespace Platform.Memory.Tests
         private static readonly Func<int, IResizableDirectMemory> Heap = _ => new HeapResizableDirectMemory();
 
         [Fact]
+        public void RawMemoryRetainsReservationsAndExposesOnlyContiguousViews()
+        {
+            var created = 0;
+            using var memory = new DistributedDirectMemory<int>(2, _ => Heap(created++));
+            IRawMemory<int> raw = memory;
+            raw.Reserve(5);
+            Assert.Equal(3, created);
+            Assert.True(raw.AsSpan().IsEmpty);
+            Assert.Equal(0, memory.SegmentCount);
+            Assert.Throws<ArgumentOutOfRangeException>(() => memory.GetSegment(0));
+
+            raw.Resize(1, 7);
+            raw.AsSpan()[0] = 9;
+            raw.Reserve(4);
+            Assert.Throws<IOException>(() => raw.GrowWith(4, i => i == 4 ? throw new IOException() : (int)i));
+            Assert.Equal(new[] { 9 }, raw.AsSpan().ToArray());
+            raw.Resize(5, 42);
+            Assert.Throws<NotSupportedException>(() => raw.AsSpan());
+            Assert.Throws<ArgumentOutOfRangeException>(() => raw.Slice(1, 2));
+            raw.Slice(2, 2).Fill(8);
+            Assert.Equal(new[] { 9, 42, 8, 8, 42 }, memory.Enumerate());
+
+            raw.Shrink(2);
+            raw.Truncate(1);
+            raw.Clear();
+            raw.GrowZeroed(5);
+            Assert.Equal(new int[5], memory.Enumerate());
+            Assert.Equal(3, created);
+            raw.Resize(2, 0);
+            raw.ShrinkToFit();
+            raw.GrowFilled(1, 3);
+            Assert.Equal(4, created);
+            Assert.Equal(new[] { 0, 0, 3 }, memory.Enumerate());
+        }
+
+        [Fact]
         public void UsesTheSameInitializedOperationsAsSegmented()
         {
             using var memory = new DistributedDirectMemory<int>(3, Heap);
@@ -211,7 +247,8 @@ namespace Platform.Memory.Tests
                             switch (kind)
                             {
                                 case 0:
-                                    memory.GrowFilled(count, value);
+                                    memory.Reserve(count);
+                                    memory.Resize(memory.Length + count, value);
                                     model.AddRange(Enumerable.Repeat(value, count));
                                     break;
                                 case 1:

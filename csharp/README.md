@@ -397,6 +397,12 @@ visit and modify multiple segments. If a growth request fails, previously
 committed chunks remain available. A shrink releases segments that become
 empty, and their file space can be reused by future growth.
 
+Through `IRawMemory<T>`, `Reserve` prepares segments without adding elements.
+`Shrink`, `Truncate` and `Clear` retain them until `ShrinkToFit`, and a failed
+`GrowWith` restores the original length. `AsSpan` works on an empty array or
+one initialized segment. It throws `NotSupportedException` when the elements
+span separate allocations. Use `Slice` only within one segment.
+
 The byte-oriented `DistributedDirectMemory` provides `ReadBytes` and
 `WriteBytes` across segment boundaries. `GetPointerAt` returns an address
 within its own segment. Reacquire addresses and spans after resizing.
