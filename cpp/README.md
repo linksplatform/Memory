@@ -464,6 +464,21 @@ FileMappedResizableDirectMemory reader{otherPath, FileAccess::Read};
 auto values = reader.AsReadOnlySpan<std::uint64_t>();
 ```
 
+For compile-time mapper selection, pass `BasicNativeMapper<>` or
+`BasicMemoryMappedFileMapper<>` to the corresponding `WithMapper` template.
+The mapper and memory interfaces are independent. For example, the following
+memory supports runtime dispatch while its mapper has no virtual functions.
+
+```cpp
+TemporaryFileMappedResizableDirectMemoryWithMapper<
+    BasicNativeMapper<>, IResizableDirectMemory> storage;
+IResizableDirectMemory& memory = storage;
+memory.Resize(64);
+```
+
+The existing `NativeMapper` and `MemoryMappedFileMapper` names select
+`IMapper` for injection into the existing mapped-memory constructors.
+
 Read-only mappings require an existing file, reserve its exact length,
 including zero, and preserve its bytes and length on close. `IsReadOnly()`
 is also available through `IResizableDirectMemory`. Size changes are rejected.
@@ -520,6 +535,10 @@ keeps the larger of the requested capacity and the file length, rounded up to
 whole pages. Both allocate at least one system page and satisfy
 `CFixedDirectMemory`.
 The address and capacity stay fixed for the owner's lifetime.
+For runtime selection, use `BasicHeapFixedDirectMemory<IFixedDirectMemory>`
+or `BasicFileMappedFixedDirectMemory<IFixedDirectMemory>` through an
+`IFixedDirectMemory&`. Its pointer accessors return addresses by value so
+callers cannot replace the backing pointer.
 
 ```cpp
 HeapFixedDirectMemory block(64 * 1024);

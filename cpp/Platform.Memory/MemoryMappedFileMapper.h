@@ -9,17 +9,18 @@ namespace Platform::Memory
 {
     // The existing mio backend, with native range flushing. NativeMapper is also available
     // for native mappings and Linux's mremap growth path.
-    class MemoryMappedFileMapper : public NativeMapper
+    template <typename... TBase>
+    class BasicMemoryMappedFileMapper : public BasicNativeMapper<TBase...>
     {
     public:
         FileMapping Map(NativeFileHandle file, std::size_t capacity, FileAccess access,
-            void* preferredAddress = nullptr) override
+            void* preferredAddress = nullptr)
         {
             FileMapping::ValidateAccess(access);
             FileMapping::ValidateCapacity(capacity);
 #ifdef _WIN32
             // Preserve the requested-address recovery used when a Windows shrink fails.
-            return NativeMapper::Map(file, capacity, access, preferredAddress);
+            return BasicNativeMapper<TBase...>::Map(file, capacity, access, preferredAddress);
 #else
             (void)preferredAddress;
             std::error_code error;
@@ -37,6 +38,8 @@ namespace Platform::Memory
 #endif
         }
         // A mio view must be unmapped by mio, so it cannot use NativeMapper's remap.
-        bool TryRemap(FileMapping&, std::size_t) override { return false; }
+        bool TryRemap(FileMapping&, std::size_t) { return false; }
     };
+
+    using MemoryMappedFileMapper = BasicMemoryMappedFileMapper<IMapper>;
 }
