@@ -1,5 +1,5 @@
 {
-  "docfx_version": "2.81.0+ba844df625370a6bd7c1ecab0d0ec4d1d9128ac4",
+  "docfx_version": "2.82.0+313077c44426d596596696a799f0d672bf347920",
   "source_base_path": "/home/runner/work/Memory/Memory/csharp",
   "xrefmap": "xrefmap.yml",
   "files": [
@@ -17,16 +17,6 @@
       "output": {
         ".html": {
           "relative_path": "CHANGELOG.html"
-        }
-      },
-      "version": ""
-    },
-    {
-      "type": "Conceptual",
-      "source_relative_path": "README.md",
-      "output": {
-        ".html": {
-          "relative_path": "README.html"
         }
       },
       "version": ""
@@ -58,6 +48,48 @@
       "IsMRef": true,
       "Title": "Platform.Memory.ArrayMemory<TElement>",
       "Summary": "<p>Represents a memory block with access via indexer.</p>\n<p>Представляет блок памяти с доступом через индексатор.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapter-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapter-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.ArrayMemoryAsDirectMemoryAdapter<TElement>",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapter-1.yml\" sourcestartlinenumber=\"1\">Pins an array for shared, zero-copy direct access until disposal.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapterGeneral-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapterGeneral-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.ArrayMemoryAsDirectMemoryAdapterGeneral<TElement>",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapterGeneral-1.yml\" sourcestartlinenumber=\"1\">Provides a pinned snapshot of the complete elements of any array memory.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.AsyncMemory-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.AsyncMemory-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.AsyncMemory<T>",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.AsyncMemory-1.yml\" sourcestartlinenumber=\"1\">Serializes typed memory operations on one dedicated I/O thread.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -103,6 +135,34 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.DistributedDirectMemory-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.DistributedDirectMemory-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.DistributedDirectMemory<T>",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.DistributedDirectMemory-1.yml\" sourcestartlinenumber=\"1\">Stores an array of unmanaged elements in fixed-length, independently allocated segments.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.DistributedDirectMemory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.DistributedDirectMemory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.DistributedDirectMemory",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.DistributedDirectMemory.yml\" sourcestartlinenumber=\"1\">Provides byte and per-segment pointer access to files distributed across drives or writable file shares.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.FileArrayMemory-1.yml",
       "output": {
         ".html": {
@@ -117,6 +177,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.FileMappedFixedDirectMemory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.FileMappedFixedDirectMemory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.FileMappedFixedDirectMemory",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.FileMappedFixedDirectMemory.yml\" sourcestartlinenumber=\"1\">A persistent, writable mapping that never remaps or truncates existing data.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.FileMappedResizableDirectMemory.yml",
       "output": {
         ".html": {
@@ -128,6 +202,48 @@
       "IsMRef": true,
       "Title": "Platform.Memory.FileMappedResizableDirectMemory",
       "Summary": "<p>Represents a memory block stored as a file on disk.</p>\n<p>Представляет блок памяти, хранящийся в виде файла на диске.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.FixedDirectMemoryBase.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.FixedDirectMemoryBase.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.FixedDirectMemoryBase",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.FixedDirectMemoryBase.yml\" sourcestartlinenumber=\"1\">Owns one allocation and exposes its full capacity for its entire lifetime.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.FixedDirectMemoryExtensions.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.FixedDirectMemoryExtensions.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.FixedDirectMemoryExtensions",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.FixedDirectMemoryExtensions.yml\" sourcestartlinenumber=\"1\">Typed access to fixed allocations.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.HeapFixedDirectMemory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.HeapFixedDirectMemory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.HeapFixedDirectMemory",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.HeapFixedDirectMemory.yml\" sourcestartlinenumber=\"1\">A zero-initialized heap block with a stable address and fixed capacity.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -173,6 +289,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.IFixedDirectMemory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.IFixedDirectMemory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.IFixedDirectMemory",
+      "Summary": "<p>Represents a fixed-size memory block interface with direct access (via unmanaged pointers).</p>\n<p>Представляет интерфейс блока памяти фиксированного размера с прямым доступом (через неуправляемые указатели).</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.IMapper.yml",
       "output": {
         ".html": {
@@ -211,7 +341,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Platform.Memory.IRawMemory<T>",
-      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.IRawMemory-1.yml\" sourcestartlinenumber=\"1\">Provides typed access to the initialized elements of a resizable memory block.</p>\n"
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.IRawMemory-1.yml\" sourcestartlinenumber=\"1\">Provides typed access to the initialized elements of a fixed or resizable memory block.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -226,6 +356,20 @@
       "IsMRef": true,
       "Title": "Platform.Memory.IResizableDirectMemory",
       "Summary": "<p>Represents a resizable memory block interface with direct access (via unmanaged pointers).</p>\n<p>Представляет интерфейс блока памяти c изменяемым размером и прямым доступом (через неуправляемые указатели).</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.IVirtualMemoryMapper.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.IVirtualMemoryMapper.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.IVirtualMemoryMapper",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.IVirtualMemoryMapper.yml\" sourcestartlinenumber=\"1\">Reserves anonymous virtual address ranges for direct memory.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -253,7 +397,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Platform.Memory.NativeMapper",
-      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.NativeMapper.yml\" sourcestartlinenumber=\"1\">Maps file views using native Windows, Linux, and macOS operating system calls.</p>\n"
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.NativeMapper.yml\" sourcestartlinenumber=\"1\">Maps file views and anonymous virtual memory using native Windows, Linux, and macOS operating system calls.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -313,6 +457,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.SharedMemory-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.SharedMemory-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.SharedMemory<T>",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.SharedMemory-1.yml\" sourcestartlinenumber=\"1\">Provides synchronized, callback-based access to initialized unmanaged elements.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.yml",
       "output": {
         ".html": {
@@ -324,6 +482,48 @@
       "IsMRef": true,
       "Title": "Platform.Memory.TemporaryFileMappedResizableDirectMemory",
       "Summary": "<p>Represents a memory block stored as a temporary file on disk.</p>\n<p>Представляет блок памяти, хранящийся в виде временного файла на диске.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.VirtualArrayMemory-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.VirtualArrayMemory-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.VirtualArrayMemory<T>",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.VirtualArrayMemory-1.yml\" sourcestartlinenumber=\"1\">Owns a fixed-capacity array in anonymous virtual memory.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.VirtualMemoryReservation.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.VirtualMemoryReservation.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.VirtualMemoryReservation",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.VirtualMemoryReservation.yml\" sourcestartlinenumber=\"1\">Owns a contiguous virtual address range until it is disposed.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.VirtualResizableDirectMemory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.VirtualResizableDirectMemory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.VirtualResizableDirectMemory",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.VirtualResizableDirectMemory.yml\" sourcestartlinenumber=\"1\">Owns a growable block of anonymous virtual memory.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -343,11 +543,21 @@
       "type": "Toc",
       "source_relative_path": "obj/docfx/api/toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "api/toc.html"
-        },
         ".json": {
           "relative_path": "api/toc.json"
+        },
+        ".html": {
+          "relative_path": "api/toc.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Conceptual",
+      "source_relative_path": "README.md",
+      "output": {
+        ".html": {
+          "relative_path": "README.html"
         }
       },
       "version": ""
@@ -356,11 +566,11 @@
       "type": "Toc",
       "source_relative_path": "toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "toc.html"
-        },
         ".json": {
           "relative_path": "toc.json"
+        },
+        ".html": {
+          "relative_path": "toc.html"
         }
       },
       "version": ""

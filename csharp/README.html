@@ -5,9 +5,9 @@
   <head>
     <meta charset="utf-8">
       <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-      <title>C# mapped files | Platform.Memory </title>
+      <title>C# memory | Platform.Memory </title>
       <meta name="viewport" content="width=device-width">
-      <meta name="title" content="C# mapped files | Platform.Memory ">
+      <meta name="title" content="C# memory | Platform.Memory ">
     
     
       <link rel="shortcut icon" href="favicon.ico">
@@ -70,9 +70,116 @@
         <div class="article row grid">
           <div class="col-md-10">
             <article class="content wrap" id="_content" data-uid="">
-<h1 id="c-mapped-files">C# mapped files</h1>
+<h1 id="c-memory">C# memory</h1>
 <!-- markdownlint-disable-next-line MD043 -->
 
+<p>Install <a href="https://www.nuget.org/packages/Platform.Memory">Platform.Memory</a>
+with <code>dotnet add package Platform.Memory</code> in a .NET 10 or .NET 11 project.
+Import <code>Platform.Memory</code>. See the <a href="https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.html">API reference</a>
+for signatures and the <a href="https://linksplatform.github.io/Memory/">documentation home</a>
+for other languages. Check the package version against the changelog when
+using examples from the development branch.</p>
+<pre><code class="lang-csharp">using Platform.Memory;
+
+using var storage = new HeapResizableDirectMemory();
+var numbers = storage.AsRawMemory&lt;int&gt;();
+numbers.GrowFilled(3, 7);
+numbers.AsSpan()[1] = 42; // 7, 42, 7
+</code></pre>
+<p>Choose <a href="#heap-memory-initialization">heap storage</a> for a growable buffer,
+<a href="#fixed-allocations">fixed allocations</a> for a stable capacity or
+<a href="#mapped-files">mapped files</a> for persistence. Use <a href="#shared-memory">shared memory</a>
+for concurrent callbacks or <a href="#asynchronous-memory">asynchronous memory</a>
+to move operations to an I/O thread.</p>
+<h2 id="anonymous-virtual-memory">Anonymous virtual memory</h2>
+<p><code>VirtualResizableDirectMemory</code> reserves address space on Windows, Linux and
+macOS. <code>Size</code> counts used bytes and <code>ReservedCapacity</code> counts accessible
+whole pages. Fresh pages are zeroed. Initialize reused bytes explicitly or
+use <a href="#typed-resizable-memory">typed growth</a>. Pass a positive second argument
+to bound the address range and prevent relocation until the mapping is
+released. With automatic sizing, growth can move the pointer.
+<code>ShrinkToFit()</code> releases spare whole pages and releases the mapping at size
+zero. Supply an <code>IVirtualMemoryMapper</code> to customize page management.</p>
+<p><code>VirtualArrayMemory&lt;T&gt;</code> has fixed capacity in unmanaged elements. One
+argument sets both capacity and length. To start empty, pass zero as the
+initial length. <code>Resize</code> fills new elements and <code>AsSpan()</code> exposes the
+current range. Finish using the span before resizing or disposing.</p>
+<pre><code class="lang-csharp">using var array = new VirtualArrayMemory&lt;int&gt;(1024, 0);
+array.Resize(3, 7);
+array[1] = 42;
+</code></pre>
+<h2 id="direct-access-to-array-memory">Direct access to array memory</h2>
+<p>For indexed access to an <code>IDirectMemory</code> block, construct
+<code>DirectMemoryAsArrayMemoryAdapter&lt;T&gt;</code> with a whole number of elements.
+<code>Length</code> follows the current byte size divided by the element size.
+Reads check bounds. For writes, check <code>0 &lt;= index &amp;&amp; index &lt; Length</code>
+yourself and use writable storage. Disposing this adapter also disposes
+the underlying block when it implements <code>IDisposable</code>.</p>
+<p>Use a live pin for an <code>ArrayMemory&lt;T&gt;</code> of unmanaged elements. Both access
+paths see the same writes. Keep the adapter alive for every use of its
+address and release the pin promptly.</p>
+<pre><code class="lang-csharp">var source = new ArrayMemory&lt;int&gt;(2);
+using var view = new ArrayMemoryAsDirectMemoryAdapter&lt;int&gt;(source);
+System.Runtime.InteropServices.Marshal.WriteInt32(view.Pointer, 42);
+// source[0] is now 42.
+</code></pre>
+<p>For any <code>IArrayMemory&lt;T&gt;</code>, including file-backed storage, use
+<code>ArrayMemoryAsDirectMemoryAdapterGeneral&lt;T&gt;</code>. It copies <code>Length</code> complete
+elements into one managed array. Repeated pointer reads keep pending edits.
+<code>SyncToArrayMemory()</code> and <code>Dispose()</code> each write the entire snapshot back.
+Pass <code>isReadOnly: true</code> to skip both writes. A read-only direct source also
+makes the snapshot read-only. Respect <code>IsReadOnly</code> when using raw pointers.</p>
+<p>Keep the source open and exclusively borrowed until disposal. A changed
+element count rejects write-back. An I/O error can leave a partial update.
+Neither adapter owns the source. Both expose a zero address for empty views
+and report byte sizes. Never race access with disposal or use a saved
+address afterwards.</p>
+<h2 id="asynchronous-memory">Asynchronous memory</h2>
+<p><code>AsyncMemory&lt;T&gt;</code> runs allocation, mapping, typed access, resizing, flushing,
+and disposal on one dedicated I/O thread. Calls enqueue requests through
+<code>System.Threading.Channels</code> and return <code>ValueTask</code> results. A page fault or
+large resize occupies the I/O thread while the caller can await its result.</p>
+<pre><code class="lang-csharp">// Use a new file for this example.
+await using var memory = await AsyncMemory&lt;int&gt;.CreateAsync(
+    () =&gt; new FileMappedResizableDirectMemory(path));
+await memory.GrowAsync(3, 42);
+await memory.WriteAsync(1, new[] { 7, 9 });
+int[] values = await memory.ReadAsync(0, 3); // 42, 7, 9
+await memory.ResizeAsync(5); // New elements are initialized to default(int).
+await memory.FlushAsync();
+</code></pre>
+<p>Pass a factory that creates a heap, persistent mapping, or temporary mapping.
+The factory runs on the I/O thread and transfers exclusive ownership of the
+storage. Keep all access through the wrapper. A custom <code>IRawMemory&lt;T&gt;</code> can
+instead use the overload with an explicit disposal callback and an optional
+flush callback; both callbacks run on the I/O thread.</p>
+<p>Indices, lengths, growth, and reservation counts are in elements.
+<code>GetLengthAsync()</code> reads the initialized length. <code>ReadAsync</code> returns an
+independent array. <code>WriteAsync</code> overwrites an initialized range; keep its
+source buffer alive and unchanged until completion. Grow or resize before
+writing beyond the current length. <code>GrowAsync</code> and <code>ResizeAsync</code> initialize
+new elements with the optional fill value. <code>ReserveAsync</code> retains room
+beyond the length, and <code>ShrinkToFitAsync</code> releases spare capacity.</p>
+<p>Requests execute in channel order. Await dependent operations to establish
+their order across callers. The queue is unbounded, so await or limit
+outstanding requests when producing sustained traffic. Operation failures
+propagate to their callers; the worker continues processing later requests.
+<code>DisposeAsync</code> rejects new requests with <code>ObjectDisposedException</code>, drains
+accepted requests, and releases storage exactly once. Concurrent or repeated
+disposals share the cleanup result, including any exception. Always use
+<code>await using</code> or await disposal to release the thread and native resources.</p>
+<p><code>FlushAsync</code> invokes the mapped view's synchronous <code>Flush</code> on the I/O thread;
+heap storage treats flushing as a no-op. It has the view-flush durability
+semantics described below. Disposal follows the backing mapping's
+<code>FlushOnDispose</code> setting and truncates it to the used size. Creation errors,
+including a file containing an incomplete element, propagate asynchronously
+after any returned backing storage has been released.</p>
+<p>See the <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory.Benchmarks/README.md">benchmark guide</a>
+for synchronous versus dedicated-thread comparisons.</p>
+<h2 id="mapped-files">Mapped files</h2>
+<p>Use <code>TemporaryFileMappedResizableDirectMemory</code> for scratch space. It creates
+its own file and deletes it on disposal. To reopen data later, supply a
+path to the persistent type below.</p>
 <p><code>FileMappedResizableDirectMemory</code> stores the native-endian bytes of the values
 without a header. See the <a href="https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format">shared format</a>.</p>
 <p>On writable open, <code>Size</code> is the existing length in bytes. The initial
@@ -218,7 +325,7 @@ reservation. It returns <code>false</code> when the bytes exceed the available s
 Initialize the bytes before reading or exposing them.</p>
 <h2 id="typed-resizable-memory">Typed resizable memory</h2>
 <p>Use <code>AsRawMemory&lt;T&gt;()</code> or <code>new RawMemory&lt;T&gt;(storage)</code> over a writable heap,
-file-mapped, or temporary-file memory block. <code>T</code> is unmanaged. The adapter
+virtual, file-mapped, or temporary-file memory block. <code>T</code> is unmanaged. The adapter
 adopts the existing used bytes as initialized elements and requires the used
 byte count to be a multiple of the element size. Dispose the backing memory
 when finished.</p>
@@ -247,6 +354,73 @@ length or reservation change or failed resize attempt. Synchronize changes
 through the adapter and the underlying storage, and make those changes outside
 factory calls and reservation notifications. The byte-level <code>Resize</code>
 and <code>TryGrow</code> APIs leave initialization to the caller.</p>
+<h2 id="distributed-direct-memory">Distributed direct memory</h2>
+<p><code>DistributedDirectMemory&lt;T&gt;</code> stores one logical array of unmanaged elements in
+independently mapped or allocated segments. Supply a factory for heap, mapped,
+or custom writable memory. <code>CreateFileBacked</code> places files round-robin in the
+supplied directories. The directories can be on separate drives or on
+different machines through file shares that support writable memory mapping
+and file resizing.</p>
+<pre><code class="lang-csharp">string[] paths = { firstStorageDirectory, secondStorageDirectory };
+const int segmentLength = 1_024; // Elements per file.
+long length;
+using (var values = DistributedDirectMemory&lt;int&gt;.CreateFileBacked(
+    segmentLength, paths, &quot;values&quot;))
+{
+    values.GrowFilled(2_000, 7);
+    values[1_500] = 42;
+    length = values.Length;
+}
+
+using var reopened = DistributedDirectMemory&lt;int&gt;.OpenFiles(
+    segmentLength, paths, &quot;values&quot;, length);
+reopened.Push(19);
+</code></pre>
+<p>Save the length when closing the array, and reopen it with the original
+element type, segment length, directory order, and file prefix. Use one
+writer and keep the mounts available while the files are mapped. Call
+<code>GetChunk</code> or <code>Slice</code> for a span within one segment, or <code>ForEachChunk</code> to
+visit and modify multiple segments. If a growth request fails, previously
+committed chunks remain available. A shrink releases segments that become
+empty, and their file space can be reused by future growth.</p>
+<p>Through <code>IRawMemory&lt;T&gt;</code>, <code>Reserve</code> prepares segments without adding elements.
+<code>Shrink</code>, <code>Truncate</code> and <code>Clear</code> retain them until <code>ShrinkToFit</code>, and a failed
+<code>GrowWith</code> restores the original length. <code>AsSpan</code> works on an empty array or
+one initialized segment. It throws <code>NotSupportedException</code> when the elements
+span separate allocations. Use <code>Slice</code> only within one segment.</p>
+<p>The byte-oriented <code>DistributedDirectMemory</code> provides <code>ReadBytes</code> and
+<code>WriteBytes</code> across segment boundaries. <code>GetPointerAt</code> returns an address
+within its own segment. Reacquire addresses and spans after resizing.</p>
+<h2 id="shared-memory">Shared memory</h2>
+<p>Share one <code>SharedMemory&lt;T&gt;</code> instance to synchronize access to an <code>IRawMemory&lt;T&gt;</code>
+over any writable backend. Read callbacks receive a <code>ReadOnlySpan&lt;T&gt;</code> under a
+read lock; write callbacks receive a <code>Span&lt;T&gt;</code> under an exclusive write lock.
+Growth, shrinking, reservation changes, and <code>Length</code> use the same lock.</p>
+<pre><code class="lang-csharp">using var storage = new HeapResizableDirectMemory();
+using var shared = new SharedMemory&lt;int&gt;(storage.AsRawMemory&lt;int&gt;());
+shared.GrowZeroed(1);
+Parallel.For(0, 100, _ =&gt; shared.Write(values =&gt; values[0]++));
+int total = shared.Read(values =&gt; values[0]); // 100
+shared.GrowWith(3, index =&gt; (int)index);
+int[] snapshot = shared.Read(1, 3, values =&gt; values.ToArray());
+</code></pre>
+<p><code>Read(start, length, callback)</code> and <code>Write(start, length, callback)</code> access a
+range, including memory with more elements than one span can hold. A callback
+can copy values into an array to keep a snapshot. The wrapper exposes no
+pointer or span outside its callbacks, and read results cannot be ref structs.
+Keep any source passed to <code>GrowFrom</code> stable until that call finishes.</p>
+<p>Callbacks are synchronous and must not reenter the wrapper, including through
+<code>Length</code>, growth factories, or backing-storage event handlers. Reentry throws
+<code>LockRecursionException</code>, so it cannot resize storage while a callback holds a
+span. Exceptions release the lock and propagate to the caller. Writes already
+performed remain visible; initialization failures follow the backing
+<code>IRawMemory&lt;T&gt;</code> behavior.</p>
+<p>The caller owns the backing storage. Keep it alive, route all concurrent
+access through the same wrapper, and finish all calls before disposing the
+wrapper and then the storage. Disposing the wrapper releases only its lock and
+must not run concurrently with other calls. To keep an optional weak handle,
+use <code>WeakReference&lt;SharedMemory&lt;T&gt;&gt;</code> and <code>TryGetTarget</code> to obtain a strong
+reference for a call; a weak reference does not manage disposal.</p>
 <h2 id="reservation-events">Reservation events</h2>
 <p><code>IResizableDirectMemory.PointerChanged</code> lets callers refresh cached
 addresses when a successful change to <code>ReservedCapacity</code> moves the block.
@@ -281,7 +455,27 @@ as the indexer, for value types without managed references.</p>
 <p>On a shared <code>FileArrayMemory&lt;T&gt;</code> instance, threads can access disjoint ranges
 concurrently. The instance serializes writes that extend the file. Synchronize
 overlapping ranges when any access is a write.</p>
-<p>See the <a href="CHANGELOG.html">C# changelog</a> for migration guidance.</p>
+<p>See the <a href="https://github.com/linksplatform/Memory/blob/main/CHANGELOG.md">changelog</a>
+for recent releases and the
+<a href="https://github.com/linksplatform/Memory/blob/main/csharp/CHANGELOG.md">earlier C# changelog</a>
+for migration guidance on older versions.</p>
+<h2 id="fixed-allocations">Fixed allocations</h2>
+<p>Use <code>HeapFixedDirectMemory</code> for zeroed RAM or
+<code>FileMappedFixedDirectMemory(path, capacity)</code> for persistent storage.
+Both allocate at least one system page. A mapping covers
+the entire existing file and rounds up to whole pages. Its full size persists on
+close. Choose a byte budget explicitly. A mapping does not guarantee resident RAM
+or physical disk space for every page.</p>
+<pre><code class="lang-csharp">using var block = new HeapFixedDirectMemory(64 * 1024);
+var values = block.AsRawMemory&lt;int&gt;();
+values.Clear();
+values.GrowFrom([3, 5]);
+values.GrowZeroed(2);
+</code></pre>
+<p>Each typed view initially covers the full block, which must contain a whole
+number of elements. Its logical length is local to the view. Views share bytes.
+Growth past capacity throws <code>OverGrowException</code> and <code>ShrinkToFit</code> keeps the
+allocation. Keep the owner alive while using pointers and spans.</p>
 
 </article>
           </div>

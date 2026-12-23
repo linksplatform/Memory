@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+      <title>Class AsyncMemory&lt;T&gt; | Platform.Memory </title>
+      <meta name="viewport" content="width=device-width">
+      <meta name="title" content="Class AsyncMemory&lt;T&gt; | Platform.Memory ">
+    
+    <meta name="description" content="Serializes typed memory operations on one dedicated I/O thread.">
+      <link rel="shortcut icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../styles/docfx.vendor.min.css">
+      <link rel="stylesheet" href="../styles/docfx.css">
+      <link rel="stylesheet" href="../styles/main.css">
+      <meta property="docfx:navrel" content="../toc.html">
+      <meta property="docfx:tocrel" content="toc.html">
+    
+    <meta property="docfx:rel" content="../">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div class="container body-content">
+
+        <div id="search-results">
+          <div class="search-list">Search Results for <span></span></div>
+          <div class="sr-items">
+            <p><i class="glyphicon glyphicon-refresh index-loading"></i></p>
+          </div>
+          <ul id="pagination" data-first=First data-prev=Previous data-next=Next data-last=Last></ul>
+        </div>
+      </div>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="Platform.Memory.AsyncMemory`1">
+
+
+
+  <h1 id="Platform_Memory_AsyncMemory_1" data-uid="Platform.Memory.AsyncMemory`1" class="text-break">Class AsyncMemory&lt;T&gt;</h1>
+  <div class="markdown level0 summary"><p>Serializes typed memory operations on one dedicated I/O thread.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><span class="xref">AsyncMemory&lt;T&gt;</span></div>
+  </div>
+  <div class="implements">
+    <h5>Implements</h5>
+    <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iasyncdisposable">IAsyncDisposable</a></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <span class="xref">Platform</span>.<a class="xref" href="Platform.Memory.html">Memory</a></h6>
+  <h6><strong>Assembly</strong>: Platform.Memory.dll</h6>
+  <h5 id="Platform_Memory_AsyncMemory_1_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class AsyncMemory&lt;T&gt; : IAsyncDisposable where T : unmanaged</code></pre>
+  </div>
+  <h5 class="typeParameters">Type Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="parametername">T</span></td>
+        <td><p>The unmanaged element type.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_AsyncMemory_1_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>The factory, memory access, and cleanup run on the same thread. Do not retain or use the
+backing memory outside this instance. Requests execute in channel order; concurrent callers
+must coordinate when they require a particular order. Read results are independent copies.
+Dispose asynchronously to drain accepted requests and release the backing memory.</p>
+</div>
+  <h3 id="methods">Methods
+</h3>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_CreateAsync_System_Func_Platform_Memory_IRawMemory__0___System_Action_Platform_Memory_IRawMemory__0___.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.CreateAsync(System.Func%7BPlatform.Memory.IRawMemory%7B%600%7D%7D%2CSystem.Action%7BPlatform.Memory.IRawMemory%7B%600%7D%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L71">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_CreateAsync_" data-uid="Platform.Memory.AsyncMemory`1.CreateAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_CreateAsync_System_Func_Platform_Memory_IRawMemory__0___System_Action_Platform_Memory_IRawMemory__0___" data-uid="Platform.Memory.AsyncMemory`1.CreateAsync(System.Func{Platform.Memory.IRawMemory{`0}},System.Action{Platform.Memory.IRawMemory{`0}})">CreateAsync(Func&lt;IRawMemory&lt;T&gt;&gt;, Action&lt;IRawMemory&lt;T&gt;&gt;)</h4>
+  <div class="markdown level1 summary"><p>Creates a custom typed backend on a dedicated thread with explicit cleanup and no flushing.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[SuppressMessage(&quot;Design&quot;, &quot;CA1000:Do not declare static members on generic types&quot;, Justification = &quot;The asynchronous factory constructs the enclosing element-specific type.&quot;)]
+public static ValueTask&lt;AsyncMemory&lt;T&gt;&gt; CreateAsync(Func&lt;IRawMemory&lt;T&gt;&gt; memoryFactory, Action&lt;IRawMemory&lt;T&gt;&gt; dispose)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;<a class="xref" href="Platform.Memory.IRawMemory-1.html">IRawMemory</a>&lt;T&gt;&gt;</td>
+        <td><span class="parametername">memoryFactory</span></td>
+        <td><p>Creates the exclusively owned typed backend.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-1">Action</a>&lt;<a class="xref" href="Platform.Memory.IRawMemory-1.html">IRawMemory</a>&lt;T&gt;&gt;</td>
+        <td><span class="parametername">dispose</span></td>
+        <td><p>Releases the backend and its backing storage on the I/O thread.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask-1">ValueTask</a>&lt;<a class="xref" href="Platform.Memory.AsyncMemory-1.html">AsyncMemory</a>&lt;T&gt;&gt;</td>
+        <td><p>The initialized asynchronous memory, or the factory error.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_CreateAsync_System_Func_Platform_Memory_IRawMemory__0___System_Action_Platform_Memory_IRawMemory__0___System_Action_Platform_Memory_IRawMemory__0___.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.CreateAsync(System.Func%7BPlatform.Memory.IRawMemory%7B%600%7D%7D%2CSystem.Action%7BPlatform.Memory.IRawMemory%7B%600%7D%7D%2CSystem.Action%7BPlatform.Memory.IRawMemory%7B%600%7D%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L81">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_CreateAsync_" data-uid="Platform.Memory.AsyncMemory`1.CreateAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_CreateAsync_System_Func_Platform_Memory_IRawMemory__0___System_Action_Platform_Memory_IRawMemory__0___System_Action_Platform_Memory_IRawMemory__0___" data-uid="Platform.Memory.AsyncMemory`1.CreateAsync(System.Func{Platform.Memory.IRawMemory{`0}},System.Action{Platform.Memory.IRawMemory{`0}},System.Action{Platform.Memory.IRawMemory{`0}})">CreateAsync(Func&lt;IRawMemory&lt;T&gt;&gt;, Action&lt;IRawMemory&lt;T&gt;&gt;, Action&lt;IRawMemory&lt;T&gt;&gt;?)</h4>
+  <div class="markdown level1 summary"><p>Creates a custom typed backend on a dedicated thread with explicit cleanup and flushing.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[SuppressMessage(&quot;Design&quot;, &quot;CA1000:Do not declare static members on generic types&quot;, Justification = &quot;The asynchronous factory constructs the enclosing element-specific type.&quot;)]
+public static ValueTask&lt;AsyncMemory&lt;T&gt;&gt; CreateAsync(Func&lt;IRawMemory&lt;T&gt;&gt; memoryFactory, Action&lt;IRawMemory&lt;T&gt;&gt; dispose, Action&lt;IRawMemory&lt;T&gt;&gt;? flush)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;<a class="xref" href="Platform.Memory.IRawMemory-1.html">IRawMemory</a>&lt;T&gt;&gt;</td>
+        <td><span class="parametername">memoryFactory</span></td>
+        <td><p>Creates the exclusively owned typed backend.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-1">Action</a>&lt;<a class="xref" href="Platform.Memory.IRawMemory-1.html">IRawMemory</a>&lt;T&gt;&gt;</td>
+        <td><span class="parametername">dispose</span></td>
+        <td><p>Releases the backend and its backing storage on the I/O thread.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-1">Action</a>&lt;<a class="xref" href="Platform.Memory.IRawMemory-1.html">IRawMemory</a>&lt;T&gt;&gt;</td>
+        <td><span class="parametername">flush</span></td>
+        <td><p>Flushes the backend on the I/O thread, or null for a no-op.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask-1">ValueTask</a>&lt;<a class="xref" href="Platform.Memory.AsyncMemory-1.html">AsyncMemory</a>&lt;T&gt;&gt;</td>
+        <td><p>The initialized asynchronous memory, or the factory error.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_CreateAsync_System_Func_Platform_Memory_IResizableDirectMemory__.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.CreateAsync(System.Func%7BPlatform.Memory.IResizableDirectMemory%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L38">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_CreateAsync_" data-uid="Platform.Memory.AsyncMemory`1.CreateAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_CreateAsync_System_Func_Platform_Memory_IResizableDirectMemory__" data-uid="Platform.Memory.AsyncMemory`1.CreateAsync(System.Func{Platform.Memory.IResizableDirectMemory})">CreateAsync(Func&lt;IResizableDirectMemory&gt;)</h4>
+  <div class="markdown level1 summary"><p>Allocates or maps writable backing storage on a dedicated thread and takes ownership of it.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[SuppressMessage(&quot;Design&quot;, &quot;CA1000:Do not declare static members on generic types&quot;, Justification = &quot;The asynchronous factory constructs the enclosing element-specific type.&quot;)]
+public static ValueTask&lt;AsyncMemory&lt;T&gt;&gt; CreateAsync(Func&lt;IResizableDirectMemory&gt; memoryFactory)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-1">Func</a>&lt;<a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a>&gt;</td>
+        <td><span class="parametername">memoryFactory</span></td>
+        <td><p>Creates the backing storage. It must not publish the storage to other callers.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask-1">ValueTask</a>&lt;<a class="xref" href="Platform.Memory.AsyncMemory-1.html">AsyncMemory</a>&lt;T&gt;&gt;</td>
+        <td><p>The initialized asynchronous memory, or the factory or typed-adapter error.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_AsyncMemory_1_CreateAsync_System_Func_Platform_Memory_IResizableDirectMemory___remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>File mappings use their synchronous view flush for <a class="xref" href="Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_FlushAsync">FlushAsync()</a>. Other storage
+treats flushing as a no-op. Disposal follows the backing storage's durability settings.
+A failed typed-adapter construction disposes the storage on the I/O thread.</p>
+</div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_DisposeAsync.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.DisposeAsync%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L154">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_DisposeAsync_" data-uid="Platform.Memory.AsyncMemory`1.DisposeAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_DisposeAsync" data-uid="Platform.Memory.AsyncMemory`1.DisposeAsync">DisposeAsync()</h4>
+  <div class="markdown level1 summary"><p>Rejects new requests, completes accepted requests, and releases storage on the I/O thread.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask DisposeAsync()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>Completion of cleanup, including any disposal error. Repeated calls share the same result.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_FlushAsync.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.FlushAsync%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L150">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_FlushAsync_" data-uid="Platform.Memory.AsyncMemory`1.FlushAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_FlushAsync" data-uid="Platform.Memory.AsyncMemory`1.FlushAsync">FlushAsync()</h4>
+  <div class="markdown level1 summary"><p>Flushes the backing memory on the I/O thread after earlier requests.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask FlushAsync()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>Completion of the flush, including any backing I/O error.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_AsyncMemory_1_FlushAsync_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>A file view flush has the same durability semantics as <a class="xref" href="Platform.Memory.FileMappedResizableDirectMemory.html#Platform_Memory_FileMappedResizableDirectMemory_Flush">Flush()</a>.</p>
+</div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_GetLengthAsync.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.GetLengthAsync%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L97">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_GetLengthAsync_" data-uid="Platform.Memory.AsyncMemory`1.GetLengthAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_GetLengthAsync" data-uid="Platform.Memory.AsyncMemory`1.GetLengthAsync">GetLengthAsync()</h4>
+  <div class="markdown level1 summary"><p>Gets the number of initialized elements on the I/O thread.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask&lt;long&gt; GetLengthAsync()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask-1">ValueTask</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a>&gt;</td>
+        <td><p>The initialized element count.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_GrowAsync_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.GrowAsync(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L117">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_GrowAsync_" data-uid="Platform.Memory.AsyncMemory`1.GrowAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_GrowAsync_System_Int64_" data-uid="Platform.Memory.AsyncMemory`1.GrowAsync(System.Int64)">GrowAsync(long)</h4>
+  <div class="markdown level1 summary"><p>Appends elements initialized to their default value on the I/O thread.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask GrowAsync(long count)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">count</span></td>
+        <td><p>The number of elements to append.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>Completion of the growth.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_GrowAsync_System_Int64__0_.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.GrowAsync(System.Int64%2C%600)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L123">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_GrowAsync_" data-uid="Platform.Memory.AsyncMemory`1.GrowAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_GrowAsync_System_Int64__0_" data-uid="Platform.Memory.AsyncMemory`1.GrowAsync(System.Int64,`0)">GrowAsync(long, T)</h4>
+  <div class="markdown level1 summary"><p>Appends initialized elements on the I/O thread.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask GrowAsync(long count, T fill)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">count</span></td>
+        <td><p>The number of elements to append.</p>
+</td>
+      </tr>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><span class="parametername">fill</span></td>
+        <td><p>The value for each new element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>Completion of the growth.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_ReadAsync_System_Int64_System_Int32_.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.ReadAsync(System.Int64%2CSystem.Int32)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L103">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_ReadAsync_" data-uid="Platform.Memory.AsyncMemory`1.ReadAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_ReadAsync_System_Int64_System_Int32_" data-uid="Platform.Memory.AsyncMemory`1.ReadAsync(System.Int64,System.Int32)">ReadAsync(long, int)</h4>
+  <div class="markdown level1 summary"><p>Copies an initialized element range on the I/O thread.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask&lt;T[]&gt; ReadAsync(long start, int count)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">start</span></td>
+        <td><p>The zero-based element index.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">count</span></td>
+        <td><p>The number of elements to copy.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask-1">ValueTask</a>&lt;T[]&gt;</td>
+        <td><p>An independent managed array containing the requested elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_ReserveAsync_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.ReserveAsync(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L141">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_ReserveAsync_" data-uid="Platform.Memory.AsyncMemory`1.ReserveAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_ReserveAsync_System_Int64_" data-uid="Platform.Memory.AsyncMemory`1.ReserveAsync(System.Int64)">ReserveAsync(long)</h4>
+  <div class="markdown level1 summary"><p>Reserves room beyond the initialized length without adding elements.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask ReserveAsync(long additional)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">additional</span></td>
+        <td><p>The number of additional elements to reserve.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>Completion of the reservation.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_ResizeAsync_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.ResizeAsync(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L129">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_ResizeAsync_" data-uid="Platform.Memory.AsyncMemory`1.ResizeAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_ResizeAsync_System_Int64_" data-uid="Platform.Memory.AsyncMemory`1.ResizeAsync(System.Int64)">ResizeAsync(long)</h4>
+  <div class="markdown level1 summary"><p>Changes the initialized length, initializing new elements to their default value.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask ResizeAsync(long length)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">length</span></td>
+        <td><p>The desired number of initialized elements.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>Completion of the resize.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_ResizeAsync_System_Int64__0_.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.ResizeAsync(System.Int64%2C%600)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L135">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_ResizeAsync_" data-uid="Platform.Memory.AsyncMemory`1.ResizeAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_ResizeAsync_System_Int64__0_" data-uid="Platform.Memory.AsyncMemory`1.ResizeAsync(System.Int64,`0)">ResizeAsync(long, T)</h4>
+  <div class="markdown level1 summary"><p>Changes the initialized length, filling new elements and retaining spare capacity.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask ResizeAsync(long length, T fill)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">length</span></td>
+        <td><p>The desired number of initialized elements.</p>
+</td>
+      </tr>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><span class="parametername">fill</span></td>
+        <td><p>The value for each new element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>Completion of the resize.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_ShrinkToFitAsync.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.ShrinkToFitAsync%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L145">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_ShrinkToFitAsync_" data-uid="Platform.Memory.AsyncMemory`1.ShrinkToFitAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_ShrinkToFitAsync" data-uid="Platform.Memory.AsyncMemory`1.ShrinkToFitAsync">ShrinkToFitAsync()</h4>
+  <div class="markdown level1 summary"><p>Releases unused reservation on the I/O thread.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask ShrinkToFitAsync()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>Completion of the reservation change.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1_WriteAsync_System_Int64_System_ReadOnlyMemory__0__.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601.WriteAsync(System.Int64%2CSystem.ReadOnlyMemory%7B%600%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L111">View Source</a>
+  </span>
+  <a id="Platform_Memory_AsyncMemory_1_WriteAsync_" data-uid="Platform.Memory.AsyncMemory`1.WriteAsync*"></a>
+  <h4 id="Platform_Memory_AsyncMemory_1_WriteAsync_System_Int64_System_ReadOnlyMemory__0__" data-uid="Platform.Memory.AsyncMemory`1.WriteAsync(System.Int64,System.ReadOnlyMemory{`0})">WriteAsync(long, ReadOnlyMemory&lt;T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Copies elements into an initialized range on the I/O thread.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ValueTask WriteAsync(long start, ReadOnlyMemory&lt;T&gt; source)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">start</span></td>
+        <td><p>The zero-based element index.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlymemory-1">ReadOnlyMemory</a>&lt;T&gt;</td>
+        <td><span class="parametername">source</span></td>
+        <td><p>The elements to write. Keep this buffer alive and unchanged until completion.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask">ValueTask</a></td>
+        <td><p>Completion of the write.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_AsyncMemory_1_WriteAsync_System_Int64_System_ReadOnlyMemory__0___remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>This operation does not grow the memory. The source must not alias the backing storage.</p>
+</div>
+  <h3 id="implements">Implements</h3>
+  <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.iasyncdisposable">IAsyncDisposable</a>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_AsyncMemory_1.md&amp;value=---%0Auid%3A%20Platform.Memory.AsyncMemory%601%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Edit this page</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/AsyncMemory.cs/#L17" class="contribution-link">View Source</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

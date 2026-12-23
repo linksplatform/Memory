@@ -93,6 +93,15 @@ Classes
       <section><p>Represents a memory block with access via indexer.</p>
 <p>Представляет блок памяти с доступом через индексатор.</p>
 </section>
+      <h4><a class="xref" href="Platform.Memory.ArrayMemoryAsDirectMemoryAdapter-1.html">ArrayMemoryAsDirectMemoryAdapter&lt;TElement&gt;</a></h4>
+      <section><p>Pins an array for shared, zero-copy direct access until disposal.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.ArrayMemoryAsDirectMemoryAdapterGeneral-1.html">ArrayMemoryAsDirectMemoryAdapterGeneral&lt;TElement&gt;</a></h4>
+      <section><p>Provides a pinned snapshot of the complete elements of any array memory.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.AsyncMemory-1.html">AsyncMemory&lt;T&gt;</a></h4>
+      <section><p>Serializes typed memory operations on one dedicated I/O thread.</p>
+</section>
       <h4><a class="xref" href="Platform.Memory.CapacityBelowUsedException.html">CapacityBelowUsedException</a></h4>
       <section><p>The requested reservation cannot hold all the used bytes.</p>
 <p>Запрошенная ёмкость не вмещает все используемые байты.</p>
@@ -105,13 +114,31 @@ Classes
       <section><p>Represents adapter to a memory block with access via indexer.</p>
 <p>Представляет адаптер к блоку памяти с доступом через индексатор.</p>
 </section>
+      <h4><a class="xref" href="Platform.Memory.DistributedDirectMemory.html">DistributedDirectMemory</a></h4>
+      <section><p>Provides byte and per-segment pointer access to files distributed across drives or writable file shares.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.DistributedDirectMemory-1.html">DistributedDirectMemory&lt;T&gt;</a></h4>
+      <section><p>Stores an array of unmanaged elements in fixed-length, independently allocated segments.</p>
+</section>
       <h4><a class="xref" href="Platform.Memory.FileArrayMemory-1.html">FileArrayMemory&lt;TElement&gt;</a></h4>
       <section><p>Represents a memory block with access via indexer and stored as file on disk.</p>
 <p>Представляет блок памяти с доступом через индексатор и хранящийся в виде файла на диске.</p>
 </section>
+      <h4><a class="xref" href="Platform.Memory.FileMappedFixedDirectMemory.html">FileMappedFixedDirectMemory</a></h4>
+      <section><p>A persistent, writable mapping that never remaps or truncates existing data.</p>
+</section>
       <h4><a class="xref" href="Platform.Memory.FileMappedResizableDirectMemory.html">FileMappedResizableDirectMemory</a></h4>
       <section><p>Represents a memory block stored as a file on disk.</p>
 <p>Представляет блок памяти, хранящийся в виде файла на диске.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.FixedDirectMemoryBase.html">FixedDirectMemoryBase</a></h4>
+      <section><p>Owns one allocation and exposes its full capacity for its entire lifetime.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.FixedDirectMemoryExtensions.html">FixedDirectMemoryExtensions</a></h4>
+      <section><p>Typed access to fixed allocations.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.HeapFixedDirectMemory.html">HeapFixedDirectMemory</a></h4>
+      <section><p>A zero-initialized heap block with a stable address and fixed capacity.</p>
 </section>
       <h4><a class="xref" href="Platform.Memory.HeapResizableDirectMemory.html">HeapResizableDirectMemory</a></h4>
       <section><p>Represents a memory block allocated in Heap.</p>
@@ -121,7 +148,7 @@ Classes
       <section><p>Maps file views using the .NET memory-mapped file APIs.</p>
 </section>
       <h4><a class="xref" href="Platform.Memory.NativeMapper.html">NativeMapper</a></h4>
-      <section><p>Maps file views using native Windows, Linux, and macOS operating system calls.</p>
+      <section><p>Maps file views and anonymous virtual memory using native Windows, Linux, and macOS operating system calls.</p>
 </section>
       <h4><a class="xref" href="Platform.Memory.OverGrowException.html">OverGrowException</a></h4>
       <section><p>There is too little space in the current reservation to grow the used capacity.</p>
@@ -138,9 +165,21 @@ Classes
       <section><p>Provides helpers for resizable direct memory blocks.</p>
 <p>Предоставляет вспомогательные методы для блоков памяти с изменяемым размером и прямым доступом.</p>
 </section>
+      <h4><a class="xref" href="Platform.Memory.SharedMemory-1.html">SharedMemory&lt;T&gt;</a></h4>
+      <section><p>Provides synchronized, callback-based access to initialized unmanaged elements.</p>
+</section>
       <h4><a class="xref" href="Platform.Memory.TemporaryFileMappedResizableDirectMemory.html">TemporaryFileMappedResizableDirectMemory</a></h4>
       <section><p>Represents a memory block stored as a temporary file on disk.</p>
 <p>Представляет блок памяти, хранящийся в виде временного файла на диске.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.VirtualArrayMemory-1.html">VirtualArrayMemory&lt;T&gt;</a></h4>
+      <section><p>Owns a fixed-capacity array in anonymous virtual memory.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.VirtualMemoryReservation.html">VirtualMemoryReservation</a></h4>
+      <section><p>Owns a contiguous virtual address range until it is disposed.</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.VirtualResizableDirectMemory.html">VirtualResizableDirectMemory</a></h4>
+      <section><p>Owns a growable block of anonymous virtual memory.</p>
 </section>
     <h3 id="interfaces">
 Interfaces
@@ -153,6 +192,10 @@ Interfaces
       <section><p>Represents a memory block interface with direct access (via unmanaged pointers).</p>
 <p>Представляет интерфейс блока памяти с прямым доступом (через неуправляемые указатели).</p>
 </section>
+      <h4><a class="xref" href="Platform.Memory.IFixedDirectMemory.html">IFixedDirectMemory</a></h4>
+      <section><p>Represents a fixed-size memory block interface with direct access (via unmanaged pointers).</p>
+<p>Представляет интерфейс блока памяти фиксированного размера с прямым доступом (через неуправляемые указатели).</p>
+</section>
       <h4><a class="xref" href="Platform.Memory.IMapper.html">IMapper</a></h4>
       <section><p>Maps file contents into memory and manages the resulting views.</p>
 </section>
@@ -161,11 +204,14 @@ Interfaces
 <p>Представляет интерфейс блока памяти с размером в байтах.</p>
 </section>
       <h4><a class="xref" href="Platform.Memory.IRawMemory-1.html">IRawMemory&lt;T&gt;</a></h4>
-      <section><p>Provides typed access to the initialized elements of a resizable memory block.</p>
+      <section><p>Provides typed access to the initialized elements of a fixed or resizable memory block.</p>
 </section>
       <h4><a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a></h4>
       <section><p>Represents a resizable memory block interface with direct access (via unmanaged pointers).</p>
 <p>Представляет интерфейс блока памяти c изменяемым размером и прямым доступом (через неуправляемые указатели).</p>
+</section>
+      <h4><a class="xref" href="Platform.Memory.IVirtualMemoryMapper.html">IVirtualMemoryMapper</a></h4>
+      <section><p>Reserves anonymous virtual address ranges for direct memory.</p>
 </section>
 
 

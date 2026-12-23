@@ -9,7 +9,7 @@
       <meta name="viewport" content="width=device-width">
       <meta name="title" content="Class NativeMapper | Platform.Memory ">
     
-    <meta name="description" content="Maps file views using native Windows, Linux, and macOS operating system calls.">
+    <meta name="description" content="Maps file views and anonymous virtual memory using native Windows, Linux, and macOS operating system calls.">
       <link rel="shortcut icon" href="../favicon.ico">
       <link rel="stylesheet" href="../styles/docfx.vendor.min.css">
       <link rel="stylesheet" href="../styles/docfx.css">
@@ -81,7 +81,7 @@
 
 
   <h1 id="Platform_Memory_NativeMapper" data-uid="Platform.Memory.NativeMapper" class="text-break">Class NativeMapper</h1>
-  <div class="markdown level0 summary"><p>Maps file views using native Windows, Linux, and macOS operating system calls.</p>
+  <div class="markdown level0 summary"><p>Maps file views and anonymous virtual memory using native Windows, Linux, and macOS operating system calls.</p>
 </div>
   <div class="markdown level0 conceptual"></div>
   <div class="inheritance">
@@ -92,6 +92,7 @@
   <div class="implements">
     <h5>Implements</h5>
     <div><a class="xref" href="Platform.Memory.IMapper.html">IMapper</a></div>
+    <div><a class="xref" href="Platform.Memory.IVirtualMemoryMapper.html">IVirtualMemoryMapper</a></div>
   </div>
   <div class="inheritedMembers">
     <h5>Inherited Members</h5>
@@ -118,7 +119,7 @@
   <h6><strong>Assembly</strong>: Platform.Memory.dll</h6>
   <h5 id="Platform_Memory_NativeMapper_syntax">Syntax</h5>
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public sealed class NativeMapper : IMapper</code></pre>
+    <pre><code class="lang-csharp hljs">public sealed class NativeMapper : IMapper, IVirtualMemoryMapper</code></pre>
   </div>
   <h3 id="methods">Methods
 </h3>
@@ -294,6 +295,56 @@ On Windows, a writable mapping may extend the file to this length.</p>
   </table>
   <span class="small pull-right mobile-hide">
     <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_NativeMapper_ReserveAddressSpace_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.NativeMapper.ReserveAddressSpace(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/NativeMapper.cs/#L80">View Source</a>
+  </span>
+  <a id="Platform_Memory_NativeMapper_ReserveAddressSpace_" data-uid="Platform.Memory.NativeMapper.ReserveAddressSpace*"></a>
+  <h4 id="Platform_Memory_NativeMapper_ReserveAddressSpace_System_Int64_" data-uid="Platform.Memory.NativeMapper.ReserveAddressSpace(System.Int64)">ReserveAddressSpace(long)</h4>
+  <div class="markdown level1 summary"><p>Reserves a page-aligned address range with all pages initially inaccessible.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public VirtualMemoryReservation ReserveAddressSpace(long capacity)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">capacity</span></td>
+        <td><p>A positive multiple of the system page size, in bytes.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.VirtualMemoryReservation.html">VirtualMemoryReservation</a></td>
+        <td><p>A reservation that owns the address range.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
     <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_NativeMapper_Unmap_System_Runtime_InteropServices_SafeBuffer_.md&amp;value=---%0Auid%3A%20Platform.Memory.NativeMapper.Unmap(System.Runtime.InteropServices.SafeBuffer)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
   </span>
   <span class="small pull-right mobile-hide">
@@ -332,6 +383,9 @@ On Windows, a writable mapping may extend the file to this length.</p>
   <h3 id="implements">Implements</h3>
   <div>
       <a class="xref" href="Platform.Memory.IMapper.html">IMapper</a>
+  </div>
+  <div>
+      <a class="xref" href="Platform.Memory.IVirtualMemoryMapper.html">IVirtualMemoryMapper</a>
   </div>
 
 </article>

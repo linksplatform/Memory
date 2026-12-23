@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+      <title>Class DistributedDirectMemory&lt;T&gt; | Platform.Memory </title>
+      <meta name="viewport" content="width=device-width">
+      <meta name="title" content="Class DistributedDirectMemory&lt;T&gt; | Platform.Memory ">
+    
+    <meta name="description" content="Stores an array of unmanaged elements in fixed-length, independently allocated segments.">
+      <link rel="shortcut icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../styles/docfx.vendor.min.css">
+      <link rel="stylesheet" href="../styles/docfx.css">
+      <link rel="stylesheet" href="../styles/main.css">
+      <meta property="docfx:navrel" content="../toc.html">
+      <meta property="docfx:tocrel" content="toc.html">
+    
+    <meta property="docfx:rel" content="../">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div class="container body-content">
+
+        <div id="search-results">
+          <div class="search-list">Search Results for <span></span></div>
+          <div class="sr-items">
+            <p><i class="glyphicon glyphicon-refresh index-loading"></i></p>
+          </div>
+          <ul id="pagination" data-first=First data-prev=Previous data-next=Next data-last=Last></ul>
+        </div>
+      </div>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="Platform.Memory.DistributedDirectMemory`1">
+
+
+
+  <h1 id="Platform_Memory_DistributedDirectMemory_1" data-uid="Platform.Memory.DistributedDirectMemory`1" class="text-break">Class DistributedDirectMemory&lt;T&gt;</h1>
+  <div class="markdown level0 summary"><p>Stores an array of unmanaged elements in fixed-length, independently allocated segments.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><span class="xref">DistributedDirectMemory&lt;T&gt;</span></div>
+  </div>
+  <div class="implements">
+    <h5>Implements</h5>
+    <div><a class="xref" href="Platform.Memory.IRawMemory-1.html">IRawMemory</a>&lt;T&gt;</div>
+    <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.idisposable">IDisposable</a></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <span class="xref">Platform</span>.<a class="xref" href="Platform.Memory.html">Memory</a></h6>
+  <h6><strong>Assembly</strong>: Platform.Memory.dll</h6>
+  <h5 id="Platform_Memory_DistributedDirectMemory_1_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class DistributedDirectMemory&lt;T&gt; : IRawMemory&lt;T&gt;, IDisposable where T : unmanaged</code></pre>
+  </div>
+  <h5 class="typeParameters">Type Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="parametername">T</span></td>
+        <td><p>The element type.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_DistributedDirectMemory_1_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>One owner controls the segment lengths and lifetime. Synchronize callers that mutate the array.
+Reacquire references and spans after growth, truncation, or a failed resize that could remap a segment.
+File segments can live on separate drives or file shares that support writable memory mapping.</p>
+</div>
+  <h3 id="constructors">Constructors
+</h3>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1__ctor_System_Int64_System_Func_System_Int32_Platform_Memory_IResizableDirectMemory__.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.%23ctor(System.Int64%2CSystem.Func%7BSystem.Int32%2CPlatform.Memory.IResizableDirectMemory%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L31">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1__ctor_" data-uid="Platform.Memory.DistributedDirectMemory`1.#ctor*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1__ctor_System_Int64_System_Func_System_Int32_Platform_Memory_IResizableDirectMemory__" data-uid="Platform.Memory.DistributedDirectMemory`1.#ctor(System.Int64,System.Func{System.Int32,Platform.Memory.IResizableDirectMemory})">DistributedDirectMemory(long, Func&lt;int, IResizableDirectMemory&gt;)</h4>
+  <div class="markdown level1 summary"><p>Creates an empty array with segments allocated on demand.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public DistributedDirectMemory(long segmentLength, Func&lt;int, IResizableDirectMemory&gt; factory)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">segmentLength</span></td>
+        <td><p>The maximum number of elements per segment.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>, <a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a>&gt;</td>
+        <td><span class="parametername">factory</span></td>
+        <td><p>Creates a new, empty, writable segment for the zero-based segment index.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="properties">Properties
+</h3>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Factory.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Factory%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L41">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Factory_" data-uid="Platform.Memory.DistributedDirectMemory`1.Factory*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Factory" data-uid="Platform.Memory.DistributedDirectMemory`1.Factory">Factory</h4>
+  <div class="markdown level1 summary"><p>Gets or sets the factory used for future segments.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Func&lt;int, IResizableDirectMemory&gt; Factory { get; set; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>, <a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a>&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_IsEmpty.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.IsEmpty%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L74">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_IsEmpty_" data-uid="Platform.Memory.DistributedDirectMemory`1.IsEmpty*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_IsEmpty" data-uid="Platform.Memory.DistributedDirectMemory`1.IsEmpty">IsEmpty</h4>
+  <div class="markdown level1 summary"><p>Gets whether the array has any initialized elements.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool IsEmpty { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Item_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Item(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L79">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Item_" data-uid="Platform.Memory.DistributedDirectMemory`1.Item*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Item_System_Int64_" data-uid="Platform.Memory.DistributedDirectMemory`1.Item(System.Int64)">this[long]</h4>
+  <div class="markdown level1 summary"><p>Gets a writable reference to one initialized element.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ref T this[long index] { get; }</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">index</span></td>
+        <td><p>The zero-based index of the initialized element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentoutofrangeexception">ArgumentOutOfRangeException</a></td>
+        <td><p>The index is negative or at least <a class="xref" href="Platform.Memory.DistributedDirectMemory-1.html#Platform_Memory_DistributedDirectMemory_1_Length">Length</a>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Length.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Length%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L70">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Length_" data-uid="Platform.Memory.DistributedDirectMemory`1.Length*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Length" data-uid="Platform.Memory.DistributedDirectMemory`1.Length">Length</h4>
+  <div class="markdown level1 summary"><p>Gets the number of initialized elements.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public long Length { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_SegmentCount.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.SegmentCount%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L60">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_SegmentCount_" data-uid="Platform.Memory.DistributedDirectMemory`1.SegmentCount*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_SegmentCount" data-uid="Platform.Memory.DistributedDirectMemory`1.SegmentCount">SegmentCount</h4>
+  <div class="markdown level1 summary"><p>Gets the number of segments containing initialized elements.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int SegmentCount { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_SegmentLength.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.SegmentLength%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L57">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_SegmentLength_" data-uid="Platform.Memory.DistributedDirectMemory`1.SegmentLength*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_SegmentLength" data-uid="Platform.Memory.DistributedDirectMemory`1.SegmentLength">SegmentLength</h4>
+  <div class="markdown level1 summary"><p>Gets the maximum number of elements per segment.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public long SegmentLength { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="methods">Methods
+</h3>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_AsSpan.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.AsSpan%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L210">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_AsSpan_" data-uid="Platform.Memory.DistributedDirectMemory`1.AsSpan*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_AsSpan" data-uid="Platform.Memory.DistributedDirectMemory`1.AsSpan">AsSpan()</h4>
+  <div class="markdown level1 summary"><p>Views the entire initialized array when it fits in one segment.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Span&lt;T&gt; AsSpan()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.span-1">Span</a>&lt;T&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.notsupportedexception">NotSupportedException</a></td>
+        <td><p>The array spans multiple independent allocations.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Clear.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Clear%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L521">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Clear_" data-uid="Platform.Memory.DistributedDirectMemory`1.Clear*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Clear" data-uid="Platform.Memory.DistributedDirectMemory`1.Clear">Clear()</h4>
+  <div class="markdown level1 summary"><p>Removes all elements and releases their segments.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Clear()</code></pre>
+  </div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_CreateFileBacked_System_Int64_System_String___System_String_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.CreateFileBacked(System.Int64%2CSystem.String%5B%5D%2CSystem.String)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L138">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_CreateFileBacked_" data-uid="Platform.Memory.DistributedDirectMemory`1.CreateFileBacked*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_CreateFileBacked_System_Int64_System_String___System_String_" data-uid="Platform.Memory.DistributedDirectMemory`1.CreateFileBacked(System.Int64,System.String[],System.String)">CreateFileBacked(long, string[], string)</h4>
+  <div class="markdown level1 summary"><p>Creates an empty array that places new files across the directories in round-robin order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[SuppressMessage(&quot;Design&quot;, &quot;CA1000:Do not declare static members on generic types&quot;, Justification = &quot;The factory selects the same element type as the generic constructor.&quot;)]
+public static DistributedDirectMemory&lt;T&gt; CreateFileBacked(long segmentLength, string[] basePaths, string namePrefix)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">segmentLength</span></td>
+        <td><p>The maximum number of elements per file.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>[]</td>
+        <td><span class="parametername">basePaths</span></td>
+        <td><p>Directories on local drives or mounted file shares.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">namePrefix</span></td>
+        <td><p>A file name prefix that identifies this array in the directories.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.DistributedDirectMemory-1.html">DistributedDirectMemory</a>&lt;T&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Dispose.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Dispose%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L533">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Dispose_" data-uid="Platform.Memory.DistributedDirectMemory`1.Dispose*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Dispose" data-uid="Platform.Memory.DistributedDirectMemory`1.Dispose">Dispose()</h4>
+  <div class="markdown level1 summary"><p>Releases the owned segments and preserves their current used lengths on file backings.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Dispose()</code></pre>
+  </div>
+  <h5 class="exceptions">Exceptions</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.aggregateexception">AggregateException</a></td>
+        <td><p>One or more backings failed to close or flush.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Enumerate.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Enumerate%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L247">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Enumerate_" data-uid="Platform.Memory.DistributedDirectMemory`1.Enumerate*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Enumerate" data-uid="Platform.Memory.DistributedDirectMemory`1.Enumerate">Enumerate()</h4>
+  <div class="markdown level1 summary"><p>Enumerates the elements in forward order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IEnumerable&lt;T&gt; Enumerate()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;T&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Enumerate_System_Boolean_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Enumerate(System.Boolean)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L250">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Enumerate_" data-uid="Platform.Memory.DistributedDirectMemory`1.Enumerate*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Enumerate_System_Boolean_" data-uid="Platform.Memory.DistributedDirectMemory`1.Enumerate(System.Boolean)">Enumerate(bool)</h4>
+  <div class="markdown level1 summary"><p>Enumerates the elements in forward or reverse order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IEnumerable&lt;T&gt; Enumerate(bool reverse)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><span class="parametername">reverse</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;T&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_ForEachChunk_System_Buffers_SpanAction__0_System_Int32__.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.ForEachChunk(System.Buffers.SpanAction%7B%600%2CSystem.Int32%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L260">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_ForEachChunk_" data-uid="Platform.Memory.DistributedDirectMemory`1.ForEachChunk*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_ForEachChunk_System_Buffers_SpanAction__0_System_Int32__" data-uid="Platform.Memory.DistributedDirectMemory`1.ForEachChunk(System.Buffers.SpanAction{`0,System.Int32})">ForEachChunk(SpanAction&lt;T, int&gt;)</h4>
+  <div class="markdown level1 summary"><p>Visits writable chunks in forward segment order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void ForEachChunk(SpanAction&lt;T, int&gt; action)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.buffers.spanaction-2">SpanAction</a>&lt;T, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</td>
+        <td><span class="parametername">action</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_ForEachChunk_System_Buffers_SpanAction__0_System_Int32__System_Boolean_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.ForEachChunk(System.Buffers.SpanAction%7B%600%2CSystem.Int32%7D%2CSystem.Boolean)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L265">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_ForEachChunk_" data-uid="Platform.Memory.DistributedDirectMemory`1.ForEachChunk*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_ForEachChunk_System_Buffers_SpanAction__0_System_Int32__System_Boolean_" data-uid="Platform.Memory.DistributedDirectMemory`1.ForEachChunk(System.Buffers.SpanAction{`0,System.Int32},System.Boolean)">ForEachChunk(SpanAction&lt;T, int&gt;, bool)</h4>
+  <div class="markdown level1 summary"><p>Visits writable chunks in forward or reverse segment order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void ForEachChunk(SpanAction&lt;T, int&gt; action, bool reverse)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.buffers.spanaction-2">SpanAction</a>&lt;T, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>&gt;</td>
+        <td><span class="parametername">action</span></td>
+        <td><p>Receives the chunk and its zero-based segment index. Leave the array length unchanged.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td><span class="parametername">reverse</span></td>
+        <td><p>Whether to visit the last segment first.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_FromSegments_System_Int64_System_Collections_Generic_IEnumerable_Platform_Memory_IResizableDirectMemory__System_Func_System_Int32_Platform_Memory_IResizableDirectMemory__.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.FromSegments(System.Int64%2CSystem.Collections.Generic.IEnumerable%7BPlatform.Memory.IResizableDirectMemory%7D%2CSystem.Func%7BSystem.Int32%2CPlatform.Memory.IResizableDirectMemory%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L86">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_FromSegments_" data-uid="Platform.Memory.DistributedDirectMemory`1.FromSegments*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_FromSegments_System_Int64_System_Collections_Generic_IEnumerable_Platform_Memory_IResizableDirectMemory__System_Func_System_Int32_Platform_Memory_IResizableDirectMemory__" data-uid="Platform.Memory.DistributedDirectMemory`1.FromSegments(System.Int64,System.Collections.Generic.IEnumerable{Platform.Memory.IResizableDirectMemory},System.Func{System.Int32,Platform.Memory.IResizableDirectMemory})">FromSegments(long, IEnumerable&lt;IResizableDirectMemory&gt;, Func&lt;int, IResizableDirectMemory&gt;)</h4>
+  <div class="markdown level1 summary"><p>Adopts existing writable segments, such as mappings reopened from disk.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[SuppressMessage(&quot;Design&quot;, &quot;CA1000:Do not declare static members on generic types&quot;, Justification = &quot;The factory selects the same element type as the generic constructor.&quot;)]
+public static DistributedDirectMemory&lt;T&gt; FromSegments(long segmentLength, IEnumerable&lt;IResizableDirectMemory&gt; segments, Func&lt;int, IResizableDirectMemory&gt; factory)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">segmentLength</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1">IEnumerable</a>&lt;<a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a>&gt;</td>
+        <td><span class="parametername">segments</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>, <a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a>&gt;</td>
+        <td><span class="parametername">factory</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.DistributedDirectMemory-1.html">DistributedDirectMemory</a>&lt;T&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_DistributedDirectMemory_1_FromSegments_System_Int64_System_Collections_Generic_IEnumerable_Platform_Memory_IResizableDirectMemory__System_Func_System_Int32_Platform_Memory_IResizableDirectMemory___remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Each segment before the last nonempty segment must be full. Empty trailing segments are disposed.
+Ownership of the supplied segments transfers after validation.</p>
+</div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_GetChunk_System_Int32_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.GetChunk(System.Int32)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L202">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_GetChunk_" data-uid="Platform.Memory.DistributedDirectMemory`1.GetChunk*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_GetChunk_System_Int32_" data-uid="Platform.Memory.DistributedDirectMemory`1.GetChunk(System.Int32)">GetChunk(int)</h4>
+  <div class="markdown level1 summary"><p>Gets a writable view of the initialized elements in a segment.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Span&lt;T&gt; GetChunk(int index)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">index</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.span-1">Span</a>&lt;T&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_DistributedDirectMemory_1_GetChunk_System_Int32__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>For segments larger than a span, use <a class="xref" href="Platform.Memory.DistributedDirectMemory-1.html#Platform_Memory_DistributedDirectMemory_1_Slice_System_Int64_System_Int32_">Slice(long, int)</a> to access part of one.</p>
+</div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_GetSegment_System_Int32_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.GetSegment(System.Int32)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L194">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_GetSegment_" data-uid="Platform.Memory.DistributedDirectMemory`1.GetSegment*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_GetSegment_System_Int32_" data-uid="Platform.Memory.DistributedDirectMemory`1.GetSegment(System.Int32)">GetSegment(int)</h4>
+  <div class="markdown level1 summary"><p>Gets the backing memory of one segment.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IResizableDirectMemory GetSegment(int index)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">index</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_DistributedDirectMemory_1_GetSegment_System_Int32__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Leave its used length and ownership with this array. A reservation change can invalidate spans.</p>
+</div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_GrowFilled_System_Int64__0_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.GrowFilled(System.Int64%2C%600)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L346">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_GrowFilled_" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowFilled*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_GrowFilled_System_Int64__0_" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowFilled(System.Int64,`0)">GrowFilled(long, T)</h4>
+  <div class="markdown level1 summary"><p>Appends copies of a value.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void GrowFilled(long count, T value)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">count</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><span class="parametername">value</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_GrowFrom_System_ReadOnlySpan__0__.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.GrowFrom(System.ReadOnlySpan%7B%600%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L368">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_GrowFrom_" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowFrom*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_GrowFrom_System_ReadOnlySpan__0__" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowFrom(System.ReadOnlySpan{`0})">GrowFrom(ReadOnlySpan&lt;T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Appends a copy of the supplied elements, including a slice of this array.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void GrowFrom(ReadOnlySpan&lt;T&gt; source)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;T&gt;</td>
+        <td><span class="parametername">source</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_GrowSegments_System_Int64_System_Buffers_SpanAction__0_System_Int64__.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.GrowSegments(System.Int64%2CSystem.Buffers.SpanAction%7B%600%2CSystem.Int64%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L291">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_GrowSegments_" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowSegments*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_GrowSegments_System_Int64_System_Buffers_SpanAction__0_System_Int64__" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowSegments(System.Int64,System.Buffers.SpanAction{`0,System.Int64})">GrowSegments(long, SpanAction&lt;T, long&gt;)</h4>
+  <div class="markdown level1 summary"><p>Appends elements initialized by a callback in segment order.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void GrowSegments(long count, SpanAction&lt;T, long&gt; initialize)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">count</span></td>
+        <td><p>The number of elements to append.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.buffers.spanaction-2">SpanAction</a>&lt;T, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a>&gt;</td>
+        <td><span class="parametername">initialize</span></td>
+        <td><p>Initializes every element in the supplied writable span and receives its offset relative to this append.
+A very large segment can receive several spans. Leave the array length unchanged inside the callback.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_DistributedDirectMemory_1_GrowSegments_System_Int64_System_Buffers_SpanAction__0_System_Int64___remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>If a factory or initializer throws, the initialized chunks committed earlier remain accessible.</p>
+</div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_GrowWith_System_Int64_System_Func_System_Int64__0__.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.GrowWith(System.Int64%2CSystem.Func%7BSystem.Int64%2C%600%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L354">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_GrowWith_" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowWith*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_GrowWith_System_Int64_System_Func_System_Int64__0__" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowWith(System.Int64,System.Func{System.Int64,`0})">GrowWith(long, Func&lt;long, T&gt;)</h4>
+  <div class="markdown level1 summary"><p>Appends values produced by a factory receiving each new element's index in the array.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void GrowWith(long count, Func&lt;long, T&gt; factory)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">count</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a>, T&gt;</td>
+        <td><span class="parametername">factory</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_GrowZeroed_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.GrowZeroed(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L349">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_GrowZeroed_" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowZeroed*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_GrowZeroed_System_Int64_" data-uid="Platform.Memory.DistributedDirectMemory`1.GrowZeroed(System.Int64)">GrowZeroed(long)</h4>
+  <div class="markdown level1 summary"><p>Appends elements whose bytes are all zero.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void GrowZeroed(long count)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">count</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_IntoParts.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.IntoParts%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L181">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_IntoParts_" data-uid="Platform.Memory.DistributedDirectMemory`1.IntoParts*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_IntoParts" data-uid="Platform.Memory.DistributedDirectMemory`1.IntoParts">IntoParts()</h4>
+  <div class="markdown level1 summary"><p>Transfers ownership of the live segments and their factory to the caller.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public (IResizableDirectMemory[] Segments, Func&lt;int, IResizableDirectMemory&gt; Factory) IntoParts()</code></pre>
+  </div>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>(<a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a>[] <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetuple-platform.memory.iresizabledirectmemory[],system.func-system.int32,platform.memory.iresizabledirectmemory--.segments">Segments</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.func-2">Func</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a>, <a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a>&gt; <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetuple-platform.memory.iresizabledirectmemory[],system.func-system.int32,platform.memory.iresizabledirectmemory--.factory">Factory</a>)</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_DistributedDirectMemory_1_IntoParts_remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>The array is disposed by this operation. The caller must dispose the returned segments.</p>
+</div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_OpenFiles_System_Int64_System_String___System_String_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.OpenFiles(System.Int64%2CSystem.String%5B%5D%2CSystem.String%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L148">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_OpenFiles_" data-uid="Platform.Memory.DistributedDirectMemory`1.OpenFiles*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_OpenFiles_System_Int64_System_String___System_String_System_Int64_" data-uid="Platform.Memory.DistributedDirectMemory`1.OpenFiles(System.Int64,System.String[],System.String,System.Int64)">OpenFiles(long, string[], string, long)</h4>
+  <div class="markdown level1 summary"><p>Reopens a file-backed array with its recorded logical length.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[SuppressMessage(&quot;Design&quot;, &quot;CA1000:Do not declare static members on generic types&quot;, Justification = &quot;The factory selects the same element type as the generic constructor.&quot;)]
+public static DistributedDirectMemory&lt;T&gt; OpenFiles(long segmentLength, string[] basePaths, string namePrefix, long length)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">segmentLength</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>[]</td>
+        <td><span class="parametername">basePaths</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td><span class="parametername">namePrefix</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">length</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.DistributedDirectMemory-1.html">DistributedDirectMemory</a>&lt;T&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 id="Platform_Memory_DistributedDirectMemory_1_OpenFiles_System_Int64_System_String___System_String_System_Int64__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>Use the same element type, segment length, directory order, and prefix used to create it.</p>
+</div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Push__0_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Push(%600)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L391">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Push_" data-uid="Platform.Memory.DistributedDirectMemory`1.Push*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Push__0_" data-uid="Platform.Memory.DistributedDirectMemory`1.Push(`0)">Push(T)</h4>
+  <div class="markdown level1 summary"><p>Appends one element.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Push(T value)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><span class="parametername">value</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Reserve_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Reserve(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L394">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Reserve_" data-uid="Platform.Memory.DistributedDirectMemory`1.Reserve*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Reserve_System_Int64_" data-uid="Platform.Memory.DistributedDirectMemory`1.Reserve(System.Int64)">Reserve(long)</h4>
+  <div class="markdown level1 summary"><p>Reserves room beyond <a class="xref" href="Platform.Memory.IRawMemory-1.html#Platform_Memory_IRawMemory_1_Length">Length</a> without adding elements.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Reserve(long additional)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">additional</span></td>
+        <td><p>The number of additional elements to make room for.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Resize_System_Int64__0_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Resize(System.Int64%2C%600)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L444">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Resize_" data-uid="Platform.Memory.DistributedDirectMemory`1.Resize*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Resize_System_Int64__0_" data-uid="Platform.Memory.DistributedDirectMemory`1.Resize(System.Int64,`0)">Resize(long, T)</h4>
+  <div class="markdown level1 summary"><p>Sets the length to the specified number of elements, filling any new elements.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Resize(long length, T fill)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">length</span></td>
+        <td><p>The desired number of elements.</p>
+</td>
+      </tr>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><span class="parametername">fill</span></td>
+        <td><p>The value for each new element.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Shrink_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Shrink(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L478">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Shrink_" data-uid="Platform.Memory.DistributedDirectMemory`1.Shrink*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Shrink_System_Int64_" data-uid="Platform.Memory.DistributedDirectMemory`1.Shrink(System.Int64)">Shrink(long)</h4>
+  <div class="markdown level1 summary"><p>Removes the requested number of elements from the end and releases any empty segments.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Shrink(long count)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">count</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_ShrinkToFit.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.ShrinkToFit%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L425">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_ShrinkToFit_" data-uid="Platform.Memory.DistributedDirectMemory`1.ShrinkToFit*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_ShrinkToFit" data-uid="Platform.Memory.DistributedDirectMemory`1.ShrinkToFit">ShrinkToFit()</h4>
+  <div class="markdown level1 summary"><p>Releases unused storage when the backing allocation is resizable.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void ShrinkToFit()</code></pre>
+  </div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Slice_System_Int64_System_Int32_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Slice(System.Int64%2CSystem.Int32)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L218">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Slice_" data-uid="Platform.Memory.DistributedDirectMemory`1.Slice*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Slice_System_Int64_System_Int32_" data-uid="Platform.Memory.DistributedDirectMemory`1.Slice(System.Int64,System.Int32)">Slice(long, int)</h4>
+  <div class="markdown level1 summary"><p>Gets a writable view of an initialized range contained in a single segment.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public Span&lt;T&gt; Slice(long start, int length)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">start</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></td>
+        <td><span class="parametername">length</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.span-1">Span</a>&lt;T&gt;</td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_Truncate_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.Truncate(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L489">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_Truncate_" data-uid="Platform.Memory.DistributedDirectMemory`1.Truncate*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_Truncate_System_Int64_" data-uid="Platform.Memory.DistributedDirectMemory`1.Truncate(System.Int64)">Truncate(long)</h4>
+  <div class="markdown level1 summary"><p>Keeps at most the specified number of elements and releases any empty segments.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Truncate(long length)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">length</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1_TryGet_System_Int64__0__.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601.TryGet(System.Int64%2C%600%40)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L235">View Source</a>
+  </span>
+  <a id="Platform_Memory_DistributedDirectMemory_1_TryGet_" data-uid="Platform.Memory.DistributedDirectMemory`1.TryGet*"></a>
+  <h4 id="Platform_Memory_DistributedDirectMemory_1_TryGet_System_Int64__0__" data-uid="Platform.Memory.DistributedDirectMemory`1.TryGet(System.Int64,`0@)">TryGet(long, out T)</h4>
+  <div class="markdown level1 summary"><p>Copies the element at an index if it is in bounds.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool TryGet(long index, out T value)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">index</span></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><span class="xref">T</span></td>
+        <td><span class="parametername">value</span></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="returns">Returns</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="implements">Implements</h3>
+  <div>
+      <a class="xref" href="Platform.Memory.IRawMemory-1.html">IRawMemory&lt;T&gt;</a>
+  </div>
+  <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.idisposable">IDisposable</a>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_DistributedDirectMemory_1.md&amp;value=---%0Auid%3A%20Platform.Memory.DistributedDirectMemory%601%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Edit this page</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/DistributedDirectMemoryOfT.cs/#L16" class="contribution-link">View Source</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

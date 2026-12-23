@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"macro":[["impl_slice_access",1]],"mod":["array_mem","async_mem","capacity","file_array","file_mapped","map","raw_mem","raw_place","resizable","segmented","shared","utils","virtual_mem"],"struct":["Alloc","Global","System","TempFile"]};

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<!--[if IE]><![endif]-->
+<html>
+
+  <head>
+    <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+      <title>Class VirtualResizableDirectMemory | Platform.Memory </title>
+      <meta name="viewport" content="width=device-width">
+      <meta name="title" content="Class VirtualResizableDirectMemory | Platform.Memory ">
+    
+    <meta name="description" content="Owns a growable block of anonymous virtual memory.">
+      <link rel="shortcut icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../styles/docfx.vendor.min.css">
+      <link rel="stylesheet" href="../styles/docfx.css">
+      <link rel="stylesheet" href="../styles/main.css">
+      <meta property="docfx:navrel" content="../toc.html">
+      <meta property="docfx:tocrel" content="toc.html">
+    
+    <meta property="docfx:rel" content="../">
+    
+  </head>
+  <body data-spy="scroll" data-target="#affix" data-offset="120">
+    <div id="wrapper">
+      <header>
+
+        <nav id="autocollapse" class="navbar navbar-inverse ng-scope" role="navigation">
+          <div class="container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+
+              <a class="navbar-brand" href="../index.html">
+                <img id="logo" class="svg" src="../logo.svg" alt="">
+              </a>
+            </div>
+            <div class="collapse navbar-collapse" id="navbar">
+              <form class="navbar-form navbar-right" role="search" id="search">
+                <div class="form-group">
+                  <input type="text" class="form-control" id="search-query" placeholder="Search" autocomplete="off">
+                </div>
+              </form>
+            </div>
+          </div>
+        </nav>
+
+        <div class="subnav navbar navbar-default">
+          <div class="container hide-when-search" id="breadcrumb">
+            <ul class="breadcrumb">
+              <li></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+      <div class="container body-content">
+
+        <div id="search-results">
+          <div class="search-list">Search Results for <span></span></div>
+          <div class="sr-items">
+            <p><i class="glyphicon glyphicon-refresh index-loading"></i></p>
+          </div>
+          <ul id="pagination" data-first=First data-prev=Previous data-next=Next data-last=Last></ul>
+        </div>
+      </div>
+      <div role="main" class="container body-content hide-when-search">
+
+        <div class="sidenav hide-when-search">
+          <a class="btn toc-toggle collapse" data-toggle="collapse" href="#sidetoggle" aria-expanded="false" aria-controls="sidetoggle">Show / Hide Table of Contents</a>
+          <div class="sidetoggle collapse" id="sidetoggle">
+            <div id="sidetoc"></div>
+          </div>
+        </div>
+        <div class="article row grid-right">
+          <div class="col-md-10">
+            <article class="content wrap" id="_content" data-uid="Platform.Memory.VirtualResizableDirectMemory">
+
+
+
+  <h1 id="Platform_Memory_VirtualResizableDirectMemory" data-uid="Platform.Memory.VirtualResizableDirectMemory" class="text-break">Class VirtualResizableDirectMemory</h1>
+  <div class="markdown level0 summary"><p>Owns a growable block of anonymous virtual memory.</p>
+</div>
+  <div class="markdown level0 conceptual"></div>
+  <div class="inheritance">
+    <h5>Inheritance</h5>
+    <div class="level0"><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+    <div class="level1"><span class="xref">DisposableBase</span></div>
+    <div class="level2"><a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html">ResizableDirectMemoryBase</a></div>
+    <div class="level3"><span class="xref">VirtualResizableDirectMemory</span></div>
+  </div>
+  <div class="implements">
+    <h5>Implements</h5>
+    <div><span class="xref">IDisposable</span></div>
+    <div><a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a></div>
+    <div><a class="xref" href="Platform.Memory.IDirectMemory.html">IDirectMemory</a></div>
+    <div><a class="xref" href="Platform.Memory.IMemory.html">IMemory</a></div>
+    <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.idisposable">IDisposable</a></div>
+  </div>
+  <div class="inheritedMembers">
+    <h5>Inherited Members</h5>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_MinimumCapacity">ResizableDirectMemoryBase.MinimumCapacity</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged">ResizableDirectMemoryBase.PointerChanged</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_CapacityChanged">ResizableDirectMemoryBase.CapacityChanged</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_IsReadOnly">ResizableDirectMemoryBase.IsReadOnly</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Size">ResizableDirectMemoryBase.Size</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">ResizableDirectMemoryBase.Pointer</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ResizableDirectMemoryBase.ReservedCapacity</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_GrowthStep">ResizableDirectMemoryBase.GrowthStep</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_UsedCapacity">ResizableDirectMemoryBase.UsedCapacity</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_AllowMultipleDisposeCalls">ResizableDirectMemoryBase.AllowMultipleDisposeCalls</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Resize_System_Int64_">ResizableDirectMemoryBase.Resize(long)</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ShrinkToFit">ResizableDirectMemoryBase.ShrinkToFit()</a>
+    </div>
+    <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Dispose_System_Boolean_System_Boolean_">ResizableDirectMemoryBase.Dispose(bool, bool)</a>
+    </div>
+    <div>
+      <span class="xref">DisposableBase.Dispose()</span>
+    </div>
+    <div>
+      <span class="xref">DisposableBase.Destruct()</span>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">DisposableBase.Dispose(bool)</a>
+    </div>
+    <div>
+      <span class="xref">DisposableBase.IsDisposed</span>
+    </div>
+    <div>
+      <span class="xref">DisposableBase.AllowMultipleDisposeAttempts</span>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </div>
+  <h6><strong>Namespace</strong>: <span class="xref">Platform</span>.<a class="xref" href="Platform.Memory.html">Memory</a></h6>
+  <h6><strong>Assembly</strong>: Platform.Memory.dll</h6>
+  <h5 id="Platform_Memory_VirtualResizableDirectMemory_syntax">Syntax</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public class VirtualResizableDirectMemory : ResizableDirectMemoryBase, IDisposable, IResizableDirectMemory, IDirectMemory, IMemory, IDisposable</code></pre>
+  </div>
+  <h5 id="Platform_Memory_VirtualResizableDirectMemory_remarks"><strong>Remarks</strong></h5>
+  <div class="markdown level0 remarks"><p>The reservation reported in <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> consists of whole accessible
+pages. Unused virtual addresses are held for future growth and fresh pages are zero-filled by the operating system.
+Growth stays in place until the address range is exhausted. An explicitly sized range bounds growth and keeps
+the address stable until the reservation reaches zero or the instance is disposed.
+Synchronize resizing and disposal with all uses of the pointer.</p>
+</div>
+  <h3 id="constructors">Constructors
+</h3>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_VirtualResizableDirectMemory__ctor.md&amp;value=---%0Auid%3A%20Platform.Memory.VirtualResizableDirectMemory.%23ctor%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/VirtualResizableDirectMemory.cs/#L27">View Source</a>
+  </span>
+  <a id="Platform_Memory_VirtualResizableDirectMemory__ctor_" data-uid="Platform.Memory.VirtualResizableDirectMemory.#ctor*"></a>
+  <h4 id="Platform_Memory_VirtualResizableDirectMemory__ctor" data-uid="Platform.Memory.VirtualResizableDirectMemory.#ctor">VirtualResizableDirectMemory()</h4>
+  <div class="markdown level1 summary"><p>Creates an empty block. The first reservation maps its address range.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public VirtualResizableDirectMemory()</code></pre>
+  </div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_VirtualResizableDirectMemory__ctor_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.VirtualResizableDirectMemory.%23ctor(System.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/VirtualResizableDirectMemory.cs/#L31">View Source</a>
+  </span>
+  <a id="Platform_Memory_VirtualResizableDirectMemory__ctor_" data-uid="Platform.Memory.VirtualResizableDirectMemory.#ctor*"></a>
+  <h4 id="Platform_Memory_VirtualResizableDirectMemory__ctor_System_Int64_" data-uid="Platform.Memory.VirtualResizableDirectMemory.#ctor(System.Int64)">VirtualResizableDirectMemory(long)</h4>
+  <div class="markdown level1 summary"><p>Creates a block with space for at least the requested number of bytes and a used size of zero.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public VirtualResizableDirectMemory(long minimumReservedCapacity)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">minimumReservedCapacity</span></td>
+        <td><p>The initial accessible capacity, rounded up to whole pages.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_VirtualResizableDirectMemory__ctor_System_Int64_System_Nullable_System_Int64__.md&amp;value=---%0Auid%3A%20Platform.Memory.VirtualResizableDirectMemory.%23ctor(System.Int64%2CSystem.Nullable%7BSystem.Int64%7D)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/VirtualResizableDirectMemory.cs/#L38">View Source</a>
+  </span>
+  <a id="Platform_Memory_VirtualResizableDirectMemory__ctor_" data-uid="Platform.Memory.VirtualResizableDirectMemory.#ctor*"></a>
+  <h4 id="Platform_Memory_VirtualResizableDirectMemory__ctor_System_Int64_System_Nullable_System_Int64__" data-uid="Platform.Memory.VirtualResizableDirectMemory.#ctor(System.Int64,System.Nullable{System.Int64})">VirtualResizableDirectMemory(long, long?)</h4>
+  <div class="markdown level1 summary"><p>Creates a block with an optional fixed address range.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public VirtualResizableDirectMemory(long minimumReservedCapacity, long? maximumReservedCapacity)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">minimumReservedCapacity</span></td>
+        <td><p>The initial accessible capacity, rounded up to whole pages.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a>?</td>
+        <td><span class="parametername">maximumReservedCapacity</span></td>
+        <td><p>The fixed positive address range, rounded up to whole pages, or null to allow relocation as the block grows.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_VirtualResizableDirectMemory__ctor_System_Int64_System_Nullable_System_Int64__Platform_Memory_IVirtualMemoryMapper_.md&amp;value=---%0Auid%3A%20Platform.Memory.VirtualResizableDirectMemory.%23ctor(System.Int64%2CSystem.Nullable%7BSystem.Int64%7D%2CPlatform.Memory.IVirtualMemoryMapper)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/VirtualResizableDirectMemory.cs/#L47">View Source</a>
+  </span>
+  <a id="Platform_Memory_VirtualResizableDirectMemory__ctor_" data-uid="Platform.Memory.VirtualResizableDirectMemory.#ctor*"></a>
+  <h4 id="Platform_Memory_VirtualResizableDirectMemory__ctor_System_Int64_System_Nullable_System_Int64__Platform_Memory_IVirtualMemoryMapper_" data-uid="Platform.Memory.VirtualResizableDirectMemory.#ctor(System.Int64,System.Nullable{System.Int64},Platform.Memory.IVirtualMemoryMapper)">VirtualResizableDirectMemory(long, long?, IVirtualMemoryMapper?)</h4>
+  <div class="markdown level1 summary"><p>Creates a block with an optional fixed address range and a selectable mapper.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public VirtualResizableDirectMemory(long minimumReservedCapacity, long? maximumReservedCapacity, IVirtualMemoryMapper? mapper)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">minimumReservedCapacity</span></td>
+        <td><p>The initial accessible capacity, rounded up to whole pages.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a>?</td>
+        <td><span class="parametername">maximumReservedCapacity</span></td>
+        <td><p>The fixed positive address range, rounded up to whole pages, or null to allow relocation as the block grows.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="Platform.Memory.IVirtualMemoryMapper.html">IVirtualMemoryMapper</a></td>
+        <td><span class="parametername">mapper</span></td>
+        <td><p>The anonymous mapping backend, or null to use <a class="xref" href="Platform.Memory.NativeMapper.html">NativeMapper</a>.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="properties">Properties
+</h3>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_VirtualResizableDirectMemory_ObjectName.md&amp;value=---%0Auid%3A%20Platform.Memory.VirtualResizableDirectMemory.ObjectName%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/VirtualResizableDirectMemory.cs/#L60">View Source</a>
+  </span>
+  <a id="Platform_Memory_VirtualResizableDirectMemory_ObjectName_" data-uid="Platform.Memory.VirtualResizableDirectMemory.ObjectName*"></a>
+  <h4 id="Platform_Memory_VirtualResizableDirectMemory_ObjectName" data-uid="Platform.Memory.VirtualResizableDirectMemory.ObjectName">ObjectName</h4>
+  <div class="markdown level1 summary"><p>Gets the name of an object or a unique string describing this object.</p>
+<p>Возвращает имя объекта или уникальную строку описывающую этот объект.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override string ObjectName { get; }</code></pre>
+  </div>
+  <h5 class="propertyValue">Property Value</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><span class="xref">Platform.Disposables.DisposableBase.ObjectName</span></div>
+  <h3 id="methods">Methods
+</h3>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_VirtualResizableDirectMemory_DisposePointer_System_IntPtr_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.VirtualResizableDirectMemory.DisposePointer(System.IntPtr%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/VirtualResizableDirectMemory.cs/#L100">View Source</a>
+  </span>
+  <a id="Platform_Memory_VirtualResizableDirectMemory_DisposePointer_" data-uid="Platform.Memory.VirtualResizableDirectMemory.DisposePointer*"></a>
+  <h4 id="Platform_Memory_VirtualResizableDirectMemory_DisposePointer_System_IntPtr_System_Int64_" data-uid="Platform.Memory.VirtualResizableDirectMemory.DisposePointer(System.IntPtr,System.Int64)">DisposePointer(nint, long)</h4>
+  <div class="markdown level1 summary"><p>Executed when it is time to dispose <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a>.</p>
+<p>Выполняется, когда пришло время высвободить <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void DisposePointer(nint pointer, long usedCapacity)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></td>
+        <td><span class="parametername">pointer</span></td>
+        <td><p>The pointer to a memory block.</p><p>Указатель на блок памяти.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">usedCapacity</span></td>
+        <td><p>The used capacity of the memory block in bytes.</p><p>Используемая емкость блока памяти в байтах.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_DisposePointer_System_IntPtr_System_Int64_">ResizableDirectMemoryBase.DisposePointer(nint, long)</a></div>
+  <span class="small pull-right mobile-hide">
+    <span class="divider">|</span>
+    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_VirtualResizableDirectMemory_OnReservedCapacityChanged_System_Int64_System_Int64_.md&amp;value=---%0Auid%3A%20Platform.Memory.VirtualResizableDirectMemory.OnReservedCapacityChanged(System.Int64%2CSystem.Int64)%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">Edit this page</a>
+  </span>
+  <span class="small pull-right mobile-hide">
+    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/VirtualResizableDirectMemory.cs/#L78">View Source</a>
+  </span>
+  <a id="Platform_Memory_VirtualResizableDirectMemory_OnReservedCapacityChanged_" data-uid="Platform.Memory.VirtualResizableDirectMemory.OnReservedCapacityChanged*"></a>
+  <h4 id="Platform_Memory_VirtualResizableDirectMemory_OnReservedCapacityChanged_System_Int64_System_Int64_" data-uid="Platform.Memory.VirtualResizableDirectMemory.OnReservedCapacityChanged(System.Int64,System.Int64)">OnReservedCapacityChanged(long, long)</h4>
+  <div class="markdown level1 summary"><p>Resizes the underlying storage before the new <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> value is stored.</p>
+<p>Изменяет размер хранилища перед сохранением нового значения <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+  <h5 class="declaration">Declaration</h5>
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">protected override void OnReservedCapacityChanged(long oldReservedCapacity, long newReservedCapacity)</code></pre>
+  </div>
+  <h5 class="parameters">Parameters</h5>
+  <table class="table table-bordered table-condensed">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Name</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">oldReservedCapacity</span></td>
+        <td><p>The old reserved capacity of the memory block in bytes.</p><p>Старая зарезервированная емкость блока памяти в байтах.</p>
+</td>
+      </tr>
+      <tr>
+        <td><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int64">long</a></td>
+        <td><span class="parametername">newReservedCapacity</span></td>
+        <td><p>The new reserved capacity of the memory block in bytes.</p><p>Новая зарезервированная емкость блока памяти в байтах.</p>
+</td>
+      </tr>
+    </tbody>
+  </table>
+  <h5 class="overrides">Overrides</h5>
+  <div><a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_OnReservedCapacityChanged_System_Int64_System_Int64_">ResizableDirectMemoryBase.OnReservedCapacityChanged(long, long)</a></div>
+  <h5 id="Platform_Memory_VirtualResizableDirectMemory_OnReservedCapacityChanged_System_Int64_System_Int64__remarks">Remarks</h5>
+  <div class="markdown level1 remarks"><p>If this method throws, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> keeps its old value. Implementations should leave <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a> and the storage usable at the old capacity. If the pointer still changes, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged">PointerChanged</a> reports it before the exception propagates.</p>
+<p>Если метод выбрасывает исключение, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ReservedCapacity">ReservedCapacity</a> сохраняет прежнее значение. Реализации должны оставлять <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_Pointer">Pointer</a> и хранилище пригодными для использования с прежней ёмкостью. Если указатель всё же изменился, <a class="xref" href="Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_PointerChanged">PointerChanged</a> сообщает об этом до распространения исключения.</p>
+<p>The capacity operations wrap storage failures reported as <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.outofmemoryexception">OutOfMemoryException</a> or <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a> in <a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a>.</p>
+<p>Операции с ёмкостью оборачивают ошибки хранилища <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.outofmemoryexception">OutOfMemoryException</a> и <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.io.ioexception">IOException</a> в <a class="xref" href="Platform.Memory.AllocationException.html">AllocationException</a>.</p>
+</div>
+  <h3 id="implements">Implements</h3>
+  <div>
+      <span class="xref">Platform.Disposables.IDisposable</span>
+  </div>
+  <div>
+      <a class="xref" href="Platform.Memory.IResizableDirectMemory.html">IResizableDirectMemory</a>
+  </div>
+  <div>
+      <a class="xref" href="Platform.Memory.IDirectMemory.html">IDirectMemory</a>
+  </div>
+  <div>
+      <a class="xref" href="Platform.Memory.IMemory.html">IMemory</a>
+  </div>
+  <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.idisposable">IDisposable</a>
+  </div>
+  <h3 id="extensionmethods">Extension Methods</h3>
+  <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_AsRawMemory__1_Platform_Memory_IResizableDirectMemory_">ResizableDirectMemoryExtensions.AsRawMemory&lt;T&gt;(IResizableDirectMemory)</a>
+  </div>
+  <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_Reserve_Platform_Memory_IResizableDirectMemory_System_Int64_">ResizableDirectMemoryExtensions.Reserve(IResizableDirectMemory, long)</a>
+  </div>
+  <div>
+      <a class="xref" href="Platform.Memory.ResizableDirectMemoryExtensions.html#Platform_Memory_ResizableDirectMemoryExtensions_TryGrow_Platform_Memory_IResizableDirectMemory_System_Int64_">ResizableDirectMemoryExtensions.TryGrow(IResizableDirectMemory, long)</a>
+  </div>
+
+</article>
+          </div>
+
+          <div class="hidden-sm col-md-2" role="complementary">
+            <div class="sideaffix">
+              <div class="contribution">
+                <ul class="nav">
+                  <li>
+                    <a href="https://github.com/linksplatform/Memory/new/main/apiSpec/new?filename=Platform_Memory_VirtualResizableDirectMemory.md&amp;value=---%0Auid%3A%20Platform.Memory.VirtualResizableDirectMemory%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A" class="contribution-link">Edit this page</a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/linksplatform/Memory/blob/main/csharp/Platform.Memory/VirtualResizableDirectMemory.cs/#L14" class="contribution-link">View Source</a>
+                  </li>
+                </ul>
+              </div>
+              <nav class="bs-docs-sidebar hidden-print hidden-xs hidden-sm affix" id="affix">
+                <h5>In this article</h5>
+                <div></div>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="grad-bottom"></div>
+        <div class="footer">
+          <div class="container">
+            <span class="pull-right">
+              <a href="#top">Back to top</a>
+            </span>
+      
+      <span>Generated by <strong>DocFX</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="text/javascript" src="../styles/docfx.vendor.min.js"></script>
+    <script type="text/javascript" src="../styles/docfx.js"></script>
+    <script type="text/javascript" src="../styles/main.js"></script>
+  </body>
+</html>

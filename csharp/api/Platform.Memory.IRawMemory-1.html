@@ -9,7 +9,7 @@
       <meta name="viewport" content="width=device-width">
       <meta name="title" content="Interface IRawMemory&lt;T&gt; | Platform.Memory ">
     
-    <meta name="description" content="Provides typed access to the initialized elements of a resizable memory block.">
+    <meta name="description" content="Provides typed access to the initialized elements of a fixed or resizable memory block.">
       <link rel="shortcut icon" href="../favicon.ico">
       <link rel="stylesheet" href="../styles/docfx.vendor.min.css">
       <link rel="stylesheet" href="../styles/docfx.css">
@@ -81,7 +81,7 @@
 
 
   <h1 id="Platform_Memory_IRawMemory_1" data-uid="Platform.Memory.IRawMemory`1" class="text-break">Interface IRawMemory&lt;T&gt;</h1>
-  <div class="markdown level0 summary"><p>Provides typed access to the initialized elements of a resizable memory block.</p>
+  <div class="markdown level0 summary"><p>Provides typed access to the initialized elements of a fixed or resizable memory block.</p>
 </div>
   <div class="markdown level0 conceptual"></div>
   <h6><strong>Namespace</strong>: <span class="xref">Platform</span>.<a class="xref" href="Platform.Memory.html">Memory</a></h6>
@@ -489,7 +489,7 @@
   </span>
   <a id="Platform_Memory_IRawMemory_1_ShrinkToFit_" data-uid="Platform.Memory.IRawMemory`1.ShrinkToFit*"></a>
   <h4 id="Platform_Memory_IRawMemory_1_ShrinkToFit" data-uid="Platform.Memory.IRawMemory`1.ShrinkToFit">ShrinkToFit()</h4>
-  <div class="markdown level1 summary"><p>Releases the unused portion of the reservation.</p>
+  <div class="markdown level1 summary"><p>Releases unused storage when the backing allocation is resizable.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
   <h5 class="declaration">Declaration</h5>
