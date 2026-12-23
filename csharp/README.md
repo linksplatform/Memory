@@ -367,8 +367,9 @@ guidance on older versions.
 
 ## Fixed allocations
 
-Use `HeapFixedDirectMemory` for zeroed RAM or `FileMappedFixedDirectMemory(path, capacity)`
-for persistent storage. Both allocate at least one system page. A mapping covers
+Use `HeapFixedDirectMemory` for zeroed RAM or
+`FileMappedFixedDirectMemory(path, capacity)` for persistent storage.
+Both allocate at least one system page. A mapping covers
 the entire existing file and rounds up to whole pages. Its full size persists on
 close. Choose a byte budget explicitly. A mapping does not guarantee resident RAM
 or physical disk space for every page.

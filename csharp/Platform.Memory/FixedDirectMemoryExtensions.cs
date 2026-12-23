@@ -48,10 +48,28 @@ namespace Platform.Memory
                 set => throw new OverGrowException(value - _used, memory.Capacity - _used);
             }
 
-            public void ShrinkToFit() { }
-            public void Dispose() { }
-            public event Action<IntPtr, IntPtr>? PointerChanged { add { } remove { } }
-            public event Action<long, long>? CapacityChanged { add { } remove { } }
+            public void ShrinkToFit()
+            {
+                // A fixed allocation retains all spare bytes.
+            }
+
+            public void Dispose()
+            {
+                // The caller owns the block. The view holds no resources of its own.
+            }
+
+            // Neither property can change, so the view need not retain subscribers.
+            public event Action<IntPtr, IntPtr>? PointerChanged
+            {
+                add => _ = value;
+                remove => _ = value;
+            }
+
+            public event Action<long, long>? CapacityChanged
+            {
+                add => _ = value;
+                remove => _ = value;
+            }
         }
     }
 }

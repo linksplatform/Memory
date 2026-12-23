@@ -409,9 +409,11 @@ the caller-supplied `std::fstream` constructor as well as path-based access.
 
 ## Fixed allocations
 
-`HeapFixedDirectMemory` allocates zeroed bytes. `FileMappedFixedDirectMemory(path, capacity)`
+`HeapFixedDirectMemory` allocates zeroed bytes.
+`FileMappedFixedDirectMemory(path, capacity)`
 keeps the larger of the requested capacity and the file length, rounded up to
-whole pages. Both allocate at least one system page and satisfy `CFixedDirectMemory`.
+whole pages. Both allocate at least one system page and satisfy
+`CFixedDirectMemory`.
 The address and capacity stay fixed for the owner's lifetime.
 
 ```cpp
