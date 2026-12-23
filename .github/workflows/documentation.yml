@@ -143,3 +143,15 @@ jobs:
             git push origin HEAD:gh-pages
           fi
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          expected=$(git rev-parse HEAD)
+          while true; do
+            read -r commit status < <(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit, .status] | @tsv')
+            echo "Pages build for $commit is $status (expected $expected)"
+            if [[ "$commit" == "$expected" ]]; then
+              case "$status" in
+                built) break ;;
+                errored) echo "::error::GitHub Pages failed to build $expected"; exit 1 ;;
+              esac
+            fi
+            sleep 10
+          done
