@@ -49,6 +49,7 @@ jobs:
       - name: Check triggers, deadlines, credentials and writer queues
         run: bash experiments/workflow-triggers/check.sh
       - run: python experiments/ci-audit/test_diagnostics.py
+      - run: python experiments/ci-audit/test_sarif.py
       - name: Lint Python and shell scripts
         run: |
           git ls-files -z '*.py' | xargs -0 ruff check

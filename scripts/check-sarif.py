@@ -1,68 +1,62 @@
 # Adapted from link-foundation/cpp-ai-driven-development-pipeline-template, d91bf24 (Unlicense).
-"""Fail on CodeQL findings or incomplete SARIF, independently of upload status.
-
-All result levels (including note/none and suppressed results) are fatal.
-Tool execution/configuration warnings and errors are fatal; informational
-diagnostics are allowed. Every run needs an explicitly successful invocation.
-Usage: python3 scripts/check-sarif.py REPORT.sarif|DIRECTORY [...]
-"""
-
-from __future__ import annotations
+"""Fail on CodeQL findings, incomplete analysis or tool warnings in SARIF."""
 
 import json
 import sys
 from pathlib import Path
 
 
-def validate(payload) -> list[str]:
+def invocation_errors(invocation):
+    if not isinstance(invocation, dict):
+        return ["invalid invocation"]
     errors = []
+    if invocation.get("executionSuccessful") is not True:
+        errors.append("execution not explicitly successful")
+    code = invocation.get("exitCode", 0)
+    if not isinstance(code, int) or isinstance(code, bool) or code != 0:
+        errors.append("unsuccessful exit code")
+    for key in ("toolExecutionNotifications", "toolConfigurationNotifications"):
+        notifications = invocation.get(key, [])
+        if not isinstance(notifications, list):
+            errors.append(f"invalid {key}")
+            continue
+        for item in notifications:
+            if not isinstance(item, dict) or item.get("level") not in {"note", "none"}:
+                errors.append(f"failed tool diagnostic ({key})")
+    return errors
+
+
+def run_errors(run):
+    if not isinstance(run, dict):
+        return ["invalid run"]
+    errors = []
+    tool = run.get("tool")
+    driver = tool.get("driver") if isinstance(tool, dict) else None
+    if not isinstance(driver, dict) or driver.get("name") != "CodeQL":
+        errors.append("missing CodeQL tool identity")
+    invocations = run.get("invocations")
+    if not isinstance(invocations, list) or not invocations:
+        errors.append("missing or empty invocation list")
+    else:
+        for invocation in invocations:
+            errors.extend(invocation_errors(invocation))
+    results = run.get("results")
+    if not isinstance(results, list):
+        errors.append("missing or invalid results")
+    else:
+        for result in results:
+            rule = result.get("ruleId", "unknown rule") if isinstance(result, dict) else "invalid result"
+            errors.append(f"finding {rule}")
+    return errors
+
+
+def validate(payload):
     if not isinstance(payload, dict) or payload.get("version") != "2.1.0":
         return ["Expected a SARIF 2.1.0 object"]
     runs = payload.get("runs")
     if not isinstance(runs, list) or not runs:
         return ["Missing or empty SARIF runs"]
-    for index, run in enumerate(runs):
-        prefix = f"run {index + 1}"
-        if not isinstance(run, dict):
-            errors.append(f"{prefix}: invalid run")
-            continue
-        tool = run.get("tool")
-        driver = tool.get("driver") if isinstance(tool, dict) else None
-        if not isinstance(driver, dict) or driver.get("name") != "CodeQL":
-            errors.append(f"{prefix}: missing CodeQL tool identity")
-        invocations = run.get("invocations")
-        if not isinstance(invocations, list) or not invocations:
-            errors.append(f"{prefix}: missing or empty invocation list")
-        else:
-            for invocation in invocations:
-                if not isinstance(invocation, dict):
-                    errors.append(f"{prefix}: invalid invocation")
-                    continue
-                if invocation.get("executionSuccessful") is not True:
-                    errors.append(f"{prefix}: execution not explicitly successful")
-                if "exitCode" in invocation and (
-                    type(invocation["exitCode"]) is not int or invocation["exitCode"] != 0
-                ):
-                    errors.append(f"{prefix}: unsuccessful exit code")
-                for key in ("toolExecutionNotifications", "toolConfigurationNotifications"):
-                    notifications = invocation.get(key, [])
-                    if not isinstance(notifications, list):
-                        errors.append(f"{prefix}: invalid {key}")
-                        continue
-                    for notification in notifications:
-                        if not isinstance(notification, dict) or notification.get("level", "warning") not in {
-                            "note",
-                            "none",
-                        }:
-                            errors.append(f"{prefix}: failed tool diagnostic ({key})")
-        results = run.get("results")
-        if not isinstance(results, list):
-            errors.append(f"{prefix}: missing or invalid results")
-        else:
-            for result in results:
-                rule = result.get("ruleId", "unknown rule") if isinstance(result, dict) else "invalid result"
-                errors.append(f"{prefix}: finding {rule}")
-    return errors
+    return [f"run {index}: {error}" for index, run in enumerate(runs, 1) for error in run_errors(run)]
 
 
 def main(argv=None) -> int:
