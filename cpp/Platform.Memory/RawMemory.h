@@ -159,7 +159,7 @@ namespace Platform::Memory
             const std::span<std::byte> tail{ReserveTail(start, end), end - start};
             const void* data = aliased ? static_cast<const void*>(static_cast<std::byte*>(_memory.Pointer()) + offset)
                                       : static_cast<const void*>(source.data());
-            std::memmove(tail, data, end - start);
+            std::memmove(tail.data(), data, tail.size());
             _memory.Resize(end);
         }
 
