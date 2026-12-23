@@ -4,6 +4,7 @@ updates:
     directories:
       - '/'
       - '/csharp'
+      - '/csharp/Docs'
       - '/csharp/Platform.Memory'
       - '/csharp/Platform.Memory.Tests'
       - '/csharp/Platform.Memory.Benchmarks'

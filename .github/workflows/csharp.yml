@@ -12,7 +12,6 @@ on:
       - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
       - 'global.json'
-      - '.config/dotnet-tools.json'
       - '.github/actions/publish-nuget/**'
       - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
@@ -32,7 +31,6 @@ on:
       - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
       - 'global.json'
-      - '.config/dotnet-tools.json'
       - '.github/actions/publish-nuget/**'
       - '.github/actions/verify-artifact/**'
       - '.github/workflows/csharp.yml'
@@ -115,8 +113,8 @@ jobs:
       - name: Build and verify API documentation
         run: |
           dotnet restore --locked-mode
-          dotnet tool restore
-          dotnet docfx docfx.json --warningsAsErrors
+          dotnet restore Docs --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
+          dotnet run --project Docs -c Release --no-restore -p:ContinuousIntegrationBuild=true
           bash ../examples/csharp-api-docs/check.sh obj/docfx/site
           cp obj/docfx/site/README.html obj/docfx/site/index.html
           mkdir -p obj/pages
