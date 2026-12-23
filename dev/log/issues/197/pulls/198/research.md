@@ -61,6 +61,6 @@ Line numbers refer to the unfiltered output of `gh run view ID --repo linksplatf
 ## Local verification
 
 - Release build and locked restores, 416 .NET tests with zero skipped, 94 isolated Dry benchmarks, pack and symbols, three persistence checks, example and probe builds, DocFX warnings as errors and site link checks passed. NuGet transitive audit found no remaining advisory. The private Locator version had no match in the NuGet advisory data.
-- Python installation, pip check, pip-audit, release tests, workflow trigger and source detection checks passed. GitHub Actions advisory ranges did not match the pinned releases.
+- Python installation, pip check, pip-audit, Ruff 0.17.8, five release tests, five artifact tests, workflow trigger and source detection checks passed. GitHub Actions advisory ranges did not match the pinned releases.
 - Rust formatting, Clippy, 274 tests and cargo audit passed. The audit covered 122 dependencies. All nine writer/reader combinations passed.
 - A fresh Conan solve with C++23 reproduced cpp/conan.lock byte for byte. GCC 13.3 Release with optimization disabled for local memory limits passed all three CTest cases. Existing native setter deprecation diagnostics remain. Public NVD searches found no matching advisory for the four locked native dependencies. [Conan audit](https://github.com/conan-io/conan/issues/20576) requires a registered token unavailable here, so provider-specific verification remains blocked.

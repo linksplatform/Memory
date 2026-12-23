@@ -9,7 +9,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 RELEASE = ROOT / "scripts/release.py"
 MANIFESTS = (
@@ -34,8 +33,8 @@ class ReleaseTest(unittest.TestCase):
             shutil.copyfile(ROOT / path, destination)
         self.commit()
 
-    def run_command(self, command, **options):
-        return subprocess.run(command, cwd=self.repo, capture_output=True, text=True, **options)  # nosec B603
+    def run_command(self, command, *, check=False, **options):
+        return subprocess.run(command, check=check, cwd=self.repo, capture_output=True, text=True, **options)  # nosec B603
 
     def git(self, *args):
         return self.run_command(("git", *args), check=True).stdout.strip()
