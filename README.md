@@ -3,7 +3,7 @@
 [![C# build](https://github.com/linksplatform/Memory/actions/workflows/csharp.yml/badge.svg)](https://github.com/linksplatform/Memory/actions/workflows/csharp.yml)
 [![C++ build](https://github.com/linksplatform/Memory/actions/workflows/deploy-cpp.yml/badge.svg)](https://github.com/linksplatform/Memory/actions/workflows/deploy-cpp.yml)
 [![Codacy Badge](https://api.codacy.com/project/badge/Grade/b50408b8bf1443c6900c4253449d9568)](https://app.codacy.com/gh/linksplatform/Memory?utm_source=github.com&utm_medium=referral&utm_content=linksplatform/Memory&utm_campaign=Badge_Grade_Settings)
-[![CodeFactor](https://www.codefactor.io/repository/github/linksplatform/memory/badge)](https://www.codefactor.io/repository/github/linksplatform/memory)
+![CodeFactor](https://www.codefactor.io/repository/github/linksplatform/memory/badge)
 
 # [Memory](https://github.com/linksplatform/Memory)
 
@@ -21,18 +21,18 @@ Check the [changelog](CHANGELOG.md) for released features and the
 
 ## Choose a memory type
 
-In C# and C++, `IMemory` reports size in bytes. Use `IDirectMemory` for a
-pointer or `IArrayMemory<T>` for element indices. C++ also supports
+The type links below open the C# API. In C# and C++, [`IMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IMemory.html) reports size in bytes. Use [`IDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IDirectMemory.html) for a
+pointer or [`IArrayMemory<T>`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.IArrayMemory-1.html) for element indices. C++ also supports
 [compile-time interfaces](cpp/README.md#static-polymorphism).
 
 | Task or type | C# | C++ |
 | --- | --- | --- |
-| `HeapResizableDirectMemory` | [Initialization](csharp/README.md#heap-memory-initialization) | [Alignment](cpp/README.md#heap-alignment-and-capacity-errors) |
+| [`HeapResizableDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.HeapResizableDirectMemory.html) | [Initialization](csharp/README.md#heap-memory-initialization) | [Alignment](cpp/README.md#heap-alignment-and-capacity-errors) |
 | `VirtualResizableDirectMemory`, `VirtualArrayMemory<T>` | [Anonymous pages](csharp/README.md#anonymous-virtual-memory) | [Anonymous pages](cpp/README.md#anonymous-virtual-memory) |
 | `HeapFixedDirectMemory`, `FileMappedFixedDirectMemory` | [Fixed allocations](csharp/README.md#fixed-allocations) | [Fixed allocations](cpp/README.md#fixed-allocations) |
-| `FileMappedResizableDirectMemory`, `TemporaryFileMappedResizableDirectMemory` | [Mapped files](csharp/README.md#mapped-files) | [Mapped files](cpp/README.md#mapped-files) |
+| [`FileMappedResizableDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileMappedResizableDirectMemory.html), [`TemporaryFileMappedResizableDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html) | [Mapped files](csharp/README.md#mapped-files) | [Mapped files](cpp/README.md#mapped-files) |
 | Read an existing file without changing it | [Read-only views](csharp/README.md#read-only-mappings) · [Mappers](csharp/README.md#mapping-backends) | [Backends and views](cpp/README.md#mapping-backends-and-read-only-views) |
-| `ArrayMemory<T>`, `FileArrayMemory<T>` | [Arrays and bulk I/O](csharp/README.md#array-memory) | [Arrays](cpp/README.md#array-memories) · [Files](cpp/README.md#file-arrays) |
+| [`ArrayMemory<T>`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.ArrayMemory-1.html), [`FileArrayMemory<T>`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileArrayMemory-1.html) | [Arrays and bulk I/O](csharp/README.md#array-memory) | [Arrays](cpp/README.md#array-memories) · [Files](cpp/README.md#file-arrays) |
 | Convert between arrays and pointers | [Adapters](csharp/README.md#direct-access-to-array-memory) | [Adapters](cpp/README.md#direct-access-to-array-memory) |
 | Initialize elements and take slices | [Typed storage](csharp/README.md#typed-resizable-memory) | [Typed storage](cpp/README.md#typed-resizable-memory) |
 | Manage capacity and handle failures | [Reservation](csharp/README.md#size-and-reservation) · [Errors](csharp/README.md#capacity-errors) | [Reservation](cpp/README.md#size-and-reservation) · [Errors](cpp/README.md#heap-alignment-and-capacity-errors) |
@@ -112,8 +112,8 @@ example, use C# `ulong`, C++ `std::uint64_t`, and Rust `u64`.
 
 On open, the file length is the stored byte length. For a typed reader, the
 element count is that length divided by `sizeof(T)` and the length must be a
-multiple of `sizeof(T)`. C# and C++ report the used length through `Size` and `Size()` in bytes and can open
-any byte length. If you interpret their pointers as a typed array, check the
+multiple of `sizeof(T)`. C# and C++ accept any byte length and report it
+through `Size` and `Size()` respectively. If you interpret their pointers as a typed array, check the
 length before doing so. Rust `FileMapped::open_for_exchange` and
 `adopt_stored` on an exchange mapping return an invalid-data error for an
 incomplete element. A byte-oriented reader can access all bytes.
