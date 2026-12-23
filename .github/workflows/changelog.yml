@@ -1,0 +1,24 @@
+name: Changelog fragments
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check fragments added in this pull request
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/release.py check "$BASE_SHA" "$GITHUB_SHA"
+      - name: Test release preparation and recovery
+        run: python3 experiments/release-automation/test_release.py

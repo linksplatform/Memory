@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Platform.Memory", "Platform
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Platform.Memory.Tests", "Platform.Memory.Tests\Platform.Memory.Tests.csproj", "{491B7E78-7AA7-4434-AE53-6568044BE50A}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Platform.Memory.Benchmarks", "Platform.Memory.Benchmarks\Platform.Memory.Benchmarks.csproj", "{0DD5A611-5586-49FB-A83C-261925B5D2FB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{491B7E78-7AA7-4434-AE53-6568044BE50A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{491B7E78-7AA7-4434-AE53-6568044BE50A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{491B7E78-7AA7-4434-AE53-6568044BE50A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0DD5A611-5586-49FB-A83C-261925B5D2FB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0DD5A611-5586-49FB-A83C-261925B5D2FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0DD5A611-5586-49FB-A83C-261925B5D2FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0DD5A611-5586-49FB-A83C-261925B5D2FB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
