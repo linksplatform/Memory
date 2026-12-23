@@ -11,6 +11,7 @@ on:
       - 'examples/mapped-file-interop/**'
       - 'global.json'
       - 'rust-toolchain.toml'
+      - 'scripts/prepare-rust.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - '.python-version'
@@ -41,6 +42,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
+          persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -56,6 +58,8 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
           cmake --build build/cpp --config Release --parallel 2
           ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error
+      - name: Prepare the Rust workspace
+        run: python3 scripts/prepare-rust.py
       - name: Build Rust fixture
         run: cargo build --locked --manifest-path examples/mapped-file-interop/rust-fixture/Cargo.toml
       - name: Run all writer and reader combinations
@@ -82,5 +86,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
+          persist-credentials: false
+      - name: Prepare the Rust workspace
+        run: python3 scripts/prepare-rust.py
       - name: Verify Rust persistence and mapper behavior
         run: cargo test --locked --workspace --all-features

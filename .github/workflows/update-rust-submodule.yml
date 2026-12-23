@@ -8,6 +8,9 @@ on:
     paths:
       - '.github/workflows/update-rust-submodule.yml'
       - 'scripts/check-mem-rs-release.sh'
+      - 'scripts/prepare-rust.py'
+      - 'rust-toolchain.toml'
+      - 'examples/mapped-file-interop/rust-fixture/**'
       - 'experiments/rust-submodule-updates/**'
 
 permissions:
@@ -24,6 +27,8 @@ jobs:
           persist-credentials: false
       - name: Test release selection
         run: bash experiments/rust-submodule-updates/check.sh
+      - name: Test workspace manifest compatibility
+        run: python3 experiments/rust-submodule-updates/test_manifest.py
       - name: Check the published mem-rs release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,9 +63,12 @@ jobs:
           git submodule update --init --depth 1 rust
           git -C rust fetch --no-tags --depth 1 origin "refs/tags/$RELEASE_TAG"
           test "$(git -C rust rev-parse 'FETCH_HEAD^{commit}')" = "$RELEASE_COMMIT"
+          git -C rust branch previous-pin HEAD
           git -C rust checkout --detach "$RELEASE_COMMIT"
+          python3 scripts/prepare-rust.py
           cargo update --workspace
           cargo build --locked -p mapped_file_fixture
+          git -C rust restore -- Cargo.toml
           fixtures=$(mktemp -d)
           target/debug/mapped_file_fixture write "$fixtures"
           target/debug/mapped_file_fixture read "$fixtures"

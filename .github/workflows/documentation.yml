@@ -17,6 +17,7 @@ on:
       - 'cpp/Platform.Memory/**'
       - 'rust'
       - 'rust-toolchain.toml'
+      - 'scripts/prepare-rust.py'
       - 'Cargo.*'
   push:
     branches: [main]
@@ -90,6 +91,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends doxygen
           doxygen docs/Doxyfile
+      - name: Prepare the Rust workspace
+        run: python3 scripts/prepare-rust.py
       - name: Document the pinned Rust library
         env:
           RUSTDOCFLAGS: -D warnings
