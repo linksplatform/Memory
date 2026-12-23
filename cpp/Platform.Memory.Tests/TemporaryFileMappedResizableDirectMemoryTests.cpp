@@ -1,3 +1,4 @@
+#include "LegacyCapacity.h"
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -59,24 +60,24 @@ namespace Platform::Memory::Tests
             ++capacityChanges;
         });
 
-        memory.UsedCapacity(1);
-        memory.ReservedCapacity(initialCapacity);
-        EXPECT_THROW(memory.ReservedCapacity(0), std::invalid_argument);
-        memory.UsedCapacity(0);
+        memory.Resize(1);
+        SetLegacyReservation(memory, initialCapacity);
+        EXPECT_THROW(SetLegacyReservation(memory, 0), std::invalid_argument);
+        memory.Resize(0);
         EXPECT_EQ(0, pointerChanges);
         EXPECT_EQ(0, capacityChanges);
 
-        memory.ReservedCapacity(0);
-        memory.ReservedCapacity(initialCapacity);
+        memory.ShrinkToFit();
+        SetLegacyReservation(memory, initialCapacity);
         EXPECT_EQ(2, pointerChanges);
         EXPECT_EQ(2, capacityChanges);
 
         memory.SetPointerChangedCallback({});
-        memory.ReservedCapacity(0);
+        memory.ShrinkToFit();
         EXPECT_EQ(2, pointerChanges);
         EXPECT_EQ(3, capacityChanges);
 
-        EXPECT_THROW(memory.ReservedCapacity((std::numeric_limits<std::size_t>::max)()), std::length_error);
+        EXPECT_THROW(SetLegacyReservation(memory, (std::numeric_limits<std::size_t>::max)()), std::length_error);
         EXPECT_EQ(0u, memory.ReservedCapacity());
         EXPECT_EQ(3, capacityChanges);
     }
@@ -88,19 +89,19 @@ namespace Platform::Memory::Tests
         IResizableDirectMemory& memory = temporary;
 
         ASSERT_EQ(memory.ReservedCapacity(), 2 * page);
-        memory.UsedCapacity(page + 1);
+        memory.Resize(page + 1);
         ASSERT_NE(memory.Pointer(), nullptr);
         static_cast<std::byte*>(memory.Pointer())[page] = std::byte{42};
 
-        memory.ReservedCapacity(3 * page);
+        memory.Reserve(3 * page - memory.UsedCapacity());
         EXPECT_EQ(memory.ReservedCapacity(), 3 * page);
         EXPECT_EQ(memory.UsedCapacity(), page + 1);
         ASSERT_NE(memory.Pointer(), nullptr);
         EXPECT_EQ(static_cast<const std::byte*>(memory.Pointer())[page], std::byte{42});
 
-        EXPECT_THROW(memory.ReservedCapacity(page), std::invalid_argument);
-        memory.UsedCapacity(page);
-        memory.ReservedCapacity(page);
+        EXPECT_THROW(SetLegacyReservation(memory, page), std::invalid_argument);
+        memory.Resize(page);
+        memory.ShrinkToFit();
         EXPECT_EQ(memory.ReservedCapacity(), page);
         EXPECT_EQ(memory.Size(), page);
     }
@@ -110,8 +111,8 @@ namespace Platform::Memory::Tests
         DynamicTemporaryMemory temporary;
         temporary.GrowthStep(4);
         IResizableDirectMemory& memory = temporary;
-        memory.UsedCapacity(3);
-        memory.ReservedCapacity(9);
+        memory.Resize(3);
+        SetLegacyReservation(memory, 9);
         ASSERT_EQ(9u, memory.ReservedCapacity());
         static_cast<std::byte*>(memory.Pointer())[2] = std::byte{42};
 
@@ -174,7 +175,7 @@ namespace Platform::Memory::Tests
         {
             TemporaryFileMappedResizableDirectMemory memory;
             memory.GrowthStep(7);
-            memory.UsedCapacity(1);
+            memory.Resize(1);
             return FileMappedResizableDirectMemory(std::move(memory));
         };
 
@@ -210,7 +211,7 @@ namespace Platform::Memory::Tests
         moved.Close();
         try
         {
-            moved.ReservedCapacity(2 * moved.ReservedCapacity());
+            moved.Reserve(2 * moved.ReservedCapacity());
             ADD_FAILURE() << "Resizing a closed mapped file must throw";
         }
         catch (const std::logic_error& error)

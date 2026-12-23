@@ -140,10 +140,10 @@ namespace Platform::Memory::Tests
         DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory> memory(heapMemory);
         AssertEmpty(memory);
 
-        heapMemory.UsedCapacity(24);
+        heapMemory.Resize(24);
         AssertArrayContract(memory);
 
-        heapMemory.UsedCapacity(17);
+        heapMemory.Resize(17);
         EXPECT_EQ(17u, memory.Size());
         EXPECT_EQ(2u, memory.Length());
         EXPECT_EQ(11, memory.Get(1));
@@ -154,7 +154,7 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, SupportsSubscriptAndConstReadsThroughInterface)
     {
         HeapResizableDirectMemory heapMemory;
-        heapMemory.UsedCapacity(24);
+        heapMemory.Resize(24);
         DynamicAdapter memory(heapMemory);
         AssertInterfaceSubscript(memory);
         EXPECT_EQ(5, memory[1]);
@@ -185,10 +185,10 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, RejectsMemoryNotAlignedToElementSize)
     {
         HeapResizableDirectMemory heapMemory;
-        heapMemory.UsedCapacity(17);
+        heapMemory.Resize(17);
         using Adapter = DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory>;
         EXPECT_THROW(Adapter{heapMemory}, std::invalid_argument);
-        heapMemory.UsedCapacity(16);
+        heapMemory.Resize(16);
         EXPECT_NO_THROW(Adapter{heapMemory});
     }
 
@@ -196,7 +196,7 @@ namespace Platform::Memory::Tests
     {
         // Scenario from the simple_test.cpp of PR #82.
         HeapResizableDirectMemory heapMemory;
-        heapMemory.UsedCapacity(1024);
+        heapMemory.Resize(1024);
         DirectMemoryAsArrayMemoryAdapter<std::byte, HeapResizableDirectMemory> adapter(heapMemory);
         EXPECT_EQ(1024u, adapter.Size());
         EXPECT_EQ(1024u, adapter.Length());
@@ -215,12 +215,12 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, FollowsReallocationOfTheWrappedBlock)
     {
         HeapResizableDirectMemory heapMemory;
-        heapMemory.UsedCapacity(sizeof(Int64));
+        heapMemory.Resize(sizeof(Int64));
         DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory> adapter(heapMemory);
         adapter.Set(0, 0x0102030405060708);
 
-        heapMemory.ReservedCapacity(heapMemory.ReservedCapacity() * 4);
-        heapMemory.UsedCapacity(2 * sizeof(Int64));
+        heapMemory.Reserve(heapMemory.ReservedCapacity() * 4 - heapMemory.UsedCapacity());
+        heapMemory.Resize(2 * sizeof(Int64));
 
         EXPECT_EQ(heapMemory.Pointer(), adapter.Pointer());
         EXPECT_EQ(2u, adapter.Length());
@@ -233,7 +233,7 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, WrapsAnyDirectMemoryThroughTheInterface)
     {
         BasicHeapResizableDirectMemory<IResizableDirectMemory> heapMemory;
-        heapMemory.UsedCapacity(24);
+        heapMemory.Resize(24);
         IDirectMemory& directMemory = heapMemory;
         DirectMemoryAsArrayMemoryAdapter<Int64, IDirectMemory, IArrayMemory<Int64>, IDirectMemory> adapter(directMemory);
 

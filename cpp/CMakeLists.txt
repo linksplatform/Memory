@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 4.5)
 
 set(LINKS_PLATFORM_TESTS OFF CACHE BOOL "Whether to compile tests")
 set(LINKS_PLATFORM_EXTRA_FLAGS "" CACHE STRING "Extra compiler flags")
+if(LINKS_PLATFORM_TESTS)
+    set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
+endif()
 
 project(Platform.Memory CXX)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
