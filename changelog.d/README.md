@@ -44,5 +44,7 @@ fresh calculation and retry. A failed push produces no publication reference.
 
 The changelog check also rejects hand-edited package versions. CI previews
 the generated version on a PR without requiring publishing credentials. On
-main the preparation job checks credential configuration for a saved release.
+main a separate job checks the Trusted Publishing exchange or requests a
+temporary verification key before building a saved release. An unavailable
+registry leaves authentication unknown and stops the build for a retry.
 Only the actual registry push proves package authorization.

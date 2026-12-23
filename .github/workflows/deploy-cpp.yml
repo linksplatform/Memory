@@ -14,6 +14,7 @@ on:
       - '.github/workflows/cpp-sanitizers.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
+      - 'scripts/check-nuget.sh'
       - 'scripts/verify-nuget.sh'
       - 'global.json'
       - '.python-version'
@@ -33,6 +34,7 @@ on:
       - '.github/workflows/cpp-sanitizers.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
+      - 'scripts/check-nuget.sh'
       - 'scripts/verify-nuget.sh'
       - 'global.json'
       - '.python-version'
@@ -65,6 +67,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
     permissions:
       contents: write
+      id-token: write
     uses: $/.github/workflows/prepare-release.yml
     with:
       target: cpp

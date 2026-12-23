@@ -15,6 +15,7 @@ on:
       - '.github/workflows/prepare-release.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
+      - 'scripts/check-nuget.sh'
       - 'scripts/verify-nuget.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   pull_request:
@@ -31,6 +32,7 @@ on:
       - '.github/workflows/prepare-release.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
+      - 'scripts/check-nuget.sh'
       - 'scripts/verify-nuget.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   workflow_dispatch:
@@ -57,6 +59,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       contents: write
+      id-token: write
     uses: $/.github/workflows/prepare-release.yml
     with:
       target: csharp
