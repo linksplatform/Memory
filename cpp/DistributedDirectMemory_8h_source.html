@@ -395,198 +395,199 @@ $(document).ready(function() { init_codefold(0); });
 <div class="line"><a id="l00278" name="l00278"></a><span class="lineno">  278</span>            }</div>
 <div class="line"><a id="l00279" name="l00279"></a><span class="lineno">  279</span>            <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a927e1bb8d71057881e0d92d2b93ea848">GrowSegments</a>(source.size(), [bytes](std::span&lt;T&gt; chunk, std::size_t offset)</div>
 <div class="line"><a id="l00280" name="l00280"></a><span class="lineno">  280</span>            {</div>
-<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>                std::memcpy(chunk.data(), bytes.data() + offset * sizeof(T), chunk.size_bytes());</div>
-<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>            });</div>
-<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>        }</div>
+<div class="line"><a id="l00281" name="l00281"></a><span class="lineno">  281</span>                const auto part = bytes.subspan(offset * sizeof(T), chunk.size_bytes());</div>
+<div class="line"><a id="l00282" name="l00282"></a><span class="lineno">  282</span>                std::memcpy(chunk.data(), part.data(), part.size());</div>
+<div class="line"><a id="l00283" name="l00283"></a><span class="lineno">  283</span>            });</div>
+<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span>        }</div>
 </div>
-<div class="line"><a id="l00284" name="l00284"></a><span class="lineno">  284</span> </div>
-<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span>        <span class="comment">// The element type must support an all-bits-zero representation.</span></div>
-<div class="foldopen" id="foldopen00286" data-start="{" data-end="}">
-<div class="line"><a id="l00286" name="l00286"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5271234785fb2b6ee0b8b0bb578cf569">  286</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5271234785fb2b6ee0b8b0bb578cf569">GrowZeroed</a>(std::size_t count)</div>
-<div class="line"><a id="l00287" name="l00287"></a><span class="lineno">  287</span>        {</div>
-<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>            <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a927e1bb8d71057881e0d92d2b93ea848">GrowSegments</a>(count, [](std::span&lt;T&gt; chunk, std::size_t)</div>
-<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>            {</div>
-<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>                std::memset(<span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span>*<span class="keyword">&gt;</span>(chunk.data()), 0, chunk.size_bytes());</div>
-<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>            });</div>
-<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>        }</div>
+<div class="line"><a id="l00285" name="l00285"></a><span class="lineno">  285</span> </div>
+<div class="line"><a id="l00286" name="l00286"></a><span class="lineno">  286</span>        <span class="comment">// The element type must support an all-bits-zero representation.</span></div>
+<div class="foldopen" id="foldopen00287" data-start="{" data-end="}">
+<div class="line"><a id="l00287" name="l00287"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5271234785fb2b6ee0b8b0bb578cf569">  287</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5271234785fb2b6ee0b8b0bb578cf569">GrowZeroed</a>(std::size_t count)</div>
+<div class="line"><a id="l00288" name="l00288"></a><span class="lineno">  288</span>        {</div>
+<div class="line"><a id="l00289" name="l00289"></a><span class="lineno">  289</span>            <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a927e1bb8d71057881e0d92d2b93ea848">GrowSegments</a>(count, [](std::span&lt;T&gt; chunk, std::size_t)</div>
+<div class="line"><a id="l00290" name="l00290"></a><span class="lineno">  290</span>            {</div>
+<div class="line"><a id="l00291" name="l00291"></a><span class="lineno">  291</span>                std::memset(<span class="keyword">static_cast&lt;</span><span class="keywordtype">void</span>*<span class="keyword">&gt;</span>(chunk.data()), 0, chunk.size_bytes());</div>
+<div class="line"><a id="l00292" name="l00292"></a><span class="lineno">  292</span>            });</div>
+<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span>        }</div>
 </div>
-<div class="line"><a id="l00293" name="l00293"></a><span class="lineno">  293</span> </div>
-<div class="line"><a id="l00294" name="l00294"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5fcfab6e9f1022bd41e7e8e360ab7aa5">  294</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5fcfab6e9f1022bd41e7e8e360ab7aa5">Push</a>(T value) { <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a6d2490acf12241b43633894f8ef587f4">GrowFilled</a>(1, value); }</div>
-<div class="line"><a id="l00295" name="l00295"></a><span class="lineno">  295</span> </div>
-<div class="foldopen" id="foldopen00296" data-start="{" data-end="}">
-<div class="line"><a id="l00296" name="l00296"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#adc81f01a1a4747711d0e7ad287e90da6">  296</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#adc81f01a1a4747711d0e7ad287e90da6">Shrink</a>(std::size_t count)</div>
-<div class="line"><a id="l00297" name="l00297"></a><span class="lineno">  297</span>        {</div>
-<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>            <span class="keyword">const</span> <span class="keyword">auto</span> length = <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#ae5b4364663bd7a7c1744604826a8f411">Length</a>();</div>
-<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>            <span class="keywordflow">if</span> (count &gt; length)</div>
-<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>            {</div>
-<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>                <span class="keywordflow">throw</span> std::out_of_range(<span class="stringliteral">&quot;Cannot remove more elements than the array contains.&quot;</span>);</div>
-<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>            }</div>
-<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>            <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">Truncate</a>(length - count);</div>
-<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>        }</div>
+<div class="line"><a id="l00294" name="l00294"></a><span class="lineno">  294</span> </div>
+<div class="line"><a id="l00295" name="l00295"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5fcfab6e9f1022bd41e7e8e360ab7aa5">  295</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5fcfab6e9f1022bd41e7e8e360ab7aa5">Push</a>(T value) { <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a6d2490acf12241b43633894f8ef587f4">GrowFilled</a>(1, value); }</div>
+<div class="line"><a id="l00296" name="l00296"></a><span class="lineno">  296</span> </div>
+<div class="foldopen" id="foldopen00297" data-start="{" data-end="}">
+<div class="line"><a id="l00297" name="l00297"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#adc81f01a1a4747711d0e7ad287e90da6">  297</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#adc81f01a1a4747711d0e7ad287e90da6">Shrink</a>(std::size_t count)</div>
+<div class="line"><a id="l00298" name="l00298"></a><span class="lineno">  298</span>        {</div>
+<div class="line"><a id="l00299" name="l00299"></a><span class="lineno">  299</span>            <span class="keyword">const</span> <span class="keyword">auto</span> length = <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#ae5b4364663bd7a7c1744604826a8f411">Length</a>();</div>
+<div class="line"><a id="l00300" name="l00300"></a><span class="lineno">  300</span>            <span class="keywordflow">if</span> (count &gt; length)</div>
+<div class="line"><a id="l00301" name="l00301"></a><span class="lineno">  301</span>            {</div>
+<div class="line"><a id="l00302" name="l00302"></a><span class="lineno">  302</span>                <span class="keywordflow">throw</span> std::out_of_range(<span class="stringliteral">&quot;Cannot remove more elements than the array contains.&quot;</span>);</div>
+<div class="line"><a id="l00303" name="l00303"></a><span class="lineno">  303</span>            }</div>
+<div class="line"><a id="l00304" name="l00304"></a><span class="lineno">  304</span>            <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">Truncate</a>(length - count);</div>
+<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span>        }</div>
 </div>
-<div class="line"><a id="l00305" name="l00305"></a><span class="lineno">  305</span> </div>
-<div class="foldopen" id="foldopen00306" data-start="{" data-end="}">
-<div class="line"><a id="l00306" name="l00306"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">  306</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">Truncate</a>(std::size_t length)</div>
-<div class="line"><a id="l00307" name="l00307"></a><span class="lineno">  307</span>        {</div>
-<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>            Mutation mutation(*<span class="keyword">this</span>);</div>
-<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>            <span class="keyword">const</span> <span class="keyword">auto</span> current = <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#ae5b4364663bd7a7c1744604826a8f411">Length</a>();</div>
-<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>            <span class="keywordflow">if</span> (length &gt;= current)</div>
-<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>            {</div>
-<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>                <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>            }</div>
-<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>            <span class="keyword">const</span> <span class="keyword">auto</span> count = RequiredSegmentCount(length);</div>
-<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>            <span class="keywordflow">while</span> (_segments.size() &gt; count)</div>
-<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>            {</div>
-<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>                _segments.back()-&gt;Resize(0);</div>
-<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>                <span class="keyword">auto</span> removed = std::move(_segments.back());</div>
-<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>                _segments.pop_back();</div>
-<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>                <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::same_as&lt;Segment, FileMappedResizableDirectMemory&gt;)</div>
-<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>                {</div>
-<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>                    removed-&gt;Close();</div>
-<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>                }</div>
-<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>            }</div>
-<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>            <span class="keywordflow">if</span> (count != 0)</div>
-<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>            {</div>
-<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>                _segments.back()-&gt;Resize((length - (count - 1) * _segmentLength) * <span class="keyword">sizeof</span>(T));</div>
-<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>            }</div>
-<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>        }</div>
+<div class="line"><a id="l00306" name="l00306"></a><span class="lineno">  306</span> </div>
+<div class="foldopen" id="foldopen00307" data-start="{" data-end="}">
+<div class="line"><a id="l00307" name="l00307"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">  307</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">Truncate</a>(std::size_t length)</div>
+<div class="line"><a id="l00308" name="l00308"></a><span class="lineno">  308</span>        {</div>
+<div class="line"><a id="l00309" name="l00309"></a><span class="lineno">  309</span>            Mutation mutation(*<span class="keyword">this</span>);</div>
+<div class="line"><a id="l00310" name="l00310"></a><span class="lineno">  310</span>            <span class="keyword">const</span> <span class="keyword">auto</span> current = <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#ae5b4364663bd7a7c1744604826a8f411">Length</a>();</div>
+<div class="line"><a id="l00311" name="l00311"></a><span class="lineno">  311</span>            <span class="keywordflow">if</span> (length &gt;= current)</div>
+<div class="line"><a id="l00312" name="l00312"></a><span class="lineno">  312</span>            {</div>
+<div class="line"><a id="l00313" name="l00313"></a><span class="lineno">  313</span>                <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00314" name="l00314"></a><span class="lineno">  314</span>            }</div>
+<div class="line"><a id="l00315" name="l00315"></a><span class="lineno">  315</span>            <span class="keyword">const</span> <span class="keyword">auto</span> count = RequiredSegmentCount(length);</div>
+<div class="line"><a id="l00316" name="l00316"></a><span class="lineno">  316</span>            <span class="keywordflow">while</span> (_segments.size() &gt; count)</div>
+<div class="line"><a id="l00317" name="l00317"></a><span class="lineno">  317</span>            {</div>
+<div class="line"><a id="l00318" name="l00318"></a><span class="lineno">  318</span>                _segments.back()-&gt;Resize(0);</div>
+<div class="line"><a id="l00319" name="l00319"></a><span class="lineno">  319</span>                <span class="keyword">auto</span> removed = std::move(_segments.back());</div>
+<div class="line"><a id="l00320" name="l00320"></a><span class="lineno">  320</span>                _segments.pop_back();</div>
+<div class="line"><a id="l00321" name="l00321"></a><span class="lineno">  321</span>                <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (std::same_as&lt;Segment, FileMappedResizableDirectMemory&gt;)</div>
+<div class="line"><a id="l00322" name="l00322"></a><span class="lineno">  322</span>                {</div>
+<div class="line"><a id="l00323" name="l00323"></a><span class="lineno">  323</span>                    removed-&gt;Close();</div>
+<div class="line"><a id="l00324" name="l00324"></a><span class="lineno">  324</span>                }</div>
+<div class="line"><a id="l00325" name="l00325"></a><span class="lineno">  325</span>            }</div>
+<div class="line"><a id="l00326" name="l00326"></a><span class="lineno">  326</span>            <span class="keywordflow">if</span> (count != 0)</div>
+<div class="line"><a id="l00327" name="l00327"></a><span class="lineno">  327</span>            {</div>
+<div class="line"><a id="l00328" name="l00328"></a><span class="lineno">  328</span>                _segments.back()-&gt;Resize((length - (count - 1) * _segmentLength) * <span class="keyword">sizeof</span>(T));</div>
+<div class="line"><a id="l00329" name="l00329"></a><span class="lineno">  329</span>            }</div>
+<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span>        }</div>
 </div>
-<div class="line"><a id="l00330" name="l00330"></a><span class="lineno">  330</span> </div>
-<div class="line"><a id="l00331" name="l00331"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a495de7b7bfa8e9106394c06518d87821">  331</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a495de7b7bfa8e9106394c06518d87821">Clear</a>() { <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">Truncate</a>(0); }</div>
-<div class="line"><a id="l00332" name="l00332"></a><span class="lineno">  332</span> </div>
-<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span>    <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> MaxSegmentLength = <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>((std::numeric_limits&lt;std::ptrdiff_t&gt;::max)()) / <span class="keyword">sizeof</span>(T);</div>
-<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span> </div>
-<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span>        std::size_t _segmentLength;</div>
-<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>        <a class="code hl_typedef" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#af712136897521db39b43690f3b3c8fd0">SegmentFactory</a> _factory;</div>
-<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>        <a class="code hl_typedef" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#aad6c8f29a318ed1ddf21772f745f2f7f">Segments</a> _segments;</div>
-<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>        <span class="keywordtype">bool</span> _changing = <span class="keyword">false</span>;</div>
-<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span> </div>
-<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span>        <span class="keyword">static</span> <span class="keywordtype">void</span> RequireWritable(<span class="keyword">const</span> <a class="code hl_typedef" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a6bdba334a0c76a6b160a74ffb47681a4">Segment</a>&amp; segment)</div>
-<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>        {</div>
-<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>            <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (<span class="keyword">requires</span> { segment.IsReadOnly(); })</div>
-<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>            {</div>
-<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>                <span class="keywordflow">if</span> (segment.IsReadOnly())</div>
-<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>                {</div>
-<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>                    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Distributed memory requires writable segments.&quot;</span>);</div>
-<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>                }</div>
-<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>            }</div>
-<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>        }</div>
-<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span> </div>
-<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span>        <span class="keywordtype">void</span> CheckMutation()<span class="keyword"> const</span></div>
-<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span><span class="keyword">        </span>{</div>
-<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span>            <span class="keywordflow">if</span> (_changing)</div>
-<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>            {</div>
-<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>                <span class="keywordflow">throw</span> std::logic_error(<span class="stringliteral">&quot;The array cannot be changed from a segment callback.&quot;</span>);</div>
-<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>            }</div>
-<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>        }</div>
-<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span> </div>
-<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span>        <span class="keyword">class </span>Mutation</div>
-<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>        {</div>
-<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>        <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>            <span class="keyword">explicit</span> Mutation(DistributedDirectMemory&amp; memory) : _memory(memory)</div>
-<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>            {</div>
-<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>                _memory.CheckMutation();</div>
-<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>                _memory._changing = <span class="keyword">true</span>;</div>
-<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>            }</div>
-<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span> </div>
-<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span>            ~Mutation() { _memory._changing = <span class="keyword">false</span>; }</div>
-<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span> </div>
-<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span>        <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>            DistributedDirectMemory&amp; _memory;</div>
-<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>        };</div>
-<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span> </div>
-<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span>        std::size_t RequiredSegmentCount(std::size_t length)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span><span class="keyword">        </span>{</div>
-<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span>            <span class="keyword">const</span> <span class="keyword">auto</span> count = length == 0 ? 0 : (length - 1) / _segmentLength + 1;</div>
-<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>            <span class="keywordflow">if</span> (count &gt; _segments.max_size())</div>
-<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>            {</div>
-<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>                <span class="keywordflow">throw</span> std::length_error(<span class="stringliteral">&quot;The segment count exceeds the supported maximum.&quot;</span>);</div>
-<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>            }</div>
-<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>            <span class="keywordflow">return</span> count;</div>
-<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>        }</div>
-<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span> </div>
-<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> U, <span class="keyword">typename</span> TBacking&gt;</div>
-<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>        <span class="keyword">static</span> U* Address(TBacking&amp; backing)</div>
-<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>        {</div>
-<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>            <span class="keyword">const</span> <span class="keyword">auto</span> address = <span class="keyword">reinterpret_cast&lt;</span>std::uintptr_t<span class="keyword">&gt;</span>(backing.Pointer());</div>
-<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>            <span class="keywordflow">if</span> (address == 0 || address % <span class="keyword">alignof</span>(T) != 0)</div>
-<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>            {</div>
-<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>                <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;The segment does not provide correctly aligned storage.&quot;</span>);</div>
-<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>            }</div>
-<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>            <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>U*<span class="keyword">&gt;</span>(backing.Pointer());</div>
-<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>        }</div>
-<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span> </div>
-<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> TSelf&gt;</div>
-<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>        <span class="keyword">static</span> <span class="keyword">auto</span> Find(TSelf&amp; self, std::size_t index)</div>
-<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>        {</div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>            <span class="keyword">using </span>Element = std::conditional_t&lt;std::is_const_v&lt;TSelf&gt;, <span class="keyword">const</span> T, T&gt;;</div>
-<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>            <span class="keywordflow">if</span> (index &gt;= self.Length())</div>
-<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>            {</div>
-<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>                <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>Element*<span class="keyword">&gt;</span>(<span class="keyword">nullptr</span>);</div>
-<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>            }</div>
-<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>            <span class="keyword">const</span> <span class="keyword">auto</span> [segment, offset] = <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#afb565cc71d5f9d2fd0f8c047c8df0c18">Locate</a>(index, self._segmentLength);</div>
-<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>            <span class="keywordflow">return</span> self.Chunk(segment).data() + offset;</div>
-<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>        }</div>
-<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span> </div>
-<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> TSelf&gt;</div>
-<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>        <span class="keyword">static</span> <span class="keyword">decltype</span>(<span class="keyword">auto</span>) At(TSelf&amp; self, std::size_t index)</div>
-<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>        {</div>
-<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>            <span class="keywordflow">if</span> (<span class="keyword">auto</span>* element = Find(self, index))</div>
-<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>            {</div>
-<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>                <span class="keywordflow">return</span> *element;</div>
-<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>            }</div>
-<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>            <span class="keywordflow">throw</span> std::out_of_range(<span class="stringliteral">&quot;The element index is outside the array.&quot;</span>);</div>
-<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>        }</div>
-<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span> </div>
-<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span>        <span class="keyword">class </span>FilePaths</div>
-<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>        {</div>
-<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>        <span class="keyword">public</span>:</div>
-<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>            FilePaths(std::vector&lt;std::filesystem::path&gt; paths, std::string prefix)</div>
-<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>                : _paths(std::move(paths)), _prefix(std::move(prefix))</div>
-<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>            {</div>
-<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>                <span class="keywordflow">if</span> (_paths.empty() || _prefix.empty() || _prefix.find_first_of(<span class="stringliteral">&quot;/\\:&quot;</span>) != std::string::npos ||</div>
-<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>                    _prefix.find(<span class="charliteral">&#39;\0&#39;</span>) != std::string::npos)</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>                {</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>                    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Supply directories and a file name prefix.&quot;</span>);</div>
-<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>                }</div>
-<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>                <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; path : _paths)</div>
-<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>                {</div>
-<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>                    path = std::filesystem::absolute(path);</div>
-<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>                    std::filesystem::create_directories(path);</div>
-<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>                }</div>
-<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>            }</div>
-<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span> </div>
-<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span>            std::filesystem::path operator()(std::size_t index)<span class="keyword"> const</span></div>
-<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span><span class="keyword">            </span>{</div>
-<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span>                <span class="keyword">auto</span> name = std::to_string(index);</div>
-<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>                <span class="keywordflow">if</span> (name.size() &lt; 8)</div>
-<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>                {</div>
-<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>                    name.insert(0, 8 - name.size(), <span class="charliteral">&#39;0&#39;</span>);</div>
-<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>                }</div>
-<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>                <span class="keywordflow">return</span> _paths[index % _paths.size()] / (_prefix + <span class="stringliteral">&quot;_segment_&quot;</span> + name + <span class="stringliteral">&quot;.dat&quot;</span>);</div>
-<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>            }</div>
-<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span> </div>
-<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span>        <span class="keyword">private</span>:</div>
-<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>            std::vector&lt;std::filesystem::path&gt; _paths;</div>
-<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>            std::string _prefix;</div>
-<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>        };</div>
-<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span> </div>
-<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#af712136897521db39b43690f3b3c8fd0">SegmentFactory</a> MakeFactory(FilePaths files)</div>
-<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>        {</div>
-<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>            <span class="keywordflow">return</span> [files = std::move(files)](std::size_t index)</div>
-<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>            {</div>
-<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>                <span class="keyword">const</span> <span class="keyword">auto</span> path = files(index);</div>
-<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>                <span class="keywordflow">if</span> (std::filesystem::exists(path) &amp;&amp; std::filesystem::file_size(path) != 0)</div>
-<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>                {</div>
-<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>                    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;The segment file already holds data. Reopen the array with its recorded length.&quot;</span>);</div>
-<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>                }</div>
-<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>                <span class="keywordflow">return</span> std::make_unique&lt;Segment&gt;(path.string());</div>
-<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>            };</div>
-<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>        }</div>
-<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>    };</div>
+<div class="line"><a id="l00331" name="l00331"></a><span class="lineno">  331</span> </div>
+<div class="line"><a id="l00332" name="l00332"></a><span class="lineno"><a class="line" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a495de7b7bfa8e9106394c06518d87821">  332</a></span>        <span class="keywordtype">void</span> <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a495de7b7bfa8e9106394c06518d87821">Clear</a>() { <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">Truncate</a>(0); }</div>
+<div class="line"><a id="l00333" name="l00333"></a><span class="lineno">  333</span> </div>
+<div class="line"><a id="l00334" name="l00334"></a><span class="lineno">  334</span>    <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00335" name="l00335"></a><span class="lineno">  335</span>        <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> MaxSegmentLength = <span class="keyword">static_cast&lt;</span>std::size_t<span class="keyword">&gt;</span>((std::numeric_limits&lt;std::ptrdiff_t&gt;::max)()) / <span class="keyword">sizeof</span>(T);</div>
+<div class="line"><a id="l00336" name="l00336"></a><span class="lineno">  336</span> </div>
+<div class="line"><a id="l00337" name="l00337"></a><span class="lineno">  337</span>        std::size_t _segmentLength;</div>
+<div class="line"><a id="l00338" name="l00338"></a><span class="lineno">  338</span>        <a class="code hl_typedef" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#af712136897521db39b43690f3b3c8fd0">SegmentFactory</a> _factory;</div>
+<div class="line"><a id="l00339" name="l00339"></a><span class="lineno">  339</span>        <a class="code hl_typedef" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#aad6c8f29a318ed1ddf21772f745f2f7f">Segments</a> _segments;</div>
+<div class="line"><a id="l00340" name="l00340"></a><span class="lineno">  340</span>        <span class="keywordtype">bool</span> _changing = <span class="keyword">false</span>;</div>
+<div class="line"><a id="l00341" name="l00341"></a><span class="lineno">  341</span> </div>
+<div class="line"><a id="l00342" name="l00342"></a><span class="lineno">  342</span>        <span class="keyword">static</span> <span class="keywordtype">void</span> RequireWritable(<span class="keyword">const</span> <a class="code hl_typedef" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a6bdba334a0c76a6b160a74ffb47681a4">Segment</a>&amp; segment)</div>
+<div class="line"><a id="l00343" name="l00343"></a><span class="lineno">  343</span>        {</div>
+<div class="line"><a id="l00344" name="l00344"></a><span class="lineno">  344</span>            <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (<span class="keyword">requires</span> { segment.IsReadOnly(); })</div>
+<div class="line"><a id="l00345" name="l00345"></a><span class="lineno">  345</span>            {</div>
+<div class="line"><a id="l00346" name="l00346"></a><span class="lineno">  346</span>                <span class="keywordflow">if</span> (segment.IsReadOnly())</div>
+<div class="line"><a id="l00347" name="l00347"></a><span class="lineno">  347</span>                {</div>
+<div class="line"><a id="l00348" name="l00348"></a><span class="lineno">  348</span>                    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Distributed memory requires writable segments.&quot;</span>);</div>
+<div class="line"><a id="l00349" name="l00349"></a><span class="lineno">  349</span>                }</div>
+<div class="line"><a id="l00350" name="l00350"></a><span class="lineno">  350</span>            }</div>
+<div class="line"><a id="l00351" name="l00351"></a><span class="lineno">  351</span>        }</div>
+<div class="line"><a id="l00352" name="l00352"></a><span class="lineno">  352</span> </div>
+<div class="line"><a id="l00353" name="l00353"></a><span class="lineno">  353</span>        <span class="keywordtype">void</span> CheckMutation()<span class="keyword"> const</span></div>
+<div class="line"><a id="l00354" name="l00354"></a><span class="lineno">  354</span><span class="keyword">        </span>{</div>
+<div class="line"><a id="l00355" name="l00355"></a><span class="lineno">  355</span>            <span class="keywordflow">if</span> (_changing)</div>
+<div class="line"><a id="l00356" name="l00356"></a><span class="lineno">  356</span>            {</div>
+<div class="line"><a id="l00357" name="l00357"></a><span class="lineno">  357</span>                <span class="keywordflow">throw</span> std::logic_error(<span class="stringliteral">&quot;The array cannot be changed from a segment callback.&quot;</span>);</div>
+<div class="line"><a id="l00358" name="l00358"></a><span class="lineno">  358</span>            }</div>
+<div class="line"><a id="l00359" name="l00359"></a><span class="lineno">  359</span>        }</div>
+<div class="line"><a id="l00360" name="l00360"></a><span class="lineno">  360</span> </div>
+<div class="line"><a id="l00361" name="l00361"></a><span class="lineno">  361</span>        <span class="keyword">class </span>Mutation</div>
+<div class="line"><a id="l00362" name="l00362"></a><span class="lineno">  362</span>        {</div>
+<div class="line"><a id="l00363" name="l00363"></a><span class="lineno">  363</span>        <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00364" name="l00364"></a><span class="lineno">  364</span>            <span class="keyword">explicit</span> Mutation(DistributedDirectMemory&amp; memory) : _memory(memory)</div>
+<div class="line"><a id="l00365" name="l00365"></a><span class="lineno">  365</span>            {</div>
+<div class="line"><a id="l00366" name="l00366"></a><span class="lineno">  366</span>                _memory.CheckMutation();</div>
+<div class="line"><a id="l00367" name="l00367"></a><span class="lineno">  367</span>                _memory._changing = <span class="keyword">true</span>;</div>
+<div class="line"><a id="l00368" name="l00368"></a><span class="lineno">  368</span>            }</div>
+<div class="line"><a id="l00369" name="l00369"></a><span class="lineno">  369</span> </div>
+<div class="line"><a id="l00370" name="l00370"></a><span class="lineno">  370</span>            ~Mutation() { _memory._changing = <span class="keyword">false</span>; }</div>
+<div class="line"><a id="l00371" name="l00371"></a><span class="lineno">  371</span> </div>
+<div class="line"><a id="l00372" name="l00372"></a><span class="lineno">  372</span>        <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00373" name="l00373"></a><span class="lineno">  373</span>            DistributedDirectMemory&amp; _memory;</div>
+<div class="line"><a id="l00374" name="l00374"></a><span class="lineno">  374</span>        };</div>
+<div class="line"><a id="l00375" name="l00375"></a><span class="lineno">  375</span> </div>
+<div class="line"><a id="l00376" name="l00376"></a><span class="lineno">  376</span>        std::size_t RequiredSegmentCount(std::size_t length)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00377" name="l00377"></a><span class="lineno">  377</span><span class="keyword">        </span>{</div>
+<div class="line"><a id="l00378" name="l00378"></a><span class="lineno">  378</span>            <span class="keyword">const</span> <span class="keyword">auto</span> count = length == 0 ? 0 : (length - 1) / _segmentLength + 1;</div>
+<div class="line"><a id="l00379" name="l00379"></a><span class="lineno">  379</span>            <span class="keywordflow">if</span> (count &gt; _segments.max_size())</div>
+<div class="line"><a id="l00380" name="l00380"></a><span class="lineno">  380</span>            {</div>
+<div class="line"><a id="l00381" name="l00381"></a><span class="lineno">  381</span>                <span class="keywordflow">throw</span> std::length_error(<span class="stringliteral">&quot;The segment count exceeds the supported maximum.&quot;</span>);</div>
+<div class="line"><a id="l00382" name="l00382"></a><span class="lineno">  382</span>            }</div>
+<div class="line"><a id="l00383" name="l00383"></a><span class="lineno">  383</span>            <span class="keywordflow">return</span> count;</div>
+<div class="line"><a id="l00384" name="l00384"></a><span class="lineno">  384</span>        }</div>
+<div class="line"><a id="l00385" name="l00385"></a><span class="lineno">  385</span> </div>
+<div class="line"><a id="l00386" name="l00386"></a><span class="lineno">  386</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> U, <span class="keyword">typename</span> TBacking&gt;</div>
+<div class="line"><a id="l00387" name="l00387"></a><span class="lineno">  387</span>        <span class="keyword">static</span> U* Address(TBacking&amp; backing)</div>
+<div class="line"><a id="l00388" name="l00388"></a><span class="lineno">  388</span>        {</div>
+<div class="line"><a id="l00389" name="l00389"></a><span class="lineno">  389</span>            <span class="keyword">const</span> <span class="keyword">auto</span> address = <span class="keyword">reinterpret_cast&lt;</span>std::uintptr_t<span class="keyword">&gt;</span>(backing.Pointer());</div>
+<div class="line"><a id="l00390" name="l00390"></a><span class="lineno">  390</span>            <span class="keywordflow">if</span> (address == 0 || address % <span class="keyword">alignof</span>(T) != 0)</div>
+<div class="line"><a id="l00391" name="l00391"></a><span class="lineno">  391</span>            {</div>
+<div class="line"><a id="l00392" name="l00392"></a><span class="lineno">  392</span>                <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;The segment does not provide correctly aligned storage.&quot;</span>);</div>
+<div class="line"><a id="l00393" name="l00393"></a><span class="lineno">  393</span>            }</div>
+<div class="line"><a id="l00394" name="l00394"></a><span class="lineno">  394</span>            <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>U*<span class="keyword">&gt;</span>(backing.Pointer());</div>
+<div class="line"><a id="l00395" name="l00395"></a><span class="lineno">  395</span>        }</div>
+<div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span> </div>
+<div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> TSelf&gt;</div>
+<div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>        <span class="keyword">static</span> <span class="keyword">auto</span> Find(TSelf&amp; self, std::size_t index)</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>        {</div>
+<div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>            <span class="keyword">using </span>Element = std::conditional_t&lt;std::is_const_v&lt;TSelf&gt;, <span class="keyword">const</span> T, T&gt;;</div>
+<div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>            <span class="keywordflow">if</span> (index &gt;= self.Length())</div>
+<div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>            {</div>
+<div class="line"><a id="l00403" name="l00403"></a><span class="lineno">  403</span>                <span class="keywordflow">return</span> <span class="keyword">static_cast&lt;</span>Element*<span class="keyword">&gt;</span>(<span class="keyword">nullptr</span>);</div>
+<div class="line"><a id="l00404" name="l00404"></a><span class="lineno">  404</span>            }</div>
+<div class="line"><a id="l00405" name="l00405"></a><span class="lineno">  405</span>            <span class="keyword">const</span> <span class="keyword">auto</span> [segment, offset] = <a class="code hl_function" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#afb565cc71d5f9d2fd0f8c047c8df0c18">Locate</a>(index, self._segmentLength);</div>
+<div class="line"><a id="l00406" name="l00406"></a><span class="lineno">  406</span>            <span class="keywordflow">return</span> self.Chunk(segment).data() + offset;</div>
+<div class="line"><a id="l00407" name="l00407"></a><span class="lineno">  407</span>        }</div>
+<div class="line"><a id="l00408" name="l00408"></a><span class="lineno">  408</span> </div>
+<div class="line"><a id="l00409" name="l00409"></a><span class="lineno">  409</span>        <span class="keyword">template</span> &lt;<span class="keyword">typename</span> TSelf&gt;</div>
+<div class="line"><a id="l00410" name="l00410"></a><span class="lineno">  410</span>        <span class="keyword">static</span> <span class="keyword">decltype</span>(<span class="keyword">auto</span>) At(TSelf&amp; self, std::size_t index)</div>
+<div class="line"><a id="l00411" name="l00411"></a><span class="lineno">  411</span>        {</div>
+<div class="line"><a id="l00412" name="l00412"></a><span class="lineno">  412</span>            <span class="keywordflow">if</span> (<span class="keyword">auto</span>* element = Find(self, index))</div>
+<div class="line"><a id="l00413" name="l00413"></a><span class="lineno">  413</span>            {</div>
+<div class="line"><a id="l00414" name="l00414"></a><span class="lineno">  414</span>                <span class="keywordflow">return</span> *element;</div>
+<div class="line"><a id="l00415" name="l00415"></a><span class="lineno">  415</span>            }</div>
+<div class="line"><a id="l00416" name="l00416"></a><span class="lineno">  416</span>            <span class="keywordflow">throw</span> std::out_of_range(<span class="stringliteral">&quot;The element index is outside the array.&quot;</span>);</div>
+<div class="line"><a id="l00417" name="l00417"></a><span class="lineno">  417</span>        }</div>
+<div class="line"><a id="l00418" name="l00418"></a><span class="lineno">  418</span> </div>
+<div class="line"><a id="l00419" name="l00419"></a><span class="lineno">  419</span>        <span class="keyword">class </span>FilePaths</div>
+<div class="line"><a id="l00420" name="l00420"></a><span class="lineno">  420</span>        {</div>
+<div class="line"><a id="l00421" name="l00421"></a><span class="lineno">  421</span>        <span class="keyword">public</span>:</div>
+<div class="line"><a id="l00422" name="l00422"></a><span class="lineno">  422</span>            FilePaths(std::vector&lt;std::filesystem::path&gt; paths, std::string prefix)</div>
+<div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>                : _paths(std::move(paths)), _prefix(std::move(prefix))</div>
+<div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>            {</div>
+<div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>                <span class="keywordflow">if</span> (_paths.empty() || _prefix.empty() || _prefix.find_first_of(<span class="stringliteral">&quot;/\\:&quot;</span>) != std::string::npos ||</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>                    _prefix.find(<span class="charliteral">&#39;\0&#39;</span>) != std::string::npos)</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>                {</div>
+<div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>                    <span class="keywordflow">throw</span> std::invalid_argument(<span class="stringliteral">&quot;Supply directories and a file name prefix.&quot;</span>);</div>
+<div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>                }</div>
+<div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>                <span class="keywordflow">for</span> (<span class="keyword">auto</span>&amp; path : _paths)</div>
+<div class="line"><a id="l00431" name="l00431"></a><span class="lineno">  431</span>                {</div>
+<div class="line"><a id="l00432" name="l00432"></a><span class="lineno">  432</span>                    path = std::filesystem::absolute(path);</div>
+<div class="line"><a id="l00433" name="l00433"></a><span class="lineno">  433</span>                    std::filesystem::create_directories(path);</div>
+<div class="line"><a id="l00434" name="l00434"></a><span class="lineno">  434</span>                }</div>
+<div class="line"><a id="l00435" name="l00435"></a><span class="lineno">  435</span>            }</div>
+<div class="line"><a id="l00436" name="l00436"></a><span class="lineno">  436</span> </div>
+<div class="line"><a id="l00437" name="l00437"></a><span class="lineno">  437</span>            std::filesystem::path operator()(std::size_t index)<span class="keyword"> const</span></div>
+<div class="line"><a id="l00438" name="l00438"></a><span class="lineno">  438</span><span class="keyword">            </span>{</div>
+<div class="line"><a id="l00439" name="l00439"></a><span class="lineno">  439</span>                <span class="keyword">auto</span> name = std::to_string(index);</div>
+<div class="line"><a id="l00440" name="l00440"></a><span class="lineno">  440</span>                <span class="keywordflow">if</span> (name.size() &lt; 8)</div>
+<div class="line"><a id="l00441" name="l00441"></a><span class="lineno">  441</span>                {</div>
+<div class="line"><a id="l00442" name="l00442"></a><span class="lineno">  442</span>                    name.insert(0, 8 - name.size(), <span class="charliteral">&#39;0&#39;</span>);</div>
+<div class="line"><a id="l00443" name="l00443"></a><span class="lineno">  443</span>                }</div>
+<div class="line"><a id="l00444" name="l00444"></a><span class="lineno">  444</span>                <span class="keywordflow">return</span> _paths[index % _paths.size()] / (_prefix + <span class="stringliteral">&quot;_segment_&quot;</span> + name + <span class="stringliteral">&quot;.dat&quot;</span>);</div>
+<div class="line"><a id="l00445" name="l00445"></a><span class="lineno">  445</span>            }</div>
+<div class="line"><a id="l00446" name="l00446"></a><span class="lineno">  446</span> </div>
+<div class="line"><a id="l00447" name="l00447"></a><span class="lineno">  447</span>        <span class="keyword">private</span>:</div>
+<div class="line"><a id="l00448" name="l00448"></a><span class="lineno">  448</span>            std::vector&lt;std::filesystem::path&gt; _paths;</div>
+<div class="line"><a id="l00449" name="l00449"></a><span class="lineno">  449</span>            std::string _prefix;</div>
+<div class="line"><a id="l00450" name="l00450"></a><span class="lineno">  450</span>        };</div>
+<div class="line"><a id="l00451" name="l00451"></a><span class="lineno">  451</span> </div>
+<div class="line"><a id="l00452" name="l00452"></a><span class="lineno">  452</span>        <span class="keyword">static</span> <a class="code hl_typedef" href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#af712136897521db39b43690f3b3c8fd0">SegmentFactory</a> MakeFactory(FilePaths files)</div>
+<div class="line"><a id="l00453" name="l00453"></a><span class="lineno">  453</span>        {</div>
+<div class="line"><a id="l00454" name="l00454"></a><span class="lineno">  454</span>            <span class="keywordflow">return</span> [files = std::move(files)](std::size_t index)</div>
+<div class="line"><a id="l00455" name="l00455"></a><span class="lineno">  455</span>            {</div>
+<div class="line"><a id="l00456" name="l00456"></a><span class="lineno">  456</span>                <span class="keyword">const</span> <span class="keyword">auto</span> path = files(index);</div>
+<div class="line"><a id="l00457" name="l00457"></a><span class="lineno">  457</span>                <span class="keywordflow">if</span> (std::filesystem::exists(path) &amp;&amp; std::filesystem::file_size(path) != 0)</div>
+<div class="line"><a id="l00458" name="l00458"></a><span class="lineno">  458</span>                {</div>
+<div class="line"><a id="l00459" name="l00459"></a><span class="lineno">  459</span>                    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;The segment file already holds data. Reopen the array with its recorded length.&quot;</span>);</div>
+<div class="line"><a id="l00460" name="l00460"></a><span class="lineno">  460</span>                }</div>
+<div class="line"><a id="l00461" name="l00461"></a><span class="lineno">  461</span>                <span class="keywordflow">return</span> std::make_unique&lt;Segment&gt;(path.string());</div>
+<div class="line"><a id="l00462" name="l00462"></a><span class="lineno">  462</span>            };</div>
+<div class="line"><a id="l00463" name="l00463"></a><span class="lineno">  463</span>        }</div>
+<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>    };</div>
 </div>
-<div class="line"><a id="l00464" name="l00464"></a><span class="lineno">  464</span>}</div>
+<div class="line"><a id="l00465" name="l00465"></a><span class="lineno">  465</span>}</div>
 <div class="ttc" id="aFileMappedResizableDirectMemory_8h_html"><div class="ttname"><a href="FileMappedResizableDirectMemory_8h.html">FileMappedResizableDirectMemory.h</a></div><div class="ttdoc">Grow and flush a direct view backed by a file.</div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html">Platform::Memory::DistributedDirectMemory</a></div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00029">DistributedDirectMemory.h:30</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a037cebf215271abbe093c6cec231d0ab"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a037cebf215271abbe093c6cec231d0ab">Platform::Memory::DistributedDirectMemory::Get</a></div><div class="ttdeci">T * Get(std::size_t index)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00154">DistributedDirectMemory.h:154</a></div></div>
@@ -594,13 +595,13 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a1684a446a75b3965ae54429bad565c57"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a1684a446a75b3965ae54429bad565c57">Platform::Memory::DistributedDirectMemory::SegmentLength</a></div><div class="ttdeci">std::size_t SegmentLength() const</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00133">DistributedDirectMemory.h:133</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a2092aa061de78bb853122d4ea11fd82b"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a2092aa061de78bb853122d4ea11fd82b">Platform::Memory::DistributedDirectMemory::operator[]</a></div><div class="ttdeci">const T &amp; operator[](std::size_t index) const</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00158">DistributedDirectMemory.h:158</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a2ccf487b46e9a62db295265da29ad38f"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a2ccf487b46e9a62db295265da29ad38f">Platform::Memory::DistributedDirectMemory::Elements</a></div><div class="ttdeci">auto Elements()</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00184">DistributedDirectMemory.h:184</a></div></div>
-<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a30e88b739268d19e7d009786fffa8247"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">Platform::Memory::DistributedDirectMemory::Truncate</a></div><div class="ttdeci">void Truncate(std::size_t length)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00306">DistributedDirectMemory.h:306</a></div></div>
+<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a30e88b739268d19e7d009786fffa8247"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a30e88b739268d19e7d009786fffa8247">Platform::Memory::DistributedDirectMemory::Truncate</a></div><div class="ttdeci">void Truncate(std::size_t length)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00307">DistributedDirectMemory.h:307</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a46e2647ae0dafc31539d473f923849ab"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a46e2647ae0dafc31539d473f923849ab">Platform::Memory::DistributedDirectMemory::Chunks</a></div><div class="ttdeci">auto Chunks() const</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00178">DistributedDirectMemory.h:178</a></div></div>
-<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a495de7b7bfa8e9106394c06518d87821"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a495de7b7bfa8e9106394c06518d87821">Platform::Memory::DistributedDirectMemory::Clear</a></div><div class="ttdeci">void Clear()</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00331">DistributedDirectMemory.h:331</a></div></div>
+<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a495de7b7bfa8e9106394c06518d87821"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a495de7b7bfa8e9106394c06518d87821">Platform::Memory::DistributedDirectMemory::Clear</a></div><div class="ttdeci">void Clear()</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00332">DistributedDirectMemory.h:332</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a50bafcac2cd6f486f991c6fcd35bcc46"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a50bafcac2cd6f486f991c6fcd35bcc46">Platform::Memory::DistributedDirectMemory::Chunks</a></div><div class="ttdeci">auto Chunks()</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00172">DistributedDirectMemory.h:172</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a50cb8c270fac7fb1d9e540250648c66f"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a50cb8c270fac7fb1d9e540250648c66f">Platform::Memory::DistributedDirectMemory::SetFactory</a></div><div class="ttdeci">void SetFactory(SegmentFactory factory)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00123">DistributedDirectMemory.h:123</a></div></div>
-<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a5271234785fb2b6ee0b8b0bb578cf569"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5271234785fb2b6ee0b8b0bb578cf569">Platform::Memory::DistributedDirectMemory::GrowZeroed</a></div><div class="ttdeci">void GrowZeroed(std::size_t count)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00286">DistributedDirectMemory.h:286</a></div></div>
-<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a5fcfab6e9f1022bd41e7e8e360ab7aa5"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5fcfab6e9f1022bd41e7e8e360ab7aa5">Platform::Memory::DistributedDirectMemory::Push</a></div><div class="ttdeci">void Push(T value)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00294">DistributedDirectMemory.h:294</a></div></div>
+<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a5271234785fb2b6ee0b8b0bb578cf569"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5271234785fb2b6ee0b8b0bb578cf569">Platform::Memory::DistributedDirectMemory::GrowZeroed</a></div><div class="ttdeci">void GrowZeroed(std::size_t count)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00287">DistributedDirectMemory.h:287</a></div></div>
+<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a5fcfab6e9f1022bd41e7e8e360ab7aa5"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a5fcfab6e9f1022bd41e7e8e360ab7aa5">Platform::Memory::DistributedDirectMemory::Push</a></div><div class="ttdeci">void Push(T value)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00295">DistributedDirectMemory.h:295</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a6453513e9a12c005f09ae6ea30ffc71d"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a6453513e9a12c005f09ae6ea30ffc71d">Platform::Memory::DistributedDirectMemory::Get</a></div><div class="ttdeci">const T * Get(std::size_t index) const</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00155">DistributedDirectMemory.h:155</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a6bdba334a0c76a6b160a74ffb47681a4"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a6bdba334a0c76a6b160a74ffb47681a4">Platform::Memory::DistributedDirectMemory::Segment</a></div><div class="ttdeci">TSegment Segment</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00032">DistributedDirectMemory.h:32</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_a6d2490acf12241b43633894f8ef587f4"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#a6d2490acf12241b43633894f8ef587f4">Platform::Memory::DistributedDirectMemory::GrowFilled</a></div><div class="ttdeci">void GrowFilled(std::size_t count, T value)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00242">DistributedDirectMemory.h:242</a></div></div>
@@ -617,7 +618,7 @@ $(document).ready(function() { init_codefold(0); });
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_ac369b787bf3c84f266b70d3449eba71b"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#ac369b787bf3c84f266b70d3449eba71b">Platform::Memory::DistributedDirectMemory::GrowFrom</a></div><div class="ttdeci">void GrowFrom(std::span&lt; const T &gt; source)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00264">DistributedDirectMemory.h:264</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_ac4d68b295b35aad0d4b7e51f5ea15289"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#ac4d68b295b35aad0d4b7e51f5ea15289">Platform::Memory::DistributedDirectMemory::Factory</a></div><div class="ttdeci">const SegmentFactory &amp; Factory() const</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00121">DistributedDirectMemory.h:121</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_ad6f27cc373d0d5b39ee06c319818426d"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#ad6f27cc373d0d5b39ee06c319818426d">Platform::Memory::DistributedDirectMemory::WithSegment</a></div><div class="ttdeci">decltype(auto) WithSegment(std::size_t index, TAction &amp;&amp;action)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00148">DistributedDirectMemory.h:148</a></div></div>
-<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_adc81f01a1a4747711d0e7ad287e90da6"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#adc81f01a1a4747711d0e7ad287e90da6">Platform::Memory::DistributedDirectMemory::Shrink</a></div><div class="ttdeci">void Shrink(std::size_t count)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00296">DistributedDirectMemory.h:296</a></div></div>
+<div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_adc81f01a1a4747711d0e7ad287e90da6"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#adc81f01a1a4747711d0e7ad287e90da6">Platform::Memory::DistributedDirectMemory::Shrink</a></div><div class="ttdeci">void Shrink(std::size_t count)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00297">DistributedDirectMemory.h:297</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_ae3679780aa5ccaf640b06646eb9b81a7"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#ae3679780aa5ccaf640b06646eb9b81a7">Platform::Memory::DistributedDirectMemory::GrowWith</a></div><div class="ttdeci">void GrowWith(std::size_t count, TValueFactory &amp;&amp;factory)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00251">DistributedDirectMemory.h:251</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_ae5b4364663bd7a7c1744604826a8f411"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#ae5b4364663bd7a7c1744604826a8f411">Platform::Memory::DistributedDirectMemory::Length</a></div><div class="ttdeci">std::size_t Length() const</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00136">DistributedDirectMemory.h:136</a></div></div>
 <div class="ttc" id="aclassPlatform_1_1Memory_1_1DistributedDirectMemory_html_aecd11f829213634c924d31ec1e390a58"><div class="ttname"><a href="classPlatform_1_1Memory_1_1DistributedDirectMemory.html#aecd11f829213634c924d31ec1e390a58">Platform::Memory::DistributedDirectMemory::DistributedDirectMemory</a></div><div class="ttdeci">DistributedDirectMemory(std::size_t segmentLength, SegmentFactory factory)</div><div class="ttdef"><b>Definition</b> <a href="DistributedDirectMemory_8h_source.html#l00036">DistributedDirectMemory.h:36</a></div></div>
