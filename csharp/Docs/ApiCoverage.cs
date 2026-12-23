@@ -18,18 +18,24 @@ internal static class ApiCoverage
             if (member is INamespaceSymbol ns)
             {
                 foreach (var symbol in VisibleMembers(ns))
+                {
                     yield return symbol;
+                }
                 continue;
             }
 
             if (member.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal))
+            {
                 continue;
+            }
 
             yield return member;
             if (member is INamedTypeSymbol type)
             {
                 foreach (var symbol in VisibleMembers(type))
+                {
                     yield return symbol;
+                }
             }
         }
     }
@@ -45,7 +51,9 @@ internal static class ApiCoverage
             var id = member.GetDocumentationCommentId();
             // The compiler does not emit XML for implicit constructors or property accessors.
             if (id != null && ids.Contains(id))
+            {
                 yield return id[2..];
+            }
         }
     }
 
@@ -61,7 +69,9 @@ internal static class ApiCoverage
                 var uid = heading.Attributes["data-uid"].Value;
                 var summary = heading.SelectSingleNode("following-sibling::*[1][contains(@class, 'summary')]");
                 if (string.IsNullOrWhiteSpace(summary?.InnerText))
+                {
                     throw new InvalidDataException($"Missing rendered summary for {uid} in {file}");
+                }
                 rendered.Add(uid);
             }
         }
@@ -71,7 +81,9 @@ internal static class ApiCoverage
             var expected = DocumentedApi(xml).ToHashSet();
             var missing = expected.Except(rendered).ToArray();
             if (expected.Count == 0 || missing.Length != 0)
+            {
                 throw new InvalidDataException($"Check {xml}. Missing DocFX headings: {string.Join(", ", missing)}");
+            }
             Console.WriteLine($"Verified {expected.Count} public and protected documentation IDs from {xml} against {rendered.Count} summaries.");
         }
     }

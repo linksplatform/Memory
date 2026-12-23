@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-next-line MD043 -->
 # Building the documentation
 
 The [documentation workflow](../.github/workflows/documentation.yml) builds the
