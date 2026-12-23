@@ -244,9 +244,10 @@ class ReleaseTest(unittest.TestCase):
         gh.write_text(
             "#!/bin/sh\n"
             'printf "%s\\n" "$*" >> "$RUNNER_TEMP/gh.log"\n'
+            'if [ "$2" = view ] && [ -n "$LOOKUP_ERROR" ]; then echo "$LOOKUP_ERROR" >&2; exit 1; fi\n'
             'case "$2" in\n'
             '  view) printf "true\\t%s\\n" "$TEST_DRAFT_REF" ;;\n'
-            "  upload|edit) exit 0 ;;\n"
+            "  upload|edit|create) exit 0 ;;\n"
             "  *) exit 2 ;;\n"
             "esac\n",
             encoding="utf-8",
@@ -276,6 +277,13 @@ class ReleaseTest(unittest.TestCase):
         self.assertNotEqual(failure.returncode, 0)
         self.assertIn("draft targets different-commit", failure.stdout)
         self.assertEqual(len((self.working / "gh.log").read_text().splitlines()), 1)
+
+        for reason, expected in (("HTTP 403", ["view"]), ("release not found", ["view", "create"])):
+            (self.working / "gh.log").unlink()
+            result = self.run_command(command, env=dict(env, LOOKUP_ERROR=reason))
+            self.assertEqual(result.returncode == 0, "create" in expected)
+            calls = (self.working / "gh.log").read_text().splitlines()
+            self.assertEqual([call.split()[1] for call in calls], expected)
 
 
 if __name__ == "__main__":

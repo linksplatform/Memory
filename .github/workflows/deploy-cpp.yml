@@ -14,6 +14,7 @@ on:
       - '.github/workflows/cpp-sanitizers.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
+      - 'scripts/verify-nuget.sh'
       - 'global.json'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
@@ -32,6 +33,7 @@ on:
       - '.github/workflows/cpp-sanitizers.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
+      - 'scripts/verify-nuget.sh'
       - 'global.json'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
@@ -235,6 +237,20 @@ jobs:
           package: ${{ runner.temp }}/cpp-release/*.nupkg
           nuget-user: ${{ vars.NUGET_USER }}
           nuget-token: ${{ secrets.NUGET_TOKEN }}
+
+  verify-nuget:
+    needs: [build, publish-nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the public NuGet download
+        working-directory: .
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: bash scripts/verify-nuget.sh Platform.Memory.TemplateLibrary "$VERSION"
 
   release-documentation:
     needs: [prepare-release, publish-release]

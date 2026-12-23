@@ -15,6 +15,7 @@ on:
       - '.github/workflows/prepare-release.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
+      - 'scripts/verify-nuget.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   pull_request:
     branches: [main]
@@ -30,6 +31,7 @@ on:
       - '.github/workflows/prepare-release.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
+      - 'scripts/verify-nuget.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   workflow_dispatch:
 
@@ -235,6 +237,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run csharp.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  verify-nuget:
+    needs: [pack, publish-nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the public NuGet download
+        working-directory: .
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: bash scripts/verify-nuget.sh Platform.Memory "$VERSION"
 
   release-documentation:
     needs: [prepare-release, publish-release]

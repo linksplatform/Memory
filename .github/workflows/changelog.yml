@@ -27,3 +27,4 @@ jobs:
         run: python3 scripts/release.py check "$BASE_SHA" "$GITHUB_SHA"
       - name: Test release preparation and recovery
         run: python3 experiments/release-automation/test_release.py
+      - run: bash experiments/release-automation/verify-nuget.sh
