@@ -128,9 +128,13 @@ class ReleaseTest(unittest.TestCase):
         notes = self.release("notes", "csharp")
         self.assertEqual(notes, f"- **Breaking**: Change the resizing API.\n- {summary}")
         self.assertIn("%24%28BuildProperty%29", self.read(MANIFESTS[0]))
-        self.assertEqual(self.git("ls-files", "changelog.d").splitlines(), [
-            "changelog.d/2.cpp.minor.md", "changelog.d/README.md",
-        ])
+        self.assertEqual(
+            self.git("ls-files", "changelog.d").splitlines(),
+            [
+                "changelog.d/2.cpp.minor.md",
+                "changelog.d/README.md",
+            ],
+        )
         self.release("preview", "cpp")
         self.assertEqual(self.release("version", "cpp"), f"{cpp_major}.{cpp_minor + 1}.0")
         self.commit()
@@ -153,18 +157,24 @@ class ReleaseTest(unittest.TestCase):
         self.add_origin()
         gh = self.working / "gh"
         gh.write_text(
-            '#!/bin/sh\n'
+            "#!/bin/sh\n"
             'case "$TEST_RELEASE_STATUS" in\n'
             '  published) printf "HTTP/2.0 200 OK\\n\\nfalse\\n" ;;\n'
             '  missing) printf "HTTP/2.0 404 Not Found\\n"; exit 1 ;;\n'
             '  denied) printf "HTTP/2.0 403 Forbidden\\n"; exit 1 ;;\n'
-            '  *) exit 2 ;;\n'
-            'esac\n', encoding="utf-8",
+            "  *) exit 2 ;;\n"
+            "esac\n",
+            encoding="utf-8",
         )
         gh.chmod(0o755)
         output = self.working / "output"
-        env = dict(os.environ, GITHUB_OUTPUT=str(output), GITHUB_REPOSITORY="test/Memory",
-                   PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}", TEST_RELEASE_STATUS="missing")
+        env = dict(
+            os.environ,
+            GITHUB_OUTPUT=str(output),
+            GITHUB_REPOSITORY="test/Memory",
+            PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}",
+            TEST_RELEASE_STATUS="missing",
+        )
         self.release("prepare", "cpp", env=env)
         saved = self.git("rev-parse", "HEAD")
         self.assertEqual(output.read_text(), f"ref={saved}\nwaiting=false\n")
@@ -181,8 +191,9 @@ class ReleaseTest(unittest.TestCase):
         self.assertTrue((self.repo / "changelog.d/2.cpp.patch.md").is_file())
 
         output.unlink()
-        denied = self.run_command((sys.executable, RELEASE, "prepare", "cpp"),
-                                  env=dict(env, TEST_RELEASE_STATUS="denied"))
+        denied = self.run_command(
+            (sys.executable, RELEASE, "prepare", "cpp"), env=dict(env, TEST_RELEASE_STATUS="denied")
+        )
         self.assertNotEqual(denied.returncode, 0)
         self.assertFalse(output.exists())
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
@@ -201,20 +212,26 @@ class ReleaseTest(unittest.TestCase):
         original = self.commit()
         self.add_origin()
         hook = self.working / "remote.git/hooks/pre-receive"
-        hook.write_text('#!/bin/sh\necho "Protected branch update failed for refs/heads/main" >&2\nexit 1\n',
-                        encoding="utf-8")
+        hook.write_text(
+            '#!/bin/sh\necho "Protected branch update failed for refs/heads/main" >&2\nexit 1\n', encoding="utf-8"
+        )
         hook.chmod(0o755)
         output = self.working / "output"
         for target in ("csharp", "cpp"):
             with self.subTest(target=target):
-                result = self.run_command((sys.executable, RELEASE, "prepare", target),
-                                          env=dict(os.environ, GITHUB_OUTPUT=str(output)))
+                result = self.run_command(
+                    (sys.executable, RELEASE, "prepare", target), env=dict(os.environ, GITHUB_OUTPUT=str(output))
+                )
                 self.assertNotEqual(result.returncode, 0)
                 self.assertFalse(output.exists())
                 self.assertEqual(self.git("rev-parse", "origin/main"), original)
-                for instruction in ("Contents: Read and write", "allow it to push to main",
-                                    "RELEASE_APP_CLIENT_ID", "RELEASE_APP_PRIVATE_KEY",
-                                    "rerun the release workflow"):
+                for instruction in (
+                    "Contents: Read and write",
+                    "allow it to push to main",
+                    "RELEASE_APP_CLIENT_ID",
+                    "RELEASE_APP_PRIVATE_KEY",
+                    "rerun the release workflow",
+                ):
                     self.assertIn(instruction, result.stderr)
 
     def test_github_release_resumes_an_incomplete_draft_with_the_saved_assets(self):
@@ -225,13 +242,14 @@ class ReleaseTest(unittest.TestCase):
         shutil.copyfile(RELEASE, self.repo / "scripts/release.py")
         gh = self.working / "gh"
         gh.write_text(
-            '#!/bin/sh\n'
+            "#!/bin/sh\n"
             'printf "%s\\n" "$*" >> "$RUNNER_TEMP/gh.log"\n'
             'case "$2" in\n'
             '  view) printf "true\\t%s\\n" "$TEST_DRAFT_REF" ;;\n'
-            '  upload|edit) exit 0 ;;\n'
-            '  *) exit 2 ;;\n'
-            'esac\n', encoding="utf-8",
+            "  upload|edit) exit 0 ;;\n"
+            "  *) exit 2 ;;\n"
+            "esac\n",
+            encoding="utf-8",
         )
         gh.chmod(0o755)
         assets = [self.working / f"platform.memory_{version}.{suffix}" for suffix in ("zip", "conan.tgz")]
@@ -239,8 +257,13 @@ class ReleaseTest(unittest.TestCase):
             asset.touch()
         # Use the same Python executable that runs this experiment.
         (self.working / "python3").symlink_to(sys.executable)
-        env = dict(os.environ, GITHUB_REPOSITORY="test/Memory", RUNNER_TEMP=str(self.working),
-                   PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}", TEST_DRAFT_REF=ref)
+        env = dict(
+            os.environ,
+            GITHUB_REPOSITORY="test/Memory",
+            RUNNER_TEMP=str(self.working),
+            PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}",
+            TEST_DRAFT_REF=ref,
+        )
         command = ("bash", ROOT / "scripts/publish-github-release.sh", "cpp", version, ref, *assets)
         self.run_command(command, env=env, check=True)
         calls = (self.working / "gh.log").read_text().splitlines()

@@ -16,6 +16,11 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   check:
     if: github.event_name == 'pull_request'
@@ -65,6 +70,7 @@ jobs:
           test "$(git -C rust rev-parse 'FETCH_HEAD^{commit}')" = "$RELEASE_COMMIT"
           git -C rust branch previous-pin HEAD
           git -C rust checkout --detach "$RELEASE_COMMIT"
+          rustup toolchain install --no-self-update
           python3 scripts/prepare-rust.py
           cargo update --workspace
           cargo build --locked -p mapped_file_fixture

@@ -3,7 +3,7 @@ name: Mapped file interoperability
 on:
   push:
     branches: [main]
-    paths: &integration-paths
+    paths:
       - 'csharp/**'
       - 'cpp/**'
       - 'rust'
@@ -18,12 +18,28 @@ on:
       - '.github/actions/setup-cpp/**'
       - '.github/workflows/mapped-file-interop.yml'
   pull_request:
-    paths: *integration-paths
+    paths:
+      - 'csharp/**'
+      - 'cpp/**'
+      - 'rust'
+      - '.gitmodules'
+      - 'examples/mapped-file-interop/**'
+      - 'global.json'
+      - 'rust-toolchain.toml'
+      - 'scripts/prepare-rust.py'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
+      - '.github/workflows/mapped-file-interop.yml'
 
 permissions:
   contents: read
 
 env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
   CARGO_BUILD_JOBS: 1
   CARGO_PROFILE_DEV_DEBUG: 0
 
@@ -50,7 +66,7 @@ jobs:
         run: |
           dotnet restore examples/mapped-file-interop/Fixture.csproj --locked-mode
           dotnet build examples/mapped-file-interop/Fixture.csproj -c Release --no-restore
-      - uses: ./.github/actions/setup-cpp
+      - uses: $/.github/actions/setup-cpp
       - name: Build the C++ fixture and run CTest
         run: |
           bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
@@ -59,7 +75,9 @@ jobs:
           cmake --build build/cpp --config Release --parallel 2
           ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error
       - name: Prepare the Rust workspace
-        run: python3 scripts/prepare-rust.py
+        run: |
+          rustup toolchain install --no-self-update
+          python3 scripts/prepare-rust.py
       - name: Build Rust fixture
         run: cargo build --locked --manifest-path examples/mapped-file-interop/rust-fixture/Cargo.toml
       - name: Run all writer and reader combinations
@@ -88,6 +106,8 @@ jobs:
           submodules: true
           persist-credentials: false
       - name: Prepare the Rust workspace
-        run: python3 scripts/prepare-rust.py
+        run: |
+          rustup toolchain install --no-self-update
+          python3 scripts/prepare-rust.py
       - name: Verify Rust persistence and mapper behavior
         run: cargo test --locked --workspace --all-features

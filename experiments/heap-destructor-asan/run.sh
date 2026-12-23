@@ -22,7 +22,7 @@ for variant in before after; do
   "$work/$variant.bin" > "$work/$variant.log" 2>&1
   status=$?
   echo "$variant: exit $status"
-  declare "${variant}_status=$status"
+  if [[ $variant == before ]]; then before_status=$status; else after_status=$status; fi
   grep -m2 -E 'ERROR: AddressSanitizer|#1 ' "$work/$variant.log"
 done
 grep -q "alloc-dealloc-mismatch" "$work/before.log" && [[ $before_status -ne 0 && $after_status -eq 0 ]]

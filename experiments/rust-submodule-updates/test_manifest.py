@@ -15,7 +15,9 @@ class WorkspaceTest(unittest.TestCase):
         root = tomllib.loads(profile)
         source = package + profile + '[dependencies]\nlibc = "0.2"\n'
         normalized = prepare(source, root)
-        self.assertEqual(tomllib.loads(normalized), {"package": {"repository": "repo"}, "dependencies": {"libc": "0.2"}})
+        self.assertEqual(
+            tomllib.loads(normalized), {"package": {"repository": "repo"}, "dependencies": {"libc": "0.2"}}
+        )
         self.assertEqual(prepare(normalized, root), normalized)
         with self.assertRaises(ValueError):
             prepare(source, {})

@@ -42,8 +42,14 @@ def check(source, link):
 
 home = SITE / "index.html"
 links = re.findall(r'href="([^"]+)"', home.read_text())
-for required in ("csharp/", "csharp/api/Platform.Memory.html", REPO + "blob/main/cpp/README.md",
-                 "cpp/files.html", "rust/platform_mem/", "https://docs.rs/platform-mem/"):
+for required in (
+    "csharp/",
+    "csharp/api/Platform.Memory.html",
+    REPO + "blob/main/cpp/README.md",
+    "cpp/files.html",
+    "rust/platform_mem/",
+    "https://docs.rs/platform-mem/",
+):
     if required not in links:
         raise ValueError(f"Documentation home missing {required}")
 for link in links:

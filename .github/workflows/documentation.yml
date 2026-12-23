@@ -2,7 +2,7 @@ name: Documentation
 
 on:
   pull_request:
-    paths: &sources
+    paths:
       - '.github/workflows/documentation.yml'
       - '.github/workflows/csharp.yml'
       - '.github/workflows/deploy-cpp.yml'
@@ -21,7 +21,23 @@ on:
       - 'Cargo.*'
   push:
     branches: [main]
-    paths: *sources
+    paths:
+      - '.github/workflows/documentation.yml'
+      - '.github/workflows/csharp.yml'
+      - '.github/workflows/deploy-cpp.yml'
+      - 'docs/**'
+      - 'README.md'
+      - 'examples/**/README.md'
+      - 'examples/csharp-api-docs/**'
+      - 'csharp/**'
+      - 'global.json'
+      - 'scripts/check-csharp-changes.sh'
+      - 'cpp/README.md'
+      - 'cpp/Platform.Memory/**'
+      - 'rust'
+      - 'rust-toolchain.toml'
+      - 'scripts/prepare-rust.py'
+      - 'Cargo.*'
   workflow_dispatch:
   # Releases created with GITHUB_TOKEN don't trigger a release event.
   workflow_call:
@@ -35,7 +51,13 @@ permissions:
 
 concurrency:
   group: documentation-${{ github.ref }}
+  cancel-in-progress: false
   queue: max
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
 
 jobs:
   build:
@@ -92,7 +114,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends doxygen
           doxygen docs/Doxyfile
       - name: Prepare the Rust workspace
-        run: python3 scripts/prepare-rust.py
+        run: |
+          rustup toolchain install --no-self-update
+          python3 scripts/prepare-rust.py
       - name: Document the pinned Rust library
         env:
           RUSTDOCFLAGS: -D warnings

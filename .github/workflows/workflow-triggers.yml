@@ -3,26 +3,65 @@ name: Workflow triggers
 on:
   pull_request:
     paths:
-      - '.github/workflows/**'
-      - 'scripts/check-workflow-triggers.sh'
-      - 'experiments/workflow-triggers/**'
+      - '.github/**'
+      - '**/*.sh'
+      - '**/*.py'
+      - '.python-version'
+      - 'scripts/requirements.txt'
+      - 'ruff.toml'
   push:
     branches: [main]
     paths:
-      - '.github/workflows/**'
-      - 'scripts/check-workflow-triggers.sh'
-      - 'experiments/workflow-triggers/**'
+      - '.github/**'
+      - '**/*.sh'
+      - '**/*.py'
+      - '.python-version'
+      - 'scripts/requirements.txt'
+      - 'ruff.toml'
+  schedule:
+    - cron: '10 5 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: lint-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check pull request activity types
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install --only-binary=':all:' -r scripts/requirements.txt
+      - name: Check triggers, deadlines, credentials and writer queues
         run: bash experiments/workflow-triggers/check.sh
+      - name: Lint Python and shell scripts
+        run: |
+          git ls-files -z '*.py' | xargs -0 ruff check
+          git ls-files -z '*.py' | xargs -0 ruff format --check
+          git ls-files -z '*.sh' | xargs -0 shellcheck
+      - name: Audit workflow and composite action permissions and pins
+        run: |
+          zizmor --offline --min-confidence medium .github
+          zizmor --offline --persona pedantic --min-confidence high --min-severity high .github
+      # Translate commit-relative references for actionlint 1.7.12 in this
+      # disposable checkout until rhysd/actionlint#711 ships.
+      - run: |
+          sed -i 's|uses: \$/\.github/|uses: ./.github/|g' .github/workflows/*.y*ml
+      - name: Check workflow expressions and inline shell and Python
+        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # v1.7.12
+        with:
+          args: -color

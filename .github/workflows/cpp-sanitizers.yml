@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   sanitizers:
     runs-on: ubuntu-latest
@@ -18,7 +23,7 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/setup-cpp
+      - uses: $/.github/actions/setup-cpp
         with:
           compiler: clang
       - name: Build tests with ASan and UBSan

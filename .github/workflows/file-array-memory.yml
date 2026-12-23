@@ -19,6 +19,11 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   regression:
     strategy:
@@ -29,7 +34,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-cpp
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup-cpp
       - name: Configure focused test
         run: cmake -S cpp/Platform.Memory.Tests/FileArrayMemory -B build/file-array
       - name: Build focused test

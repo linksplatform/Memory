@@ -1,7 +1,6 @@
-"""Install the pinned toolchain and reconcile redundant workspace metadata in CI."""
+"""Reconcile redundant workspace metadata in CI."""
 
 import re
-import subprocess
 import tomllib
 from pathlib import Path
 
@@ -24,9 +23,6 @@ def workspace_manifest(source, root):
 
 
 if __name__ == "__main__":
-    toolchain = tomllib.loads(Path("rust-toolchain.toml").read_text())["toolchain"]
-    subprocess.run(["rustup", "toolchain", "install", toolchain["channel"], "--profile", toolchain["profile"]],
-                   check=True)
     path = Path("rust/Cargo.toml")
     source = path.read_text(encoding="utf-8")
     normalized = workspace_manifest(source, tomllib.loads(Path("Cargo.toml").read_text()))

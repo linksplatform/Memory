@@ -18,10 +18,17 @@ on:
         value: ${{ jobs.prepare.outputs.waiting }}
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
 
 jobs:
   prepare:
+    permissions:
+      contents: write
     if: github.ref == 'refs/heads/main'
     concurrency:
       group: memory-version-commit

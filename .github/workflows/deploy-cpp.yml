@@ -3,7 +3,7 @@ name: Deploy new cpp version
 on:
   push:
     branches: [main]
-    paths: &package-paths
+    paths:
       - 'cpp/**'
       - 'LICENSE'
       - 'examples/cpp-typed-memory/**'
@@ -21,7 +21,23 @@ on:
       - '.github/actions/verify-artifact/**'
       - 'experiments/verify-artifact/**'
   pull_request:
-    paths: *package-paths
+    paths:
+      - 'cpp/**'
+      - 'LICENSE'
+      - 'examples/cpp-typed-memory/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - 'changelog.d/*.cpp.*.md'
+      - '.github/workflows/deploy-cpp.yml'
+      - '.github/workflows/prepare-release.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
+      - 'scripts/release.py'
+      - 'scripts/publish-github-release.sh'
+      - 'global.json'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
+      - '.github/actions/publish-nuget/**'
+      - '.github/actions/verify-artifact/**'
+      - 'experiments/verify-artifact/**'
   workflow_dispatch:
     inputs:
       publish:
@@ -37,12 +53,17 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   prepare-release:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
     permissions:
       contents: write
-    uses: ./.github/workflows/prepare-release.yml
+    uses: $/.github/workflows/prepare-release.yml
     with:
       target: cpp
     secrets:
@@ -52,7 +73,7 @@ jobs:
   sanitizers:
     needs: prepare-release
     if: needs.prepare-release.outputs.ref != ''
-    uses: ./.github/workflows/cpp-sanitizers.yml
+    uses: $/.github/workflows/cpp-sanitizers.yml
     with:
       ref: ${{ needs.prepare-release.outputs.ref }}
 
@@ -93,7 +114,7 @@ jobs:
           version=$(python3 scripts/release.py version cpp)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: ./.github/actions/setup-cpp
+      - uses: $/.github/actions/setup-cpp
         with:
           compiler: clang
       - name: Test artifact download retries and verification
@@ -141,7 +162,7 @@ jobs:
           path: ${{ runner.temp }}/cpp-release
           if-no-files-found: error
       - name: Verify the archived packages
-        uses: ./.github/actions/verify-artifact
+        uses: $/.github/actions/verify-artifact
         with:
           artifact-id: ${{ steps.upload-package.outputs.artifact-id }}
           artifact-digest: ${{ steps.upload-package.outputs.artifact-digest }}
@@ -163,14 +184,12 @@ jobs:
         with:
           ref: ${{ needs.prepare-release.outputs.ref }}
           persist-credentials: false
-      - &download-cpp-release
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cpp-release
           path: ${{ runner.temp }}/cpp-release-zip
           skip-decompress: true
-      - &extract-cpp-release
-        name: Extract the verified C++ release archive
+      - name: Extract the verified C++ release archive
         run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
       - name: Publish Conan and source archives to the GitHub release
         env:
@@ -196,15 +215,20 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - *download-cpp-release
-      - *extract-cpp-release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpp-release
+          path: ${{ runner.temp }}/cpp-release-zip
+          skip-decompress: true
+      - name: Extract the verified C++ release archive
+        run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - uses: ./.github/actions/publish-nuget
+      - uses: $/.github/actions/publish-nuget
         with:
           package: ${{ runner.temp }}/cpp-release/*.nupkg
           nuget-user: ${{ vars.NUGET_USER }}
@@ -215,6 +239,6 @@ jobs:
     permissions:
       contents: write
       pages: write
-    uses: ./.github/workflows/documentation.yml
+    uses: $/.github/workflows/documentation.yml
     with:
       release-ref: ${{ needs.prepare-release.outputs.ref }}

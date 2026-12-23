@@ -50,9 +50,7 @@ class VerifyArtifactTest(unittest.TestCase):
             sleep.chmod(0o755)
             with HTTPServer(("127.0.0.1", 0), ArtifactServer) as server:
                 address = f"http://127.0.0.1:{server.server_port}"
-                thread = threading.Thread(
-                    target=server.serve_forever, kwargs={"poll_interval": 0.01}
-                )
+                thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
                 thread.start()
                 try:
                     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))

@@ -45,12 +45,17 @@ defaults:
   run:
     working-directory: csharp
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   prepare-release:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       contents: write
-    uses: ./.github/workflows/prepare-release.yml
+    uses: $/.github/workflows/prepare-release.yml
     with:
       target: csharp
     secrets:
@@ -135,7 +140,7 @@ jobs:
           path: ${{ runner.temp }}/csharp-package
           if-no-files-found: error
       - name: Verify the archived packages
-        uses: ./.github/actions/verify-artifact
+        uses: $/.github/actions/verify-artifact
         with:
           artifact-id: ${{ steps.upload-package.outputs.artifact-id }}
           artifact-digest: ${{ steps.upload-package.outputs.artifact-digest }}
@@ -159,20 +164,19 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - &download-csharp-package
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: csharp-package
           path: ${{ runner.temp }}/csharp-package-zip
           skip-decompress: true
-      - &extract-csharp-package
-        name: Extract the verified C# package archive
+      - name: Extract the verified C# package archive
         run: unzip -q "$RUNNER_TEMP/csharp-package-zip"/* -d "$RUNNER_TEMP/csharp-package"
       - name: Publish to GitHub Packages
+        # GitHub Packages uses the workflow token. NuGet.org uses Trusted Publishing.
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PACKAGE_VERSION: ${{ needs.pack.outputs.version }}
-        run: |
+        run: | # zizmor: ignore[use-trusted-publishing]
           dotnet nuget add source --name github "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json"
           export NuGetPackageSourceCredentials_github="Username=$GITHUB_ACTOR;Password=$GITHUB_TOKEN;ValidAuthenticationTypes=Basic"
           dotnet nuget push "$RUNNER_TEMP/csharp-package/Platform.Memory.$PACKAGE_VERSION.nupkg" \
@@ -193,9 +197,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - *download-csharp-package
-      - *extract-csharp-package
-      - uses: ./.github/actions/publish-nuget
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: csharp-package
+          path: ${{ runner.temp }}/csharp-package-zip
+          skip-decompress: true
+      - name: Extract the verified C# package archive
+        run: unzip -q "$RUNNER_TEMP/csharp-package-zip"/* -d "$RUNNER_TEMP/csharp-package"
+      - uses: $/.github/actions/publish-nuget
         with:
           package: ${{ runner.temp }}/csharp-package/Platform.Memory.${{ needs.pack.outputs.version }}.nupkg
           nuget-user: ${{ vars.NUGET_USER }}
@@ -232,6 +241,6 @@ jobs:
     permissions:
       contents: write
       pages: write
-    uses: ./.github/workflows/documentation.yml
+    uses: $/.github/workflows/documentation.yml
     with:
       release-ref: ${{ needs.prepare-release.outputs.ref }}
