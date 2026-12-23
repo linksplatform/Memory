@@ -60,7 +60,10 @@ jobs:
           test "$(git -C rust rev-parse 'FETCH_HEAD^{commit}')" = "$RELEASE_COMMIT"
           git -C rust checkout --detach "$RELEASE_COMMIT"
           cargo update --workspace
-          cargo check --locked -p mapped_file_fixture
+          cargo build --locked -p mapped_file_fixture
+          fixtures=$(mktemp -d)
+          target/debug/mapped_file_fixture write "$fixtures"
+          target/debug/mapped_file_fixture read "$fixtures"
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         if: steps.release.outputs.commit != ''
         with:
@@ -73,4 +76,4 @@ jobs:
           title: Bump mem-rs to ${{ steps.release.outputs.tag }}
           body: |
             Update the Rust submodule to [mem-rs ${{ steps.release.outputs.tag }}](https://github.com/linksplatform/mem-rs/releases/tag/${{ steps.release.outputs.tag }}).
-            The mapped-file fixture compiles against this release with `cargo check --locked -p mapped_file_fixture`.
+            The mapped-file fixture wrote and reopened all four file lengths using the updated lockfile.
