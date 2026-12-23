@@ -1,150 +1,83 @@
 using System;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
-using Platform.Disposables;
-using Platform.Exceptions;
-using Platform.Unsafe;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Platform.Memory
 {
-    /// <summary>
-    /// <para>Represents adapter from any IArrayMemory implementation to direct memory access.</para>
-    /// <para>Представляет адаптер от любой реализации IArrayMemory к прямому доступу к памяти.</para>
-    /// </summary>
-    /// <typeparam name="TElement"><para>Element type.</para><para>Тип элемента.</para></typeparam>
-    public class ArrayMemoryAsDirectMemoryAdapterGeneral<TElement> : DisposableBase, IDirectMemory
-        where TElement : struct
+    /// <summary>Provides a pinned snapshot of the complete elements of any array memory.</summary>
+    /// <remarks>
+    /// Keep the source alive and exclusively borrowed until disposal. Writable snapshots
+    /// replace all source elements on explicit synchronization and disposal. A failed
+    /// write may leave a partially updated source. Finalization never writes to the source.
+    /// </remarks>
+    public sealed class ArrayMemoryAsDirectMemoryAdapterGeneral<TElement> : IDirectMemory
+        where TElement : unmanaged
     {
-        #region Fields
-        private readonly IArrayMemory<TElement> _arrayMemory;
-        private readonly TElement[] _pinnedArray;
-        private readonly GCHandle _pinnedHandle;
-        private readonly IntPtr _pointer;
-        private readonly bool _isReadOnly;
+        private readonly IArrayMemory<TElement> _source;
+        private readonly ArrayMemory<TElement> _snapshot;
+        private readonly ArrayMemoryAsDirectMemoryAdapter<TElement> _view;
+        private bool _disposed;
 
-        #endregion
-
-        #region Properties
-
-        /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IMemory.Size"]/*'/>
-        public long Size
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _arrayMemory.Size * Structure<TElement>.Size;
-        }
-
-        /// <inheritdoc/>
-        /// <include file='bin\Release\netstandard2.0\Platform.Memory.xml' path='doc/members/member[@name="P:Platform.Memory.IDirectMemory.Pointer"]/*'/>
-        public IntPtr Pointer
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get
-            {
-                SyncFromArrayMemory();
-                return _pointer;
-            }
-        }
-
-        #endregion
-
-        #region DisposableBase Properties
-
-        /// <inheritdoc/>
-        protected override string ObjectName
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => $"Pinned array memory adapter at '{_pointer}' address.";
-        }
-
-        #endregion
-
-        #region Constructors
-
-        /// <summary>
-        /// <para>Initializes a new instance of the <see cref="ArrayMemoryAsDirectMemoryAdapterGeneral{TElement}"/> class.</para>
-        /// <para>Инициализирует новый экземпляр класса <see cref="ArrayMemoryAsDirectMemoryAdapterGeneral{TElement}"/>.</para>
-        /// </summary>
-        /// <param name="arrayMemory"><para>An object implementing <see cref="IArrayMemory{TElement}"/> interface.</para><para>Объект, реализующий интерфейс <see cref="IArrayMemory{TElement}"/>.</para></param>
-        /// <param name="isReadOnly"><para>Whether the adapter is read-only (won't sync changes back).</para><para>Является ли адаптер только для чтения (не будет синхронизировать изменения обратно).</para></param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        /// <summary>Copies the source once. Read-only snapshots never write back.</summary>
         public ArrayMemoryAsDirectMemoryAdapterGeneral(IArrayMemory<TElement> arrayMemory, bool isReadOnly = false)
         {
-            Ensure.Always.ArgumentNotNull(arrayMemory, nameof(arrayMemory));
-            _arrayMemory = arrayMemory;
-            _isReadOnly = isReadOnly;
-            
-            // Create a managed array copy
-            _pinnedArray = new TElement[_arrayMemory.Size];
-            
-            // Copy data from the source
-            for (long i = 0; i < _arrayMemory.Size; i++)
+            ArgumentNullException.ThrowIfNull(arrayMemory);
+            _source = arrayMemory;
+            IsReadOnly = isReadOnly || arrayMemory is IDirectMemory { IsReadOnly: true };
+            var length = arrayMemory.Length;
+            ArgumentOutOfRangeException.ThrowIfNegative(length);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(length, (long)Array.MaxLength);
+            _snapshot = new ArrayMemory<TElement>(length);
+            for (long i = 0; i < length; i++)
             {
-                _pinnedArray[i] = _arrayMemory[i];
+                _snapshot[i] = arrayMemory[i];
             }
-            
-            // Pin the array in memory
-            _pinnedHandle = GCHandle.Alloc(_pinnedArray, GCHandleType.Pinned);
-            _pointer = _pinnedHandle.AddrOfPinnedObject();
+            _view = new ArrayMemoryAsDirectMemoryAdapter<TElement>(_snapshot);
         }
 
-        #endregion
+        /// <inheritdoc/>
+        public bool IsReadOnly { get; }
 
-        #region Methods
+        /// <inheritdoc/>
+        public long Size => _view.Size;
 
-        /// <summary>
-        /// <para>Synchronizes changes from the original array memory to the pinned copy.</para>
-        /// <para>Синхронизирует изменения из исходной памяти массива в закрепленную копию.</para>
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void SyncFromArrayMemory()
-        {
-            for (long i = 0; i < _arrayMemory.Size; i++)
-            {
-                _pinnedArray[i] = _arrayMemory[i];
-            }
-        }
+        /// <inheritdoc/>
+        [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Implements IDirectMemory.Pointer.")]
+        public IntPtr Pointer => _view.Pointer;
 
-        /// <summary>
-        /// <para>Synchronizes changes from the pinned copy back to the original array memory.</para>
-        /// <para>Синхронизирует изменения из закрепленной копии обратно в исходную память массива.</para>
-        /// </summary>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        /// <summary>Copies the snapshot back unless read-only. Rejects a changed source length.</summary>
         public void SyncToArrayMemory()
         {
-            if (_isReadOnly)
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (IsReadOnly)
             {
                 return;
             }
-            
-            for (long i = 0; i < _arrayMemory.Size; i++)
+            if (_source.Length != _snapshot.Length)
             {
-                _arrayMemory[i] = _pinnedArray[i];
+                throw new InvalidOperationException("The source length changed while the snapshot was in use.");
+            }
+            for (long i = 0; i < _snapshot.Length; i++)
+            {
+                _source[i] = _snapshot[i];
             }
         }
 
-        #endregion
-
-        #region DisposableBase Methods
-
-        /// <inheritdoc/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        protected override void Dispose(bool manual, bool wasDisposed)
+        /// <summary>Writes back a writable snapshot and releases its pin even if writing fails.</summary>
+        public void Dispose()
         {
-            if (!wasDisposed)
+            if (_disposed)
             {
-                if (!_isReadOnly)
-                {
-                    SyncToArrayMemory();
-                }
-                
-                if (_pinnedHandle.IsAllocated)
-                {
-                    _pinnedHandle.Free();
-                }
+                return;
+            }
+            try
+            {
+                SyncToArrayMemory();
+            }
+            finally
+            {
+                _disposed = true;
+                _view.Dispose();
             }
         }
-
-        #endregion
     }
 }

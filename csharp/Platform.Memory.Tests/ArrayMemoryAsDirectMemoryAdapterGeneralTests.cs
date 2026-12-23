@@ -1,6 +1,5 @@
 using System;
 using Xunit;
-using Platform.Unsafe;
 
 namespace Platform.Memory.Tests
 {
@@ -12,12 +11,12 @@ namespace Platform.Memory.Tests
             var arrayMemory = new ArrayMemory<int>(10);
             arrayMemory[0] = 42;
             arrayMemory[9] = 84;
-            
+
             using var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<int>(arrayMemory);
-            
+
             Assert.Equal(10 * sizeof(int), adapter.Size);
             Assert.NotEqual(IntPtr.Zero, adapter.Pointer);
-            
+
             var pointer = (int*)adapter.Pointer;
             Assert.Equal(42, pointer[0]);
             Assert.Equal(84, pointer[9]);
@@ -28,18 +27,19 @@ namespace Platform.Memory.Tests
         {
             var arrayMemory = new ArrayMemory<int>(5);
             arrayMemory[0] = 100;
-            
+
             var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<int>(arrayMemory, isReadOnly: true);
-            
+
             var pointer = (int*)adapter.Pointer;
             Assert.Equal(100, pointer[0]);
-            
+
             // Modify through pointer
             pointer[0] = 200;
-            
+
+            Assert.True(((IDirectMemory)adapter).IsReadOnly);
             // In read-only mode, changes should not sync back to original
             adapter.Dispose();
-            
+
             Assert.Equal(100, arrayMemory[0]); // Original should be unchanged
         }
 
@@ -48,18 +48,20 @@ namespace Platform.Memory.Tests
         {
             var arrayMemory = new ArrayMemory<int>(5);
             arrayMemory[0] = 100;
-            
+
             using var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<int>(arrayMemory, isReadOnly: false);
-            
+
             var pointer = (int*)adapter.Pointer;
             Assert.Equal(100, pointer[0]);
-            
+
             // Modify through pointer
             pointer[0] = 200;
-            
+
+            Assert.Equal(200, *(int*)adapter.Pointer);
+            Assert.Equal(100, arrayMemory[0]);
             // Manually sync changes back
             adapter.SyncToArrayMemory();
-            
+
             Assert.Equal(200, arrayMemory[0]);
         }
 
@@ -68,63 +70,67 @@ namespace Platform.Memory.Tests
         {
             var arrayMemory = new ArrayMemory<byte>(3);
             arrayMemory[1] = 50;
-            
+
             var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<byte>(arrayMemory, isReadOnly: false);
-            
+
             var pointer = (byte*)adapter.Pointer;
             pointer[1] = 75;
-            
+
             // Changes should sync back on dispose
             adapter.Dispose();
-            
+
             Assert.Equal(75, arrayMemory[1]);
         }
 
         [Fact]
-        public void WorksWithFileArrayMemoryTest()
+        public void FileWriteBackPreservesPartialElement()
         {
-            var tempFile = System.IO.Path.GetTempFileName();
+            var path = System.IO.Path.GetTempFileName();
             try
             {
-                using var fileArrayMemory = new FileArrayMemory<int>(tempFile);
-                
-                // Initialize some data
-                fileArrayMemory[0] = 123;
-                
-                using var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<int>(fileArrayMemory, isReadOnly: true);
-                
-                Assert.NotEqual(IntPtr.Zero, adapter.Pointer);
-                
-                var pointer = (int*)adapter.Pointer;
-                Assert.Equal(123, pointer[0]);
+                System.IO.File.WriteAllBytes(path, new byte[] { 0, 0, 0, 0, 99 });
+                using (var file = new FileArrayMemory<int>(path))
+                {
+                    file[0] = 123;
+                    using (var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<int>(file))
+                    {
+                        Assert.Equal(sizeof(int), adapter.Size);
+                        Assert.Equal(123, *(int*)adapter.Pointer);
+                        *(int*)adapter.Pointer = 321;
+                    }
+                    Assert.Equal(321, file[0]);
+                }
+                Assert.Equal(99, System.IO.File.ReadAllBytes(path)[4]);
             }
             finally
             {
-                if (System.IO.File.Exists(tempFile))
-                {
-                    System.IO.File.Delete(tempFile);
-                }
+                System.IO.File.Delete(path);
             }
+        }
+
+        [Fact]
+        public void ChangedLengthRejectsWriteBackAndReleasesView()
+        {
+            using var source = new VirtualArrayMemory<int>(3, 2);
+            var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<int>(source);
+            *(int*)adapter.Pointer = 42;
+            source.Resize(1);
+            Assert.Throws<InvalidOperationException>(adapter.Dispose);
+            Assert.Equal(0, source[0]);
+            Assert.Throws<ObjectDisposedException>(() => adapter.Pointer);
+            Assert.Throws<ObjectDisposedException>(adapter.SyncToArrayMemory);
+            adapter.Dispose();
         }
 
         [Fact]
         public void PointerStabilityTest()
         {
-            var arrayMemory = new ArrayMemory<long>(50);
-            using var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<long>(arrayMemory);
-            
-            var pointer1 = adapter.Pointer;
-            var pointer2 = adapter.Pointer;
-            
-            Assert.Equal(pointer1, pointer2);
-            
-            // Force garbage collection
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
-            
-            var pointer3 = adapter.Pointer;
-            Assert.Equal(pointer1, pointer3);
+            using var adapter = new ArrayMemoryAsDirectMemoryAdapterGeneral<long>(new ArrayMemory<long>(2));
+            var pointer = adapter.Pointer;
+            ((long*)pointer)[1] = 17;
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+            Assert.Equal(pointer, adapter.Pointer);
+            Assert.Equal(17, ((long*)pointer)[1]);
         }
     }
 }

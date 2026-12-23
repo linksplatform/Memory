@@ -14,6 +14,8 @@ namespace Platform.Memory
         #region Fields
         private readonly TElement[] _array;
 
+        internal System.Memory<TElement> Buffer => _array;
+
         #endregion
 
         #region Properties
