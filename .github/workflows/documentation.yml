@@ -56,9 +56,8 @@ jobs:
           dotnet restore --locked-mode
           dotnet restore Docs --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
           dotnet build Platform.Memory -c Release --no-restore -p:ContinuousIntegrationBuild=true
-          dotnet run --project Docs -c Release --no-restore -p:ContinuousIntegrationBuild=true
+          dotnet run --project Docs -c Release --no-restore -p:ContinuousIntegrationBuild=true -- Platform.Memory/bin/Release/*/Platform.Memory.xml
           bash ../examples/csharp-api-docs/check.sh obj/docfx/site
-          python3 ../examples/csharp-api-docs/check-coverage.py obj/docfx/site Platform.Memory/bin/Release/*/Platform.Memory.xml
           cp obj/docfx/site/README.html obj/docfx/site/index.html
           mkdir -p obj/pages
           cp ../docs/index.html obj/pages/

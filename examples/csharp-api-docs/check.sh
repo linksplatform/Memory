@@ -20,3 +20,9 @@ for type in IArrayMemory ArrayMemory DirectMemoryAsArrayMemoryAdapter FileArrayM
         fi
     done
 done
+
+grep -Fq 'The zero-based index of the initialized element.' \
+    "$site_dir/api/Platform.Memory.DistributedDirectMemory-1.html" || {
+    echo 'DistributedDirectMemory index description is missing' >&2
+    exit 1
+}
