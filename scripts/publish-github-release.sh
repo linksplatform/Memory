@@ -28,7 +28,7 @@ if [[ -n "$tags" ]]; then
 fi
 
 if state=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish \
-  --jq '[.isDraft,.targetCommitish] | @tsv'); then
+  --jq '[.isDraft,.targetCommitish] | @tsv' 2>"$RUNNER_TEMP/release-lookup.log"); then
   IFS=$'\t' read -r draft draft_ref <<< "$state"
   if [[ "$draft" == false ]]; then
     exit 0
@@ -42,6 +42,11 @@ if state=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,tar
   fi
   gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --title "$title" --notes-file "$notes"
 else
+  if [[ $(cat "$RUNNER_TEMP/release-lookup.log") != 'release not found' ]]; then
+    cat "$RUNNER_TEMP/release-lookup.log" >&2
+    echo "::error::Cannot determine the status of $tag. Check GitHub access before retrying."
+    exit 1
+  fi
   gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$release_ref" \
     --title "$title" --notes-file "$notes" "$@"
 fi

@@ -1,3 +1,4 @@
+#include "LegacyCapacity.h"
 #include <limits>
 
 #include <gtest/gtest.h>
@@ -43,11 +44,11 @@ namespace Platform::Memory::Tests
     TEST(ResizableDirectMemoryBase, RejectsInvalidCapacities)
     {
         TestResizableMemory memory;
-        memory.ReservedCapacity(8);
-        memory.UsedCapacity(8);
+        memory.Reserve(8);
+        memory.Resize(8);
 
-        EXPECT_THROW(memory.ReservedCapacity(7), std::invalid_argument);
-        EXPECT_THROW(memory.UsedCapacity(9), std::invalid_argument);
+        EXPECT_THROW(SetLegacyReservation(memory, 7), std::invalid_argument);
+        EXPECT_THROW(SetLegacySize(memory, 9), std::invalid_argument);
         EXPECT_EQ(8u, memory.ReservedCapacity());
         EXPECT_EQ(8u, memory.UsedCapacity());
     }
@@ -106,8 +107,8 @@ namespace Platform::Memory::Tests
     TEST(ResizableDirectMemoryBase, ReserveUsesSpareCapacityAndDefaultsToExactGrowth)
     {
         TestResizableMemory memory;
-        memory.ReservedCapacity(9);
-        memory.UsedCapacity(3);
+        memory.Reserve(9);
+        memory.Resize(3);
         EXPECT_EQ(1u, memory.GrowthStep());
 
         memory.Reserve(0);
@@ -125,8 +126,8 @@ namespace Platform::Memory::Tests
     {
         constexpr auto max = (std::numeric_limits<std::size_t>::max)();
         TestResizableMemory memory;
-        memory.ReservedCapacity(9);
-        memory.UsedCapacity(3);
+        memory.Reserve(9);
+        memory.Resize(3);
         memory.GrowthStep(max);
 
         EXPECT_THROW(memory.GrowthStep(0), std::invalid_argument);
@@ -154,13 +155,13 @@ namespace Platform::Memory::Tests
         });
 
         memory.FailResize = true;
-        EXPECT_THROW(memory.ReservedCapacity(8), std::runtime_error);
+        EXPECT_THROW(memory.Reserve(8), std::runtime_error);
         EXPECT_EQ(0u, memory.ReservedCapacity());
         EXPECT_EQ(0, changes);
 
         memory.FailResize = false;
-        memory.ReservedCapacity(8);
-        memory.ReservedCapacity(16);
+        memory.Reserve(8);
+        memory.Reserve(16);
         EXPECT_EQ(1, changes);
     }
 
@@ -178,7 +179,7 @@ namespace Platform::Memory::Tests
 
         memory.FailResize = true;
         memory.FailedResizePointer = &restored[0];
-        EXPECT_THROW(memory.ReservedCapacity(8), std::runtime_error);
+        EXPECT_THROW(memory.Reserve(8), std::runtime_error);
         ASSERT_EQ(1u, pointers.size());
         EXPECT_EQ(nullptr, pointers[0].first);
         EXPECT_EQ(&restored[0], pointers[0].second);

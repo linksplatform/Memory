@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   sanitizers:
     runs-on: ubuntu-latest
@@ -18,12 +23,13 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/setup-cpp
+      - uses: $/.github/actions/setup-cpp
         with:
           compiler: clang
       - name: Build tests with ASan and UBSan
+        shell: bash
         run: |
-          bash cpp/install-local-conan-dependencies.sh --output-folder build-sanitizers
+          bash cpp/install-local-conan-dependencies.sh --output-folder build-sanitizers 2>&1 | python -u cpp/check-diagnostics.py
           cmake -S cpp -B build-sanitizers -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON \
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" \
@@ -39,4 +45,5 @@ jobs:
           ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1:allocator_may_return_null=1:max_allocation_size_mb=64
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
           PLATFORM_MEMORY_TEST_BOUNDED_ALLOCATOR: '1'
-        run: build-sanitizers/bin/Platform.Memory.Tests --gtest_filter='BoundedHeapResize.*'
+        shell: bash
+        run: build-sanitizers/bin/Platform.Memory.Tests --gtest_filter='BoundedHeapResize.*' 2>&1 | python -u cpp/check-diagnostics.py --bounded

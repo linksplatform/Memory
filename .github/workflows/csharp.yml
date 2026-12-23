@@ -5,11 +5,8 @@ on:
     branches: [main]
     paths:
       - 'csharp/**'
-      - 'docs/index.html'
-      - 'README.md'
-      - 'cpp/README.md'
+      - 'LICENSE'
       - 'changelog.d/*.csharp.*.md'
-      - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
       - 'global.json'
       - '.github/actions/publish-nuget/**'
@@ -18,17 +15,15 @@ on:
       - '.github/workflows/prepare-release.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
-      - 'scripts/check-csharp-changes.sh'
+      - 'scripts/check-nuget.sh'
+      - 'scripts/verify-nuget.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   pull_request:
     branches: [main]
     paths:
       - 'csharp/**'
-      - 'docs/index.html'
-      - 'README.md'
-      - 'cpp/README.md'
+      - 'LICENSE'
       - 'changelog.d/*.csharp.*.md'
-      - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
       - 'global.json'
       - '.github/actions/publish-nuget/**'
@@ -37,7 +32,8 @@ on:
       - '.github/workflows/prepare-release.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
-      - 'scripts/check-csharp-changes.sh'
+      - 'scripts/check-nuget.sh'
+      - 'scripts/verify-nuget.sh'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   workflow_dispatch:
 
@@ -45,23 +41,31 @@ permissions:
   contents: read
 
 concurrency:
-  group: csharp-${{ github.ref }}
+  group: csharp-${{ github.event_name == 'pull_request' && github.run_id || github.ref }}
+  cancel-in-progress: false
   queue: max
 
 defaults:
   run:
     working-directory: csharp
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
 jobs:
   prepare-release:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     permissions:
       contents: write
-    uses: ./.github/workflows/prepare-release.yml
+      id-token: write
+    uses: $/.github/workflows/prepare-release.yml
     with:
       target: csharp
     secrets:
       release-app-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      nuget-token: ${{ secrets.NUGET_TOKEN }}
 
   test:
     needs: prepare-release
@@ -82,7 +86,9 @@ jobs:
           global-json-file: global.json
           dotnet-version: '10.0.405'
       - name: Restore and audit the locked packages
-        run: dotnet restore --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
+        run: >-
+          dotnet restore --locked-mode --verbosity ${{ vars.CI_VERBOSE == 'true' && 'normal' || 'minimal' }}
+          -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
       - name: Test
         run: >-
           dotnet test --solution Platform.Memory.sln --configuration Release --no-restore
@@ -127,7 +133,7 @@ jobs:
         id: pack
         run: |
           project=Platform.Memory/Platform.Memory.csproj
-          dotnet restore "$project" --locked-mode
+          dotnet restore "$project" --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
           dotnet pack "$project" --configuration Release --no-restore \
             -p:ContinuousIntegrationBuild=true --output "$RUNNER_TEMP/csharp-package"
           version=$(dotnet msbuild "$project" -getProperty:PackageVersion)
@@ -141,7 +147,7 @@ jobs:
           path: ${{ runner.temp }}/csharp-package
           if-no-files-found: error
       - name: Verify the archived packages
-        uses: ./.github/actions/verify-artifact
+        uses: $/.github/actions/verify-artifact
         with:
           artifact-id: ${{ steps.upload-package.outputs.artifact-id }}
           artifact-digest: ${{ steps.upload-package.outputs.artifact-digest }}
@@ -154,6 +160,7 @@ jobs:
     needs: [prepare-release, test, pack]
     if: needs.prepare-release.outputs.ref != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: write
@@ -164,20 +171,19 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - &download-csharp-package
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: csharp-package
           path: ${{ runner.temp }}/csharp-package-zip
           skip-decompress: true
-      - &extract-csharp-package
-        name: Extract the verified C# package archive
+      - name: Extract the verified C# package archive
         run: unzip -q "$RUNNER_TEMP/csharp-package-zip"/* -d "$RUNNER_TEMP/csharp-package"
       - name: Publish to GitHub Packages
+        # GitHub Packages uses the workflow token. NuGet.org uses Trusted Publishing.
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PACKAGE_VERSION: ${{ needs.pack.outputs.version }}
-        run: |
+        run: | # zizmor: ignore[use-trusted-publishing]
           dotnet nuget add source --name github "https://nuget.pkg.github.com/$GITHUB_REPOSITORY_OWNER/index.json"
           export NuGetPackageSourceCredentials_github="Username=$GITHUB_ACTOR;Password=$GITHUB_TOKEN;ValidAuthenticationTypes=Basic"
           dotnet nuget push "$RUNNER_TEMP/csharp-package/Platform.Memory.$PACKAGE_VERSION.nupkg" \
@@ -187,6 +193,7 @@ jobs:
     needs: [prepare-release, test, pack]
     if: needs.prepare-release.outputs.ref != ''
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       id-token: write
@@ -197,9 +204,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - *download-csharp-package
-      - *extract-csharp-package
-      - uses: ./.github/actions/publish-nuget
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: csharp-package
+          path: ${{ runner.temp }}/csharp-package-zip
+          skip-decompress: true
+      - name: Extract the verified C# package archive
+        run: unzip -q "$RUNNER_TEMP/csharp-package-zip"/* -d "$RUNNER_TEMP/csharp-package"
+      - uses: $/.github/actions/publish-nuget
         with:
           package: ${{ runner.temp }}/csharp-package/Platform.Memory.${{ needs.pack.outputs.version }}.nupkg
           nuget-user: ${{ vars.NUGET_USER }}
@@ -231,11 +243,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run csharp.yml --repo "$GITHUB_REPOSITORY" --ref main
 
+  verify-nuget:
+    needs: [pack, publish-nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the public NuGet download
+        working-directory: .
+        env:
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: bash scripts/verify-nuget.sh Platform.Memory "$VERSION"
+
   release-documentation:
     needs: [prepare-release, publish-release]
     permissions:
       contents: write
       pages: write
-    uses: ./.github/workflows/documentation.yml
+    uses: $/.github/workflows/documentation.yml
     with:
       release-ref: ${{ needs.prepare-release.outputs.ref }}

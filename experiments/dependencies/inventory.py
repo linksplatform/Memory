@@ -40,18 +40,14 @@ def inventory(ref):
                     add("NuGet", name, info["resolved"])
     if ref:
         # The baseline CLI embeds packages outside the project lockfiles.
-        docfx = json.loads(read(".config/dotnet-tools.json", ref))["tools"]["docfx"][
-            "version"
-        ]
+        docfx = json.loads(read(".config/dotnet-tools.json", ref))["tools"]["docfx"]["version"]
         add("NuGet", "docfx", docfx)
         bundle, version, prefix = "docfx", docfx, "tools/net11.0/any/"
     else:
         bundle = "microsoft.codeanalysis.workspaces.msbuild"
         (version,) = pins["NuGet", "Microsoft.CodeAnalysis.Workspaces.MSBuild"]
         prefix = "contentFiles/any/any/BuildHost-netcore/"
-    archive = get(
-        f"https://api.nuget.org/v3-flatcontainer/{bundle}/{version}/{bundle}.{version}.nupkg"
-    )
+    archive = get(f"https://api.nuget.org/v3-flatcontainer/{bundle}/{version}/{bundle}.{version}.nupkg")
     with ZipFile(BytesIO(archive)) as tool:
         for path in tool.namelist():
             if path.startswith(prefix) and path.endswith(".deps.json"):
@@ -61,9 +57,7 @@ def inventory(ref):
     for line in read("cpp/requirements.txt", ref).splitlines():
         add("PyPI", *line.split("=="))
     for path in Path(".github").rglob("*.yml"):
-        for name, version in re.findall(
-            r"uses: ([\w./-]+)@\w+ # (v[\d.]+)", read(path, ref)
-        ):
+        for name, version in re.findall(r"uses: ([\w./-]+)@\w+ # (v[\d.]+)", read(path, ref)):
             add("Actions", name, version)
     for pkg in tomllib.loads(read("Cargo.lock", ref))["package"]:
         if "source" in pkg:
@@ -85,20 +79,10 @@ def latest(key):
     if group == "PyPI":
         return json.loads(get(f"https://pypi.org/pypi/{name}/json"))["info"]["version"]
     if group == "NuGet":
-        versions = json.loads(
-            get(f"https://api.nuget.org/v3-flatcontainer/{name.lower()}/index.json")
-        )["versions"]
+        versions = json.loads(get(f"https://api.nuget.org/v3-flatcontainer/{name.lower()}/index.json"))["versions"]
         return next(v for v in reversed(versions) if "-" not in v)
-    prefix = (
-        str(len(name))
-        if len(name) < 3
-        else "3/" + name[0]
-        if len(name) == 3
-        else name[:2] + "/" + name[2:4]
-    )
-    versions = map(
-        json.loads, get(f"https://index.crates.io/{prefix}/{name}").splitlines()
-    )
+    prefix = str(len(name)) if len(name) < 3 else "3/" + name[0] if len(name) == 3 else name[:2] + "/" + name[2:4]
+    versions = map(json.loads, get(f"https://index.crates.io/{prefix}/{name}").splitlines())
     return max(
         (v["vers"] for v in versions if "-" not in v["vers"] and not v["yanked"]),
         key=lambda v: tuple(map(int, v.split("+")[0].split("."))),
@@ -120,9 +104,7 @@ with concurrent.futures.ThreadPoolExecutor(4) as pool:
     for key, version in zip(keys, pool.map(latest, keys)):
         if key[0] != group:
             group = key[0]
-            print(
-                f"\n## {group}\n\n| Dependency | 807e948 | PR | Latest stable |\n| --- | --- | --- | --- |"
-            )
+            print(f"\n## {group}\n\n| Dependency | 807e948 | PR | Latest stable |\n| --- | --- | --- | --- |")
 
         print(
             f"| {key[1]} | {pins(before, key)} | {pins(after, key)} | {version} |",

@@ -1,3 +1,4 @@
+#include "LegacyCapacity.h"
 #include <Platform.Memory.h>
 #include <gtest/gtest.h>
 #include <array>
@@ -299,13 +300,13 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(64u, moved.Alignment());
         EXPECT_THROW(moved.Reserve((std::numeric_limits<std::size_t>::max)()), CapacityOverflowException);
         EXPECT_FALSE(moved.TryGrow(moved.ReservedCapacity()));
-        try { moved.ReservedCapacity(1); FAIL(); }
+        try { SetLegacyReservation(moved, 1); FAIL(); }
         catch (const CapacityBelowUsedException& error)
         {
             EXPECT_EQ(1u, error.RequestedCapacity);
             EXPECT_EQ(17u, error.UsedCapacity);
         }
-        try { moved.UsedCapacity(18); FAIL(); }
+        try { SetLegacySize(moved, 18); FAIL(); }
         catch (const OverGrowException& error)
         {
             EXPECT_EQ(1u, error.ToGrow);
@@ -378,7 +379,7 @@ namespace Platform::Memory::Tests
         explicit ObservedAsyncHeap(std::shared_ptr<AsyncLifecycle> state) : _state(std::move(state)) {}
         void OnReservedCapacityChanged(std::size_t, std::size_t capacity)
         {
-            _storage.ReservedCapacity(capacity);
+            SetLegacyReservation(_storage, capacity);
             Pointer() = _storage.Pointer();
         }
         void Flush() override { ++_state->Flushes; _state->FlushThread = std::this_thread::get_id(); }

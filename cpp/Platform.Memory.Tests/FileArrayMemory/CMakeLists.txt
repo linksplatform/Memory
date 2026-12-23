@@ -3,6 +3,7 @@ project(Platform.Memory.FileArrayMemory.Tests LANGUAGES CXX)
 
 enable_testing()
 add_executable(FileArrayMemoryTests FileArrayMemoryTests.cpp)
+set_property(TARGET FileArrayMemoryTests PROPERTY COMPILE_WARNING_AS_ERROR ON)
 target_compile_features(FileArrayMemoryTests PRIVATE cxx_std_23)
 target_include_directories(FileArrayMemoryTests PRIVATE ../../Platform.Memory)
 

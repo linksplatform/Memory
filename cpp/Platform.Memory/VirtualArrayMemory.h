@@ -105,7 +105,7 @@ namespace Platform::Memory
             auto* bytes = static_cast<std::byte*>(_memory.Pointer());
             for (auto index = Length(); index < length; ++index)
             {
-                std::memcpy(bytes + index * sizeof(TElement), &fill, sizeof(fill));
+                std::memcpy(bytes + BytesFor(index), &fill, sizeof(fill));
             }
             _memory.Resize(BytesFor(length));
         }

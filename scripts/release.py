@@ -57,17 +57,30 @@ def check(base, head):
             if path in added:
                 supplied.add(target)
 
+    for target, (_, manifest, _, _) in PACKAGES.items():
+        if Path(manifest) in changed and metadata(target, base)[0] != metadata(target, head)[0]:
+            raise ValueError(f"{manifest}: request the version bump with a changelog fragment instead")
+
     required = set()
     for path in changed:
         name = path.as_posix()
-        if name.startswith("csharp/Platform.Memory/") or name in {"csharp/README.md", "csharp/Directory.Build.props", "LICENSE"}:
+        if name.startswith("csharp/Platform.Memory/") or name in {
+            "csharp/README.md",
+            "csharp/Directory.Build.props",
+            "LICENSE",
+        }:
             required.add("csharp")
         if name.startswith("cpp/Platform.Memory/") or name in {
-            "cpp/README.md", "cpp/package-conan.sh", "cpp/platform.memory-release.patch", "LICENSE",
+            "cpp/README.md",
+            "cpp/package-conan.sh",
+            "cpp/platform.memory-release.patch",
+            "LICENSE",
         }:
             required.add("cpp")
     if required - supplied:
-        raise ValueError(f"Add a changelog fragment for {', '.join(sorted(required - supplied))} in this PR. See {FRAGMENT_GUIDE}.")
+        raise ValueError(
+            f"Add a changelog fragment for {', '.join(sorted(required - supplied))} in this PR. See {FRAGMENT_GUIDE}."
+        )
     print("Changelog fragments checked.")
 
 
@@ -107,7 +120,7 @@ def stage(target, fragments):
     parts = [int(part) for part in version.split(".")]
     bump = fragments[0][0]
     parts[bump] += 1
-    parts[bump + 1:] = [0] * (2 - bump)
+    parts[bump + 1 :] = [0] * (2 - bump)
     version = ".".join(map(str, parts))
     notes = "\n".join(f"- {'**Breaking**: ' if kind == 0 else ''}{summary}" for kind, _, summary in fragments)
 
@@ -134,7 +147,9 @@ def published(target, version):
     repo = os.environ["GITHUB_REPOSITORY"]
     result = subprocess.run(  # nosec B603
         ("gh", "api", "--include", f"repos/{repo}/releases/tags/{target}_{version}", "--jq", ".draft"),
-        capture_output=True, text=True, check=False,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if result.returncode == 0:
         return result.stdout.strip().endswith("false")
@@ -144,31 +159,58 @@ def published(target, version):
 
 
 def prepare(target):
-    for _ in range(4):
+    for attempt in range(1, 5):
         git("fetch", "origin", "main")
         git("checkout", "--detach", "FETCH_HEAD")
         current = git("rev-parse", "HEAD").strip()
         fragments = pending_fragments(target)
-        previous = git("log", "-1", "--first-parent", "--format=%H", "--grep", f"^Memory-Release: {target}/[0-9]").strip()
+        previous = git(
+            "log", "-1", "--first-parent", "--format=%H", "--grep", f"^Memory-Release: {target}/[0-9]"
+        ).strip()
         if previous and not published(target, metadata(target, previous)[0]):
             # Retry a failed release from its original commit and keep newer fragments queued.
+            print(f"Retrying the unpublished {target} release at {previous}.")
             return previous, bool(fragments)
         if not fragments:
+            print(f"No pending {target} release or changelog fragments.")
             return "", False
         version = stage(target, fragments)
-        git("-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-            "commit", "-m", f"Release {PACKAGES[target][0]} {version}", "-m", f"Memory-Release: {target}/{version}")
+        expected = {CHANGELOG, Path(PACKAGES[target][1]), *(path for _, path, _ in fragments)}
+        staged = set(paths(git("diff", "--cached", "--no-renames", "--name-only", "-z", current)))
+        if staged != expected:
+            raise ValueError("Refusing to commit unexpected release files: " + str(staged ^ expected))
+        git(
+            "-c",
+            "user.name=github-actions[bot]",
+            "-c",
+            "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+            "commit",
+            "-m",
+            f"Release {PACKAGES[target][0]} {version}",
+            "-m",
+            f"Memory-Release: {target}/{version}",
+        )
         release_ref = git("rev-parse", "HEAD").strip()
-        push = subprocess.run(("git", "push", "origin", "HEAD:refs/heads/main"), check=False)  # nosec B603
+        push = subprocess.run(  # nosec B603
+            ("git", "push", "origin", "HEAD:refs/heads/main"),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         if push.returncode == 0:
             return release_ref, False
-        git("fetch", "origin", "main")
-        if current == git("rev-parse", "FETCH_HEAD").strip():
-            raise ValueError("Could not push the release commit to main. Check GitHub Actions write access. "
-                             "For a restricted branch, install a release GitHub App on this repository with "
-                             "Contents: Read and write, allow it to push to main in branch protection, "
-                             "set the RELEASE_APP_CLIENT_ID repository variable and RELEASE_APP_PRIVATE_KEY "
-                             "repository secret, then rerun the release workflow. See changelog.d/README.md.")
+        diagnostic = push.stdout + push.stderr
+        if re.search(r"GH006|GH013|protected branch|repository rule", diagnostic, re.IGNORECASE):
+            print(diagnostic, file=sys.stderr)
+            raise ValueError(
+                "Release denied by branch protection. Install a release GitHub App "
+                "with Contents: Read and write, allow it to push to main in branch protection "
+                "and applicable rulesets, set RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY, "
+                "then rerun the release workflow on main. See changelog.d/README.md."
+            )
+        if not re.search(r"non-fast-forward|\(fetch first\)", diagnostic, re.IGNORECASE):
+            raise ValueError(f"Could not push the release commit to main: {diagnostic}")
+        print(f"Main advanced during attempt {attempt}/4. Recomputing the release from the new tip.")
     raise ValueError("Main kept advancing while preparing the release. Rerun the release workflow.")
 
 
@@ -196,7 +238,8 @@ def main():
             version, notes = metadata(args.target)
             print(version if args.command == "version" else notes)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        sys.exit(f"Release automation: {error}")
+        prefix = "::error::" if os.environ.get("GITHUB_ACTIONS") else ""
+        sys.exit(f"{prefix}Release automation: {error}")
 
 
 if __name__ == "__main__":

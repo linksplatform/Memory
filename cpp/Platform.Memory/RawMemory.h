@@ -111,8 +111,9 @@ namespace Platform::Memory
             const auto start = Used();
             const auto end = End(start, count);
             if (count == 0) return;
-            auto* tail = ReserveTail(start, end);
-            for (std::size_t i = 0; i < count; ++i) std::memcpy(tail + i * sizeof(T), &value, sizeof(T));
+            const std::span<std::byte> tail{ReserveTail(start, end), end - start};
+            for (std::size_t i = 0; i < count; ++i)
+                std::memcpy(tail.subspan(i * sizeof(T), sizeof(T)).data(), &value, sizeof(T));
             _memory.Resize(end);
         }
 
@@ -131,13 +132,13 @@ namespace Platform::Memory
             const auto start = Used();
             const auto end = End(start, count);
             if (count == 0) return;
-            auto* tail = ReserveTail(start, end);
+            const std::span<std::byte> tail{ReserveTail(start, end), end - start};
             const auto first = start / sizeof(T);
             for (std::size_t i = 0; i < count; ++i)
             {
                 auto value = factory(first + i);
-                if (Tail(start, end) != tail) throw std::logic_error("The backing pointer moved during initialization.");
-                std::memcpy(tail + i * sizeof(T), &value, sizeof(T));
+                if (Tail(start, end) != tail.data()) throw std::logic_error("The backing pointer moved during initialization.");
+                std::memcpy(tail.subspan(i * sizeof(T), sizeof(T)).data(), &value, sizeof(T));
             }
             _memory.Resize(end);
         }
@@ -155,10 +156,10 @@ namespace Platform::Memory
             const auto offset = aliased ? from - address : 0;
             if (aliased && source.size_bytes() > reserved - offset)
                 throw std::out_of_range("The source extends beyond the backing memory.");
-            auto* tail = ReserveTail(start, end);
+            const std::span<std::byte> tail{ReserveTail(start, end), end - start};
             const void* data = aliased ? static_cast<const void*>(static_cast<std::byte*>(_memory.Pointer()) + offset)
                                       : static_cast<const void*>(source.data());
-            std::memmove(tail, data, end - start);
+            std::memmove(tail.data(), data, tail.size());
             _memory.Resize(end);
         }
 

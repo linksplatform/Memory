@@ -4,28 +4,43 @@ on:
   push:
     branches: [main]
     paths:
-      - 'cpp/**/*.nuspec'
+      - 'cpp/**'
+      - 'LICENSE'
+      - 'examples/cpp-typed-memory/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
       - 'changelog.d/*.cpp.*.md'
       - '.github/workflows/deploy-cpp.yml'
       - '.github/workflows/prepare-release.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
       - 'scripts/release.py'
       - 'scripts/publish-github-release.sh'
-  pull_request:
-    paths:
-      - '.github/workflows/deploy-cpp.yml'
-      - '.github/workflows/prepare-release.yml'
-      - 'changelog.d/*.cpp.*.md'
-      - 'scripts/release.py'
-      - 'scripts/publish-github-release.sh'
-      - 'cpp/**/*.nuspec'
-      - 'cpp/*conan*'
-      - 'cpp/requirements.txt'
+      - 'scripts/check-nuget.sh'
+      - 'scripts/verify-nuget.sh'
       - 'global.json'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
       - '.github/actions/publish-nuget/**'
       - '.github/actions/verify-artifact/**'
-      - 'cpp/platform.memory-release.patch'
+      - 'experiments/verify-artifact/**'
+  pull_request:
+    paths:
+      - 'cpp/**'
+      - 'LICENSE'
+      - 'examples/cpp-typed-memory/**'
+      - 'examples/mapped-file-interop/fixture.cpp'
+      - 'changelog.d/*.cpp.*.md'
+      - '.github/workflows/deploy-cpp.yml'
+      - '.github/workflows/prepare-release.yml'
+      - '.github/workflows/cpp-sanitizers.yml'
+      - 'scripts/release.py'
+      - 'scripts/publish-github-release.sh'
+      - 'scripts/check-nuget.sh'
+      - 'scripts/verify-nuget.sh'
+      - 'global.json'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
+      - '.github/actions/publish-nuget/**'
+      - '.github/actions/verify-artifact/**'
       - 'experiments/verify-artifact/**'
   workflow_dispatch:
     inputs:
@@ -38,24 +53,32 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-cpp-${{ github.ref }}
+  group: deploy-cpp-${{ github.event_name == 'pull_request' && github.run_id || github.ref }}
+  cancel-in-progress: false
   queue: max
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
 
 jobs:
   prepare-release:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
     permissions:
       contents: write
-    uses: ./.github/workflows/prepare-release.yml
+      id-token: write
+    uses: $/.github/workflows/prepare-release.yml
     with:
       target: cpp
     secrets:
       release-app-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      nuget-token: ${{ secrets.NUGET_TOKEN }}
 
   sanitizers:
     needs: prepare-release
     if: needs.prepare-release.outputs.ref != ''
-    uses: ./.github/workflows/cpp-sanitizers.yml
+    uses: $/.github/workflows/cpp-sanitizers.yml
     with:
       ref: ${{ needs.prepare-release.outputs.ref }}
 
@@ -96,13 +119,14 @@ jobs:
           version=$(python3 scripts/release.py version cpp)
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: ./.github/actions/setup-cpp
+      - uses: $/.github/actions/setup-cpp
         with:
           compiler: clang
       - name: Test artifact download retries and verification
         run: python experiments/verify-artifact/test_verify_artifact.py
       - name: Install Conan dependencies
-        run: bash cpp/install-local-conan-dependencies.sh --output-folder "$RUNNER_TEMP/cpp-build"
+        shell: bash
+        run: bash cpp/install-local-conan-dependencies.sh --output-folder "$RUNNER_TEMP/cpp-build" 2>&1 | python -u cpp/check-diagnostics.py
 
       - name: Build and run C++ tests
         run: |
@@ -118,9 +142,12 @@ jobs:
           CXXFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer
           ASAN_OPTIONS: alloc_dealloc_mismatch=1:detect_leaks=1
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
-        run: bash cpp/package-conan.sh "conan-center-index/$RECIPE_FOLDER" "$VERSION" "$RUNNER_TEMP/cpp-release"
+        shell: bash
+        run: bash cpp/package-conan.sh "conan-center-index/$RECIPE_FOLDER" "$VERSION" "$RUNNER_TEMP/cpp-release" 2>&1 | python -u cpp/check-diagnostics.py
 
       - name: Pack the native NuGet package
+        env:
+          VERSION: ${{ steps.metadata.outputs.version }}
         run: |
           pack_dir="$RUNNER_TEMP/cpp-nuget"
           mkdir -p "$pack_dir"
@@ -133,6 +160,7 @@ jobs:
             https://raw.githubusercontent.com/linksplatform/Files/ed0dc702f52d56d80ea2f19c93df5cf2fdcbccbf/TemplateLibrary.targets \
             -o "$pack_dir/Platform.Memory.TemplateLibrary.targets"
           dotnet pack "$pack_dir/Platform.Memory.TemplateLibrary.nuspec" --output "$RUNNER_TEMP/cpp-release"
+          unzip -t "$RUNNER_TEMP/cpp-release/Platform.Memory.TemplateLibrary.$VERSION.nupkg"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload-package
@@ -141,7 +169,7 @@ jobs:
           path: ${{ runner.temp }}/cpp-release
           if-no-files-found: error
       - name: Verify the archived packages
-        uses: ./.github/actions/verify-artifact
+        uses: $/.github/actions/verify-artifact
         with:
           artifact-id: ${{ steps.upload-package.outputs.artifact-id }}
           artifact-digest: ${{ steps.upload-package.outputs.artifact-digest }}
@@ -163,14 +191,12 @@ jobs:
         with:
           ref: ${{ needs.prepare-release.outputs.ref }}
           persist-credentials: false
-      - &download-cpp-release
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cpp-release
           path: ${{ runner.temp }}/cpp-release-zip
           skip-decompress: true
-      - &extract-cpp-release
-        name: Extract the verified C++ release archive
+      - name: Extract the verified C++ release archive
         run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
       - name: Publish Conan and source archives to the GitHub release
         env:
@@ -196,25 +222,44 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - *download-cpp-release
-      - *extract-cpp-release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpp-release
+          path: ${{ runner.temp }}/cpp-release-zip
+          skip-decompress: true
+      - name: Extract the verified C++ release archive
+        run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - uses: ./.github/actions/publish-nuget
+      - uses: $/.github/actions/publish-nuget
         with:
           package: ${{ runner.temp }}/cpp-release/*.nupkg
           nuget-user: ${{ vars.NUGET_USER }}
           nuget-token: ${{ secrets.NUGET_TOKEN }}
+
+  verify-nuget:
+    needs: [build, publish-nuget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the public NuGet download
+        working-directory: .
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: bash scripts/verify-nuget.sh Platform.Memory.TemplateLibrary "$VERSION"
 
   release-documentation:
     needs: [prepare-release, publish-release]
     permissions:
       contents: write
       pages: write
-    uses: ./.github/workflows/documentation.yml
+    uses: $/.github/workflows/documentation.yml
     with:
       release-ref: ${{ needs.prepare-release.outputs.ref }}

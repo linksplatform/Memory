@@ -16,31 +16,45 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directories:
       - '/'
       - '/.github/actions/*'
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: pip
-    directory: '/cpp'
+    directories: ['/cpp', '/scripts']
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: cargo
     directories:
       - '/'
       - '/examples/mapped-file-interop/rust-fixture'
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: dotnet-sdk
     directory: '/'
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: rust-toolchain
     directory: '/'
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: gitsubmodule
     directory: '/'
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
