@@ -1,6 +1,32 @@
 <!-- markdownlint-disable-next-line MD043 -->
 # C# memory
 
+## Direct access to array memory
+
+Use a live pin for an `ArrayMemory<T>` of unmanaged elements. Both access
+paths see the same writes. Keep the adapter alive for every use of its
+address and release the pin promptly.
+
+```csharp
+var source = new ArrayMemory<int>(2);
+using var view = new ArrayMemoryAsDirectMemoryAdapter<int>(source);
+System.Runtime.InteropServices.Marshal.WriteInt32(view.Pointer, 42);
+// source[0] is now 42.
+```
+
+For any `IArrayMemory<T>`, including file-backed storage, use
+`ArrayMemoryAsDirectMemoryAdapterGeneral<T>`. It copies `Length` complete
+elements into one managed array. Repeated pointer reads keep pending edits.
+`SyncToArrayMemory()` and `Dispose()` each write the entire snapshot back.
+Pass `isReadOnly: true` to skip both writes. A read-only direct source also
+makes the snapshot read-only. Respect `IsReadOnly` when using raw pointers.
+
+Keep the source open and exclusively borrowed until disposal. A changed
+element count rejects write-back. An I/O error can leave a partial update.
+Neither adapter owns the source. Both expose a zero address for empty views
+and report byte sizes. Never race access with disposal or use a saved
+address afterwards.
+
 ## Asynchronous memory
 
 `AsyncMemory<T>` runs allocation, mapping, typed access, resizing, flushing,

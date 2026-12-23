@@ -9,6 +9,7 @@
 #include "IDirectMemory.h"
 #include "IArrayMemory.h"
 #include "ArrayMemory.h"
+#include "ArrayMemoryAsDirectMemoryAdapter.h"
 #include "FileArrayMemory.h"
 
 #include "IResizableDirectMemory.h"
