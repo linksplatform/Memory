@@ -1,13 +1,65 @@
 <!-- markdownlint-disable-next-line MD043 -->
-# C++ mapped files
+# C++ memory
+
+Install [Platform.Memory.TemplateLibrary](https://www.nuget.org/packages/Platform.Memory.TemplateLibrary)
+or restore a [Conan release](#conan-releases). Include `Platform.Memory.h`
+and use the `Platform::Memory` namespace. See the [public headers](https://github.com/linksplatform/Memory/tree/main/cpp/Platform.Memory)
+for signatures and the [documentation home](https://linksplatform.github.io/Memory/)
+for other languages.
 
 Build with C++23 and a standard library providing `std::jthread` and stop
 tokens. On macOS, use Xcode 26 or newer; CI selects Xcode 26.3 on both Intel
-and ARM runners. Link the CMake library target or Conan package to inherit
-the required threading dependency.
+and ARM runners. Link the in-tree CMake target `Platform.Memory.Library`
+or the Conan package to inherit the required threading dependency.
+
+```cpp
+#include <Platform.Memory.h>
+
+int main()
+{
+    Platform::Memory::HeapResizableDirectMemory storage;
+    auto numbers = Platform::Memory::AsRawMemory<int>(storage);
+    numbers.GrowFilled(3, 7);
+    numbers.AsSpan()[1] = 42;
+}
+```
+
+Use [typed storage](#typed-resizable-memory) for initialized growth,
+[fixed allocations](#fixed-allocations) for stable capacity,
+[shared memory](#shared-memory) for concurrent callbacks and
+[asynchronous memory](#asynchronous-memory) for queued I/O.
+
+## Anonymous virtual memory
+
+`VirtualResizableDirectMemory` reserves address space on Windows, Linux
+and macOS. `Size()` counts used bytes and `ReservedCapacity()` counts
+accessible whole pages. Fresh pages are zeroed. Initialize reused bytes
+before reading them. Pass a positive maximum byte count after the initial
+reservation to keep the address stable until release. Otherwise growth
+may relocate the block. `ShrinkToFit()` releases spare whole pages and
+releases the mapping at size zero.
+
+`VirtualArrayMemory<T>` takes a fixed capacity and an optional initial
+length, both in elements. Length defaults to capacity. Use trivially
+copyable elements with a valid all-zero representation. `Get`, `Set` and
+indexing check bounds. `Resize` fills newly exposed elements.
+`MappedVirtualResizableDirectMemory` and `MappedVirtualArrayMemory` accept
+a custom reservation type.
+
+```cpp
+VirtualArrayMemory<int> array{1024, 0};
+array.Resize(3, 7);
+array[1] = 42;
+```
+
+## Mapped files
+
+Use `TemporaryFileMappedResizableDirectMemory` for scratch storage. It
+creates its own file and removes it during cleanup. For persistent data,
+pass a path to the mapped block below.
 
 `FileMappedResizableDirectMemory` stores the native-endian bytes of the values
-without a header. See the [shared format](../README.md#mapped-file-format).
+without a header. See the [shared format](https://github.com/linksplatform/Memory/blob/main/README.md#mapped-file-format).
 
 On open, `Size()` is the existing length in bytes. The initial
 reservation is the smallest whole number of system pages that fits the
@@ -34,7 +86,7 @@ resize reports the recovery error.
 
 For a typed array, compute the element count as `Size() / sizeof(T)`
 after checking for a whole number of elements. An empty file represents zero
-elements. See the [fixture check](../examples/mapped-file-interop/README.md).
+elements. See the [fixture check](https://github.com/linksplatform/Memory/blob/main/examples/mapped-file-interop/README.md).
 
 ## Heap memory initialization
 
@@ -115,7 +167,7 @@ type `TMemory` as an array of trivially copyable `T`. `TMemory` is any
 `requires std::is_trivially_copyable_v<T>`, so other element types do not
 compile. It does not own the block, which must
 outlive the adapter. `Size()` and `Length()` follow the block's current
-`UsedCapacity()`, so trailing bytes of an incomplete element are not counted.
+`Size()`, so trailing bytes of an incomplete element are not counted.
 The constructor throws `std::invalid_argument` unless the size at that moment
 is a whole number of elements. `Get` and `Set` check the index and copy bytes
 with `std::memcpy`. `operator[]` returns a reference into the block and is
@@ -310,8 +362,8 @@ Keep append sources stable for the call and route all concurrent access
 through the same wrapper. Finish calls before destroying it or its storage.
 Use `std::shared_ptr` and `std::weak_ptr` for shared or weak wrapper handles.
 
-The [typed/shared example](../examples/cpp-typed-memory) is built and run by
-CTest when tests are enabled.
+The [typed/shared example](https://github.com/linksplatform/Memory/tree/main/examples/cpp-typed-memory)
+is built and run by CTest when tests are enabled.
 
 ## Asynchronous memory
 

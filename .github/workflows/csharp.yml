@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'csharp/**'
+      - 'docs/index.html'
+      - 'README.md'
+      - 'cpp/README.md'
       - 'changelog.d/*.csharp.*.md'
       - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
@@ -22,6 +25,9 @@ on:
     branches: [main]
     paths:
       - 'csharp/**'
+      - 'docs/index.html'
+      - 'README.md'
+      - 'cpp/README.md'
       - 'changelog.d/*.csharp.*.md'
       - 'examples/csharp-api-docs/**'
       - 'examples/mapped-file-persistence/**'
@@ -114,11 +120,15 @@ jobs:
           dotnet docfx docfx.json --warningsAsErrors
           bash ../examples/csharp-api-docs/check.sh obj/docfx/site
           cp obj/docfx/site/README.html obj/docfx/site/index.html
+          mkdir -p obj/pages
+          cp ../docs/index.html obj/pages/
+          mv obj/docfx/site obj/pages/csharp
+          python3 ../examples/csharp-api-docs/check-links.py obj/pages
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'push'
         with:
           name: csharp-docs
-          path: csharp/obj/docfx/site
+          path: csharp/obj/pages
           if-no-files-found: error
   pack:
     needs: prepare-release
@@ -323,19 +333,21 @@ jobs:
       run: |
         unzip -q "$RUNNER_TEMP/csharp-docs-zip"/* -d csharp-docs
         if [[ "$PDF_GENERATED" == true ]]; then
-          unzip -q "$RUNNER_TEMP/csharp-source-pdf-zip"/* -d csharp-docs
+          unzip -q "$RUNNER_TEMP/csharp-source-pdf-zip"/* -d csharp-docs/csharp
         fi
     - name: Publish documentation to gh-pages branch
       working-directory: gh-pages
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
+        cp ../csharp-docs/index.html .
         mkdir -p csharp
-        rsync -a --delete --exclude='/Platform.Memory.pdf' ../csharp-docs/ csharp/
-        if [[ -f ../csharp-docs/Platform.Memory.pdf ]]; then
-          cp ../csharp-docs/Platform.Memory.pdf csharp/
+        rsync -a --delete --exclude='/Platform.Memory.pdf' ../csharp-docs/csharp/ csharp/
+        if [[ -f ../csharp-docs/csharp/Platform.Memory.pdf ]]; then
+          cp ../csharp-docs/csharp/Platform.Memory.pdf csharp/
         fi
-        git add -- csharp
+        test -s csharp/Platform.Memory.pdf
+        git add -- index.html csharp
         if ! git diff --cached --quiet; then
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
