@@ -470,7 +470,8 @@ The mapper and memory interfaces are independent. For example, the following
 memory supports runtime dispatch while its mapper has no virtual functions.
 
 ```cpp
-TemporaryFileMappedResizableDirectMemoryWithMapper<BasicNativeMapper<>, IResizableDirectMemory> storage;
+TemporaryFileMappedResizableDirectMemoryWithMapper<
+    BasicNativeMapper<>, IResizableDirectMemory> storage;
 IResizableDirectMemory& memory = storage;
 memory.Resize(64);
 ```
