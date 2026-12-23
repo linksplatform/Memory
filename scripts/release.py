@@ -6,10 +6,9 @@ import os
 import re
 import subprocess  # nosec B404 - Git and gh run directly without a shell.
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from html import escape, unescape
 from pathlib import Path
-
 
 PACKAGES = {
     "csharp": ("C#", "csharp/Platform.Memory/Platform.Memory.csproj", "VersionPrefix", "PackageReleaseNotes"),
@@ -115,13 +114,13 @@ def stage(target, fragments):
     history = CHANGELOG.read_text(encoding="utf-8")
     if history.count(INSERT) != 1:
         raise ValueError(f"{CHANGELOG}: expected one release insertion marker")
-    date = datetime.now(timezone.utc).date().isoformat()
+    date = datetime.now(UTC).date().isoformat()
     section = f"## {title} {version} ({date})\n\n{notes}\n\n"
     manifest_path = Path(manifest)
     source = manifest_path.read_text(encoding="utf-8")
     package_notes = notes.translate(MSBUILD_ESCAPES) if target == "csharp" else notes
     for tag, value in ((version_tag, version), (notes_tag, package_notes)):
-        source, count = manifest_element(tag).subn(lambda _: escape(value, quote=False), source)
+        source, count = manifest_element(tag).subn(lambda _, value=value: escape(value, quote=False), source)
         if count != 1:
             raise ValueError(f"{manifest}: expected one {tag} element")
     manifest_path.write_text(source, encoding="utf-8")

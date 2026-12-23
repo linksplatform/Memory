@@ -6,8 +6,8 @@ a fresh copy from every writer. The cases cover empty files, short files,
 files exactly one page long, and files crossing a page boundary. The nonempty
 cases end in a real zero value. The check verifies the closed file size, the
 reported logical size, every value, and that reopening preserves all bytes.
-The Rust fixture opens files in exchange mode and exercises both explicit
-close and drop with spare capacity.
+The Rust fixture uses `close_truncated()` on both write and reopen to remove
+spare capacity and preserve the logical byte length.
 The C# and C++ fixtures also check byte lengths around page boundaries,
 including an aligned two-page file that previously reserved an extra page.
 They verify explicit minimum reservations and check that overflow leaves the

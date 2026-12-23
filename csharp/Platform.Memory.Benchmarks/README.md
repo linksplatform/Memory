@@ -2,7 +2,8 @@
 # C# memory benchmarks
 
 Run from the repository root with the SDK pinned by `global.json` and the
-.NET 10 runtime. BenchmarkDotNet writes CSV, GitHub Markdown, full JSON, and
+.NET 10 runtime. BenchmarkDotNet 0.15.8 [cannot validate .NET 11](https://github.com/dotnet/BenchmarkDotNet/issues/3354#issuecomment-7995829222)
+for its isolated processes. BenchmarkDotNet writes CSV, GitHub Markdown, full JSON, and
 logs under `BenchmarkDotNet.Artifacts`.
 
 ```sh
@@ -91,4 +92,4 @@ one page. BenchmarkDotNet's memory diagnostics report managed allocations.
   reads the last element, and closes it. Fixture creation and its sync run
   during setup.
 
-[criterion]: https://github.com/linksplatform/mem-rs/blob/66fde555cecb9baa8a2c24f85f62c7f00ca85078/benches/memory_benchmarks.rs
+[criterion]: https://github.com/linksplatform/mem-rs/blob/0a5b7b2c3eb71453a6ae39401b7b77be44507c85/benches/memory_benchmarks.rs

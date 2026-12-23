@@ -25,7 +25,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let length = (count * 8) as u64;
         let reservation = capacity::round_up(count * 8, page).unwrap().max(page);
         if args[0] == "write" {
-            let mut mem = FileMapped::<u64>::from_path_for_exchange(&path)?;
+            let mut mem = FileMapped::<u64>::from_path(&path)?;
             mem.set_capacity((reservation + page) / 8)?;
             mem.grow_from_slice(&values(count).collect::<Vec<_>>())?;
             assert_eq!(
@@ -33,19 +33,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 (reservation + page) as u64,
                 "{path:?}"
             );
-            if count == 3 {
-                mem.close()?;
-            }
+            mem.close_truncated()?;
         } else {
             assert_eq!(fs::metadata(&path)?.len(), length, "{path:?}");
-            let mem = FileMapped::<u64>::open_for_exchange(&path)?;
-            assert_eq!(fs::metadata(&path)?.len(), reservation as u64, "{path:?}");
+            let mem = FileMapped::<u64>::open(&path)?;
+            assert_eq!(
+                fs::metadata(&path)?.len(),
+                length.max(FileMapped::<u64>::MIN_FILE_SIZE),
+                "{path:?}"
+            );
             assert_eq!(mem.len(), count, "{path:?}");
             assert!(
                 mem.iter().copied().eq(values(count)),
                 "unexpected values in {path:?}"
             );
-            mem.close()?;
+            mem.close_truncated()?;
         }
         assert_eq!(fs::metadata(&path)?.len(), length, "{path:?}");
     }
