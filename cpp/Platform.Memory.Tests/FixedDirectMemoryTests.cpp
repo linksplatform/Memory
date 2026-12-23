@@ -1,3 +1,7 @@
+#include <array>
+#include <type_traits>
+#include <utility>
+
 #include <Platform.Memory.h>
 #include <gtest/gtest.h>
 
@@ -7,6 +11,10 @@ namespace Platform::Memory::Tests
     static_assert(CFixedDirectMemory<FileMappedFixedDirectMemory>);
     static_assert(!CResizableDirectMemory<HeapFixedDirectMemory>);
     static_assert(!CResizableDirectMemory<FileMappedFixedDirectMemory>);
+
+    static_assert(CFixedDirectMemory<IFixedDirectMemory>);
+    static_assert(!std::is_polymorphic_v<HeapFixedDirectMemory>);
+    static_assert(!std::is_polymorphic_v<FileMappedFixedDirectMemory>);
 
     void CheckFixedView(CFixedDirectMemory auto& memory)
     {
@@ -36,6 +44,19 @@ namespace Platform::Memory::Tests
         HeapFixedDirectMemory memory(1);
         EXPECT_EQ(memory.MinimumCapacity, memory.Capacity());
         CheckFixedView(memory);
+    }
+
+    TEST(FixedDirectMemory, BothBackendsShareTheFixedInterface)
+    {
+        TemporaryFileMappedResizableDirectMemory temporary;
+        temporary.Close();
+        BasicHeapFixedDirectMemory<IFixedDirectMemory> heap(1);
+        BasicFileMappedFixedDirectMemory<IFixedDirectMemory> file(temporary.Path.string(), 1);
+        for (IFixedDirectMemory* view : std::array<IFixedDirectMemory*, 2>{&heap, &file})
+        {
+            CheckFixedView(*view);
+            EXPECT_EQ(view->Pointer(), std::as_const(*view).Pointer());
+        }
     }
 
     TEST(FixedDirectMemory, ReopenPreservesTheEntireMapping)

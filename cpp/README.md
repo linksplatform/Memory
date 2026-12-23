@@ -520,6 +520,10 @@ keeps the larger of the requested capacity and the file length, rounded up to
 whole pages. Both allocate at least one system page and satisfy
 `CFixedDirectMemory`.
 The address and capacity stay fixed for the owner's lifetime.
+For runtime selection, use `BasicHeapFixedDirectMemory<IFixedDirectMemory>`
+or `BasicFileMappedFixedDirectMemory<IFixedDirectMemory>` through an
+`IFixedDirectMemory&`. Its pointer accessors return addresses by value so
+callers cannot replace the backing pointer.
 
 ```cpp
 HeapFixedDirectMemory block(64 * 1024);
