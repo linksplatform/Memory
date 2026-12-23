@@ -1,0 +1,16 @@
+<Project>
+  <!-- Shared private dependencies of the test runner and benchmark diagnostics. -->
+  <ItemGroup>
+    <PackageReference Include="Azure.Core" Version="1.65.1" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.1" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.1" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.94.0" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.94.0" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.IdentityModel.Abstractions" Version="8.25.0" PrivateAssets="All" />
+    <PackageReference Include="System.ClientModel" Version="1.18.0" PrivateAssets="All" />
+    <PackageReference Include="System.Memory.Data" Version="11.0.1" PrivateAssets="All" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" PrivateAssets="All" />
+  </ItemGroup>
+</Project>
