@@ -19,6 +19,7 @@
 #include "VirtualArrayMemory.h"
 
 #include "FileMappedResizableDirectMemory.h"
+#include "DistributedDirectMemory.h"
 #include "FixedDirectMemory.h"
 #include "TemporaryFileMappedResizableDirectMemory.h"
 #include "DirectMemoryAsArrayMemoryAdapter.h"
