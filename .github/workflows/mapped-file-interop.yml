@@ -67,13 +67,22 @@ jobs:
           dotnet restore examples/mapped-file-interop/Fixture.csproj --locked-mode
           dotnet build examples/mapped-file-interop/Fixture.csproj -c Release --no-restore
       - uses: $/.github/actions/setup-cpp
-      - name: Build the C++ fixture and run CTest
+      - name: Install C++ dependencies
         run: |
           bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp 2>&1 | python -u cpp/check-diagnostics.py
+      - name: Configure C++ fixture
+        run: |
           cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
-          cmake --build build/cpp --config Release --parallel 2
-          ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error
+      - name: Build C++ fixture and tests
+        env:
+          CI_VERBOSE: ${{ vars.CI_VERBOSE }}
+        run: |
+          options=()
+          if [[ "$CI_VERBOSE" == true ]]; then options+=(--verbose); fi
+          cmake --build build/cpp --config Release --parallel 2 "${options[@]}"
+      - name: Run CTest
+        run: ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error ${{ vars.CI_VERBOSE == 'true' && '--verbose' || '' }}
       - name: Prepare the Rust workspace
         run: |
           rustup toolchain install --no-self-update
