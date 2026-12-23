@@ -390,3 +390,25 @@ overlapping ranges when any access is a write.
 See the [changelog](https://github.com/linksplatform/Memory/blob/main/CHANGELOG.md)
 for recent releases and the [earlier C# changelog](CHANGELOG.md) for migration
 guidance on older versions.
+
+## Fixed allocations
+
+Use `HeapFixedDirectMemory` for zeroed RAM or
+`FileMappedFixedDirectMemory(path, capacity)` for persistent storage.
+Both allocate at least one system page. A mapping covers
+the entire existing file and rounds up to whole pages. Its full size persists on
+close. Choose a byte budget explicitly. A mapping does not guarantee resident RAM
+or physical disk space for every page.
+
+```csharp
+using var block = new HeapFixedDirectMemory(64 * 1024);
+var values = block.AsRawMemory<int>();
+values.Clear();
+values.GrowFrom([3, 5]);
+values.GrowZeroed(2);
+```
+
+Each typed view initially covers the full block, which must contain a whole
+number of elements. Its logical length is local to the view. Views share bytes.
+Growth past capacity throws `OverGrowException` and `ShrinkToFit` keeps the
+allocation. Keep the owner alive while using pointers and spans.

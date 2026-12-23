@@ -430,3 +430,24 @@ Empty reads may start at `Length()`, and empty writes preserve the file.
 Shared instances serialize stream operations and extension, including single
 element access, so disjoint ranges are safe across threads. This preserves
 the caller-supplied `std::fstream` constructor as well as path-based access.
+
+## Fixed allocations
+
+`HeapFixedDirectMemory` allocates zeroed bytes.
+`FileMappedFixedDirectMemory(path, capacity)`
+keeps the larger of the requested capacity and the file length, rounded up to
+whole pages. Both allocate at least one system page and satisfy
+`CFixedDirectMemory`.
+The address and capacity stay fixed for the owner's lifetime.
+
+```cpp
+HeapFixedDirectMemory block(64 * 1024);
+auto values = AsRawMemory<int>(block);
+values.Clear();
+values.GrowFilled(4, 42);
+```
+
+Each view starts with the entire allocation as whole elements. Views share
+bytes and track logical length independently. Growth beyond capacity throws
+`OverGrowException`. Neither shrinking nor `ShrinkToFit()` releases storage.
+Destroy views before the owner. Closing a mapping preserves its full capacity.

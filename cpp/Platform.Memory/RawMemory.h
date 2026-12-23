@@ -9,19 +9,52 @@
 #include <stdexcept>
 #include <type_traits>
 
-#include "CResizableDirectMemory.h"
+#include "CFixedDirectMemory.h"
 #include "IRawMemory.h"
 #include "IResizableDirectMemory.h"
 
 namespace Platform::Memory
 {
+    namespace Internal
+    {
+        // A typed view can change its own length without changing the underlying allocation.
+        template <typename TMemory>
+        class FixedView
+        {
+            TMemory& _owner;
+            std::size_t _used;
+
+        public:
+            explicit FixedView(TMemory& owner) : _owner(owner), _used(owner.Capacity()) {}
+            void* Pointer() const { return _owner.Pointer(); }
+            bool IsReadOnly() const
+            {
+                if constexpr (requires { _owner.IsReadOnly(); }) return _owner.IsReadOnly();
+                return false;
+            }
+            std::size_t UsedCapacity() const { return _used; }
+            std::size_t ReservedCapacity() const { return _owner.Capacity(); }
+            void Reserve(std::size_t additional) const
+            {
+                const auto available = ReservedCapacity() - _used;
+                if (additional > available) throw OverGrowException(additional, available);
+            }
+            void Resize(std::size_t size)
+            {
+                if (size > _used) Reserve(size - _used);
+                _used = size;
+            }
+            void ShrinkToFit() const noexcept {}
+        };
+    }
+
     // Initialized typed growth over caller-owned storage. TBase optionally includes IRawMemory<T>.
     // A growth factory may inspect old elements, but must not mutate the backing storage.
-    template <typename T, CResizableDirectMemory TMemory = IResizableDirectMemory, typename... TBase>
-        requires std::is_trivially_copyable_v<T>
+    template <typename T, typename TMemory = IResizableDirectMemory, typename... TBase>
+        requires std::is_trivially_copyable_v<T> && (CResizableDirectMemory<TMemory> || CFixedDirectMemory<TMemory>)
     class RawMemory : public TBase...
     {
-        TMemory& _memory;
+        std::conditional_t<CResizableDirectMemory<TMemory>, TMemory&, Internal::FixedView<TMemory>> _memory;
 
         std::size_t Used() const
         {
