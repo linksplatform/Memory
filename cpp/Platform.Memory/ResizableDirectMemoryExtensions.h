@@ -8,7 +8,7 @@
 
 namespace Platform::Memory
 {
-    template <typename T, CResizableDirectMemory TMemory>
+    template <typename T, typename TMemory> requires (CResizableDirectMemory<TMemory> || CFixedDirectMemory<TMemory>)
     auto AsRawMemory(TMemory& memory) { return RawMemory<T, TMemory>(memory); }
 
     // Read-only spans also work with writable direct storage.
