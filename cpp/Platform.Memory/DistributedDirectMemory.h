@@ -278,7 +278,8 @@ namespace Platform::Memory
             }
             GrowSegments(source.size(), [bytes](std::span<T> chunk, std::size_t offset)
             {
-                std::memcpy(chunk.data(), bytes.data() + offset * sizeof(T), chunk.size_bytes());
+                const auto part = bytes.subspan(offset * sizeof(T), chunk.size_bytes());
+                std::memcpy(chunk.data(), part.data(), part.size());
             });
         }
 
