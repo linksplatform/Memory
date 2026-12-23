@@ -1,4 +1,8 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include "IMemory.h"
+
+namespace Platform::Memory
 {
     class IDirectMemory : public IMemory
     {
