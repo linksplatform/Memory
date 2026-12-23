@@ -63,8 +63,7 @@ or select `mmap-rs` as described in the [installation guide](https://github.com/
 
 To check out the version used by this repository, run
 `git submodule update --init rust`.
-The current pin includes the exact-length mapped-file exchange API added after
-`v0.8.0`. The [Rust submodule workflow](.github/workflows/update-rust-submodule.yml)
+The current pin is `v0.9.0`. The [Rust submodule workflow](.github/workflows/update-rust-submodule.yml)
 checks for new upstream releases weekly and opens a pull request for updates.
 
 ## Anonymous virtual memory
@@ -120,18 +119,17 @@ On open, the file length is the stored byte length. For a typed reader, the
 element count is that length divided by `sizeof(T)` and the length must be a
 multiple of `sizeof(T)`. C# and C++ accept any byte length and report it
 through `Size` and `Size()` respectively. Check the length before
-treating a pointer as a typed array. Rust `FileMapped::open_for_exchange` and
-`adopt_stored` on an exchange mapping return an invalid-data error for an
-incomplete element. A byte-oriented reader can access all bytes.
+treating a pointer as a typed array. Rust `FileMapped::open` and `adopt_stored` log a warning
+and ignore incomplete trailing elements. Validate the byte length before
+opening a typed mapping to avoid losing a partial element on truncation. A byte-oriented reader can access all bytes.
 
 The default working file reservation is page-rounded. C# and C++ permit
 explicit byte-sized reservations. C# `Dispose` and C++ `Close` or destruction
 trim the file to the last stored byte. In the Rust submodule,
-`FileMapped::open_for_exchange` adopts a file's contents and
-`FileMapped::from_path_for_exchange` starts with an empty logical slice.
-Both trim the reservation on close or drop and preserve stored bytes that
-the caller has yet to adopt. Use explicit close in C++ or Rust to handle
-I/O errors.
+`FileMapped::open` adopts a file's contents and `FileMapped::from_path`
+starts with an empty logical slice. Use `close_truncated()` after adopting
+or writing all desired elements to flush and trim to the logical length.
+Ordinary Rust `close()` and drop preserve the reservation.
 
 Give the active writer exclusive control of the file and release separate
 mappings before closing. Read or exchange files after closing the writer. A
