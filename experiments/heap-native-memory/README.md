@@ -8,7 +8,7 @@ The baseline uses `Marshal.AllocHGlobal` and `ReAllocHGlobal` with
 `NativeMemory.Clear`. Both implementations use the same resizable base class.
 
 Run from the root of the repository with the SDK pinned by `global.json` and
-the .NET 10 runtime installed.
+the .NET 11 runtime installed.
 
 ```sh
 dotnet run -c Release --project experiments/heap-native-memory -- \

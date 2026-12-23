@@ -2,7 +2,7 @@
 # C# memory benchmarks
 
 Run from the repository root with the SDK pinned by `global.json` and the
-.NET 10 runtime. BenchmarkDotNet writes CSV, GitHub Markdown, full JSON, and
+.NET 11 runtime. BenchmarkDotNet writes CSV, GitHub Markdown, full JSON, and
 logs under `BenchmarkDotNet.Artifacts`.
 
 ```sh
