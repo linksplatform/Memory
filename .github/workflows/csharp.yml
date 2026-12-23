@@ -37,7 +37,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: csharp-${{ github.ref }}
+  group: csharp-${{ github.event_name == 'pull_request' && github.run_id || github.ref }}
   cancel-in-progress: false
   queue: max
 
