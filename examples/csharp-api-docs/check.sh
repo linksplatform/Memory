@@ -2,7 +2,7 @@
 set -euo pipefail
 
 site_dir=${1:?Pass the path to the generated DocFX site}
-for type in ArrayMemory DirectMemoryAsArrayMemoryAdapter FileArrayMemory; do
+for type in IArrayMemory ArrayMemory DirectMemoryAsArrayMemoryAdapter FileArrayMemory VirtualArrayMemory; do
     member=$(awk -v anchor="id=\"Platform_Memory_${type}_1_Item_System_Int64_\"" '
         index($0, anchor) { in_indexer = 1; next }
         in_indexer && /<h[1-4] / { exit }
