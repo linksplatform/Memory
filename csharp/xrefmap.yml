@@ -627,6 +627,73 @@ references:
   fullName.vb: Platform.Memory.CapacityOverflowException.New
   nameWithType: CapacityOverflowException.CapacityOverflowException
   nameWithType.vb: CapacityOverflowException.New
+- uid: Platform.Memory.DemandPagedMemory
+  name: DemandPagedMemory
+  href: api/Platform.Memory.DemandPagedMemory.html
+  commentId: T:Platform.Memory.DemandPagedMemory
+  fullName: Platform.Memory.DemandPagedMemory
+  nameWithType: DemandPagedMemory
+- uid: Platform.Memory.DemandPagedMemory.#ctor(System.Int64)
+  name: DemandPagedMemory(long)
+  href: api/Platform.Memory.DemandPagedMemory.html#Platform_Memory_DemandPagedMemory__ctor_System_Int64_
+  commentId: M:Platform.Memory.DemandPagedMemory.#ctor(System.Int64)
+  name.vb: New(Long)
+  fullName: Platform.Memory.DemandPagedMemory.DemandPagedMemory(long)
+  fullName.vb: Platform.Memory.DemandPagedMemory.New(Long)
+  nameWithType: DemandPagedMemory.DemandPagedMemory(long)
+  nameWithType.vb: DemandPagedMemory.New(Long)
+- uid: Platform.Memory.DemandPagedMemory.#ctor*
+  name: DemandPagedMemory
+  href: api/Platform.Memory.DemandPagedMemory.html#Platform_Memory_DemandPagedMemory__ctor_
+  commentId: Overload:Platform.Memory.DemandPagedMemory.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Platform.Memory.DemandPagedMemory.DemandPagedMemory
+  fullName.vb: Platform.Memory.DemandPagedMemory.New
+  nameWithType: DemandPagedMemory.DemandPagedMemory
+  nameWithType.vb: DemandPagedMemory.New
+- uid: Platform.Memory.DemandPagedMemory.Access(System.Int64,System.Int32,System.Action{System.Span{System.Byte}})
+  name: Access(long, int, Action<Span<byte>>)
+  href: api/Platform.Memory.DemandPagedMemory.html#Platform_Memory_DemandPagedMemory_Access_System_Int64_System_Int32_System_Action_System_Span_System_Byte___
+  commentId: M:Platform.Memory.DemandPagedMemory.Access(System.Int64,System.Int32,System.Action{System.Span{System.Byte}})
+  name.vb: Access(Long, Integer, Action(Of Span(Of Byte)))
+  fullName: Platform.Memory.DemandPagedMemory.Access(long, int, System.Action<System.Span<byte>>)
+  fullName.vb: Platform.Memory.DemandPagedMemory.Access(Long, Integer, System.Action(Of System.Span(Of Byte)))
+  nameWithType: DemandPagedMemory.Access(long, int, Action<Span<byte>>)
+  nameWithType.vb: DemandPagedMemory.Access(Long, Integer, Action(Of Span(Of Byte)))
+- uid: Platform.Memory.DemandPagedMemory.Access*
+  name: Access
+  href: api/Platform.Memory.DemandPagedMemory.html#Platform_Memory_DemandPagedMemory_Access_
+  commentId: Overload:Platform.Memory.DemandPagedMemory.Access
+  isSpec: "True"
+  fullName: Platform.Memory.DemandPagedMemory.Access
+  nameWithType: DemandPagedMemory.Access
+- uid: Platform.Memory.DemandPagedMemory.Capacity
+  name: Capacity
+  href: api/Platform.Memory.DemandPagedMemory.html#Platform_Memory_DemandPagedMemory_Capacity
+  commentId: P:Platform.Memory.DemandPagedMemory.Capacity
+  fullName: Platform.Memory.DemandPagedMemory.Capacity
+  nameWithType: DemandPagedMemory.Capacity
+- uid: Platform.Memory.DemandPagedMemory.Capacity*
+  name: Capacity
+  href: api/Platform.Memory.DemandPagedMemory.html#Platform_Memory_DemandPagedMemory_Capacity_
+  commentId: Overload:Platform.Memory.DemandPagedMemory.Capacity
+  isSpec: "True"
+  fullName: Platform.Memory.DemandPagedMemory.Capacity
+  nameWithType: DemandPagedMemory.Capacity
+- uid: Platform.Memory.DemandPagedMemory.Dispose
+  name: Dispose()
+  href: api/Platform.Memory.DemandPagedMemory.html#Platform_Memory_DemandPagedMemory_Dispose
+  commentId: M:Platform.Memory.DemandPagedMemory.Dispose
+  fullName: Platform.Memory.DemandPagedMemory.Dispose()
+  nameWithType: DemandPagedMemory.Dispose()
+- uid: Platform.Memory.DemandPagedMemory.Dispose*
+  name: Dispose
+  href: api/Platform.Memory.DemandPagedMemory.html#Platform_Memory_DemandPagedMemory_Dispose_
+  commentId: Overload:Platform.Memory.DemandPagedMemory.Dispose
+  isSpec: "True"
+  fullName: Platform.Memory.DemandPagedMemory.Dispose
+  nameWithType: DemandPagedMemory.Dispose
 - uid: Platform.Memory.DirectMemoryAsArrayMemoryAdapter`1
   name: DirectMemoryAsArrayMemoryAdapter<TElement>
   href: api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.html
@@ -1566,6 +1633,82 @@ references:
   fullName.vb: Platform.Memory.DistributedDirectMemory(Of T).TryGet
   nameWithType: DistributedDirectMemory<T>.TryGet
   nameWithType.vb: DistributedDirectMemory(Of T).TryGet
+- uid: Platform.Memory.DynamicMemory
+  name: DynamicMemory
+  href: api/Platform.Memory.DynamicMemory.html
+  commentId: T:Platform.Memory.DynamicMemory
+  fullName: Platform.Memory.DynamicMemory
+  nameWithType: DynamicMemory
+- uid: Platform.Memory.DynamicMemory.#ctor(System.Int64)
+  name: DynamicMemory(long)
+  href: api/Platform.Memory.DynamicMemory.html#Platform_Memory_DynamicMemory__ctor_System_Int64_
+  commentId: M:Platform.Memory.DynamicMemory.#ctor(System.Int64)
+  name.vb: New(Long)
+  fullName: Platform.Memory.DynamicMemory.DynamicMemory(long)
+  fullName.vb: Platform.Memory.DynamicMemory.New(Long)
+  nameWithType: DynamicMemory.DynamicMemory(long)
+  nameWithType.vb: DynamicMemory.New(Long)
+- uid: Platform.Memory.DynamicMemory.#ctor(System.Int64,System.String)
+  name: DynamicMemory(long, string?)
+  href: api/Platform.Memory.DynamicMemory.html#Platform_Memory_DynamicMemory__ctor_System_Int64_System_String_
+  commentId: M:Platform.Memory.DynamicMemory.#ctor(System.Int64,System.String)
+  name.vb: New(Long, String)
+  fullName: Platform.Memory.DynamicMemory.DynamicMemory(long, string?)
+  fullName.vb: Platform.Memory.DynamicMemory.New(Long, String)
+  nameWithType: DynamicMemory.DynamicMemory(long, string?)
+  nameWithType.vb: DynamicMemory.New(Long, String)
+- uid: Platform.Memory.DynamicMemory.#ctor*
+  name: DynamicMemory
+  href: api/Platform.Memory.DynamicMemory.html#Platform_Memory_DynamicMemory__ctor_
+  commentId: Overload:Platform.Memory.DynamicMemory.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Platform.Memory.DynamicMemory.DynamicMemory
+  fullName.vb: Platform.Memory.DynamicMemory.New
+  nameWithType: DynamicMemory.DynamicMemory
+  nameWithType.vb: DynamicMemory.New
+- uid: Platform.Memory.DynamicMemory.Access(System.Int64,System.Int32,System.Action{System.Span{System.Byte}})
+  name: Access(long, int, Action<Span<byte>>)
+  href: api/Platform.Memory.DynamicMemory.html#Platform_Memory_DynamicMemory_Access_System_Int64_System_Int32_System_Action_System_Span_System_Byte___
+  commentId: M:Platform.Memory.DynamicMemory.Access(System.Int64,System.Int32,System.Action{System.Span{System.Byte}})
+  name.vb: Access(Long, Integer, Action(Of Span(Of Byte)))
+  fullName: Platform.Memory.DynamicMemory.Access(long, int, System.Action<System.Span<byte>>)
+  fullName.vb: Platform.Memory.DynamicMemory.Access(Long, Integer, System.Action(Of System.Span(Of Byte)))
+  nameWithType: DynamicMemory.Access(long, int, Action<Span<byte>>)
+  nameWithType.vb: DynamicMemory.Access(Long, Integer, Action(Of Span(Of Byte)))
+- uid: Platform.Memory.DynamicMemory.Access*
+  name: Access
+  href: api/Platform.Memory.DynamicMemory.html#Platform_Memory_DynamicMemory_Access_
+  commentId: Overload:Platform.Memory.DynamicMemory.Access
+  isSpec: "True"
+  fullName: Platform.Memory.DynamicMemory.Access
+  nameWithType: DynamicMemory.Access
+- uid: Platform.Memory.DynamicMemory.Capacity
+  name: Capacity
+  href: api/Platform.Memory.DynamicMemory.html#Platform_Memory_DynamicMemory_Capacity
+  commentId: P:Platform.Memory.DynamicMemory.Capacity
+  fullName: Platform.Memory.DynamicMemory.Capacity
+  nameWithType: DynamicMemory.Capacity
+- uid: Platform.Memory.DynamicMemory.Capacity*
+  name: Capacity
+  href: api/Platform.Memory.DynamicMemory.html#Platform_Memory_DynamicMemory_Capacity_
+  commentId: Overload:Platform.Memory.DynamicMemory.Capacity
+  isSpec: "True"
+  fullName: Platform.Memory.DynamicMemory.Capacity
+  nameWithType: DynamicMemory.Capacity
+- uid: Platform.Memory.DynamicMemory.Dispose
+  name: Dispose()
+  href: api/Platform.Memory.DynamicMemory.html#Platform_Memory_DynamicMemory_Dispose
+  commentId: M:Platform.Memory.DynamicMemory.Dispose
+  fullName: Platform.Memory.DynamicMemory.Dispose()
+  nameWithType: DynamicMemory.Dispose()
+- uid: Platform.Memory.DynamicMemory.Dispose*
+  name: Dispose
+  href: api/Platform.Memory.DynamicMemory.html#Platform_Memory_DynamicMemory_Dispose_
+  commentId: Overload:Platform.Memory.DynamicMemory.Dispose
+  isSpec: "True"
+  fullName: Platform.Memory.DynamicMemory.Dispose
+  nameWithType: DynamicMemory.Dispose
 - uid: Platform.Memory.FileArrayMemory`1
   name: FileArrayMemory<TElement>
   href: api/Platform.Memory.FileArrayMemory-1.html

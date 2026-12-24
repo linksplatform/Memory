@@ -121,6 +121,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.DemandPagedMemory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.DemandPagedMemory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.DemandPagedMemory",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.DemandPagedMemory.yml\" sourcestartlinenumber=\"1\">Provides a fixed-capacity, zero-initialized virtual memory region on Windows, Linux, and macOS.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.DirectMemoryAsArrayMemoryAdapter-1.yml",
       "output": {
         ".html": {
@@ -160,6 +174,20 @@
       "IsMRef": true,
       "Title": "Platform.Memory.DistributedDirectMemory",
       "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.DistributedDirectMemory.yml\" sourcestartlinenumber=\"1\">Provides byte and per-segment pointer access to files distributed across drives or writable file shares.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.DynamicMemory.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.DynamicMemory.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.DynamicMemory",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.DynamicMemory.yml\" sourcestartlinenumber=\"1\">A stable virtual byte range that releases zero pages after each access.</p>\n"
     },
     {
       "type": "ManagedReference",
