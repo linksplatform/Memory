@@ -105,4 +105,19 @@ on: push
 concurrency: {group: publish, queue: many, cancel-in-progress: false}
 YAML
 
+expect mixed-codeql fail <<'YAML'
+on: push
+jobs:
+  scan:
+    steps:
+      - uses: github/codeql-action/init@v4.39.5
+      - uses: github/codeql-action/analyze@v4.39.7
+YAML
+
+expect invalid-run-filter fail <<'YAML'
+on:
+  workflow_run:
+    workflows: ['C++ file array regression']
+YAML
+
 bash "$checker"

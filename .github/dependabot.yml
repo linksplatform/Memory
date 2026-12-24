@@ -8,6 +8,7 @@ updates:
       - '/csharp/Platform.Memory'
       - '/csharp/Platform.Memory.Tests'
       - '/csharp/Platform.Memory.Benchmarks'
+      - '/examples/function-memory'
       - '/examples/mapped-file-interop'
       - '/examples/mapped-file-persistence'
       - '/experiments/csharp-resize-rollback'
@@ -19,6 +20,9 @@ updates:
     cooldown:
       default-days: 7
   - package-ecosystem: github-actions
+    groups:
+      codeql:
+        patterns: ["github/codeql-action/*"]
     directories:
       - '/'
       - '/.github/actions/*'
