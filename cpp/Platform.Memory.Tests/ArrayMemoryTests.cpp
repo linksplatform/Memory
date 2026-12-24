@@ -292,3 +292,47 @@ namespace Platform::Memory::Tests
         EXPECT_THROW(snapshot.SyncToArrayMemory(), std::logic_error);
     }
 }
+
+namespace Platform::Memory::Tests
+{
+    TEST(FunctionArrayMemory, ReadsAreLazyAndNeverCached)
+    {
+        using View = FunctionArrayMemory<std::size_t>;
+        static_assert(CArrayMemory<View, std::size_t>);
+        constexpr auto maximum = (std::numeric_limits<std::size_t>::max)();
+        std::size_t calls = 0;
+        View view(maximum / sizeof(std::size_t), [&](std::size_t i) { return i + ++calls; });
+        EXPECT_FALSE(view.CanWrite());
+        EXPECT_EQ(maximum - maximum % sizeof(std::size_t), view.Size());
+        const auto last = view.Length() - 1;
+        EXPECT_EQ(last + 1, std::as_const(view)[last]);
+        EXPECT_EQ(last + 2, view.Get(last));
+        EXPECT_THROW(view[0] = 1, std::logic_error);
+        EXPECT_THROW(View(maximum, [](std::size_t i) { return i; }), std::length_error);
+        EXPECT_THROW(View(1, {}), std::invalid_argument);
+    }
+
+    TEST(FunctionArrayMemory, WriterControlsRetentionAndBoundsAreCheckedFirst)
+    {
+        int writes = 0;
+        FunctionArrayMemory<int, IArrayMemory<int>> view(3,
+            [](std::size_t i) { return static_cast<int>(i); },
+            [&](std::size_t i, int value)
+            {
+                EXPECT_EQ(2u, i);
+                EXPECT_EQ(1, value);
+                ++writes;
+            });
+        EXPECT_TRUE(view.CanWrite());
+        view[2] = view[1];
+        IArrayMemory<int>& memory = view;
+        memory[2] = memory[1];
+        EXPECT_EQ(2, memory.Get(2));
+        EXPECT_THROW(memory[3] = 0, std::out_of_range);
+        EXPECT_THROW(static_cast<void>(memory.Get(3)), std::out_of_range);
+        EXPECT_EQ(2, writes);
+        FunctionArrayMemory<int> empty(0, [](std::size_t) { return 0; });
+        EXPECT_THROW(static_cast<void>(empty.Get(0)), std::out_of_range);
+        EXPECT_THROW(empty[0] = 0, std::out_of_range);
+    }
+}

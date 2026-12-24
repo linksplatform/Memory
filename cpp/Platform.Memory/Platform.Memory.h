@@ -9,6 +9,7 @@
 #include "IDirectMemory.h"
 #include "IArrayMemory.h"
 #include "ArrayMemory.h"
+#include "FunctionArrayMemory.h"
 #include "ArrayMemoryAsDirectMemoryAdapter.h"
 #include "FileArrayMemory.h"
 
