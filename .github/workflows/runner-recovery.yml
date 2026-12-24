@@ -4,7 +4,7 @@ name: Recover unavailable runners
 # out PR code, downloads artifacts or interprets a job name as shell input.
 on: # zizmor: ignore[dangerous-triggers]
   workflow_run:
-    workflows: ['Test cpp', 'C++ file array regression', 'Mapped file interoperability', 'csharp', 'C# benchmarks', 'Deploy new cpp version', 'Code analysis', 'Documentation', 'Repository checks']
+    workflows: ['Test cpp', 'Cpp file array regression', 'Mapped file interoperability', 'csharp', 'C# benchmarks', 'Deploy new cpp version', 'Code analysis', 'Documentation', 'Repository checks']
     types: [completed]
 
 permissions:
