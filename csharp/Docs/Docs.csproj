@@ -10,7 +10,7 @@
     <PackageReference Include="Docfx.Dotnet" Version="2.82.0" />
     <!-- The bundled CLI still embeds YamlDotNet 18.1.0 (GHSA-r5w3-c3gf-w53h). -->
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
-    <PackageReference Include="Acornima" Version="1.9.5" />
+    <PackageReference Include="Acornima" Version="1.9.6" />
     <PackageReference Include="HtmlAgilityPack" Version="1.13.2" />
     <PackageReference Include="Humanizer.Core" Version="3.0.10" />
     <PackageReference Include="ICSharpCode.Decompiler" Version="11.3.0.10298" />
