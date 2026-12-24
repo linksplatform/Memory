@@ -4,9 +4,9 @@
     "net11.0": {
       "Acornima": {
         "type": "Direct",
-        "requested": "[1.9.5, )",
-        "resolved": "1.9.5",
-        "contentHash": "NSsyIqBBDPpK5bVKEoxoWoH9AeL8rYxqZGldgFPKJ2CZhKtfBQpZOcp5LSI33f9ZnC5BdnAGs8BsqfJyO3cfhQ=="
+        "requested": "[1.9.6, )",
+        "resolved": "1.9.6",
+        "contentHash": "drXiNGY35YBc3hKR/ajaFgU7pS/ZjM0vgr4nzady8Zjte7Rrv2GlX5Dg5/Jy3VmTQ0UHxKl4aghzI82zlnSgtg=="
       },
       "Docfx.App": {
         "type": "Direct",

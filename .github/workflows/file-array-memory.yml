@@ -1,4 +1,4 @@
-name: C++ file array regression
+name: Cpp file array regression
 
 on:
   pull_request:

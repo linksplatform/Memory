@@ -8,7 +8,7 @@
     <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" PrivateAssets="All" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.94.0" PrivateAssets="All" />
     <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.94.0" PrivateAssets="All" />
-    <PackageReference Include="Microsoft.IdentityModel.Abstractions" Version="8.25.0" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.IdentityModel.Abstractions" Version="8.26.0" PrivateAssets="All" />
     <PackageReference Include="System.ClientModel" Version="1.18.0" PrivateAssets="All" />
     <PackageReference Include="System.Memory.Data" Version="11.0.1" PrivateAssets="All" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" PrivateAssets="All" />

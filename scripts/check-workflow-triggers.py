@@ -11,6 +11,9 @@ def check(path):
     # YAML 1.1 interprets an unquoted on key as True.
     events = workflow.get("on", workflow.get(True, {}))
     if isinstance(events, dict):
+        for name in (events.get("workflow_run") or {}).get("workflows", []):
+            if "++" in name:
+                raise ValueError("GitHub cannot parse ++ in workflow_run filters")
         pr = events.get("pull_request") or {}
         if "types" in pr:
             types = pr["types"]
@@ -27,6 +30,13 @@ def check(path):
             raise ValueError("queued writers require queue: max and cancel-in-progress: false")
         if "runs-on" in job and "timeout-minutes" not in job:
             raise ValueError("set a job timeout")
+        codeql_refs = {
+            step["uses"].partition("@")[2]
+            for step in job.get("steps", [])
+            if step.get("uses", "").startswith("github/codeql-action/")
+        }
+        if len(codeql_refs) > 1:
+            raise ValueError("use the same github/codeql-action revision throughout a job")
         for step in job.get("steps", []):
             if (
                 step.get("uses", "").startswith("actions/checkout@")
