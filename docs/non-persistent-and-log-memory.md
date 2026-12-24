@@ -29,9 +29,10 @@ are insufficient if bytes must stay off disk. [C# heap][csharp-heap],
 [Rust backends][rust-backends].
 
 **Decision.** Use the existing heap types for ordinary non-persistent
-storage and the existing anonymous mappings for page-based growth. For discarded output, use
-a write sink. A writable `IResizableDirectMemory` pointer lets callers write
-and read bytes directly. Those writes bypass the memory implementation.
+storage and the existing anonymous mappings for page-based growth.
+For discarded output, use a write sink. A writable `IResizableDirectMemory`
+pointer lets callers write and read bytes directly. Those writes bypass
+the memory implementation.
 [C# direct-memory contract][csharp-direct],
 [C++ direct-memory contract][cpp-direct].
 

@@ -13,11 +13,19 @@ namespace Platform.Memory
         private readonly Func<long, TElement> _read;
         private readonly Action<long, TElement>? _write;
 
+        /// <summary>Creates a read-only view that computes each element on demand.</summary>
+        /// <param name="length">Number of elements whose total byte size fits in a long.</param>
+        /// <param name="read">Called once per valid read, even for repeated indices.</param>
+        public FunctionArrayMemory(long length, Func<long, TElement> read)
+            : this(length, read, null)
+        {
+        }
+
         /// <summary>Creates an indexed view without allocating its logical contents.</summary>
         /// <param name="length">Number of elements whose total byte size fits in a long.</param>
         /// <param name="read">Called once per valid read, even for repeated indices.</param>
-        /// <param name="write">Called once per valid write. Omit for read-only access.</param>
-        public FunctionArrayMemory(long length, Func<long, TElement> read, Action<long, TElement>? write = null)
+        /// <param name="write">Called once per valid write. Use null for read-only access.</param>
+        public FunctionArrayMemory(long length, Func<long, TElement> read, Action<long, TElement>? write)
         {
             ArgumentNullException.ThrowIfNull(read);
             ArgumentOutOfRangeException.ThrowIfNegative(length);
