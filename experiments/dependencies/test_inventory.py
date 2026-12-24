@@ -9,7 +9,10 @@ import inventory
 class InventoryTests(unittest.TestCase):
     def test_action_and_bundle_share_a_release_feed(self):
         tags = ["codeql-bundle-v2.27.7", "v3.39.7", "v4.9.9", "v4.39.7", "v4.40.0-rc.1"]
-        self.assertEqual(inventory.newest_action([{"tagName": tag} for tag in tags]), "v4.39.7")
+        releases = [{"tag_name": tag, "prerelease": False, "draft": False} for tag in tags]
+        releases.append({"tag_name": "v4.40.0", "prerelease": True, "draft": False})
+        releases.append({"tag_name": "v5.0.0", "prerelease": False, "draft": True})
+        self.assertEqual(inventory.newest_action(releases), "v4.39.7")
 
     def test_include_all_tracked_requirements_and_action_pins(self):
         with patch("inventory.get", return_value=b""), patch("inventory.ZipFile"):

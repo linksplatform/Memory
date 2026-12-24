@@ -74,7 +74,7 @@ def get(url):
 
 
 def newest_action(releases):
-    tags = (release["tagName"] for release in releases)
+    tags = (release["tag_name"] for release in releases if not release["prerelease"] and not release["draft"])
     return max(
         (tag for tag in tags if re.fullmatch(r"v\d+\.\d+\.\d+", tag)),
         key=lambda tag: tuple(map(int, tag[1:].split("."))),
@@ -85,11 +85,7 @@ def latest(key):
     group, name = key
     if group == "Actions":
         # The CodeQL repository publishes multiple action majors and CLI bundles together.
-        releases = subprocess.check_output(
-            ["gh", "release", "list", "-R", name, "--exclude-pre-releases", "--exclude-drafts", "--json", "tagName"],
-            text=True,
-        )
-        return newest_action(json.loads(releases))
+        return newest_action(json.loads(get(f"https://api.github.com/repos/{name}/releases")))
     if group == "PyPI":
         return json.loads(get(f"https://pypi.org/pypi/{name}/json"))["info"]["version"]
     if group == "NuGet":
