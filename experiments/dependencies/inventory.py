@@ -4,6 +4,7 @@ import concurrent.futures
 import json
 import re
 import subprocess
+import sys
 import tomllib
 from datetime import UTC, datetime
 from io import BytesIO
@@ -23,26 +24,28 @@ def inventory(ref):
     def add(group, name, version):
         pins.setdefault((group, name), set()).add(version)
 
-    paths = (
-        subprocess.check_output(
-            ["git", "ls-tree", "-r", "--name-only", ref, "--", "csharp", "examples"],
-            text=True,
-        ).splitlines()
-        if ref
-        else Path().glob("*/*/packages.lock.json")
-    )
+    paths = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", ref] if ref else ["git", "ls-files"], text=True
+    ).splitlines()
     for path in paths:
+        if path.startswith(".github/") and path.endswith((".yml", ".yaml")):
+            for name, version in re.findall(
+                r"uses: (?:docker://)?([\w.-]+/[\w.-]+)[^@ ]*@\S+ # (v[\d.]+)", read(path, ref)
+            ):
+                add("Actions", name, version)
+        if path.endswith("/requirements.txt"):
+            for line in read(path, ref).splitlines():
+                add("PyPI", *line.split("=="))
         if Path(path).name != "packages.lock.json":
             continue
         for packages in json.loads(read(path, ref))["dependencies"].values():
             for name, info in packages.items():
                 if "resolved" in info:
                     add("NuGet", name, info["resolved"])
-    if ref:
-        # The baseline CLI embeds packages outside the project lockfiles.
-        docfx = json.loads(read(".config/dotnet-tools.json", ref))["tools"]["docfx"]["version"]
-        add("NuGet", "docfx", docfx)
-        bundle, version, prefix = "docfx", docfx, "tools/net11.0/any/"
+    if ".config/dotnet-tools.json" in paths:
+        version = json.loads(read(".config/dotnet-tools.json", ref))["tools"]["docfx"]["version"]
+        add("NuGet", "docfx", version)
+        bundle, prefix = "docfx", "tools/net11.0/any/"
     else:
         bundle = "microsoft.codeanalysis.workspaces.msbuild"
         (version,) = pins["NuGet", "Microsoft.CodeAnalysis.Workspaces.MSBuild"]
@@ -54,11 +57,6 @@ def inventory(ref):
                 for package, info in json.loads(tool.read(path))["libraries"].items():
                     if info["type"] == "package":
                         add("NuGet", *package.split("/"))
-    for line in read("cpp/requirements.txt", ref).splitlines():
-        add("PyPI", *line.split("=="))
-    for path in Path(".github").rglob("*.yml"):
-        for name, version in re.findall(r"uses: ([\w./-]+)@\w+ # (v[\d.]+)", read(path, ref)):
-            add("Actions", name, version)
     for pkg in tomllib.loads(read("Cargo.lock", ref))["package"]:
         if "source" in pkg:
             add("Cargo", pkg["name"], pkg["version"])
@@ -69,8 +67,23 @@ def get(url):
     return subprocess.check_output(["curl", "-fsSL", "--retry", "2", url])
 
 
+def newest_action(releases):
+    tags = (release["tagName"] for release in releases)
+    return max(
+        (tag for tag in tags if re.fullmatch(r"v\d+\.\d+\.\d+", tag)),
+        key=lambda tag: tuple(map(int, tag[1:].split("."))),
+    )
+
+
 def latest(key):
     group, name = key
+    if name == "github/codeql-action":
+        # The repository also publishes CLI bundles as GitHub releases.
+        releases = subprocess.check_output(
+            ["gh", "release", "list", "-R", name, "--exclude-pre-releases", "--exclude-drafts", "--json", "tagName"],
+            text=True,
+        )
+        return newest_action(json.loads(releases))
     if group == "Actions":
         return subprocess.check_output(
             ["gh", "api", f"repos/{name}/releases/latest", "--jq", ".tag_name"],
@@ -93,20 +106,22 @@ def pins(data, key):
     return ", ".join(sorted(data.get(key, []))) or "—"
 
 
-before, after = inventory("807e948"), inventory(None)
-keys = sorted(before.keys() | after.keys())
-group = None
-print("<!-- markdownlint-disable MD013 MD043 -->")
-print("# Registry inventory")
-print(f"\nStable registry versions queried on {datetime.now(UTC).date()}.")
-print("See [analysis and exceptions](research.md) for sources and constraints.")
-with concurrent.futures.ThreadPoolExecutor(4) as pool:
-    for key, version in zip(keys, pool.map(latest, keys)):
-        if key[0] != group:
-            group = key[0]
-            print(f"\n## {group}\n\n| Dependency | 807e948 | PR | Latest stable |\n| --- | --- | --- | --- |")
+if __name__ == "__main__":
+    baseline = sys.argv[1] if len(sys.argv) > 1 else "807e948"
+    before, after = inventory(baseline), inventory(None)
+    keys = sorted(before.keys() | after.keys())
+    group = None
+    print("<!-- markdownlint-disable MD013 MD043 -->")
+    print("# Registry inventory")
+    print(f"\nStable registry versions queried on {datetime.now(UTC).date()}.")
+    print("See [analysis and exceptions](research.md) for sources and constraints.")
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        for key, version in zip(keys, pool.map(latest, keys)):
+            if key[0] != group:
+                group = key[0]
+                print(f"\n## {group}\n\n| Dependency | {baseline} | PR | Latest stable |\n| --- | --- | --- | --- |")
 
-        print(
-            f"| {key[1]} | {pins(before, key)} | {pins(after, key)} | {version} |",
-            flush=True,
-        )
+            print(
+                f"| {key[1]} | {pins(before, key)} | {pins(after, key)} | {version} |",
+                flush=True,
+            )

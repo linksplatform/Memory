@@ -50,6 +50,7 @@ jobs:
         run: bash experiments/workflow-triggers/check.sh
       - run: python experiments/ci-audit/test_diagnostics.py
       - run: python experiments/ci-audit/test_sarif.py
+      - run: python experiments/dependencies/test_inventory.py
       - run: bash experiments/ci-audit/check-runner.sh
       - name: Lint Python and shell scripts
         run: |
