@@ -60,7 +60,8 @@ on:
 jobs:
   test:
     steps:
-      - run: echo "types: [edited] outside the trigger is ignored"
+      - run: |
+          echo "types: [edited] outside the trigger is ignored"
 YAML
 
 expect bare-trigger pass <<'YAML'
@@ -76,6 +77,32 @@ YAML
 expect event-list pass <<'YAML'
 on: [push, pull_request]
 jobs: {}
+YAML
+
+expect quoted-activity fail <<'YAML'
+'on':
+  'pull_request':
+    'types': [edited]
+YAML
+
+expect unrelated-types pass <<'YAML'
+on: {push: {}, issues: {types: [opened]}, pull_request: {}}
+YAML
+
+expect with-ready pass <<'YAML'
+on: {pull_request: {types: [opened, synchronize, reopened, ready_for_review]}}
+YAML
+
+expect cancel-writer fail <<'YAML'
+on: push
+jobs:
+  publish:
+    concurrency: {group: publish, queue: max, cancel-in-progress: true}
+YAML
+
+expect invalid-queue fail <<'YAML'
+on: push
+concurrency: {group: publish, queue: many, cancel-in-progress: false}
 YAML
 
 bash "$checker"

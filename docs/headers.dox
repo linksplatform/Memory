@@ -1,0 +1,151 @@
+/** @file Platform.Memory.h
+ *  @brief Include the memory interfaces, backends, typed views and adapters together.
+ */
+
+/** @file IMemory.h
+ *  @brief Base interface reporting memory size in bytes.
+ */
+
+/** @file IDirectMemory.h
+ *  @brief Access a memory block through its starting address and byte count.
+ */
+
+/** @file IResizableDirectMemory.h
+ *  @brief Reserve bytes, change the used length and release spare capacity through a common interface.
+ */
+
+/** @file IArrayMemory.h
+ *  @brief Read and write complete elements through checked indices and a writable proxy.
+ */
+
+/** @file IRawMemory.h
+ *  @brief Manage initialized elements in caller-owned storage using element counts.
+ */
+
+/** @file IMapper.h
+ *  @brief Map, flush and release views while the caller retains ownership of the file handle.
+ */
+
+/** @file CMemory.h
+ *  @brief Constrain templates to memory types that report their size in bytes.
+ */
+
+/** @file CDirectMemory.h
+ *  @brief Require a pointer to the start of the memory block.
+ */
+
+/** @file CFixedDirectMemory.h
+ *  @brief Require direct storage with a fixed capacity and no resize operations.
+ */
+
+/** @file CResizableDirectMemory.h
+ *  @brief Require direct storage with adjustable reserved and used capacities.
+ */
+
+/** @file CArrayMemory.h
+ *  @brief Require an element count, indexed reads and writes, and subscript access.
+ */
+
+/** @file ArrayMemory.h
+ *  @brief Store elements in a vector with checked Get and Set operations.
+ */
+
+/** @file FunctionArrayMemory.h
+ *  @brief Compute elements on demand and optionally handle writes through a callback.
+ */
+
+/** @file ArrayMemoryAsDirectMemoryAdapter.h
+ *  @brief Borrow contiguous array storage or copy elements into a snapshot with explicit writeback.
+ */
+
+/** @file DirectMemoryAsArrayMemoryAdapter.h
+ *  @brief Index complete, trivially copyable elements in a borrowed direct memory block.
+ */
+
+/** @file AsyncMemory.h
+ *  @brief Queue operations on one worker that owns the backend and drains requests before cleanup.
+ */
+
+/** @file CapacityErrors.h
+ *  @brief Distinguish invalid capacity changes, arithmetic overflow and allocation failures.
+ */
+
+/** @file DistributedDirectMemory.h
+ *  @brief Present independently allocated segments as one logical array.
+ */
+
+/** @file FileArrayMemory.h
+ *  @brief Access a file by element index using the byte representation of trivially copyable values.
+ */
+
+/** @file FileMappedMemoryLog.h
+ *  @brief Receive optional diagnostics about file mapping operations.
+ */
+
+/** @file FileMappedResizableDirectMemory.h
+ *  @brief Grow and flush a direct view backed by a file.
+ */
+
+/** @file FileMapping.h
+ *  @brief Own a mapped view independently of its file handle. Unmapping does not request a flush.
+ */
+
+/** @file FixedDirectMemory.h
+ *  @brief Allocate fixed-length heap or file storage without exposing resize operations.
+ */
+
+/** @file HeapResizableDirectMemory.h
+ *  @brief Allocate resizable heap storage and choose how to initialize new bytes.
+ */
+
+/** @file MemoryMappedFileMapper.h
+ *  @brief Create file views with mio and flush ranges using native operations.
+ */
+
+/** @file NativeMapper.h
+ *  @brief Map files through the operating system and support remapping on Linux.
+ */
+
+/** @file NativeVirtualMemoryReservation.h
+ *  @brief Reserve an anonymous address range and commit or discard individual page ranges.
+ */
+
+/** @file RawMemory.h
+ *  @brief Grow and initialize typed elements over caller-owned direct memory.
+ */
+
+/** @file ResizableDirectMemoryBase.h
+ *  @brief Share capacity accounting and dispatch reservation changes to the derived backend.
+ */
+
+/** @file ResizableDirectMemoryExtensions.h
+ *  @brief Create typed views and check range and alignment before borrowing a read-only span.
+ */
+
+/** @file ResizableDirectMemoryNotifications.h
+ *  @brief Register callbacks for capacity changes on a specific memory instance.
+ */
+
+/** @file SharedMemory.h
+ *  @brief Synchronize access to borrowed storage for the duration of a callback.
+ */
+
+/** @file TemporaryFileMappedResizableDirectMemory.h
+ *  @brief Back resizable memory with a temporary file removed during cleanup.
+ */
+
+/** @file VirtualArrayMemory.h
+ *  @brief Index zero-filled anonymous memory as a fixed-capacity array.
+ */
+
+/** @file VirtualResizableDirectMemory.h
+ *  @brief Resize anonymous storage by committing pages within a reserved address range.
+ */
+
+/** @file WindowsSparseFile.h
+ *  @brief Attempt sparse file growth on Windows and allow ordinary growth when unavailable.
+ */
+
+/** @file IFixedDirectMemory.h
+ *  @brief Query fixed capacity and obtain the storage address by value through a runtime interface.
+ */

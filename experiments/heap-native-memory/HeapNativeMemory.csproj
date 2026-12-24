@@ -5,8 +5,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+  <Import Project="../../csharp/Platform.Memory.Benchmarks/BenchmarkDependencies.props" />
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
     <ProjectReference Include="../../csharp/Platform.Memory/Platform.Memory.csproj" />
   </ItemGroup>
 </Project>

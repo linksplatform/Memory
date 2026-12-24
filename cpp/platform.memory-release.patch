@@ -41,7 +41,7 @@
 +            "gcc": "13",
 +            "msvc": "194",
 +            "clang": "17",
-+            "apple-clang": "15"
++            "apple-clang": "17"
          }
 
 @@ -44,9 +44,4 @@
@@ -69,7 +69,7 @@
 +        self.requires("ms-gsl/5.0.1", transitive_headers=True)
 
      def package(self):
-@@ -85,10 +76,13 @@
+@@ -85,10 +76,15 @@
                  src=self.source_folder,
              )
 -        copy(self, pattern="LICENSE", dst="licenses", src=self.source_folder)
@@ -84,6 +84,8 @@
          self.cpp_info.libdirs = []
          self.cpp_info.set_property("cmake_file_name", "Platform.Memory")
          self.cpp_info.set_property("cmake_target_name", "Platform.Memory::Platform.Memory")
++        if str(self.settings.os) in ("Linux", "FreeBSD"):
++            self.cpp_info.system_libs = ["pthread"]
 -        self.cpp_info.names["cmake_find_package"] = "Platform.Memory"
 -        self.cpp_info.names["cmake_find_package_multi"] = "Platform.Memory"
 \ No newline at end of file

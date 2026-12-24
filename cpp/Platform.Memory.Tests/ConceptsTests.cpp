@@ -88,9 +88,9 @@ namespace Platform::Memory::Tests
         const auto used = memory.UsedCapacity();
         if (used == memory.ReservedCapacity())
         {
-            memory.ReservedCapacity(used * 2 + 1);
+            memory.Reserve(used + 1);
         }
-        memory.UsedCapacity(used + 1);
+        memory.Resize(used + 1);
         static_cast<std::byte*>(memory.Pointer())[used] = value;
     }
 

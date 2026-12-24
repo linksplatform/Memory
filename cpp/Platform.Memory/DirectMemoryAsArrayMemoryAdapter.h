@@ -39,12 +39,13 @@ namespace Platform::Memory
 
         private: TMemory& _memory;
 
-        private: void EnsureIndex(std::size_t index) const
+        private: std::size_t CheckedOffset(std::size_t index) const
         {
             if (index >= Length())
             {
                 throw std::out_of_range("Direct memory array index must be less than Length().");
             }
+            return index * sizeof(TElement);
         }
 
         public: std::size_t Size() const
@@ -79,16 +80,16 @@ namespace Platform::Memory
 
         public: TElement Get(std::size_t index) const
         {
-            EnsureIndex(index);
+            const auto offset = CheckedOffset(index);
             TElement value;
-            std::memcpy(std::addressof(value), static_cast<const std::byte*>(Pointer()) + index * sizeof(TElement), sizeof(TElement));
+            std::memcpy(std::addressof(value), static_cast<const std::byte*>(Pointer()) + offset, sizeof(TElement));
             return value;
         }
 
         public: void Set(std::size_t index, TElement value)
         {
-            EnsureIndex(index);
-            std::memcpy(static_cast<std::byte*>(Pointer()) + index * sizeof(TElement), std::addressof(value), sizeof(TElement));
+            const auto offset = CheckedOffset(index);
+            std::memcpy(static_cast<std::byte*>(Pointer()) + offset, std::addressof(value), sizeof(TElement));
         }
 
         // Unchecked access, like the subscript operator of std::vector. Use Get and Set for

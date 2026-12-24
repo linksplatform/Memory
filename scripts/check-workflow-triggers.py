@@ -1,0 +1,48 @@
+"""Check GitHub event and writer policies that actionlint cannot validate."""
+
+import sys
+from pathlib import Path
+
+import yaml
+
+
+def check(path):
+    workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+    # YAML 1.1 interprets an unquoted on key as True.
+    events = workflow.get("on", workflow.get(True, {}))
+    if isinstance(events, dict):
+        pr = events.get("pull_request") or {}
+        if "types" in pr:
+            types = pr["types"]
+            if not isinstance(types, list) or set(types) != {"opened", "synchronize", "reopened", "ready_for_review"}:
+                raise ValueError("keep all default pull_request activities when adding ready_for_review")
+
+    for job in [workflow, *(workflow.get("jobs") or {}).values()]:
+        concurrency = job.get("concurrency")
+        if (
+            isinstance(concurrency, dict)
+            and "queue" in concurrency
+            and (concurrency["queue"] != "max" or concurrency.get("cancel-in-progress") not in (False, "false"))
+        ):
+            raise ValueError("queued writers require queue: max and cancel-in-progress: false")
+        if "runs-on" in job and "timeout-minutes" not in job:
+            raise ValueError("set a job timeout")
+        for step in job.get("steps", []):
+            if (
+                step.get("uses", "").startswith("actions/checkout@")
+                and step.get("with", {}).get("persist-credentials") not in (False, "false")
+                and not (path.name == "prepare-release.yml" or step.get("with", {}).get("ref") == "gh-pages")
+            ):
+                raise ValueError("disable persisted checkout credentials in read-only steps")
+
+
+if __name__ == "__main__":
+    files = list(map(Path, sys.argv[1:])) or sorted(
+        Path(__file__).resolve().parents[1].glob(".github/workflows/*.y*ml")
+    )
+    for file in files:
+        try:
+            check(file)
+        except (ValueError, yaml.YAMLError) as error:
+            sys.exit(f"{file}: {error}")
+    print(f"Checked {len(files)} workflows.")

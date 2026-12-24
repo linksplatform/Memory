@@ -87,7 +87,7 @@ public unsafe class HeapBenchmarks
     {
         foreach (var buffer in _buffers)
         {
-            buffer.ReservedCapacity += ByteCount;
+            buffer.Reserve(buffer.ReservedCapacity + ByteCount);
         }
     }
 
@@ -102,8 +102,7 @@ public unsafe class HeapBenchmarks
             {
                 minimumReservedCapacity = MinimumCapacity;
             }
-            ReservedCapacity = minimumReservedCapacity;
-            UsedCapacity = 0;
+            this.Reserve(minimumReservedCapacity);
         }
 
         protected override string ObjectName => nameof(MarshalHeap);

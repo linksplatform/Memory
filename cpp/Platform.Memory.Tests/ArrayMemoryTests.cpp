@@ -140,10 +140,10 @@ namespace Platform::Memory::Tests
         DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory> memory(heapMemory);
         AssertEmpty(memory);
 
-        heapMemory.UsedCapacity(24);
+        heapMemory.Resize(24);
         AssertArrayContract(memory);
 
-        heapMemory.UsedCapacity(17);
+        heapMemory.Resize(17);
         EXPECT_EQ(17u, memory.Size());
         EXPECT_EQ(2u, memory.Length());
         EXPECT_EQ(11, memory.Get(1));
@@ -154,7 +154,7 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, SupportsSubscriptAndConstReadsThroughInterface)
     {
         HeapResizableDirectMemory heapMemory;
-        heapMemory.UsedCapacity(24);
+        heapMemory.Resize(24);
         DynamicAdapter memory(heapMemory);
         AssertInterfaceSubscript(memory);
         EXPECT_EQ(5, memory[1]);
@@ -185,10 +185,10 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, RejectsMemoryNotAlignedToElementSize)
     {
         HeapResizableDirectMemory heapMemory;
-        heapMemory.UsedCapacity(17);
+        heapMemory.Resize(17);
         using Adapter = DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory>;
         EXPECT_THROW(Adapter{heapMemory}, std::invalid_argument);
-        heapMemory.UsedCapacity(16);
+        heapMemory.Resize(16);
         EXPECT_NO_THROW(Adapter{heapMemory});
     }
 
@@ -196,7 +196,7 @@ namespace Platform::Memory::Tests
     {
         // Scenario from the simple_test.cpp of PR #82.
         HeapResizableDirectMemory heapMemory;
-        heapMemory.UsedCapacity(1024);
+        heapMemory.Resize(1024);
         DirectMemoryAsArrayMemoryAdapter<std::byte, HeapResizableDirectMemory> adapter(heapMemory);
         EXPECT_EQ(1024u, adapter.Size());
         EXPECT_EQ(1024u, adapter.Length());
@@ -215,12 +215,12 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, FollowsReallocationOfTheWrappedBlock)
     {
         HeapResizableDirectMemory heapMemory;
-        heapMemory.UsedCapacity(sizeof(Int64));
+        heapMemory.Resize(sizeof(Int64));
         DirectMemoryAsArrayMemoryAdapter<Int64, HeapResizableDirectMemory> adapter(heapMemory);
         adapter.Set(0, 0x0102030405060708);
 
-        heapMemory.ReservedCapacity(heapMemory.ReservedCapacity() * 4);
-        heapMemory.UsedCapacity(2 * sizeof(Int64));
+        heapMemory.Reserve(heapMemory.ReservedCapacity() * 4 - heapMemory.UsedCapacity());
+        heapMemory.Resize(2 * sizeof(Int64));
 
         EXPECT_EQ(heapMemory.Pointer(), adapter.Pointer());
         EXPECT_EQ(2u, adapter.Length());
@@ -233,7 +233,7 @@ namespace Platform::Memory::Tests
     TEST(DirectMemoryAsArrayMemoryAdapter, WrapsAnyDirectMemoryThroughTheInterface)
     {
         BasicHeapResizableDirectMemory<IResizableDirectMemory> heapMemory;
-        heapMemory.UsedCapacity(24);
+        heapMemory.Resize(24);
         IDirectMemory& directMemory = heapMemory;
         DirectMemoryAsArrayMemoryAdapter<Int64, IDirectMemory, IArrayMemory<Int64>, IDirectMemory> adapter(directMemory);
 
@@ -243,5 +243,96 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(heapMemory.Pointer(), asDirect.Pointer());
         EXPECT_EQ(24u, asDirect.Size());
         EXPECT_EQ(12, static_cast<const Int64*>(asDirect.Pointer())[2]);
+    }
+}
+
+namespace Platform::Memory::Tests
+{
+    TEST(ArrayMemoryAsDirectMemoryAdapter, SharesStorageThroughDirectInterface)
+    {
+        DynamicArrayMemory source(3);
+        ArrayMemoryAsDirectMemoryAdapter<Int64, IDirectMemory> view(source);
+        static_assert(CDirectMemory<decltype(view)>);
+        IDirectMemory& direct = view;
+        ASSERT_EQ(3 * sizeof(Int64), direct.Size());
+        auto* values = static_cast<Int64*>(direct.Pointer());
+        source.Set(2, 99);
+        EXPECT_EQ(99, values[2]);
+        values[0] = 77;
+        EXPECT_EQ(77, source.Get(0));
+
+        ArrayMemory<Int64> empty;
+        ArrayMemoryAsDirectMemoryAdapter<Int64> zero(empty);
+        EXPECT_EQ(nullptr, zero.Pointer());
+        EXPECT_EQ(0u, zero.Size());
+    }
+
+    TEST(ArrayMemoryAsDirectMemoryAdapter, SnapshotSupportsInterfacesAndStaticDispatch)
+    {
+        DynamicArrayMemory source(2);
+        source.Set(1, 23);
+        ArrayMemoryAsDirectMemoryAdapterGeneral<Int64, IArrayMemory<Int64>, IDirectMemory> snapshot(source);
+        const IDirectMemory& direct = snapshot;
+        ASSERT_EQ(2 * sizeof(Int64), direct.Size());
+        auto* values = static_cast<Int64*>(snapshot.Pointer());
+        EXPECT_EQ(23, values[1]);
+        values[1] = 45;
+        EXPECT_EQ(values, direct.Pointer());
+        EXPECT_EQ(23, source.Get(1));
+        snapshot.SyncToArrayMemory();
+        EXPECT_EQ(45, source.Get(1));
+
+        ArrayMemoryAsDirectMemoryAdapterGeneral<Int64, DynamicArrayMemory> copy(source, true);
+        static_assert(CDirectMemory<decltype(copy)>);
+        EXPECT_TRUE(copy.IsReadOnly());
+        source.Set(1, 66);
+        copy.SyncToArrayMemory();
+        EXPECT_EQ(66, source.Get(1));
+        source = DynamicArrayMemory(1);
+        EXPECT_THROW(snapshot.SyncToArrayMemory(), std::logic_error);
+    }
+}
+
+namespace Platform::Memory::Tests
+{
+    TEST(FunctionArrayMemory, ReadsAreLazyAndNeverCached)
+    {
+        using View = FunctionArrayMemory<std::size_t>;
+        static_assert(CArrayMemory<View, std::size_t>);
+        constexpr auto maximum = (std::numeric_limits<std::size_t>::max)();
+        std::size_t calls = 0;
+        View view(maximum / sizeof(std::size_t), [&](std::size_t i) { return i + ++calls; });
+        EXPECT_FALSE(view.CanWrite());
+        EXPECT_EQ(maximum - maximum % sizeof(std::size_t), view.Size());
+        const auto last = view.Length() - 1;
+        EXPECT_EQ(last + 1, std::as_const(view)[last]);
+        EXPECT_EQ(last + 2, view.Get(last));
+        EXPECT_THROW(view[0] = 1, std::logic_error);
+        EXPECT_THROW(View(maximum, [](std::size_t i) { return i; }), std::length_error);
+        EXPECT_THROW(View(1, {}), std::invalid_argument);
+    }
+
+    TEST(FunctionArrayMemory, WriterControlsRetentionAndBoundsAreCheckedFirst)
+    {
+        int writes = 0;
+        FunctionArrayMemory<int, IArrayMemory<int>> view(3,
+            [](std::size_t i) { return static_cast<int>(i); },
+            [&](std::size_t i, int value)
+            {
+                EXPECT_EQ(2u, i);
+                EXPECT_EQ(1, value);
+                ++writes;
+            });
+        EXPECT_TRUE(view.CanWrite());
+        view[2] = view[1];
+        IArrayMemory<int>& memory = view;
+        memory[2] = memory[1];
+        EXPECT_EQ(2, memory.Get(2));
+        EXPECT_THROW(memory[3] = 0, std::out_of_range);
+        EXPECT_THROW(static_cast<void>(memory.Get(3)), std::out_of_range);
+        EXPECT_EQ(2, writes);
+        FunctionArrayMemory<int> empty(0, [](std::size_t) { return 0; });
+        EXPECT_THROW(static_cast<void>(empty.Get(0)), std::out_of_range);
+        EXPECT_THROW(empty[0] = 0, std::out_of_range);
     }
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <algorithm>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -9,6 +10,8 @@
 #include <limits>
 #include <format>
 #include <memory>
+#include <mutex>
+#include <span>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -36,6 +39,7 @@ namespace Platform::Memory
         // Reading moves the stream position, so const reads need a mutable stream.
         mutable std::fstream _file;
         std::filesystem::path _path;
+        mutable std::mutex _mutex;
 
         class Index
         {
@@ -93,7 +97,8 @@ namespace Platform::Memory
 
         TElement Read(std::size_t index) const
         {
-            if (index >= Length())
+            std::lock_guard lock(_mutex);
+            if (index >= SizeUnlocked() / sizeof(TElement))
             {
                 throw std::out_of_range("File array index must be less than Length().");
             }
@@ -108,6 +113,7 @@ namespace Platform::Memory
 
         void Write(std::size_t index, const TElement& value)
         {
+            std::lock_guard lock(_mutex);
             _file.clear();
             if (!_file.seekp(ByteOffset(index), std::ios::beg)
                      .write(reinterpret_cast<const char*>(std::addressof(value)), sizeof(TElement))
@@ -141,6 +147,13 @@ namespace Platform::Memory
         // The file length in bytes, including a trailing incomplete element if there is one.
         std::size_t Size() const
         {
+            std::lock_guard lock(_mutex);
+            return SizeUnlocked();
+        }
+
+    private:
+        std::size_t SizeUnlocked() const
+        {
             _file.clear();
             _file.seekg(0, std::ios::end);
             const std::streamoff bytes = _file.tellg();
@@ -155,6 +168,7 @@ namespace Platform::Memory
             return static_cast<std::size_t>(bytes);
         }
 
+    public:
         // The number of complete elements stored in the file.
         std::size_t Length() const
         {
@@ -175,6 +189,47 @@ namespace Platform::Memory
         void Set(std::size_t index, TElement value)
         {
             Write(index, value);
+        }
+
+        // A shared instance serializes stream positioning and file extension.
+        void Read(std::size_t index, std::span<TElement> destination) const
+        {
+            std::lock_guard lock(_mutex);
+            const auto length = SizeUnlocked() / sizeof(TElement);
+            if (index > length || destination.size() > length - index)
+                throw std::out_of_range("The read range exceeds the complete file elements.");
+            if (destination.empty()) return;
+            const auto offset = ByteOffset(index);
+            _file.clear();
+            if (!_file.seekg(offset, std::ios::beg)) FileFailure("Cannot seek file array: ");
+            auto bytes = std::as_writable_bytes(destination);
+            while (!bytes.empty())
+            {
+                const auto count = (std::min)(bytes.size(), static_cast<std::size_t>((std::numeric_limits<std::streamsize>::max)()));
+                if (!_file.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(count)))
+                    FileFailure("Cannot read file array range: ");
+                bytes = bytes.subspan(count);
+            }
+        }
+
+        void Write(std::size_t index, std::span<const TElement> source)
+        {
+            constexpr auto maxBytes = static_cast<std::uintmax_t>((std::numeric_limits<std::streamoff>::max)());
+            if (index > maxBytes / sizeof(TElement) || source.size() > maxBytes / sizeof(TElement) - index)
+                throw std::out_of_range("The write range exceeds the stream offset range.");
+            if (source.empty()) return;
+            std::lock_guard lock(_mutex);
+            _file.clear();
+            if (!_file.seekp(ByteOffset(index), std::ios::beg)) FileFailure("Cannot seek file array: ");
+            auto bytes = std::as_bytes(source);
+            while (!bytes.empty())
+            {
+                const auto count = (std::min)(bytes.size(), static_cast<std::size_t>((std::numeric_limits<std::streamsize>::max)()));
+                if (!_file.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(count)))
+                    FileFailure("Cannot write file array range: ");
+                bytes = bytes.subspan(count);
+            }
+            if (!_file.flush()) FileFailure("Cannot flush file array: ");
         }
 
         Index operator[](std::size_t index) noexcept

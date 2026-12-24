@@ -8,8 +8,8 @@
     <IsPackable>false</IsPackable>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
+  <Import Project="BenchmarkDependencies.props" />
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
     <ProjectReference Include="../Platform.Memory/Platform.Memory.csproj" />
   </ItemGroup>
 </Project>

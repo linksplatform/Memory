@@ -32,3 +32,19 @@ App configured, the workflow uses its built-in GitHub Actions token.
 NuGet.org publication requires a valid `NUGET_TOKEN` with permission for the
 package, or a NuGet Trusted Publishing policy for the corresponding workflow
 file and the `NUGET_USER` repository variable.
+
+## Diagnosing a blocked release
+
+A GH006 or GH013 rejection stops preparation immediately. Check the push
+restriction and any matching rulesets for the installed App. A workflow's
+write permission alone cannot authorize a protected push. Configure both App
+settings together. Keep the protection in place. Rerun the affected workflow
+on main after granting the App access. Only a non-fast-forward race causes a
+fresh calculation and retry. A failed push produces no publication reference.
+
+The changelog check also rejects hand-edited package versions. CI previews
+the generated version on a PR without requiring publishing credentials. On
+main a separate job checks the Trusted Publishing exchange or requests a
+temporary verification key before building a saved release. An unavailable
+registry leaves authentication unknown and stops the build for a retry.
+Only the actual registry push proves package authorization.
