@@ -23,7 +23,7 @@ for variant in before after; do
   "$work/$variant.bin" > "$work/$variant.log" 2>&1
   status=$?
   echo "$variant: exit $status"
-  declare "${variant}_status=$status"
+  if [[ $variant == before ]]; then before_status=$status; else after_status=$status; fi
   grep -m3 -E 'ERROR: AddressSanitizer|FAIL|PASS' "$work/$variant.log"
 done
 [[ $before_status -ne 0 && $after_status -eq 0 ]]

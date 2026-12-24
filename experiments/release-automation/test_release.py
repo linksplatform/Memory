@@ -9,7 +9,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 RELEASE = ROOT / "scripts/release.py"
 MANIFESTS = (
@@ -34,8 +33,8 @@ class ReleaseTest(unittest.TestCase):
             shutil.copyfile(ROOT / path, destination)
         self.commit()
 
-    def run_command(self, command, **options):
-        return subprocess.run(command, cwd=self.repo, capture_output=True, text=True, **options)  # nosec B603
+    def run_command(self, command, *, check=False, **options):
+        return subprocess.run(command, check=check, cwd=self.repo, capture_output=True, text=True, **options)  # nosec B603
 
     def git(self, *args):
         return self.run_command(("git", *args), check=True).stdout.strip()
@@ -82,6 +81,39 @@ class ReleaseTest(unittest.TestCase):
         self.write("changelog.d/new.csharp.patch.md", "Update the C# package.\n")
         self.release("check", base, self.commit())
 
+    def test_fragment_does_not_authorize_manual_version_edits(self):
+        for target, manifest in zip(("csharp", "cpp"), MANIFESTS):
+            base = self.git("rev-parse", "HEAD")
+            self.write(f"changelog.d/new.{target}.patch.md", "Fix a defect.")
+            self.write(manifest, self.read(manifest).replace(self.release("version", target), "99.99.99"))
+            result = self.run_command((sys.executable, RELEASE, "check", base, self.commit()))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("request the version bump", result.stderr)
+
+    def test_prepare_rejects_unrelated_staged_changes(self):
+        self.write("changelog.d/1.cpp.patch.md", "A patch.")
+        original = self.commit()
+        self.add_origin()
+        self.write("unrelated", "Must stay local.")
+        self.git("add", "unrelated")
+        result = self.run_command((sys.executable, RELEASE, "prepare", "cpp"))
+        self.assertIn("unexpected release files", result.stderr)
+        self.assertEqual(self.git("rev-parse", "origin/main"), original)
+
+    def test_push_failures_preserve_the_actual_reason(self):
+        self.write("changelog.d/1.cpp.patch.md", "A patch.")
+        self.commit()
+        self.add_origin()
+        hook = self.working / "remote.git/hooks/pre-receive"
+        for reason in ("GH006 (non-fast-forward)", "GH013 (fetch first)", "Storage unavailable"):
+            hook.write_text(f'#!/bin/sh\necho "{reason}" >&2\nexit 1\n', encoding="utf-8")
+            hook.chmod(0o755)
+            result = self.run_command((sys.executable, RELEASE, "prepare", "cpp"))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(reason, result.stderr)
+            self.assertNotIn("Recomputing", result.stdout)
+            self.assertEqual("RELEASE_APP_CLIENT_ID" in result.stderr, reason.startswith("GH"))
+
     def test_releases_bump_independently_and_consume_fragments_once(self):
         cs_major = int(self.release("version", "csharp").split(".")[0])
         cpp_major, cpp_minor, _ = map(int, self.release("version", "cpp").split("."))
@@ -96,9 +128,13 @@ class ReleaseTest(unittest.TestCase):
         notes = self.release("notes", "csharp")
         self.assertEqual(notes, f"- **Breaking**: Change the resizing API.\n- {summary}")
         self.assertIn("%24%28BuildProperty%29", self.read(MANIFESTS[0]))
-        self.assertEqual(self.git("ls-files", "changelog.d").splitlines(), [
-            "changelog.d/2.cpp.minor.md", "changelog.d/README.md",
-        ])
+        self.assertEqual(
+            self.git("ls-files", "changelog.d").splitlines(),
+            [
+                "changelog.d/2.cpp.minor.md",
+                "changelog.d/README.md",
+            ],
+        )
         self.release("preview", "cpp")
         self.assertEqual(self.release("version", "cpp"), f"{cpp_major}.{cpp_minor + 1}.0")
         self.commit()
@@ -121,18 +157,24 @@ class ReleaseTest(unittest.TestCase):
         self.add_origin()
         gh = self.working / "gh"
         gh.write_text(
-            '#!/bin/sh\n'
+            "#!/bin/sh\n"
             'case "$TEST_RELEASE_STATUS" in\n'
             '  published) printf "HTTP/2.0 200 OK\\n\\nfalse\\n" ;;\n'
             '  missing) printf "HTTP/2.0 404 Not Found\\n"; exit 1 ;;\n'
             '  denied) printf "HTTP/2.0 403 Forbidden\\n"; exit 1 ;;\n'
-            '  *) exit 2 ;;\n'
-            'esac\n', encoding="utf-8",
+            "  *) exit 2 ;;\n"
+            "esac\n",
+            encoding="utf-8",
         )
         gh.chmod(0o755)
         output = self.working / "output"
-        env = dict(os.environ, GITHUB_OUTPUT=str(output), GITHUB_REPOSITORY="test/Memory",
-                   PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}", TEST_RELEASE_STATUS="missing")
+        env = dict(
+            os.environ,
+            GITHUB_OUTPUT=str(output),
+            GITHUB_REPOSITORY="test/Memory",
+            PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}",
+            TEST_RELEASE_STATUS="missing",
+        )
         self.release("prepare", "cpp", env=env)
         saved = self.git("rev-parse", "HEAD")
         self.assertEqual(output.read_text(), f"ref={saved}\nwaiting=false\n")
@@ -149,8 +191,9 @@ class ReleaseTest(unittest.TestCase):
         self.assertTrue((self.repo / "changelog.d/2.cpp.patch.md").is_file())
 
         output.unlink()
-        denied = self.run_command((sys.executable, RELEASE, "prepare", "cpp"),
-                                  env=dict(env, TEST_RELEASE_STATUS="denied"))
+        denied = self.run_command(
+            (sys.executable, RELEASE, "prepare", "cpp"), env=dict(env, TEST_RELEASE_STATUS="denied")
+        )
         self.assertNotEqual(denied.returncode, 0)
         self.assertFalse(output.exists())
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
@@ -163,6 +206,34 @@ class ReleaseTest(unittest.TestCase):
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
         self.assertEqual(output.read_text(), "ref=\nwaiting=false\n")
 
+    def test_protected_main_reports_the_release_app_setup_and_retry_steps(self):
+        for target in ("csharp", "cpp"):
+            self.write(f"changelog.d/restricted.{target}.patch.md", "A release needing write access.\n")
+        original = self.commit()
+        self.add_origin()
+        hook = self.working / "remote.git/hooks/pre-receive"
+        hook.write_text(
+            '#!/bin/sh\necho "Protected branch update failed for refs/heads/main" >&2\nexit 1\n', encoding="utf-8"
+        )
+        hook.chmod(0o755)
+        output = self.working / "output"
+        for target in ("csharp", "cpp"):
+            with self.subTest(target=target):
+                result = self.run_command(
+                    (sys.executable, RELEASE, "prepare", target), env=dict(os.environ, GITHUB_OUTPUT=str(output))
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(output.exists())
+                self.assertEqual(self.git("rev-parse", "origin/main"), original)
+                for instruction in (
+                    "Contents: Read and write",
+                    "allow it to push to main",
+                    "RELEASE_APP_CLIENT_ID",
+                    "RELEASE_APP_PRIVATE_KEY",
+                    "rerun the release workflow",
+                ):
+                    self.assertIn(instruction, result.stderr)
+
     def test_github_release_resumes_an_incomplete_draft_with_the_saved_assets(self):
         self.add_origin()
         ref = self.git("rev-parse", "HEAD")
@@ -171,13 +242,15 @@ class ReleaseTest(unittest.TestCase):
         shutil.copyfile(RELEASE, self.repo / "scripts/release.py")
         gh = self.working / "gh"
         gh.write_text(
-            '#!/bin/sh\n'
+            "#!/bin/sh\n"
             'printf "%s\\n" "$*" >> "$RUNNER_TEMP/gh.log"\n'
+            'if [ "$2" = view ] && [ -n "$LOOKUP_ERROR" ]; then echo "$LOOKUP_ERROR" >&2; exit 1; fi\n'
             'case "$2" in\n'
             '  view) printf "true\\t%s\\n" "$TEST_DRAFT_REF" ;;\n'
-            '  upload|edit) exit 0 ;;\n'
-            '  *) exit 2 ;;\n'
-            'esac\n', encoding="utf-8",
+            "  upload|edit|create) exit 0 ;;\n"
+            "  *) exit 2 ;;\n"
+            "esac\n",
+            encoding="utf-8",
         )
         gh.chmod(0o755)
         assets = [self.working / f"platform.memory_{version}.{suffix}" for suffix in ("zip", "conan.tgz")]
@@ -185,8 +258,13 @@ class ReleaseTest(unittest.TestCase):
             asset.touch()
         # Use the same Python executable that runs this experiment.
         (self.working / "python3").symlink_to(sys.executable)
-        env = dict(os.environ, GITHUB_REPOSITORY="test/Memory", RUNNER_TEMP=str(self.working),
-                   PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}", TEST_DRAFT_REF=ref)
+        env = dict(
+            os.environ,
+            GITHUB_REPOSITORY="test/Memory",
+            RUNNER_TEMP=str(self.working),
+            PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}",
+            TEST_DRAFT_REF=ref,
+        )
         command = ("bash", ROOT / "scripts/publish-github-release.sh", "cpp", version, ref, *assets)
         self.run_command(command, env=env, check=True)
         calls = (self.working / "gh.log").read_text().splitlines()
@@ -199,6 +277,13 @@ class ReleaseTest(unittest.TestCase):
         self.assertNotEqual(failure.returncode, 0)
         self.assertIn("draft targets different-commit", failure.stdout)
         self.assertEqual(len((self.working / "gh.log").read_text().splitlines()), 1)
+
+        for reason, expected in (("HTTP 403", ["view"]), ("release not found", ["view", "create"])):
+            (self.working / "gh.log").unlink()
+            result = self.run_command(command, env=dict(env, LOOKUP_ERROR=reason))
+            self.assertEqual(result.returncode == 0, "create" in expected)
+            calls = (self.working / "gh.log").read_text().splitlines()
+            self.assertEqual([call.split()[1] for call in calls], expected)
 
 
 if __name__ == "__main__":

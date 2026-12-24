@@ -8,11 +8,17 @@ on:
       - 'csharp/Platform.Memory.Benchmarks/**'
       - 'csharp/Platform.Memory/**'
       - 'csharp/Directory.Build.props'
+      - 'csharp/DiagnosticsDependencies.props'
       - 'global.json'
       - '.github/workflows/csharp-benchmarks.yml'
 
 permissions:
   contents: read
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
 
 jobs:
   benchmark:
@@ -25,12 +31,13 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          dotnet-version: '10.0.x'
+          dotnet-version: '10.0.405'
       - name: Restore and audit the locked packages
         run: >-
           dotnet restore csharp/Platform.Memory.Benchmarks --locked-mode
           -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
       - name: Run benchmarks
+        shell: bash
         env:
           BENCHMARK_EVENT: ${{ github.event_name }}
         run: |
@@ -39,9 +46,16 @@ jobs:
           else
             benchmark_options=(--job Default --warmupCount 3 --iterationCount 15 --iterationTime 100)
           fi
+          # .NET maps ProcessPriorityClass.High to nice -11. Linux encodes
+          # this as RLIMIT_NICE = 20 - (-11). Scope it to this shell's tree.
+          sudo prlimit --pid "$$" --nice=31:31
           dotnet run --project csharp/Platform.Memory.Benchmarks --configuration Release --no-restore \
             -p:ContinuousIntegrationBuild=true -- "${benchmark_options[@]}" \
-            --filter '*' --artifacts "$RUNNER_TEMP/csharp-benchmarks"
+            --filter '*' --artifacts "$RUNNER_TEMP/csharp-benchmarks" 2>&1 | tee "$RUNNER_TEMP/benchmark-output.log"
+          if grep -Fq 'Failed to set up high priority' "$RUNNER_TEMP/benchmark-output.log"; then
+            echo "::error::BenchmarkDotNet could not set worker priority. Check the runner's RLIMIT_NICE."
+            exit 1
+          fi
       - name: Upload benchmark reports and logs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

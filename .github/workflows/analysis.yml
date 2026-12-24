@@ -1,0 +1,100 @@
+name: Code analysis
+
+on:
+  pull_request:
+    paths:
+      - '.github/**'
+      - 'cpp/**'
+      - 'csharp/**'
+      - 'examples/**'
+      - 'experiments/**'
+      - 'scripts/**'
+      - 'global.json'
+      - '.python-version'
+  push:
+    branches: [main]
+    paths:
+      - '.github/**'
+      - 'cpp/**'
+      - 'csharp/**'
+      - 'examples/**'
+      - 'experiments/**'
+      - 'scripts/**'
+      - 'global.json'
+      - '.python-version'
+  schedule:
+    - cron: '40 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: analysis-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, python, csharp, c-cpp]
+    env:
+      CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # CodeQL <2.28 uses the shared _json extension to locate lib-dynload (github/codeql#23293).
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.language == 'python'
+        with:
+          python-version: '3.13'
+      - uses: $/.github/actions/setup-cpp
+        if: matrix.language == 'c-cpp'
+      - name: Prepare external C++ dependencies before tracing
+        if: matrix.language == 'c-cpp'
+        shell: bash
+        run: bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp 2>&1 | python -u cpp/check-diagnostics.py
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: matrix.language == 'csharp'
+        with:
+          global-json-file: global.json
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ (matrix.language == 'c-cpp' || matrix.language == 'csharp') && 'manual' || 'none' }}
+      - name: Trace C++ tests and examples
+        if: matrix.language == 'c-cpp'
+        run: |
+          cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
+            -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
+          cmake --build build/cpp --config Release --parallel 2
+      - name: Trace C# solution
+        if: matrix.language == 'csharp'
+        working-directory: csharp
+        run: |
+          dotnet restore --locked-mode
+          dotnet build Platform.Memory.sln --configuration Release --no-restore -p:ContinuousIntegrationBuild=true
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          output: artifacts/sarif
+      - name: Require complete analysis and no findings
+        run: python3 scripts/check-sarif.py artifacts/sarif
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: codeql-${{ matrix.language }}
+          path: artifacts/sarif
+          if-no-files-found: error

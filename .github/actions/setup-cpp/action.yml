@@ -1,5 +1,5 @@
 name: Set up C++ tools
-description: Install the pinned CMake and Conan tools and detect a Conan profile
+description: Install the pinned CMake and Conan tools and use the CI compiler profile
 inputs:
   compiler:
     description: Linux compiler to use
@@ -10,19 +10,10 @@ runs:
     - name: Set up GCC on Linux
       if: runner.os == 'Linux' && inputs.compiler == 'gcc'
       shell: bash
-      env:
-        HOMEBREW_NO_ANALYTICS: '1'
       run: |
-        brew=/home/linuxbrew/.linuxbrew/bin/brew
-        "$brew" install gcc
-        gcc_prefix=$("$brew" --prefix gcc)
-        gcc_version=$("$brew" list --versions gcc | awk '{print $NF}')
-        gcc_major=${gcc_version%%.*}
-        {
-          echo "CC=$gcc_prefix/bin/gcc-$gcc_major"
-          echo "CXX=$gcc_prefix/bin/g++-$gcc_major"
-        } >> "$GITHUB_ENV"
-        "$gcc_prefix/bin/g++-$gcc_major" --version
+        gcc-15 --version
+        echo 'CC=gcc-15' >> "$GITHUB_ENV"
+        echo 'CXX=g++-15' >> "$GITHUB_ENV"
     - name: Set up Clang and its sanitizer runtime on Linux
       if: runner.os == 'Linux' && inputs.compiler == 'clang'
       shell: bash
@@ -48,4 +39,7 @@ runs:
     - shell: bash
       run: |
         python -m pip install -r cpp/requirements.txt
-        conan profile detect
+        profiles=$(conan config home)/profiles
+        mkdir -p "$profiles"
+        cp "$GITHUB_ACTION_PATH/profile" "$profiles/default"
+        conan profile show

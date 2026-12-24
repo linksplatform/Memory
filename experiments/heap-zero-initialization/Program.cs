@@ -41,7 +41,7 @@ static unsafe double Measure(int byteCount, bool grow, bool overwrite, bool zero
     if (existing != null)
     {
         new Span<byte>((void*)existing.Pointer, oldCapacity).Fill(0x5a);
-        existing.UsedCapacity = oldCapacity;
+        existing.Resize(oldCapacity);
     }
 
     var start = Stopwatch.GetTimestamp();
@@ -49,7 +49,7 @@ static unsafe double Measure(int byteCount, bool grow, bool overwrite, bool zero
     var memory = existing ?? fresh!;
     if (grow)
     {
-        memory.ReservedCapacity = oldCapacity + byteCount;
+        memory.Reserve(byteCount);
     }
     if (overwrite)
     {

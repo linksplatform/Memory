@@ -10,6 +10,7 @@ public class MemoryAccessBenchmarks
     private FileMappedResizableDirectMemory _mappedStorage = null!;
     private IRawMemory<ulong> _heap = null!;
     private IRawMemory<ulong> _mapped = null!;
+    private AsyncMemory<ulong> _asyncMapped = null!;
     private FileArrayMemory<ulong> _file = null!;
     private ulong[] _sequence = null!;
     private int _index;
@@ -18,7 +19,7 @@ public class MemoryAccessBenchmarks
     public int ElementCount { get; set; }
 
     [GlobalSetup]
-    public void SetUp()
+    public async Task SetUp()
     {
         _directory = new BenchmarkDirectory();
 
@@ -33,6 +34,10 @@ public class MemoryAccessBenchmarks
         _mapped = _mappedStorage.AsRawMemory<ulong>();
         _mapped.GrowFilled(ElementCount, 42);
 
+        _asyncMapped = await AsyncMemory<ulong>.CreateAsync(
+            () => new FileMappedResizableDirectMemory(_directory.FilePath("async.bin")) { FlushOnDispose = false });
+        await _asyncMapped.GrowAsync(ElementCount, 42);
+
         _file = new FileArrayMemory<ulong>(_directory.FilePath("array.bin"));
         var initial = new ulong[ElementCount];
         initial.AsSpan().Fill(42);
@@ -43,8 +48,9 @@ public class MemoryAccessBenchmarks
     }
 
     [GlobalCleanup]
-    public void CleanUp()
+    public async Task CleanUp()
     {
+        if (_asyncMapped is not null) { await _asyncMapped.DisposeAsync(); }
         _file?.Dispose();
         _mappedStorage?.Dispose();
         _heapStorage?.Dispose();
@@ -61,7 +67,7 @@ public class MemoryAccessBenchmarks
     public ulong FileArrayRandomRead() => _file[NextIndex()];
 
     [Benchmark]
-    public Task<ulong> AsyncMappedRandomRead() => Task.Run(MappedRandomRead);
+    public async ValueTask<ulong> AsyncMappedRandomRead() => (await _asyncMapped.ReadAsync(NextIndex(), 1))[0];
 
     [Benchmark]
     public void HeapRandomWrite()

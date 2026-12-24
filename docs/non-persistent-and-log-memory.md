@@ -9,9 +9,9 @@ discarded, and writes that can be replayed in order.
 
 - For scratch buffers, rebuildable indexes, and intermediate results, use
   C# or C++ `HeapResizableDirectMemory`, or Rust `Global<T>`.
-- For page-granular buffers without an application-owned backing file, Rust
-  provides `VirtualMem<T>`. [Issue #11][virtual-memory] tracks a related C#
-  backend.
+- For page-granular buffers without an application-owned backing file, use
+  [C#][cs-pages] or [C++][cpp-pages] `VirtualResizableDirectMemory` and
+  `VirtualArrayMemory<T>`, or Rust `VirtualMem<T>`.
 - For working sets that can use a temporary backing file, C# and C++ provide
   `TemporaryFileMappedResizableDirectMemory` and Rust provides `TempFile<T>`.
 - To benchmark a serializer without file I/O or disable an optional output
@@ -29,9 +29,7 @@ are insufficient if bytes must stay off disk. [C# heap][csharp-heap],
 [Rust backends][rust-backends].
 
 **Decision.** Use the existing heap types for ordinary non-persistent
-storage and keep anonymous page allocation under [issue #11][virtual-memory].
-An anonymous backend would need resize behavior that preserves live bytes and
-reports a moved pointer across supported platforms. For discarded output, use
+storage and the existing anonymous mappings for page-based growth. For discarded output, use
 a write sink. A writable `IResizableDirectMemory` pointer lets callers write
 and read bytes directly. Those writes bypass the memory implementation.
 [C# direct-memory contract][csharp-direct],
@@ -80,7 +78,8 @@ exclusive control of the writable handle.
 [csharp-file-array]: ../csharp/README.md#array-memory
 [cpp-file-array]: ../cpp/README.md#file-arrays
 [mapping-diagnostics]: ../csharp/Platform.Memory/FileMappedMemoryLog.cs
-[virtual-memory]: https://github.com/linksplatform/Memory/issues/11
+[cs-pages]: ../csharp/README.md#anonymous-virtual-memory
+[cpp-pages]: ../cpp/README.md#anonymous-virtual-memory
 [rust-backends]:
     https://github.com/linksplatform/mem-rs/blob/66fde555cecb9baa8a2c24f85f62c7f00ca85078/README.md#backends
 [mmap]: https://pubs.opengroup.org/onlinepubs/9799919799/functions/mmap.html

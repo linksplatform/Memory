@@ -1,8 +1,6 @@
 import hashlib
 import io
 import os
-from pathlib import Path
-from secrets import token_hex
 import subprocess  # nosec B404: runs the fixed verifier shipped in this checkout.
 import tempfile
 import threading
@@ -10,7 +8,8 @@ import unittest
 import urllib.request
 import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
-
+from pathlib import Path
+from secrets import token_hex
 
 SCRIPT = Path(__file__).resolve().parents[2] / ".github/actions/verify-artifact/verify.sh"
 ARTIFACT_PATH = "/repos/example/memory/actions/artifacts/123"
@@ -51,9 +50,7 @@ class VerifyArtifactTest(unittest.TestCase):
             sleep.chmod(0o755)
             with HTTPServer(("127.0.0.1", 0), ArtifactServer) as server:
                 address = f"http://127.0.0.1:{server.server_port}"
-                thread = threading.Thread(
-                    target=server.serve_forever, kwargs={"poll_interval": 0.01}
-                )
+                thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
                 thread.start()
                 try:
                     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))

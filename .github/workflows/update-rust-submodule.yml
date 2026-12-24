@@ -8,10 +8,18 @@ on:
     paths:
       - '.github/workflows/update-rust-submodule.yml'
       - 'scripts/check-mem-rs-release.sh'
+      - 'scripts/prepare-rust.py'
+      - 'rust-toolchain.toml'
+      - 'examples/mapped-file-interop/rust-fixture/**'
       - 'experiments/rust-submodule-updates/**'
 
 permissions:
   contents: read
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
 
 jobs:
   check:
@@ -24,6 +32,8 @@ jobs:
           persist-credentials: false
       - name: Test release selection
         run: bash experiments/rust-submodule-updates/check.sh
+      - name: Test workspace manifest compatibility
+        run: python3 experiments/rust-submodule-updates/test_manifest.py
       - name: Check the published mem-rs release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,10 +68,17 @@ jobs:
           git submodule update --init --depth 1 rust
           git -C rust fetch --no-tags --depth 1 origin "refs/tags/$RELEASE_TAG"
           test "$(git -C rust rev-parse 'FETCH_HEAD^{commit}')" = "$RELEASE_COMMIT"
+          git -C rust branch previous-pin HEAD
           git -C rust checkout --detach "$RELEASE_COMMIT"
+          rustup toolchain install --no-self-update
+          python3 scripts/prepare-rust.py
           cargo update --workspace
-          cargo check --locked -p mapped_file_fixture
-      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+          cargo build --locked -p mapped_file_fixture
+          git -C rust restore -- Cargo.toml
+          fixtures=$(mktemp -d)
+          target/debug/mapped_file_fixture write "$fixtures"
+          target/debug/mapped_file_fixture read "$fixtures"
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         if: steps.release.outputs.commit != ''
         with:
           add-paths: |
@@ -73,4 +90,4 @@ jobs:
           title: Bump mem-rs to ${{ steps.release.outputs.tag }}
           body: |
             Update the Rust submodule to [mem-rs ${{ steps.release.outputs.tag }}](https://github.com/linksplatform/mem-rs/releases/tag/${{ steps.release.outputs.tag }}).
-            The mapped-file fixture compiles against this release with `cargo check --locked -p mapped_file_fixture`.
+            The mapped-file fixture wrote and reopened all four file lengths using the updated lockfile.

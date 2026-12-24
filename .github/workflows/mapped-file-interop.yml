@@ -3,7 +3,7 @@ name: Mapped file interoperability
 on:
   push:
     branches: [main]
-    paths: &integration-paths
+    paths:
       - 'csharp/**'
       - 'cpp/**'
       - 'rust'
@@ -11,18 +11,35 @@ on:
       - 'examples/mapped-file-interop/**'
       - 'global.json'
       - 'rust-toolchain.toml'
+      - 'scripts/prepare-rust.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
       - '.github/workflows/mapped-file-interop.yml'
   pull_request:
-    paths: *integration-paths
+    paths:
+      - 'csharp/**'
+      - 'cpp/**'
+      - 'rust'
+      - '.gitmodules'
+      - 'examples/mapped-file-interop/**'
+      - 'global.json'
+      - 'rust-toolchain.toml'
+      - 'scripts/prepare-rust.py'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.python-version'
+      - '.github/actions/setup-cpp/**'
+      - '.github/workflows/mapped-file-interop.yml'
 
 permissions:
   contents: read
 
 env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
   CARGO_BUILD_JOBS: 1
   CARGO_PROFILE_DEV_DEBUG: 0
 
@@ -31,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-26.04, windows-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -41,6 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
+          persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
@@ -48,14 +66,27 @@ jobs:
         run: |
           dotnet restore examples/mapped-file-interop/Fixture.csproj --locked-mode
           dotnet build examples/mapped-file-interop/Fixture.csproj -c Release --no-restore
-      - uses: ./.github/actions/setup-cpp
-      - name: Build the C++ fixture and run CTest
+      - uses: $/.github/actions/setup-cpp
+      - name: Install C++ dependencies
         run: |
-          bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp
+          bash cpp/install-local-conan-dependencies.sh --output-folder build/cpp 2>&1 | python -u cpp/check-diagnostics.py
+      - name: Configure C++ fixture
+        run: |
           cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
-          cmake --build build/cpp --config Release --parallel 2
-          ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error
+      - name: Build C++ fixture and tests
+        env:
+          CI_VERBOSE: ${{ vars.CI_VERBOSE }}
+        run: |
+          options=()
+          if [[ "$CI_VERBOSE" == true ]]; then options+=(--verbose); fi
+          cmake --build build/cpp --config Release --parallel 2 "${options[@]}"
+      - name: Run CTest
+        run: ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error ${{ vars.CI_VERBOSE == 'true' && '--verbose' || '' }}
+      - name: Prepare the Rust workspace
+        run: |
+          rustup toolchain install --no-self-update
+          python3 scripts/prepare-rust.py
       - name: Build Rust fixture
         run: cargo build --locked --manifest-path examples/mapped-file-interop/rust-fixture/Cargo.toml
       - name: Run all writer and reader combinations
@@ -74,12 +105,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Use the same macOS image for fixtures and the full Rust mapper suite.
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
+          persist-credentials: false
+      - name: Prepare the Rust workspace
+        run: |
+          rustup toolchain install --no-self-update
+          python3 scripts/prepare-rust.py
       - name: Verify Rust persistence and mapper behavior
         run: cargo test --locked --workspace --all-features

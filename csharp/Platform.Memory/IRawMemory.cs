@@ -2,7 +2,7 @@ using System;
 
 namespace Platform.Memory
 {
-    /// <summary>Provides typed access to the initialized elements of a resizable memory block.</summary>
+    /// <summary>Provides typed access to the initialized elements of a fixed or resizable memory block.</summary>
     /// <typeparam name="T">The unmanaged element type.</typeparam>
     public interface IRawMemory<T> where T : unmanaged
     {
@@ -61,7 +61,7 @@ namespace Platform.Memory
         /// <param name="additional">The number of additional elements to make room for.</param>
         void Reserve(long additional);
 
-        /// <summary>Releases the unused portion of the reservation.</summary>
+        /// <summary>Releases unused storage when the backing allocation is resizable.</summary>
         void ShrinkToFit();
     }
 }
