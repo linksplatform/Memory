@@ -8,6 +8,10 @@ on:
       - 'LICENSE'
       - 'changelog.d/*.csharp.*.md'
       - 'examples/mapped-file-persistence/**'
+      - 'examples/function-memory/**'
+      - 'experiments/*/*.csproj'
+      - 'experiments/*/packages.lock.json'
+      - 'experiments/*/*.cs'
       - 'global.json'
       - '.github/actions/publish-nuget/**'
       - '.github/actions/verify-artifact/**'
@@ -25,6 +29,10 @@ on:
       - 'LICENSE'
       - 'changelog.d/*.csharp.*.md'
       - 'examples/mapped-file-persistence/**'
+      - 'examples/function-memory/**'
+      - 'experiments/*/*.csproj'
+      - 'experiments/*/packages.lock.json'
+      - 'experiments/*/*.cs'
       - 'global.json'
       - '.github/actions/publish-nuget/**'
       - '.github/actions/verify-artifact/**'
@@ -89,6 +97,13 @@ jobs:
         run: >-
           dotnet restore --locked-mode --verbosity ${{ vars.CI_VERBOSE == 'true' && 'normal' || 'minimal' }}
           -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
+      - name: Verify the standalone example and probe locks
+        if: runner.os == 'Linux'
+        run: |
+          for project in ../examples/function-memory/*.csproj ../experiments/*/*.csproj; do
+            dotnet restore "$project" --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
+            dotnet build "$project" --configuration Release --no-restore -p:ContinuousIntegrationBuild=true
+          done
       - name: Test
         run: >-
           dotnet test --solution Platform.Memory.sln --configuration Release --no-restore
