@@ -35,6 +35,46 @@ and read bytes directly. Those writes bypass the memory implementation.
 [C# direct-memory contract][csharp-direct],
 [C++ direct-memory contract][cpp-direct].
 
+## Function-backed memory
+
+**Decision.** Implement `FunctionArrayMemory<T>` in
+[C#](../csharp/Platform.Memory/FunctionArrayMemory.cs) and
+[C++](../cpp/Platform.Memory/FunctionArrayMemory.h). An indexed view can
+compute a value on every read, including repeated reads of the same index.
+This works for procedural images, sequences and simulated device registers.
+It needs no allocation proportional to the length. A direct pointer would
+bypass the callbacks.
+
+An infinite function can supply any number of finite windows. Capture the
+window origin in the reader and add the local index to it. This keeps
+`IArrayMemory` compatible with callers that need a finite element count and
+byte size. The constructor rejects lengths whose byte size exceeds C#
+`long` or C++ `std::size_t`. Both reads and writes check bounds before calling
+user code. In C++ use `Get` or convert a mutable subscript to the element
+type to read immediately. A mutable subscript itself is a proxy.
+
+Omit the writer for read-only access. In that case `CanWrite` is false and
+an in-range write throws `NotSupportedException` or `std::logic_error`.
+A writer can discard a value, reject it by throwing, forward it to a device,
+or update a sparse table that the reader consults first. Callback errors
+propagate. Callers manage synchronization and the lifetime of captured
+resources, including objects captured by reference in C++.
+
+### Run the examples
+
+From the repository root, run the [C# example](../examples/function-memory/Program.cs)
+to read a square beyond a 64-bit index, then replay two edits to a trillion-element
+view. Clearing the sparse table restores the original value `999999999999`.
+Replay restores `42`. The [C++ example](../examples/function-memory/main.cpp)
+prints a generated pixel (`255`), its override (`128`) and a zero after a
+discarded write.
+
+```sh
+dotnet run --project examples/function-memory
+c++ -std=c++23 -Icpp/Platform.Memory examples/function-memory/main.cpp -o /tmp/function-memory
+/tmp/function-memory
+```
+
 ## Append-only log memory
 
 A log stores ordered records. For example, a write-ahead journal can record
@@ -58,7 +98,11 @@ through the pointer bypass those events. [C# resize contract][csharp-resize],
 [C++ file arrays][cpp-file-array],
 [C# mapping diagnostics][mapping-diagnostics].
 
-**Decision.** Keep an append-only log out of the memory backends. If a
+The C# example appends each write to an in-memory list before updating
+the sparse table. Replay applies records directly to the table so it cannot
+append duplicates. The list is volatile and assumes a single writer.
+
+**Decision.** Keep an append-only log out of the direct-memory backends. If a
 consumer needs a shared journal or replay facility, define a dedicated
 append and sequential-read API above a file or stream. The consumer's
 record format, required durability, and writer model determine the recovery
@@ -81,7 +125,7 @@ exclusive control of the writable handle.
 [cs-pages]: ../csharp/README.md#anonymous-virtual-memory
 [cpp-pages]: ../cpp/README.md#anonymous-virtual-memory
 [rust-backends]:
-    https://github.com/linksplatform/mem-rs/blob/66fde555cecb9baa8a2c24f85f62c7f00ca85078/README.md#backends
+    https://github.com/linksplatform/mem-rs/blob/0a5b7b2c3eb71453a6ae39401b7b77be44507c85/README.md#backends
 [mmap]: https://pubs.opengroup.org/onlinepubs/9799919799/functions/mmap.html
 [swap]: https://docs.kernel.org/mm/page_tables.html
 [stream-null]: https://learn.microsoft.com/dotnet/api/system.io.stream.null

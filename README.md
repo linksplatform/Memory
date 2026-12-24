@@ -38,6 +38,7 @@ for element indices. C++ also supports
 | [`FileMappedResizableDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileMappedResizableDirectMemory.html), [`TemporaryFileMappedResizableDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html) | [Mapped files](csharp/README.md#mapped-files) | [Mapped files](cpp/README.md#mapped-files) |
 | Read an existing file without changing it | [Read-only views](csharp/README.md#read-only-mappings) · [Mappers](csharp/README.md#mapping-backends) | [Backends and views](cpp/README.md#mapping-backends-and-read-only-views) |
 | [`ArrayMemory<T>`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.ArrayMemory-1.html), [`FileArrayMemory<T>`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileArrayMemory-1.html) | [Arrays and bulk I/O](csharp/README.md#array-memory) | [Arrays](cpp/README.md#array-memories) · [Files](cpp/README.md#file-arrays) |
+| Compute values on demand with `FunctionArrayMemory<T>` | [Sequences and replay](examples/function-memory/Program.cs) | [Sparse pixels and discarded writes](examples/function-memory/main.cpp) |
 | Convert between arrays and pointers | [Adapters](csharp/README.md#direct-access-to-array-memory) | [Adapters](cpp/README.md#direct-access-to-array-memory) |
 | Spread an array across drives or file shares | [Distributed memory](csharp/README.md#distributed-direct-memory) | [Distributed memory](cpp/README.md#distributed-direct-memory) |
 | Initialize elements and take slices | [Typed storage](csharp/README.md#typed-resizable-memory) | [Typed storage](cpp/README.md#typed-resizable-memory) |
@@ -48,7 +49,7 @@ for element indices. C++ also supports
 | Flush, sync and log file operations | [Durability](csharp/README.md#mapped-file-durability) · [Diagnostics](csharp/README.md#mapped-file-diagnostics) | [Durability and diagnostics](cpp/README.md#durability-and-diagnostics) |
 
 See [non-persistent and append-only memory](docs/non-persistent-and-log-memory.md)
-for scratch storage, discarded writes and journal replay.
+for scratch storage, function-backed views, discarded writes and journal replay.
 
 Try the [C# persistence example](examples/mapped-file-persistence/)
 or the [C++ typed and shared memory example](examples/cpp-typed-memory/).
