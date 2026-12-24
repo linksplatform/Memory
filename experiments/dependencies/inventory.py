@@ -42,9 +42,19 @@ def inventory(ref):
             for name, info in packages.items():
                 if "resolved" in info:
                     add("NuGet", name, info["resolved"])
+    for name, version in bundled_packages(paths, ref, pins):
+        add("NuGet", name, version)
+    for pkg in tomllib.loads(read("Cargo.lock", ref))["package"]:
+        if "source" in pkg:
+            add("Cargo", pkg["name"], pkg["version"])
+    return pins
+
+
+def bundled_packages(paths, ref, pins):
+    """Include the private dependency graph shipped in the documentation tool."""
     if ".config/dotnet-tools.json" in paths:
         version = json.loads(read(".config/dotnet-tools.json", ref))["tools"]["docfx"]["version"]
-        add("NuGet", "docfx", version)
+        yield "docfx", version
         bundle, prefix = "docfx", "tools/net11.0/any/"
     else:
         bundle = "microsoft.codeanalysis.workspaces.msbuild"
@@ -56,11 +66,7 @@ def inventory(ref):
             if path.startswith(prefix) and path.endswith(".deps.json"):
                 for package, info in json.loads(tool.read(path))["libraries"].items():
                     if info["type"] == "package":
-                        add("NuGet", *package.split("/"))
-    for pkg in tomllib.loads(read("Cargo.lock", ref))["package"]:
-        if "source" in pkg:
-            add("Cargo", pkg["name"], pkg["version"])
-    return pins
+                        yield package.split("/")
 
 
 def get(url):
@@ -77,18 +83,13 @@ def newest_action(releases):
 
 def latest(key):
     group, name = key
-    if name == "github/codeql-action":
-        # The repository also publishes CLI bundles as GitHub releases.
+    if group == "Actions":
+        # The CodeQL repository publishes multiple action majors and CLI bundles together.
         releases = subprocess.check_output(
             ["gh", "release", "list", "-R", name, "--exclude-pre-releases", "--exclude-drafts", "--json", "tagName"],
             text=True,
         )
         return newest_action(json.loads(releases))
-    if group == "Actions":
-        return subprocess.check_output(
-            ["gh", "api", f"repos/{name}/releases/latest", "--jq", ".tag_name"],
-            text=True,
-        ).strip()
     if group == "PyPI":
         return json.loads(get(f"https://pypi.org/pypi/{name}/json"))["info"]["version"]
     if group == "NuGet":
@@ -108,6 +109,8 @@ def pins(data, key):
 
 if __name__ == "__main__":
     baseline = sys.argv[1] if len(sys.argv) > 1 else "807e948"
+    if not re.fullmatch(r"[a-fA-F0-9]{7,40}", baseline):
+        sys.exit("Pass a baseline commit SHA (7 to 40 hexadecimal digits)")
     before, after = inventory(baseline), inventory(None)
     keys = sorted(before.keys() | after.keys())
     group = None
