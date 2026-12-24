@@ -17,6 +17,7 @@
 #include "ResizableDirectMemoryBase.h"
 #include "HeapResizableDirectMemory.h"
 #include "DemandPagedMemory.h"
+#include "DynamicMemory.h"
 #include "VirtualResizableDirectMemory.h"
 #include "VirtualArrayMemory.h"
 

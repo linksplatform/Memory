@@ -81,3 +81,69 @@ namespace Platform::Memory::Tests
     }
 #endif
 }
+
+#include <DynamicMemory.h>
+#include <random>
+
+namespace Platform::Memory::Tests
+{
+    TEST(DynamicMemory, ReleasesOnlyEmptyPagesAndReusesAddresses)
+    {
+        const auto page = Internal::PageSize;
+        DynamicMemory memory{page + 1};
+        std::byte* address = nullptr;
+        memory.Access(page - 1, 2, [&](auto bytes) {
+            address = bytes.data();
+            *address = std::byte{1};
+            auto& last = bytes[1];
+            last = std::byte{2};
+            EXPECT_THROW(memory.Access(0, 1, [](auto) {}), std::logic_error);
+        });
+        memory.Access(page, 1, [](auto bytes) { bytes[0] = std::byte{}; });
+    #if defined(_WIN32)
+        MEMORY_BASIC_INFORMATION info{};
+        ASSERT_NE(0u, VirtualQuery(address + 1, &info, sizeof(info)));
+        EXPECT_EQ(MEM_RESERVE, info.State);
+    #elif defined(__linux__)
+        unsigned char resident{};
+        ASSERT_EQ(0, mincore(address + 1, page, &resident));
+        EXPECT_EQ(0, resident & 1);
+    #endif
+        memory.Access(page - 1, 2, [&](auto bytes) {
+            EXPECT_EQ(address, bytes.data());
+            EXPECT_EQ(std::byte{1}, bytes[0]);
+            EXPECT_EQ(std::byte{}, bytes[1]);
+        });
+        EXPECT_THROW(memory.Access(page, 2, [](auto) {}), std::out_of_range);
+    }
+
+    TEST(DynamicMemory, FileGrowsPersistsAndTruncatesAcrossZeroGaps)
+    {
+        const auto last = 3 * Internal::PageSize;
+        const auto path = std::filesystem::temp_directory_path() /
+            ("dynamic-memory-" + std::to_string(std::random_device{}()));
+        {
+            DynamicMemory memory{last + 1, path};
+            memory.Access(last, 1, [](auto bytes) { EXPECT_EQ(std::byte{}, bytes[0]); });
+            EXPECT_EQ(0u, std::filesystem::file_size(path));
+            memory.Access(1, 1, [](auto bytes) { bytes[0] = std::byte{1}; });
+            memory.Access(last, 1, [](auto bytes) { *bytes.data() = std::byte{42}; });
+            EXPECT_EQ(last + 1, std::filesystem::file_size(path));
+        }
+        {
+            DynamicMemory memory{last + 1, path};
+            memory.Access(last - 1, 2, [](auto bytes) {
+                EXPECT_EQ(std::byte{}, bytes[0]);
+                EXPECT_EQ(std::byte{42}, bytes[1]);
+                bytes[1] = std::byte{};
+            });
+            EXPECT_EQ(2u, std::filesystem::file_size(path));
+            memory.Access(1, 1, [](auto bytes) {
+                EXPECT_EQ(std::byte{1}, bytes[0]);
+                bytes[0] = std::byte{};
+            });
+            EXPECT_EQ(0u, std::filesystem::file_size(path));
+        }
+        std::filesystem::remove(path);
+    }
+}
