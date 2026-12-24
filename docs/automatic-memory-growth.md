@@ -22,6 +22,43 @@ Keep raw pointers within the acquired range and its lifetime.
 [Issue #11](https://github.com/linksplatform/Memory/issues/11) tracks the
 separate resizable virtual-memory backend.
 
+## Automatic reclamation and disk growth
+
+A raw store of zero to an already writable page usually generates no fault.
+Even a write notification would not establish whether other bytes on that
+page still hold data. A reference can also outlive the operation that
+produced it. The safe point to inspect and discard pages is when the last
+borrower finishes. `DynamicMemory.Access` supplies this boundary in both
+languages. Use the span's indexer for a byte reference, or `fixed` in C#
+and `data()` in C++ for a pointer. Keep both inside the synchronous callback.
+Nested access is rejected. Serialize access and destruction in C++. In C#
+the owner serializes calls and rejects disposal from within its callback.
+
+- **RAM.** The owner reserves inaccessible pages and commits only the
+  page-aligned window containing the request, using the same native
+  reservation as resizable virtual memory. After the callback, even on an
+  exception, it checks each whole affected page, including bytes just outside
+  the requested span. Nonzero pages retain edits. All-zero pages return to
+  the reserved state via Windows decommit or a fresh inaccessible anonymous
+  mapping at the owned address. The next access makes them writable again.
+  A one-byte edit can cost a full page scan. Batch nearby edits when possible.
+- **File.** Supply a path to create or reopen an exclusively owned raw file.
+  A temporary window at the same virtual offset loads existing bytes and
+  supplies zeros beyond EOF. Successful callbacks write back through the
+  last changed extent and release the window. A distant nonzero byte grows
+  the file. Clearing its last value scans backward in 4 KiB chunks to the
+  preceding nonzero byte and truncates there, including to length zero.
+  This can cost a scan of the entire file. Gaps can be sparse where supported.
+  Clearing an interior range preserves subsequent offsets and does not
+  guarantee physical hole punching. A throwing callback skips writeback.
+  I/O failures can leave partial changes. Use the existing mapped-file
+  durability tools for explicit synchronization.
+
+The reservation itself stays fixed. The callback design allows disk length
+to change without moving a live pointer or keeping an oversized file mapping.
+For hot loops where the scan or copy would dominate, use `DemandPagedMemory`
+or manage commitment and shrinking explicitly with `VirtualResizableDirectMemory`.
+
 ## Platform behavior
 
 - **Windows.** `VirtualAlloc(MEM_RESERVE)` acquires the address range.
@@ -94,6 +131,11 @@ state with `VirtualQuery`. The Linux C++ test uses `mincore` to verify
 that acquiring a span leaves its pages nonresident and a write makes the
 touched page resident. C# holds the mapping alive for each callback and
 tests disposal during a callback.
+
+The dynamic tests clear a page beside live data, reacquire the same
+address, reopen a file after a distant write and verify its actual length
+after clearing values. C++ checks page release with `mincore` on Linux
+and `VirtualQuery` on Windows.
 
 The [bounded Linux experiment](../experiments/demand-paged-memory/README.md)
 measured a 4 MiB region with 0 resident pages before writing and 128

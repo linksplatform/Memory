@@ -195,6 +195,26 @@ using var memory = new FileMappedResizableDirectMemory(
 
 ## Demand-paged memory
 
+Use `DynamicMemory` for automatic growth and reclamation within a fixed
+address range. Omit the path for RAM. With a new file, this example grows
+it to 8,193 bytes and then shrinks it to zero.
+
+```csharp
+using var store = new DynamicMemory(16 * 1024 * 1024, "store.bin");
+store.Access(8192, 1, bytes =>
+{
+    ref byte value = ref bytes[0];
+    value = 42;
+});
+store.Access(8192, 1, bytes => bytes.Clear());
+```
+
+Keep pointers and references inside the synchronous callback. Use one
+access at a time and give the instance exclusive use of its file. RAM
+access scans the affected pages and releases those that are entirely zero.
+File access saves the range on normal return and trims a cleared tail.
+Clearing a value after a large gap can require reading back through the gap.
+
 `DemandPagedMemory` owns a volatile byte region of fixed `Capacity`.
 Request an in-bounds range with `Access` to read or write it using a
 synchronous callback. The callback keeps the region alive. Use any pointer

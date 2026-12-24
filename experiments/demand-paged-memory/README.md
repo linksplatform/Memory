@@ -19,4 +19,5 @@ It also tests whether a user-mode `userfaultfd` can register the untouched
 range and supports `UFFDIO_ZEROPAGE`. The descriptor is closed before any
 bytes are accessed, so the writes use the kernel's ordinary demand paging.
 Both registration and the zero-page capability check succeeded on the
-development runner. The library itself requires only the ordinary mapping.
+development runner. A second Linux environment returned `Operation not permitted`
+for `userfaultfd` and still reported 0 then 128 resident pages. The library itself requires only the ordinary mapping.
