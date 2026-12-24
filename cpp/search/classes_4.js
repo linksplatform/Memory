@@ -9,5 +9,6 @@ var searchData=
   ['fixeddirectmemorybase_6',['FixedDirectMemoryBase',['../classPlatform_1_1Memory_1_1FixedDirectMemoryBase.html',1,'Platform::Memory']]],
   ['fixeddirectmemorybase_3c_20filemappedresizabledirectmemory_2c_20tbase_2e_2e_2e_20_3e_7',['FixedDirectMemoryBase&lt; FileMappedResizableDirectMemory, TBase... &gt;',['../classPlatform_1_1Memory_1_1FixedDirectMemoryBase.html',1,'Platform::Memory']]],
   ['fixeddirectmemorybase_3c_20heapresizabledirectmemory_2c_20tbase_2e_2e_2e_20_3e_8',['FixedDirectMemoryBase&lt; HeapResizableDirectMemory, TBase... &gt;',['../classPlatform_1_1Memory_1_1FixedDirectMemoryBase.html',1,'Platform::Memory']]],
-  ['fixedview_9',['FixedView',['../classPlatform_1_1Memory_1_1Internal_1_1FixedView.html',1,'Platform::Memory::Internal']]]
+  ['fixedview_9',['FixedView',['../classPlatform_1_1Memory_1_1Internal_1_1FixedView.html',1,'Platform::Memory::Internal']]],
+  ['functionarraymemory_10',['FunctionArrayMemory',['../classPlatform_1_1Memory_1_1FunctionArrayMemory.html',1,'Platform::Memory']]]
 ];

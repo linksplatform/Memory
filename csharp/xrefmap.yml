@@ -2153,6 +2153,113 @@ references:
   fullName.vb: Platform.Memory.FixedDirectMemoryExtensions.AsRawMemory(Of T)(Platform.Memory.IFixedDirectMemory)
   nameWithType: FixedDirectMemoryExtensions.AsRawMemory<T>(IFixedDirectMemory)
   nameWithType.vb: FixedDirectMemoryExtensions.AsRawMemory(Of T)(IFixedDirectMemory)
+- uid: Platform.Memory.FunctionArrayMemory`1
+  name: FunctionArrayMemory<TElement>
+  href: api/Platform.Memory.FunctionArrayMemory-1.html
+  commentId: T:Platform.Memory.FunctionArrayMemory`1
+  name.vb: FunctionArrayMemory(Of TElement)
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement)
+  nameWithType: FunctionArrayMemory<TElement>
+  nameWithType.vb: FunctionArrayMemory(Of TElement)
+- uid: Platform.Memory.FunctionArrayMemory`1.#ctor(System.Int64,System.Func{System.Int64,`0})
+  name: FunctionArrayMemory(long, Func<long, TElement>)
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1__ctor_System_Int64_System_Func_System_Int64__0__
+  commentId: M:Platform.Memory.FunctionArrayMemory`1.#ctor(System.Int64,System.Func{System.Int64,`0})
+  name.vb: New(Long, Func(Of Long, TElement))
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.FunctionArrayMemory(long, System.Func<long, TElement>)
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).New(Long, System.Func(Of Long, TElement))
+  nameWithType: FunctionArrayMemory<TElement>.FunctionArrayMemory(long, Func<long, TElement>)
+  nameWithType.vb: FunctionArrayMemory(Of TElement).New(Long, Func(Of Long, TElement))
+- uid: Platform.Memory.FunctionArrayMemory`1.#ctor(System.Int64,System.Func{System.Int64,`0},System.Action{System.Int64,`0})
+  name: FunctionArrayMemory(long, Func<long, TElement>, Action<long, TElement>?)
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1__ctor_System_Int64_System_Func_System_Int64__0__System_Action_System_Int64__0__
+  commentId: M:Platform.Memory.FunctionArrayMemory`1.#ctor(System.Int64,System.Func{System.Int64,`0},System.Action{System.Int64,`0})
+  name.vb: New(Long, Func(Of Long, TElement), Action(Of Long, TElement))
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.FunctionArrayMemory(long, System.Func<long, TElement>, System.Action<long, TElement>?)
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).New(Long, System.Func(Of Long, TElement), System.Action(Of Long, TElement))
+  nameWithType: FunctionArrayMemory<TElement>.FunctionArrayMemory(long, Func<long, TElement>, Action<long, TElement>?)
+  nameWithType.vb: FunctionArrayMemory(Of TElement).New(Long, Func(Of Long, TElement), Action(Of Long, TElement))
+- uid: Platform.Memory.FunctionArrayMemory`1.#ctor*
+  name: FunctionArrayMemory
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1__ctor_
+  commentId: Overload:Platform.Memory.FunctionArrayMemory`1.#ctor
+  isSpec: "True"
+  name.vb: New
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.FunctionArrayMemory
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).New
+  nameWithType: FunctionArrayMemory<TElement>.FunctionArrayMemory
+  nameWithType.vb: FunctionArrayMemory(Of TElement).New
+- uid: Platform.Memory.FunctionArrayMemory`1.CanWrite
+  name: CanWrite
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1_CanWrite
+  commentId: P:Platform.Memory.FunctionArrayMemory`1.CanWrite
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.CanWrite
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).CanWrite
+  nameWithType: FunctionArrayMemory<TElement>.CanWrite
+  nameWithType.vb: FunctionArrayMemory(Of TElement).CanWrite
+- uid: Platform.Memory.FunctionArrayMemory`1.CanWrite*
+  name: CanWrite
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1_CanWrite_
+  commentId: Overload:Platform.Memory.FunctionArrayMemory`1.CanWrite
+  isSpec: "True"
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.CanWrite
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).CanWrite
+  nameWithType: FunctionArrayMemory<TElement>.CanWrite
+  nameWithType.vb: FunctionArrayMemory(Of TElement).CanWrite
+- uid: Platform.Memory.FunctionArrayMemory`1.Item(System.Int64)
+  name: this[long]
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1_Item_System_Int64_
+  commentId: P:Platform.Memory.FunctionArrayMemory`1.Item(System.Int64)
+  name.vb: this[](Long)
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.this[long]
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).this[](Long)
+  nameWithType: FunctionArrayMemory<TElement>.this[long]
+  nameWithType.vb: FunctionArrayMemory(Of TElement).this[](Long)
+- uid: Platform.Memory.FunctionArrayMemory`1.Item*
+  name: this
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1_Item_
+  commentId: Overload:Platform.Memory.FunctionArrayMemory`1.Item
+  isSpec: "True"
+  name.vb: this[]
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.this
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).this[]
+  nameWithType: FunctionArrayMemory<TElement>.this
+  nameWithType.vb: FunctionArrayMemory(Of TElement).this[]
+- uid: Platform.Memory.FunctionArrayMemory`1.Length
+  name: Length
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1_Length
+  commentId: P:Platform.Memory.FunctionArrayMemory`1.Length
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.Length
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).Length
+  nameWithType: FunctionArrayMemory<TElement>.Length
+  nameWithType.vb: FunctionArrayMemory(Of TElement).Length
+- uid: Platform.Memory.FunctionArrayMemory`1.Length*
+  name: Length
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1_Length_
+  commentId: Overload:Platform.Memory.FunctionArrayMemory`1.Length
+  isSpec: "True"
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.Length
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).Length
+  nameWithType: FunctionArrayMemory<TElement>.Length
+  nameWithType.vb: FunctionArrayMemory(Of TElement).Length
+- uid: Platform.Memory.FunctionArrayMemory`1.Size
+  name: Size
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1_Size
+  commentId: P:Platform.Memory.FunctionArrayMemory`1.Size
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.Size
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).Size
+  nameWithType: FunctionArrayMemory<TElement>.Size
+  nameWithType.vb: FunctionArrayMemory(Of TElement).Size
+- uid: Platform.Memory.FunctionArrayMemory`1.Size*
+  name: Size
+  href: api/Platform.Memory.FunctionArrayMemory-1.html#Platform_Memory_FunctionArrayMemory_1_Size_
+  commentId: Overload:Platform.Memory.FunctionArrayMemory`1.Size
+  isSpec: "True"
+  fullName: Platform.Memory.FunctionArrayMemory<TElement>.Size
+  fullName.vb: Platform.Memory.FunctionArrayMemory(Of TElement).Size
+  nameWithType: FunctionArrayMemory<TElement>.Size
+  nameWithType.vb: FunctionArrayMemory(Of TElement).Size
 - uid: Platform.Memory.HeapFixedDirectMemory
   name: HeapFixedDirectMemory
   href: api/Platform.Memory.HeapFixedDirectMemory.html

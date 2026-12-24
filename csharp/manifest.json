@@ -233,6 +233,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.FunctionArrayMemory-1.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.FunctionArrayMemory-1.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.FunctionArrayMemory<TElement>",
+      "Summary": "<p>Computes each element on demand. Only the callbacks can retain writes.</p>\n<p>Вычисляет каждый элемент по запросу. Записи сохраняются только обработчиками.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.HeapFixedDirectMemory.yml",
       "output": {
         ".html": {

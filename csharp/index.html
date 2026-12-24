@@ -439,6 +439,10 @@ memory.PointerChanged += (_, current) =&gt; cached = current;
 memory.ShrinkToFit();
 </code></pre>
 <h2 id="array-memory">Array memory</h2>
+<p>Use <a href="https://github.com/linksplatform/Memory/blob/main/examples/function-memory/Program.cs"><code>FunctionArrayMemory&lt;T&gt;</code></a>
+for an indexed view that computes each read on demand. Pass an element count,
+a reader and optionally a writer. Without a writer the view is read-only.
+To retain edits, have the writer update state shared with the reader.</p>
 <p><code>IArrayMemory&lt;T&gt;.Length</code> counts complete elements and is the bound for
 indexed reads. <code>IMemory.Size</code> reports the number of bytes, including any
 trailing bytes in a file or direct-memory block. <code>ArrayMemory&lt;T&gt;</code> takes the
