@@ -32,7 +32,7 @@ borrower finishes. `DynamicMemory.Access` supplies this boundary in both
 languages. Use the span's indexer for a byte reference, or `fixed` in C#
 and `data()` in C++ for a pointer. Keep both inside the synchronous callback.
 Nested access is rejected. Serialize access and destruction in C++. In C#
-the owner serializes calls and rejects disposal from within its callback.
+the owner serializes calls and defers release until the callback returns.
 
 - **RAM.** The owner reserves inaccessible pages and commits only the
   page-aligned window containing the request, using the same native
@@ -57,7 +57,8 @@ the owner serializes calls and rejects disposal from within its callback.
 The reservation itself stays fixed. The callback design allows disk length
 to change without moving a live pointer or keeping an oversized file mapping.
 For hot loops where the scan or copy would dominate, use `DemandPagedMemory`
-or manage commitment and shrinking explicitly with `VirtualResizableDirectMemory`.
+or manage commitment and shrinking explicitly with
+`VirtualResizableDirectMemory`.
 
 ## Platform behavior
 

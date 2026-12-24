@@ -22,7 +22,6 @@ namespace Platform.Memory.Tests
                 ref var last = ref bytes[1];
                 last = 2;
                 Assert.Throws<InvalidOperationException>(() => memory.Access(0, 1, _ => { }));
-                Assert.Throws<InvalidOperationException>(memory.Dispose);
             });
             memory.Access(page, 1, bytes => bytes.Clear());
             memory.Access(page - 1, 2, bytes =>
@@ -35,6 +34,23 @@ namespace Platform.Memory.Tests
                 }
             });
             Assert.Throws<ArgumentOutOfRangeException>(() => memory.Access(page, 2, _ => { }));
+        }
+
+        [Fact]
+        public unsafe void DisposalDefersReleaseUntilTheCallbackFinishes()
+        {
+            using var memory = new DynamicMemory(1);
+            memory.Access(0, 1, bytes =>
+            {
+                fixed (byte* address = bytes)
+                {
+                    memory.Dispose();
+                    Assert.Throws<ObjectDisposedException>(() => memory.Access(0, 1, _ => { }));
+                    System.Threading.Volatile.Write(ref *address, (byte)42);
+                    Assert.Equal(42, System.Threading.Volatile.Read(ref *address));
+                }
+            });
+            Assert.Throws<ObjectDisposedException>(() => memory.Access(0, 1, _ => { }));
         }
 
         [Fact]

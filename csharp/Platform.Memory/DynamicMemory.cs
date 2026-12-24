@@ -14,9 +14,13 @@ namespace Platform.Memory
         private readonly FileStream? _file;
         private readonly Lock _gate = new();
         private bool _active;
+        private bool _disposed;
+
+        /// <summary>Reserves a byte limit for volatile memory.</summary>
+        public DynamicMemory(long capacity) : this(capacity, null) { }
 
         /// <summary>Reserves a byte limit with optional persistent storage in a raw file.</summary>
-        public DynamicMemory(long capacity, string? path = null)
+        public DynamicMemory(long capacity, string? path)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(capacity, (long)nint.MaxValue - (Page - 1));
@@ -28,9 +32,13 @@ namespace Platform.Memory
                 {
                     _file = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
                     if (_file.Length > capacity)
+                    {
                         throw new ArgumentException("File exceeds the virtual range.", nameof(path));
+                    }
                     if (OperatingSystem.IsWindows())
+                    {
                         WindowsSparseFile.TryEnable(_file.SafeFileHandle);
+                    }
                 }
             }
             catch
@@ -56,8 +64,11 @@ namespace Platform.Memory
             ArgumentOutOfRangeException.ThrowIfGreaterThan((long)length, Capacity - offset, nameof(length));
             lock (_gate)
             {
-                ObjectDisposedException.ThrowIf(_region.IsClosed, this);
-                if (_active) throw new InvalidOperationException("Nested access is unsafe.");
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                if (_active)
+                {
+                    throw new InvalidOperationException("Nested access is unsafe.");
+                }
                 _active = true;
                 try
                 {
@@ -94,13 +105,19 @@ namespace Platform.Memory
                         for (var start = first; start < end; start += Page)
                         {
                             if (!new ReadOnlySpan<byte>(address + start, Page).ContainsAnyExcept((byte)0))
+                            {
                                 _region.Decommit(start, Page);
+                            }
                         }
                     }
                 }
                 finally
                 {
                     _active = false;
+                    if (_disposed)
+                    {
+                        Release();
+                    }
                     GC.KeepAlive(_region);
                 }
             }
@@ -118,7 +135,10 @@ namespace Platform.Memory
 
             var used = bytes.LastIndexOfAnyExcept((byte)0) + 1;
             // Leave sparse gaps untouched. An imported file may already have a zero suffix.
-            if (previous == 0 && used == 0) return;
+            if (previous == 0 && used == 0)
+            {
+                return;
+            }
             var trim = used < previous && (offset + bytes.Length >= size || FindEnd(file, size) <= offset + bytes.Length);
             var write = trim ? used : Math.Max(previous, used);
             if (write > 0)
@@ -128,7 +148,9 @@ namespace Platform.Memory
                 file.Flush();
             }
             if (trim)
+            {
                 file.SetLength(used == 0 ? FindEnd(file, offset) : offset + used);
+            }
         }
 
         private static long FindEnd(FileStream file, long end)
@@ -141,20 +163,35 @@ namespace Platform.Memory
                 file.Position = end;
                 file.ReadExactly(chunk);
                 var last = chunk.LastIndexOfAnyExcept((byte)0);
-                if (last >= 0) return end + last + 1;
+                if (last >= 0)
+                {
+                    return end + last + 1;
+                }
             }
             return 0;
         }
 
-        /// <summary>Releases the address range and closes any backing file.</summary>
+        /// <summary>Releases the region and file after any active callback finishes.</summary>
         public void Dispose()
         {
             lock (_gate)
             {
-                if (_active) throw new InvalidOperationException("Cannot dispose during access.");
-                _region.Dispose();
-                _file?.Dispose();
+                if (_disposed)
+                {
+                    return;
+                }
+                _disposed = true;
+                if (!_active)
+                {
+                    Release();
+                }
             }
+        }
+
+        private void Release()
+        {
+            _region.Dispose();
+            _file?.Dispose();
         }
     }
 }
