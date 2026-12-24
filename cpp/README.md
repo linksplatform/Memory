@@ -112,6 +112,42 @@ and the default growth step.
 The configurable type accepts the same optional interfaces and callback
 support as the default heap type.
 
+## Demand-paged memory
+
+Use `DynamicMemory` for automatic growth and reclamation within a fixed
+address range. Omit the path for RAM. With a new file, this example grows
+it to 8,193 bytes and then shrinks it to zero.
+
+```cpp
+Platform::Memory::DynamicMemory store{16 * 1024 * 1024, "store.bin"};
+store.Access(8192, 1, [](auto bytes) {
+    auto& value = bytes[0];
+    value = std::byte{42};
+});
+store.Access(8192, 1, [](auto bytes) { *bytes.data() = std::byte{}; });
+```
+
+Keep pointers and references inside the synchronous callback. Use one
+access at a time and give the instance exclusive use of its file. RAM
+access scans the affected pages and releases those that are entirely zero.
+File access saves the range on normal return and trims a cleared tail.
+Clearing a value after a large gap can require reading back through the gap.
+
+`DemandPagedMemory` owns a volatile byte region of fixed `Capacity()`.
+Get a checked span with `Bytes(offset, length)`. The region stays at the
+same address during the owner's lifetime. Keep spans and pointers within
+their ranges and coordinate overlapping reads, writes, and destruction.
+
+```cpp
+Platform::Memory::DemandPagedMemory memory{16 * 1024 * 1024};
+memory.Bytes(8 * 1024 * 1024, 1)[0] = std::byte{42};
+```
+
+Untouched bytes read as zero. Windows commits the pages of the requested
+range before returning the span. Linux and macOS supply pages when they are
+touched. Choose a maximum capacity at construction. Use `Resize()` on a
+resizable memory type when the block needs a changeable size.
+
 ## Size and reservation
 
 Heap, file-mapped, and temporary-file memories have a positive byte

@@ -34,6 +34,7 @@ for element indices. C++ also supports
 | --- | --- | --- |
 | [`HeapResizableDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.HeapResizableDirectMemory.html) | [Initialization](csharp/README.md#heap-memory-initialization) | [Alignment](cpp/README.md#heap-alignment-and-capacity-errors) |
 | `VirtualResizableDirectMemory`, `VirtualArrayMemory<T>` | [Anonymous pages](csharp/README.md#anonymous-virtual-memory) | [Anonymous pages](cpp/README.md#anonymous-virtual-memory) |
+| [Demand-paged memory](docs/automatic-memory-growth.md) | [Checked ranges](csharp/README.md#demand-paged-memory) | [Checked ranges](cpp/README.md#demand-paged-memory) |
 | `HeapFixedDirectMemory`, `FileMappedFixedDirectMemory` | [Fixed allocations](csharp/README.md#fixed-allocations) | [Fixed allocations](cpp/README.md#fixed-allocations) |
 | [`FileMappedResizableDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.FileMappedResizableDirectMemory.html), [`TemporaryFileMappedResizableDirectMemory`](https://linksplatform.github.io/Memory/csharp/api/Platform.Memory.TemporaryFileMappedResizableDirectMemory.html) | [Mapped files](csharp/README.md#mapped-files) | [Mapped files](cpp/README.md#mapped-files) |
 | Read an existing file without changing it | [Read-only views](csharp/README.md#read-only-mappings) · [Mappers](csharp/README.md#mapping-backends) | [Backends and views](cpp/README.md#mapping-backends-and-read-only-views) |

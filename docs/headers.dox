@@ -149,3 +149,11 @@
 /** @file IFixedDirectMemory.h
  *  @brief Query fixed capacity and obtain the storage address by value through a runtime interface.
  */
+
+/** @file DemandPagedMemory.h
+ *  @brief Access checked spans at stable virtual addresses.
+ */
+
+/** @file DynamicMemory.h
+ *  @brief Access RAM or file bytes and automatically reclaim zero pages.
+ */
