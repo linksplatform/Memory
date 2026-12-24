@@ -1,4 +1,6 @@
 #include <limits>
+#include <DynamicMemory.h>
+#include <random>
 #include <gtest/gtest.h>
 #include <DemandPagedMemory.h>
 #include <ResizableDirectMemoryBase.h>
@@ -80,13 +82,7 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(1, resident[2] & 1);
     }
 #endif
-}
 
-#include <DynamicMemory.h>
-#include <random>
-
-namespace Platform::Memory::Tests
-{
     TEST(DynamicMemory, ReleasesOnlyEmptyPagesAndReusesAddresses)
     {
         const auto page = Internal::PageSize;
@@ -144,6 +140,18 @@ namespace Platform::Memory::Tests
             });
             EXPECT_EQ(0u, std::filesystem::file_size(path));
         }
+        // Import a padded file and clear an interior byte before clearing the last value.
+        std::filesystem::resize_file(path, last);
+        {
+            DynamicMemory memory{last + 1, path};
+            memory.Access(0, 3, [](auto bytes) { bytes[0] = bytes[2] = std::byte{1}; });
+            memory.Access(0, 1, [](auto bytes) { bytes[0] = std::byte{}; });
+            memory.Access(2, 1, [](auto bytes) {
+                EXPECT_EQ(std::byte{1}, bytes[0]);
+                bytes[0] = std::byte{};
+            });
+        }
+        EXPECT_EQ(0u, std::filesystem::file_size(path));
         std::filesystem::remove(path);
     }
 }

@@ -113,18 +113,21 @@ namespace Platform.Memory
             file.Position = offset;
             file.ReadExactly(bytes[..count]);
             bytes[count..].Clear();
+            var previous = bytes[..count].LastIndexOfAnyExcept((byte)0) + 1;
             action(bytes);
 
             var used = bytes.LastIndexOfAnyExcept((byte)0) + 1;
-            var reachesEnd = offset + bytes.Length >= size;
-            var write = reachesEnd ? used : bytes.Length;
+            // Leave sparse gaps untouched. An imported file may already have a zero suffix.
+            if (previous == 0 && used == 0) return;
+            var trim = used < previous && (offset + bytes.Length >= size || FindEnd(file, size) <= offset + bytes.Length);
+            var write = trim ? used : Math.Max(previous, used);
             if (write > 0)
             {
                 file.Position = offset;
                 file.Write(bytes[..write]);
                 file.Flush();
             }
-            if (reachesEnd && offset < size && offset + used < size)
+            if (trim)
                 file.SetLength(used == 0 ? FindEnd(file, offset) : offset + used);
         }
 

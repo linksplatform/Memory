@@ -90,16 +90,21 @@ namespace Platform::Memory
             return 0;
         }
 
-        void Save(std::size_t offset, std::span<const std::byte> bytes, std::size_t size)
+        void Save(std::size_t offset, std::span<const std::byte> bytes, std::size_t size, std::size_t previous)
         {
-            const auto used = offset + bytes.size() >= size ? Used(bytes) : bytes.size();
-            if (used > 0)
+            const auto used = Used(bytes);
+            // Leave sparse gaps untouched. An imported file may already have a zero suffix.
+            if (!previous && !used) return;
+            const bool trim = used < previous &&
+                (offset + bytes.size() >= size || FindEnd(size) <= offset + bytes.size());
+            const auto count = trim ? used : (std::max)(previous, used);
+            if (count > 0)
             {
                 Seek(offset);
-                if (std::fwrite(bytes.data(), 1, used, _file.get()) != used || std::fflush(_file.get()) != 0)
+                if (std::fwrite(bytes.data(), 1, count, _file.get()) != count || std::fflush(_file.get()) != 0)
                     Failure();
             }
-            if (offset + bytes.size() >= size && offset + used < size)
+            if (trim)
             {
                 const auto end = used == 0 ? FindEnd(offset) : offset + used;
             #ifdef _WIN32
@@ -173,8 +178,9 @@ namespace Platform::Memory
                     const auto count = offset < size ? (std::min)(size - offset, length) : 0;
                     if (count) Read(offset, bytes.first(count));
                     std::ranges::fill(bytes.subspan(count), std::byte{});
+                    const auto previous = Used(bytes.first(count));
                     action(std::span{bytes});
-                    Save(offset, bytes, size);
+                    Save(offset, bytes, size, previous);
                 }
                 else action(std::span{bytes});
             }

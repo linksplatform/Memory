@@ -38,6 +38,28 @@ namespace Platform.Memory.Tests
         }
 
         [Fact]
+        public void ClearingLastValueTruncatesImportedPadding()
+        {
+            var path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllBytes(path, [1, 0, 1, 0, 0]);
+                using var memory = new DynamicMemory(5, path);
+                memory.Access(0, 1, bytes => bytes.Clear());
+                memory.Access(2, 1, bytes =>
+                {
+                    Assert.Equal(1, bytes[0]);
+                    bytes.Clear();
+                });
+                Assert.Equal(0, new FileInfo(path).Length);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
         public void FileGrowsPersistsAndTruncatesAcrossZeroGaps()
         {
             var last = 3 * Environment.SystemPageSize;
