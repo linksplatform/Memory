@@ -143,6 +143,11 @@ behavior. To migrate a reservation increase to a target byte count, call
 
 ## Array memories
 
+Use [`FunctionArrayMemory<T>`](https://github.com/linksplatform/Memory/blob/main/examples/function-memory/main.cpp)
+for an indexed view that computes each read on demand. Pass an element count,
+a reader and optionally a writer. Without a writer the view is read-only.
+To retain edits, have the writer update state shared with the reader.
+
 `IArrayMemory<T>` mirrors the C# interface. `Size()` is the size in bytes and
 `Length()` is the number of complete elements. `Size()`, `Length()` and
 `Get(index)` are `const`, so a `const IArrayMemory<T>&` can be read but not

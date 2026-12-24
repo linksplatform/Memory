@@ -50,6 +50,10 @@
  *  @brief Store elements in a vector with checked Get and Set operations.
  */
 
+/** @file FunctionArrayMemory.h
+ *  @brief Compute elements on demand and optionally handle writes through a callback.
+ */
+
 /** @file ArrayMemoryAsDirectMemoryAdapter.h
  *  @brief Borrow contiguous array storage or copy elements into a snapshot with explicit writeback.
  */
