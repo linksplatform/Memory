@@ -13,7 +13,7 @@ Console.WriteLine(Squares(origin)[3]);
 // Keep only edits to an identity function and record them in order.
 var edits = new Dictionary<long, long>();
 var journal = new List<(long Index, long Value)>();
-IArrayMemory<long> view = new FunctionArrayMemory<long>(1_000_000_000_000,
+var view = new FunctionArrayMemory<long>(1_000_000_000_000,
     i => edits.GetValueOrDefault(i, i),
     (i, value) =>
     {

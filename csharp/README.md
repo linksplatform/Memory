@@ -467,6 +467,11 @@ memory.ShrinkToFit();
 
 ## Array memory
 
+Use [`FunctionArrayMemory<T>`](https://github.com/linksplatform/Memory/blob/main/examples/function-memory/Program.cs)
+for an indexed view that computes each read on demand. Pass an element count,
+a reader and optionally a writer. Without a writer the view is read-only.
+To retain edits, have the writer update state shared with the reader.
+
 `IArrayMemory<T>.Length` counts complete elements and is the bound for
 indexed reads. `IMemory.Size` reports the number of bytes, including any
 trailing bytes in a file or direct-memory block. `ArrayMemory<T>` takes the
