@@ -87,21 +87,38 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: |
+      - name: Validate the locked native inventory
+        shell: bash
+        run: |
           python3 experiments/ci-audit/test_audit.py
           python3 scripts/audit-conan.py | tee "$RUNNER_TEMP/locked.cdx.json"
-      - name: Audit the SBOM on trusted main builds
+      - name: Check provider configuration before installing Conan
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
-          CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER: ${{ secrets.CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER }}
+          CONFIGURED: ${{ secrets.CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER != '' }}
         run: |
-          if [[ -z "$CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER" ]]; then
-            echo "::error::Native audit unavailable. Register at https://audit.conan.io/register and set CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER in Actions secrets."
+          if [[ "$CONFIGURED" != true ]]; then
+            echo "::error::Native audit unavailable. Register at https://conan.io/audit/register, activate the token, set CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER in Actions secrets and rerun Repository checks on main."
             exit 1
           fi
           python3 -m venv "$RUNNER_TEMP/audit"
           "$RUNNER_TEMP/audit/bin/pip" install -r cpp/requirements.txt
+      - name: Audit all build and runtime references on trusted main
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER: ${{ secrets.CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER }}
+        run: |
           "$RUNNER_TEMP/audit/bin/conan" audit list --sbom "$RUNNER_TEMP/locked.cdx.json" --format=json | tee "$RUNNER_TEMP/conan.json"
           python3 scripts/audit-conan.py "$RUNNER_TEMP/conan.json"
       - if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
         run: echo "::notice::Validated the native dependency inventory. Provider queries require the audit token on main."
+      - name: Retain the inventory and available provider evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-audit
+          path: |
+            ${{ runner.temp }}/locked.cdx.json
+            ${{ runner.temp }}/conan.json
+          if-no-files-found: error
