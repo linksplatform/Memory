@@ -1,0 +1,23 @@
+FF
+======================================================================
+FAIL: test_protected_release_checks_all_missing_settings_before_staging (__main__.ReleaseTest.test_protected_release_checks_all_missing_settings_before_staging) (target='csharp')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "experiments/release-automation/test_release.py", line 218, in test_protected_release_checks_all_missing_settings_before_staging
+    self.assertNotEqual(result.returncode, 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_protected_release_checks_all_missing_settings_before_staging (__main__.ReleaseTest.test_protected_release_checks_all_missing_settings_before_staging) (target='cpp')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "experiments/release-automation/test_release.py", line 218, in test_protected_release_checks_all_missing_settings_before_staging
+    self.assertNotEqual(result.returncode, 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.287s
+
+FAILED (failures=2)

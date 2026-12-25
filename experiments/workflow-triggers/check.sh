@@ -93,6 +93,21 @@ expect with-ready pass <<'YAML'
 on: {pull_request: {types: [opened, synchronize, reopened, ready_for_review]}}
 YAML
 
+expect cancel-ready fail <<'YAML'
+on: {pull_request: {types: [opened, synchronize, reopened, ready_for_review]}}
+concurrency: {group: lint, cancel-in-progress: true}
+jobs: {}
+YAML
+
+expect floating-matrix fail <<'YAML'
+on: push
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy: {matrix: {os: [ubuntu-26.04, windows-latest]}}
+    timeout-minutes: 5
+YAML
+
 expect cancel-writer fail <<'YAML'
 on: push
 jobs:
@@ -112,6 +127,16 @@ jobs:
     steps:
       - uses: github/codeql-action/init@v4.39.5
       - uses: github/codeql-action/analyze@v4.39.7
+YAML
+
+expect manual-overlay fail <<'YAML'
+on: push
+jobs:
+  scan:
+    steps:
+      - uses: github/codeql-action/init@v4
+        with:
+          build-mode: manual
 YAML
 
 expect invalid-run-filter fail <<'YAML'

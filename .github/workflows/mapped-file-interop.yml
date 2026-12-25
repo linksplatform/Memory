@@ -18,6 +18,7 @@ on:
       - '.github/actions/setup-cpp/**'
       - '.github/workflows/mapped-file-interop.yml'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'csharp/**'
       - 'cpp/**'
@@ -48,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, windows-latest, macos-26-intel]
+        os: [ubuntu-26.04, windows-2025, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -106,7 +107,7 @@ jobs:
       fail-fast: false
       matrix:
         # Use the same macOS image for fixtures and the full Rust mapper suite.
-        os: [ubuntu-latest, windows-latest, macos-26-intel]
+        os: [ubuntu-26.04, windows-2025, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:

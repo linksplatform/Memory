@@ -2,6 +2,7 @@ name: Workflow triggers
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/**'
       - '**/*.sh'
@@ -25,9 +26,13 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
-  group: lint-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: lint-${{ github.event.action == 'synchronize' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
 
 env:
   GIT_CONFIG_COUNT: '1'
@@ -50,6 +55,7 @@ jobs:
         run: bash experiments/workflow-triggers/check.sh
       - run: python experiments/ci-audit/test_diagnostics.py
       - run: python experiments/ci-audit/test_sarif.py
+      - run: python experiments/ci-audit/test_pages.py
       - run: python experiments/dependencies/test_inventory.py
       - run: bash experiments/ci-audit/check-runner.sh
       - name: Lint Python and shell scripts

@@ -34,7 +34,7 @@ jobs:
       group: memory-version-commit
       cancel-in-progress: false
       queue: max
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       ref: ${{ steps.prepare.outputs.ref }}
@@ -66,6 +66,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ inputs.target }}
+          # The protected main branch restricts pushes to an allowlist.
+          MISSING_RELEASE_APP: ${{ github.repository == 'linksplatform/Memory' && github.ref_protected && vars.RELEASE_APP_CLIENT_ID == '' }}
+          MISSING_NUGET: ${{ vars.NUGET_USER == '' && secrets.nuget-token == '' }}
         run: python3 scripts/release.py prepare "$TARGET"
 
   authenticate:
@@ -74,7 +77,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: Check Trusted Publishing before building the saved release

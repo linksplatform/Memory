@@ -30,6 +30,6 @@ if [[ "$status" != 200 ]]; then
 fi
 
 printf '%s  %s\n' "$ARTIFACT_DIGEST" "$archive" | sha256sum --check
-unzip -q "$archive" -d "$directory/files"
+python3 "$(dirname "$0")/extract.py" "$archive" "$directory/files"
 diff -r "$SOURCE" "$directory/files"
 echo "Verified the archived files and SHA-256 digest for artifact $ARTIFACT_ID."

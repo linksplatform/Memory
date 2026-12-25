@@ -1,6 +1,8 @@
 import hashlib
 import io
 import os
+import runpy
+import stat
 import subprocess  # nosec B404: runs the fixed verifier shipped in this checkout.
 import tempfile
 import threading
@@ -78,6 +80,27 @@ class VerifyArtifactTest(unittest.TestCase):
                     server.shutdown()
                     thread.join()
         return result, downloads
+
+    def test_extract_only_validates_the_whole_archive_before_writing(self):
+        extract = runpy.run_path(SCRIPT.with_name("extract.py"))["extract_archive"]
+        link = zipfile.ZipInfo("link")
+        link.external_attr = (stat.S_IFLNK | 0o777) << 16
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "artifact.zip"
+            destination = Path(directory) / "site"
+            for name in ("/absolute", "../parent", "C:/file", "dir\\file", "./index.html", "index.html/child", link):
+                with self.subTest(name=name), zipfile.ZipFile(archive, "w") as stream:
+                    stream.writestr("index.html", "ok")
+                    stream.writestr(name, "invalid")
+                with self.assertRaises(ValueError):
+                    extract(archive, destination)
+                self.assertFalse(destination.exists())
+            with zipfile.ZipFile(archive, "w") as stream:
+                stream.writestr("csharp/index.html", "ok")
+            extract(archive, destination)
+            self.assertEqual((destination / "csharp/index.html").read_text(), "ok")
+            with self.assertRaises(FileExistsError):
+                extract(archive, destination)
 
     def test_metadata_visible_before_zip(self):
         result, downloads = self.run_verification([404, 200])

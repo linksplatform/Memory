@@ -18,12 +18,17 @@ def components(lock):
 
 
 def validate(refs, report):
-    if report.get("conan_error"):
-        raise ValueError(report["conan_error"])
+    if not isinstance(report, dict) or not isinstance(report.get("data"), dict):
+        raise TypeError("Missing Conan audit data")
+    if report.get("conan_error") or report.get("error"):
+        raise ValueError(report.get("conan_error") or report["error"])
     for ref in refs:
-        verdict = report.get("data", {}).get(ref, {})
-        findings = verdict.get("vulnerabilities", {})
-        if verdict.get("error") or findings.get("totalCount") != 0 or findings.get("edges") != []:
+        verdict = report["data"].get(ref)
+        if not isinstance(verdict, dict) or verdict.get("error"):
+            raise ValueError(f"{ref} was not scanned. See the provider report.")
+        findings = verdict.get("vulnerabilities")
+        count = findings.get("totalCount") if isinstance(findings, dict) else None
+        if not isinstance(count, int) or isinstance(count, bool) or count != 0 or findings.get("edges") != []:
             raise ValueError(f"{ref} has vulnerabilities or an incomplete audit. See the provider report.")
 
 

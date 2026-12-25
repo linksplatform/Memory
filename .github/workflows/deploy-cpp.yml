@@ -23,6 +23,7 @@ on:
       - '.github/actions/verify-artifact/**'
       - 'experiments/verify-artifact/**'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'cpp/**'
       - 'LICENSE'
@@ -85,7 +86,7 @@ jobs:
   build:
     needs: prepare-release
     if: ${{ !cancelled() && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       actions: read
@@ -181,7 +182,7 @@ jobs:
   publish-release:
     if: needs.prepare-release.outputs.ref != ''
     needs: [prepare-release, build, publish-nuget]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       actions: write
@@ -191,13 +192,10 @@ jobs:
         with:
           ref: ${{ needs.prepare-release.outputs.ref }}
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: $/.github/actions/verify-artifact
         with:
           name: cpp-release
-          path: ${{ runner.temp }}/cpp-release-zip
-          skip-decompress: true
-      - name: Extract the verified C++ release archive
-        run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
+          destination: ${{ runner.temp }}/cpp-release
       - name: Publish Conan and source archives to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -216,19 +214,16 @@ jobs:
   publish-nuget:
     if: needs.prepare-release.outputs.ref != ''
     needs: [prepare-release, build, sanitizers]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: $/.github/actions/verify-artifact
         with:
           name: cpp-release
-          path: ${{ runner.temp }}/cpp-release-zip
-          skip-decompress: true
-      - name: Extract the verified C++ release archive
-        run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
+          destination: ${{ runner.temp }}/cpp-release
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -243,7 +238,7 @@ jobs:
 
   verify-nuget:
     needs: [build, publish-nuget]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 32
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

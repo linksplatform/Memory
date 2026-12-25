@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 3,
+  "collectedAt": "2026-12-25T23:05:50.136Z",
+  "issueNumber": 220,
+  "prNumber": "221",
+  "branchName": "issue-220-d72b6af661d0",
+  "tool": "codex",
+  "sessionId": "01a2af53-db03-7ba0-8b9e-c9beb4064788",
+  "rawCommand": "/home/box/.nvm/versions/node/v26.15.1/bin/node /home/box/.bun/install/global/node_modules/@link-assistant/hive-mind/src/cli/solve.mjs https://github.com/linksplatform/Memory/issues/220 --development-log --deep-analysis --auto-merge --think high --attach-logs --verbose --no-tool-check --disable-report-issue --language en",
+  "developmentLogDirectory": "./dev/log/issues/220/pulls/221",
+  "caseStudyDirectory": "./docs/case-studies/issue-220",
+  "artifacts": {
+    "solveLog": "./dev/log/issues/220/pulls/221/sessions/01a2af53-db03-7ba0-8b9e-c9beb4064788/solve.log",
+    "solveLogRange": {
+      "startByte": 0,
+      "endByte": 2208067
+    },
+    "sessionFiles": [
+      "./dev/log/issues/220/pulls/221/sessions/01a2af53-db03-7ba0-8b9e-c9beb4064788/codex-01a2af53-db03-7ba0-8b9e-c9beb4064788.jsonl"
+    ]
+  }
+}
