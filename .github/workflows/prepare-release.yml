@@ -34,7 +34,7 @@ jobs:
       group: memory-version-commit
       cancel-in-progress: false
       queue: max
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
       ref: ${{ steps.prepare.outputs.ref }}
@@ -74,7 +74,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: Check Trusted Publishing before building the saved release

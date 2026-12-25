@@ -81,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-26-intel]
+        os: [ubuntu-26.04, windows-2025, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -123,7 +123,7 @@ jobs:
   pack:
     needs: prepare-release
     if: ${{ !cancelled() && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       actions: read
@@ -174,7 +174,7 @@ jobs:
   publish-github-package:
     needs: [prepare-release, test, pack]
     if: needs.prepare-release.outputs.ref != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -207,7 +207,7 @@ jobs:
   publish-nuget:
     needs: [prepare-release, test, pack]
     if: needs.prepare-release.outputs.ref != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -235,7 +235,7 @@ jobs:
   publish-release:
     needs: [prepare-release, pack, publish-github-package, publish-nuget]
     if: needs.prepare-release.outputs.ref != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       actions: write
@@ -260,7 +260,7 @@ jobs:
 
   verify-nuget:
     needs: [pack, publish-nuget]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 32
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

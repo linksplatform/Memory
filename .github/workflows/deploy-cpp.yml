@@ -85,7 +85,7 @@ jobs:
   build:
     needs: prepare-release
     if: ${{ !cancelled() && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       actions: read
@@ -181,7 +181,7 @@ jobs:
   publish-release:
     if: needs.prepare-release.outputs.ref != ''
     needs: [prepare-release, build, publish-nuget]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       actions: write
@@ -216,7 +216,7 @@ jobs:
   publish-nuget:
     if: needs.prepare-release.outputs.ref != ''
     needs: [prepare-release, build, sanitizers]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -243,7 +243,7 @@ jobs:
 
   verify-nuget:
     needs: [build, publish-nuget]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 32
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
