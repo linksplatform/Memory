@@ -38,6 +38,13 @@ def check(path):
         if len(codeql_refs) > 1:
             raise ValueError("use the same github/codeql-action revision throughout a job")
         for step in job.get("steps", []):
+            if step.get("uses", "").startswith("github/codeql-action/init@"):
+                options = step.get("with", {})
+                if (
+                    "manual" in options.get("build-mode", "")
+                    and job.get("env", {}).get("CODEQL_OVERLAY_DATABASE_MODE") != "none"
+                ):
+                    raise ValueError("use full CodeQL databases for manually traced builds")
             if (
                 step.get("uses", "").startswith("actions/checkout@")
                 and step.get("with", {}).get("persist-credentials") not in (False, "false")

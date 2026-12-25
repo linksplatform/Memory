@@ -114,6 +114,16 @@ jobs:
       - uses: github/codeql-action/analyze@v4.39.7
 YAML
 
+expect manual-overlay fail <<'YAML'
+on: push
+jobs:
+  scan:
+    steps:
+      - uses: github/codeql-action/init@v4
+        with:
+          build-mode: manual
+YAML
+
 expect invalid-run-filter fail <<'YAML'
 on:
   workflow_run:
