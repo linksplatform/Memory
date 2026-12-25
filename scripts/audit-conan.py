@@ -19,7 +19,7 @@ def components(lock):
 
 def validate(refs, report):
     if not isinstance(report, dict) or not isinstance(report.get("data"), dict):
-        raise ValueError("Missing Conan audit data")
+        raise TypeError("Missing Conan audit data")
     if report.get("conan_error") or report.get("error"):
         raise ValueError(report.get("conan_error") or report["error"])
     for ref in refs:

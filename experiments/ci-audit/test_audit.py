@@ -18,7 +18,7 @@ class AuditTests(unittest.TestCase):
             {"data": {"lib/1": None}},
             {"data": None},
         ):
-            with self.subTest(report=report), self.assertRaises(ValueError):
+            with self.subTest(report=report), self.assertRaises((ValueError, TypeError)):
                 audit["validate"](["lib/1"], report)
 
     def test_build_and_runtime_dependencies(self):

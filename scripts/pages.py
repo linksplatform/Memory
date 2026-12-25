@@ -18,7 +18,7 @@ def api(method):
     if result.returncode:
         # Only retry reads. A timed-out POST may have queued the build.
         if method == "GET" and re.search(
-            r"HTTP (429|5\d\d)|unexpected end|timeout|connection reset|unexpected EOF", result.stderr, re.I
+            r"HTTP (429|5\d\d)|unexpected end|timeout|connection reset|unexpected EOF", result.stderr, re.IGNORECASE
         ):
             raise ConnectionError(result.stderr.strip())
         raise RuntimeError(result.stderr.strip() or f"Pages {method} failed")

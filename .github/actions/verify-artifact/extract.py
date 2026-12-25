@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Adapted from link-foundation/python-ai-driven-development-pipeline-template, d22a817 (Unlicense).
 """Extract artifact ZIPs only after validating every destination and entry type."""
 
