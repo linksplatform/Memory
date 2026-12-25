@@ -1,0 +1,55 @@
+var annotated_dup =
+[
+    [ "Platform", "namespacePlatform.html", [
+      [ "Memory", "namespacePlatform_1_1Memory.html", [
+        [ "Internal", "namespacePlatform_1_1Memory_1_1Internal.html", [
+          [ "FixedView", "classPlatform_1_1Memory_1_1Internal_1_1FixedView.html", "classPlatform_1_1Memory_1_1Internal_1_1FixedView" ],
+          [ "HeapMemoryInitializationOption", "classPlatform_1_1Memory_1_1Internal_1_1HeapMemoryInitializationOption.html", "classPlatform_1_1Memory_1_1Internal_1_1HeapMemoryInitializationOption" ]
+        ] ],
+        [ "AllocationException", "classPlatform_1_1Memory_1_1AllocationException.html", "classPlatform_1_1Memory_1_1AllocationException" ],
+        [ "ArrayMemory", "classPlatform_1_1Memory_1_1ArrayMemory.html", null ],
+        [ "ArrayMemory&lt; TElement, TBase... &gt;", "classPlatform_1_1Memory_1_1ArrayMemory_3_01TElement_00_01TBase_8_8_8_01_4.html", "classPlatform_1_1Memory_1_1ArrayMemory_3_01TElement_00_01TBase_8_8_8_01_4" ],
+        [ "ArrayMemoryAsDirectMemoryAdapter", "classPlatform_1_1Memory_1_1ArrayMemoryAsDirectMemoryAdapter.html", "classPlatform_1_1Memory_1_1ArrayMemoryAsDirectMemoryAdapter" ],
+        [ "ArrayMemoryAsDirectMemoryAdapterGeneral", "classPlatform_1_1Memory_1_1ArrayMemoryAsDirectMemoryAdapterGeneral.html", "classPlatform_1_1Memory_1_1ArrayMemoryAsDirectMemoryAdapterGeneral" ],
+        [ "AsyncMemory", "classPlatform_1_1Memory_1_1AsyncMemory.html", "classPlatform_1_1Memory_1_1AsyncMemory" ],
+        [ "BasicFileMappedFixedDirectMemory", "classPlatform_1_1Memory_1_1BasicFileMappedFixedDirectMemory.html", "classPlatform_1_1Memory_1_1BasicFileMappedFixedDirectMemory" ],
+        [ "BasicHeapFixedDirectMemory", "classPlatform_1_1Memory_1_1BasicHeapFixedDirectMemory.html", "classPlatform_1_1Memory_1_1BasicHeapFixedDirectMemory" ],
+        [ "BasicHeapResizableDirectMemory", "classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory.html", "classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory" ],
+        [ "BasicMemoryMappedFileMapper", "classPlatform_1_1Memory_1_1BasicMemoryMappedFileMapper.html", "classPlatform_1_1Memory_1_1BasicMemoryMappedFileMapper" ],
+        [ "BasicNativeMapper", "classPlatform_1_1Memory_1_1BasicNativeMapper.html", "classPlatform_1_1Memory_1_1BasicNativeMapper" ],
+        [ "CapacityBelowUsedException", "classPlatform_1_1Memory_1_1CapacityBelowUsedException.html", "classPlatform_1_1Memory_1_1CapacityBelowUsedException" ],
+        [ "CapacityOverflowException", "classPlatform_1_1Memory_1_1CapacityOverflowException.html", null ],
+        [ "DemandPagedMemory", "classPlatform_1_1Memory_1_1DemandPagedMemory.html", "classPlatform_1_1Memory_1_1DemandPagedMemory" ],
+        [ "DirectMemoryAsArrayMemoryAdapter", "classPlatform_1_1Memory_1_1DirectMemoryAsArrayMemoryAdapter.html", null ],
+        [ "DirectMemoryAsArrayMemoryAdapter&lt; TElement, TMemory, TBase... &gt;", "classPlatform_1_1Memory_1_1DirectMemoryAsArrayMemoryAdapter_3_01TElement_00_01TMemory_00_01TBase_8_8_8_01_4.html", "classPlatform_1_1Memory_1_1DirectMemoryAsArrayMemoryAdapter_3_01TElement_00_01TMemory_00_01TBase_8_8_8_01_4" ],
+        [ "DistributedDirectMemory", "classPlatform_1_1Memory_1_1DistributedDirectMemory.html", "classPlatform_1_1Memory_1_1DistributedDirectMemory" ],
+        [ "DynamicMemory", "classPlatform_1_1Memory_1_1DynamicMemory.html", "classPlatform_1_1Memory_1_1DynamicMemory" ],
+        [ "FileArrayMemory", "classPlatform_1_1Memory_1_1FileArrayMemory.html", null ],
+        [ "FileArrayMemory&lt; TElement, TBase... &gt;", "classPlatform_1_1Memory_1_1FileArrayMemory_3_01TElement_00_01TBase_8_8_8_01_4.html", "classPlatform_1_1Memory_1_1FileArrayMemory_3_01TElement_00_01TBase_8_8_8_01_4" ],
+        [ "FileMappedMemoryLogEvent", "structPlatform_1_1Memory_1_1FileMappedMemoryLogEvent.html", "structPlatform_1_1Memory_1_1FileMappedMemoryLogEvent" ],
+        [ "FileMappedResizableDirectMemoryWithMapper", "classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper.html", "classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper" ],
+        [ "FileMapping", "classPlatform_1_1Memory_1_1FileMapping.html", "classPlatform_1_1Memory_1_1FileMapping" ],
+        [ "FixedDirectMemoryBase", "classPlatform_1_1Memory_1_1FixedDirectMemoryBase.html", "classPlatform_1_1Memory_1_1FixedDirectMemoryBase" ],
+        [ "FunctionArrayMemory", "classPlatform_1_1Memory_1_1FunctionArrayMemory.html", "classPlatform_1_1Memory_1_1FunctionArrayMemory" ],
+        [ "IArrayMemory", "classPlatform_1_1Memory_1_1IArrayMemory.html", null ],
+        [ "IArrayMemory&lt; TElement &gt;", "classPlatform_1_1Memory_1_1IArrayMemory_3_01TElement_01_4.html", "classPlatform_1_1Memory_1_1IArrayMemory_3_01TElement_01_4" ],
+        [ "IDirectMemory", "classPlatform_1_1Memory_1_1IDirectMemory.html", "classPlatform_1_1Memory_1_1IDirectMemory" ],
+        [ "IFixedDirectMemory", "classPlatform_1_1Memory_1_1IFixedDirectMemory.html", "classPlatform_1_1Memory_1_1IFixedDirectMemory" ],
+        [ "IMapper", "classPlatform_1_1Memory_1_1IMapper.html", "classPlatform_1_1Memory_1_1IMapper" ],
+        [ "IMemory", "classPlatform_1_1Memory_1_1IMemory.html", "classPlatform_1_1Memory_1_1IMemory" ],
+        [ "IRawMemory", "classPlatform_1_1Memory_1_1IRawMemory.html", "classPlatform_1_1Memory_1_1IRawMemory" ],
+        [ "IResizableDirectMemory", "classPlatform_1_1Memory_1_1IResizableDirectMemory.html", "classPlatform_1_1Memory_1_1IResizableDirectMemory" ],
+        [ "MappedVirtualArrayMemory", "classPlatform_1_1Memory_1_1MappedVirtualArrayMemory.html", "classPlatform_1_1Memory_1_1MappedVirtualArrayMemory" ],
+        [ "MappedVirtualResizableDirectMemory", "classPlatform_1_1Memory_1_1MappedVirtualResizableDirectMemory.html", "classPlatform_1_1Memory_1_1MappedVirtualResizableDirectMemory" ],
+        [ "MemoryCleanupException", "classPlatform_1_1Memory_1_1MemoryCleanupException.html", "classPlatform_1_1Memory_1_1MemoryCleanupException" ],
+        [ "NativeVirtualMemoryReservation", "classPlatform_1_1Memory_1_1NativeVirtualMemoryReservation.html", "classPlatform_1_1Memory_1_1NativeVirtualMemoryReservation" ],
+        [ "OverGrowException", "classPlatform_1_1Memory_1_1OverGrowException.html", "classPlatform_1_1Memory_1_1OverGrowException" ],
+        [ "RawMemory", "classPlatform_1_1Memory_1_1RawMemory.html", "classPlatform_1_1Memory_1_1RawMemory" ],
+        [ "ResizableDirectMemoryBase", "classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html", "classPlatform_1_1Memory_1_1ResizableDirectMemoryBase" ],
+        [ "ResizableDirectMemoryNotifications", "classPlatform_1_1Memory_1_1ResizableDirectMemoryNotifications.html", "classPlatform_1_1Memory_1_1ResizableDirectMemoryNotifications" ],
+        [ "SharedMemory", "classPlatform_1_1Memory_1_1SharedMemory.html", "classPlatform_1_1Memory_1_1SharedMemory" ],
+        [ "TemporaryFileMappedResizableDirectMemoryWithMapper", "classPlatform_1_1Memory_1_1TemporaryFileMappedResizableDirectMemoryWithMapper.html", "classPlatform_1_1Memory_1_1TemporaryFileMappedResizableDirectMemoryWithMapper" ],
+        [ "WindowsSparseFile", "classPlatform_1_1Memory_1_1WindowsSparseFile.html", null ]
+      ] ]
+    ] ]
+];

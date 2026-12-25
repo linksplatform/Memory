@@ -9,7 +9,8 @@ var indexSectionsWithContent =
   6: "bcfhmnpstv",
   7: "fh",
   8: "drtuwz",
-  9: "p"
+  9: "dl",
+  10: "c"
 };
 
 var indexSectionNames =
@@ -23,7 +24,8 @@ var indexSectionNames =
   6: "typedefs",
   7: "enums",
   8: "enumvalues",
-  9: "concepts"
+  9: "pages",
+  10: "concepts"
 };
 
 var indexSectionLabels =
@@ -37,6 +39,7 @@ var indexSectionLabels =
   6: "Typedefs",
   7: "Enumerations",
   8: "Enumerator",
-  9: "Concepts"
+  9: "Pages",
+  10: "Concepts"
 };
 

@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['basicfilemappedresizabledirectmemory_0',['BasicFileMappedResizableDirectMemory',['../namespacePlatform_1_1Memory.html#ae6d89a62a961a02ffba78aaf33e7ef10',1,'Platform::Memory']]],
-  ['basictemporaryfilemappedresizabledirectmemory_1',['BasicTemporaryFileMappedResizableDirectMemory',['../namespacePlatform_1_1Memory.html#a03f3618d47330b6420f1d3be1f4cafb9',1,'Platform::Memory']]],
-  ['basicvirtualresizabledirectmemory_2',['BasicVirtualResizableDirectMemory',['../namespacePlatform_1_1Memory.html#ae400d552dee8a43da397f7f31573dd2a',1,'Platform::Memory']]]
+  ['basicfilemappedresizabledirectmemory_0',['BasicFileMappedResizableDirectMemory',['../namespacePlatform_1_1Memory.html#a8606357c3afc7a365d210d37150b9121',1,'Platform::Memory']]],
+  ['basictemporaryfilemappedresizabledirectmemory_1',['BasicTemporaryFileMappedResizableDirectMemory',['../namespacePlatform_1_1Memory.html#a945933ae587c852dac992cf94fbf2d37',1,'Platform::Memory']]],
+  ['basicvirtualresizabledirectmemory_2',['BasicVirtualResizableDirectMemory',['../namespacePlatform_1_1Memory.html#a09c1971a343c5f8da910010e74ea44e2',1,'Platform::Memory']]]
 ];
