@@ -191,13 +191,10 @@ jobs:
         with:
           ref: ${{ needs.prepare-release.outputs.ref }}
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: $/.github/actions/verify-artifact
         with:
           name: cpp-release
-          path: ${{ runner.temp }}/cpp-release-zip
-          skip-decompress: true
-      - name: Extract the verified C++ release archive
-        run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
+          destination: ${{ runner.temp }}/cpp-release
       - name: Publish Conan and source archives to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -222,13 +219,10 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: $/.github/actions/verify-artifact
         with:
           name: cpp-release
-          path: ${{ runner.temp }}/cpp-release-zip
-          skip-decompress: true
-      - name: Extract the verified C++ release archive
-        run: unzip -q "$RUNNER_TEMP/cpp-release-zip"/* -d "$RUNNER_TEMP/cpp-release"
+          destination: ${{ runner.temp }}/cpp-release
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
