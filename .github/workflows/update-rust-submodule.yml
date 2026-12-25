@@ -10,6 +10,10 @@ on:
       - 'scripts/check-mem-rs-release.sh'
       - 'scripts/prepare-rust.py'
       - 'rust-toolchain.toml'
+      - 'rust'
+      - '.gitmodules'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - 'examples/mapped-file-interop/rust-fixture/**'
       - 'experiments/rust-submodule-updates/**'
 
@@ -43,7 +47,10 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-26.04
     timeout-minutes: 10
-    concurrency: update-rust-submodule
+    concurrency:
+      group: update-rust-submodule
+      cancel-in-progress: false
+      queue: max
     permissions:
       contents: write
       pull-requests: write
