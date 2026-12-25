@@ -1,0 +1,23 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK
+Pages build  for e4c0646 is built (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is errored: None (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages status unavailable on read 8:
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is building (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is built (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is built (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages build  for e4c0646 is built (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Requesting one Pages build for d4bea1327fbff70e2548f94ff3fb600ab9c475c0
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is building (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is built (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is errored: None (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Requesting one Pages build for d4bea1327fbff70e2548f94ff3fb600ab9c475c0
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is building (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is built (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages build  for e4c0646 is built (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Requesting one Pages build for d4bea1327fbff70e2548f94ff3fb600ab9c475c0
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is errored: None (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
+Pages build  for d4bea1327fbff70e2548f94ff3fb600ab9c475c0 is building (expected d4bea1327fbff70e2548f94ff3fb600ab9c475c0)
