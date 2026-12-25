@@ -54,7 +54,7 @@ def wait_for_build(expected, *, pushed, verbose=False):
                 continue
             # A cancelled build can remain latest until its replacement finishes.
             last = f"{state}: {build.get('error')}"
-            if pushed or observed or requested:
+            if pushed or observed or requested or attempt < 3:
                 continue
         else:
             misses += 1
