@@ -18,7 +18,7 @@ compiler=clang
 compiler.version=23
 {% else %}
 compiler=gcc
-compiler.version=15
+compiler.version=16
 {% endif %}
 compiler.libcxx=libstdc++11
 {% endif %}

@@ -61,7 +61,7 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -110,9 +110,10 @@ jobs:
           test -s obj/pages/csharp/Platform.Memory.pdf
       - name: Generate the C++ header reference
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends doxygen
-          doxygen docs/Doxyfile
+          curl -fsSL --retry 3 https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz -o "$RUNNER_TEMP/doxygen.tgz"
+          echo "14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90  $RUNNER_TEMP/doxygen.tgz" | sha256sum -c
+          tar xf "$RUNNER_TEMP/doxygen.tgz" -C "$RUNNER_TEMP" --strip-components=2 doxygen-1.18.0/bin/doxygen
+          "$RUNNER_TEMP/doxygen" docs/Doxyfile
       - name: Prepare the Rust workspace
         run: |
           rustup toolchain install --no-self-update

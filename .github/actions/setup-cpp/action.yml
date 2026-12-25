@@ -11,9 +11,20 @@ runs:
       if: runner.os == 'Linux' && inputs.compiler == 'gcc'
       shell: bash
       run: |
-        gcc-15 --version
-        echo 'CC=gcc-15' >> "$GITHUB_ENV"
-        echo 'CXX=g++-15' >> "$GITHUB_ENV"
+        curl -fsSL --retry 3 https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-1/micromamba-linux-64 -o "$RUNNER_TEMP/micromamba"
+        echo "73ffc9f5294c552c6abf3c647a014e3076a19e6dccd01286302e923a1cba9d1d  $RUNNER_TEMP/micromamba" | sha256sum -c
+        chmod +x "$RUNNER_TEMP/micromamba"
+        prefix="$RUNNER_TEMP/gcc"
+        "$RUNNER_TEMP/micromamba" create --yes --skip-run-link-scripts --prefix "$prefix" --file "$GITHUB_ACTION_PATH/gcc-linux-64.lock"
+        cc="$prefix/bin/x86_64-conda-linux-gnu-gcc"
+        cxx="$prefix/bin/x86_64-conda-linux-gnu-g++"
+        test "$("$cc" -dumpfullversion)" = 16.2.0
+        test "$("$cxx" -dumpfullversion)" = 16.2.0
+        {
+          echo "CC=$cc"
+          echo "CXX=$cxx"
+          echo "LDFLAGS=-Wl,-rpath,$prefix/lib"
+        } >> "$GITHUB_ENV"
     - name: Set up Clang and its sanitizer runtime on Linux
       if: runner.os == 'Linux' && inputs.compiler == 'clang'
       shell: bash

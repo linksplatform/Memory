@@ -36,6 +36,12 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+  - package-ecosystem: conda
+    directory: '/.github/actions/setup-cpp'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
   - package-ecosystem: cargo
     directories:
       - '/'
