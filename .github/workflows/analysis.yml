@@ -2,6 +2,7 @@ name: Code analysis
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/**'
       - 'cpp/**'
@@ -30,8 +31,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: analysis-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: analysis-${{ github.event.action == 'synchronize' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
 
 env:
   GIT_CONFIG_COUNT: '1'

@@ -23,6 +23,7 @@ on:
       - '.github/actions/verify-artifact/**'
       - 'experiments/verify-artifact/**'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'cpp/**'
       - 'LICENSE'

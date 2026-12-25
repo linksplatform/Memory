@@ -2,6 +2,7 @@ name: C# source change detection
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/csharp*.yml'
       - 'scripts/check-csharp-changes.sh'

@@ -12,6 +12,7 @@ on:
       - '.github/workflows/cpp-test.yml'
       - '.github/workflows/cpp-sanitizers.yml'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - 'cpp/**'

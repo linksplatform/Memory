@@ -5,6 +5,7 @@ on:
     - cron: '37 8 * * 1'
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/update-rust-submodule.yml'
       - 'scripts/check-mem-rs-release.sh'

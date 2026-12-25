@@ -1,9 +1,20 @@
 """Check GitHub event and writer policies that actionlint cannot validate."""
 
+import re
 import sys
 from pathlib import Path
 
 import yaml
+
+
+def check_runner(job):
+    if "runs-on" not in job:
+        return
+    if "timeout-minutes" not in job:
+        raise ValueError("set a job timeout")
+    matrix = job.get("strategy", {}).get("matrix", {})
+    if re.search(r"\b(ubuntu|windows|macos)-latest\b", str([job["runs-on"], matrix])):
+        raise ValueError("pin the hosted runner OS")
 
 
 def check(path):
@@ -21,15 +32,21 @@ def check(path):
                 raise ValueError("keep all default pull_request activities when adding ready_for_review")
 
     for job in [workflow, *(workflow.get("jobs") or {}).values()]:
+        check_runner(job)
         concurrency = job.get("concurrency")
+        if isinstance(concurrency, dict) and concurrency.get("cancel-in-progress") not in (
+            None,
+            False,
+            "false",
+            "${{ github.event.action == 'synchronize' }}",
+        ):
+            raise ValueError("only cancel superseded synchronize checks")
         if (
             isinstance(concurrency, dict)
             and "queue" in concurrency
             and (concurrency["queue"] != "max" or concurrency.get("cancel-in-progress") not in (False, "false"))
         ):
             raise ValueError("queued writers require queue: max and cancel-in-progress: false")
-        if "runs-on" in job and "timeout-minutes" not in job:
-            raise ValueError("set a job timeout")
         codeql_refs = {
             step["uses"].partition("@")[2]
             for step in job.get("steps", [])

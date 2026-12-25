@@ -18,6 +18,7 @@ on:
       - '.github/actions/setup-cpp/**'
       - '.github/workflows/mapped-file-interop.yml'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'csharp/**'
       - 'cpp/**'

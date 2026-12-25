@@ -2,6 +2,7 @@ name: Repository checks
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   schedule:
@@ -11,9 +12,13 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
-  group: quality-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: quality-${{ github.event.action == 'synchronize' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
 
 env:
   GIT_CONFIG_COUNT: '1'
@@ -88,7 +93,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate the locked native inventory
-        shell: bash
         run: |
           python3 experiments/ci-audit/test_audit.py
           python3 scripts/audit-conan.py | tee "$RUNNER_TEMP/locked.cdx.json"
@@ -105,7 +109,6 @@ jobs:
           "$RUNNER_TEMP/audit/bin/pip" install -r cpp/requirements.txt
       - name: Audit all build and runtime references on trusted main
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        shell: bash
         env:
           CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER: ${{ secrets.CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER }}
         run: |
