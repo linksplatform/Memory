@@ -14,6 +14,13 @@ class InventoryTests(unittest.TestCase):
         releases.append({"tag_name": "v5.0.0", "prerelease": False, "draft": True})
         self.assertEqual(inventory.newest_action(releases), "v4.39.7")
 
+    def test_linux_compiler_lock(self):
+        with patch("inventory.get", return_value=b""), patch("inventory.ZipFile"):
+            pins = inventory.inventory(None)
+        self.assertEqual(pins["Conda", "gxx_impl_linux-64"], pins["Conda", "gcc_impl_linux-64"])
+        self.assertEqual(pins["Conda", "libstdcxx"], pins["Conda", "gxx_impl_linux-64"])
+        self.assertNotIn("1.5.7", pins.get(("Conda", "zstd"), set()))
+
     def test_include_all_tracked_requirements_and_action_pins(self):
         with patch("inventory.get", return_value=b""), patch("inventory.ZipFile"):
             pins = inventory.inventory(None)

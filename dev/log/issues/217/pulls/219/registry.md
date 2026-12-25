@@ -142,6 +142,28 @@ See [analysis and exceptions](research.md) for sources and constraints.
 | zerocopy-derive | 0.8.66 | 0.8.66 | 0.8.66 |
 | zmij | 1.0.23 | 1.0.23 | 1.0.23 |
 
+## Conda
+
+| Dependency | 3256709 | PR | Latest stable |
+| --- | --- | --- | --- |
+| _openmp_mutex | — | 4.5 | 4.5 |
+| binutils_impl_linux-64 | — | 2.46.1 | 2.46.1 |
+| binutils_linux-64 | — | 2.46.1 | 2.46.1 |
+| gcc_impl_linux-64 | — | 16.2.0 | 16.2.0 |
+| gcc_linux-64 | — | 16.2.0 | 16.2.0 |
+| gxx_impl_linux-64 | — | 16.2.0 | 16.2.0 |
+| gxx_linux-64 | — | 16.2.0 | 16.2.0 |
+| kernel-headers_linux-64 | — | 6.12.0 | 6.12.0 |
+| ld_impl_linux-64 | — | 2.46.1 | 2.46.1 |
+| libgcc | — | 16.2.0 | 16.2.0 |
+| libgcc-devel_linux-64 | — | 16.2.0 | 16.2.0 |
+| libgomp | — | 16.2.0 | 16.2.0 |
+| libsanitizer | — | 16.2.0 | 16.2.0 |
+| libstdcxx | — | 16.2.0 | 16.2.0 |
+| libstdcxx-devel_linux-64 | — | 16.2.0 | 16.2.0 |
+| sysroot_linux-64 | — | 2.39 | 2.39 |
+| tzdata | — | 2026e | 2026e |
+
 ## NuGet
 
 | Dependency | 3256709 | PR | Latest stable |

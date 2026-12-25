@@ -33,6 +33,17 @@ def inventory(ref):
                 r"uses: (?:docker://)?([\w.-]+/[\w.-]+)[^@ ]*@\S+ # (v[\d.]+)", read(path, ref)
             ):
                 add("Actions", name, version)
+        if path.endswith("/gcc-linux-64.lock"):
+            for line in read(path, ref).splitlines():
+                if line.startswith(("#", "@EXPLICIT")) or not line:
+                    continue
+                url, digest = line.split("#")
+                if not url.startswith("https://conda.anaconda.org/conda-forge/") or not re.fullmatch(
+                    "[a-f0-9]{64}", digest
+                ):
+                    raise ValueError(f"Expected a conda-forge package with SHA-256 in {path}")
+                name, version, _ = Path(url).name.rsplit("-", 2)
+                add("Conda", name, version)
         if path.endswith("/requirements.txt"):
             for line in read(path, ref).splitlines():
                 add("PyPI", *line.split("=="))
@@ -86,6 +97,8 @@ def latest(key):
     if group == "Actions":
         # The CodeQL repository publishes multiple action majors and CLI bundles together.
         return newest_action(json.loads(get(f"https://api.github.com/repos/{name}/releases")))
+    if group == "Conda":
+        return json.loads(get(f"https://api.anaconda.org/package/conda-forge/{name}"))["latest_version"]
     if group == "PyPI":
         return json.loads(get(f"https://pypi.org/pypi/{name}/json"))["info"]["version"]
     if group == "NuGet":
