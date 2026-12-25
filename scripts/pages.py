@@ -43,6 +43,8 @@ def wait_for_build(expected, *, pushed, verbose=False):
 
         commit, status = build["commit"], build["status"]
         state = f"{commit} is {status}"
+        if status == "errored":
+            state += f": {build.get('error')}"
         if verbose or last != state:
             print(f"Pages build {build.get('url', '')} for {state} (expected {expected})")
         last = state
@@ -53,7 +55,6 @@ def wait_for_build(expected, *, pushed, verbose=False):
                 observed = True
                 continue
             # A cancelled build can remain latest until its replacement finishes.
-            last = f"{state}: {build.get('error')}"
             if pushed or observed or requested or attempt < 3:
                 continue
         else:
