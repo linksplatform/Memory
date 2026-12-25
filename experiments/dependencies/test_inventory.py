@@ -1,9 +1,11 @@
 """Offline regression checks for the dependency report."""
 
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import inventory
+import yaml
 
 
 class InventoryTests(unittest.TestCase):
@@ -17,6 +19,10 @@ class InventoryTests(unittest.TestCase):
     def test_linux_compiler_lock(self):
         with patch("inventory.get", return_value=b""), patch("inventory.ZipFile"):
             pins = inventory.inventory(None)
+        manifest = yaml.safe_load(Path(".github/actions/setup-cpp/environment.yml").read_text())
+        for spec in manifest["dependencies"]:
+            name, version = spec.split("=")
+            self.assertEqual(pins["Conda", name], {version}, "Regenerate gcc-linux-64.lock after a compiler update")
         self.assertEqual(pins["Conda", "gxx_impl_linux-64"], pins["Conda", "gcc_impl_linux-64"])
         self.assertEqual(pins["Conda", "libstdcxx"], pins["Conda", "gxx_impl_linux-64"])
         self.assertNotIn("1.5.7", pins.get(("Conda", "zstd"), set()))

@@ -1,4 +1,4 @@
-# micromamba create --platform linux-64 --override-channels -c conda-forge gxx_linux-64=16.2.0 'binutils_impl_linux-64=2.46.1=bootstrap_*'
+# micromamba create --platform linux-64 -f environment.yml 'binutils_impl_linux-64=*=bootstrap_*'
 @EXPLICIT
 https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3.conda#c3111ef2fcc5372d3c9fc36116f571107f7cd5de94a0f443a803fc037a5aeea7
 https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_10.conda#8f10809bcc745bca927dabc57eac358045e22aa1382a07af40253d2c55b9dfd8
