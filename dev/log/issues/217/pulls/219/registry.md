@@ -1,7 +1,7 @@
 <!-- markdownlint-disable MD013 MD043 -->
 # Registry inventory
 
-Stable registry versions queried on 2026-12-24.
+Stable registry versions queried on 2026-12-25.
 See [analysis and exceptions](research.md) for sources and constraints.
 
 ## Actions
@@ -38,7 +38,7 @@ See [analysis and exceptions](research.md) for sources and constraints.
 | byteorder | 1.5.1 | 1.5.1 | 1.5.1 |
 | bytes | 1.12.2 | 1.12.2 | 1.12.2 |
 | cast | 0.3.0 | 0.3.0 | 0.3.0 |
-| cc | 1.15.0 | 1.15.0 | 1.15.0 |
+| cc | 1.15.0 | 1.16.0 | 1.16.0 |
 | cfg-if | 1.0.5 | 1.0.5 | 1.0.5 |
 | cfg_aliases | 0.2.2 | 0.2.2 | 0.2.2 |
 | ciborium | 0.2.2 | 0.2.2 | 0.2.2 |
@@ -69,7 +69,7 @@ See [analysis and exceptions](research.md) for sources and constraints.
 | heck | 0.5.0 | 0.5.0 | 0.5.0 |
 | itertools | 0.13.0 | 0.13.0 | 0.16.0 |
 | itoa | 1.0.19 | 1.0.19 | 1.0.19 |
-| js-sys | 0.3.107 | 0.3.107 | 0.3.107 |
+| js-sys | 0.3.107 | 0.3.108 | 0.3.108 |
 | libc | 0.2.192 | 0.2.192 | 0.2.192 |
 | linux-raw-sys | 0.12.1 | 0.12.1 | 0.12.1 |
 | log | 0.4.35 | 0.4.35 | 0.4.35 |
@@ -117,11 +117,11 @@ See [analysis and exceptions](research.md) for sources and constraints.
 | tokio-macros | 2.7.2 | 2.7.2 | 2.7.2 |
 | unicode-ident | 1.0.27 | 1.0.27 | 1.0.27 |
 | walkdir | 2.5.1 | 2.5.1 | 3.1.1 |
-| wasm-bindgen | 0.2.130 | 0.2.130 | 0.2.130 |
-| wasm-bindgen-macro | 0.2.130 | 0.2.130 | 0.2.130 |
-| wasm-bindgen-macro-support | 0.2.130 | 0.2.130 | 0.2.130 |
-| wasm-bindgen-shared | 0.2.130 | 0.2.130 | 0.2.130 |
-| web-sys | 0.3.107 | 0.3.107 | 0.3.107 |
+| wasm-bindgen | 0.2.130 | 0.2.131 | 0.2.131 |
+| wasm-bindgen-macro | 0.2.130 | 0.2.131 | 0.2.131 |
+| wasm-bindgen-macro-support | 0.2.130 | 0.2.131 | 0.2.131 |
+| wasm-bindgen-shared | 0.2.130 | 0.2.131 | 0.2.131 |
+| web-sys | 0.3.107 | 0.3.108 | 0.3.108 |
 | widestring | 1.2.1 | 1.2.1 | 1.2.1 |
 | winapi | 0.3.9 | 0.3.9 | 0.3.9 |
 | winapi-i686-pc-windows-gnu | 0.4.0 | 0.4.0 | 0.4.0 |
