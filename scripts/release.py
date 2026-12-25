@@ -158,6 +158,20 @@ def published(target, version):
     return False
 
 
+def check_credentials():
+    # The caller passes only presence checks. A saved release needs no new push.
+    errors = []
+    if os.getenv("MISSING_RELEASE_APP") == "true":
+        errors.append(
+            "Install a release App with Contents: Read and write, allow it to push to main, "
+            "and set RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY."
+        )
+    if os.getenv("MISSING_NUGET") == "true":
+        errors.append("Configure Trusted Publishing with NUGET_USER or set a package-scoped NUGET_TOKEN.")
+    if errors:
+        raise ValueError(" ".join(errors) + " Then rerun the release workflow on main. See changelog.d/README.md.")
+
+
 def prepare(target):
     for attempt in range(1, 5):
         git("fetch", "origin", "main")
@@ -174,6 +188,7 @@ def prepare(target):
         if not fragments:
             print(f"No pending {target} release or changelog fragments.")
             return "", False
+        check_credentials()
         version = stage(target, fragments)
         expected = {CHANGELOG, Path(PACKAGES[target][1]), *(path for _, path, _ in fragments)}
         staged = set(paths(git("diff", "--cached", "--no-renames", "--name-only", "-z", current)))

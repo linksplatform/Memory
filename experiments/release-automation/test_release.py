@@ -185,7 +185,7 @@ class ReleaseTest(unittest.TestCase):
         newer = self.commit()
         self.git("push", "origin", "main")
         output.unlink()
-        self.release("prepare", "cpp", env=env)
+        self.release("prepare", "cpp", env=dict(env, MISSING_RELEASE_APP="true"))
         self.assertEqual(output.read_text(), f"ref={saved}\nwaiting=true\n")
         self.assertEqual(self.git("rev-parse", "origin/main"), newer)
         self.assertTrue((self.repo / "changelog.d/2.cpp.patch.md").is_file())
@@ -205,6 +205,32 @@ class ReleaseTest(unittest.TestCase):
         output.unlink()
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
         self.assertEqual(output.read_text(), "ref=\nwaiting=false\n")
+
+    def test_protected_release_checks_all_missing_settings_before_staging(self):
+        for target in ("csharp", "cpp"):
+            self.write(f"changelog.d/restricted.{target}.patch.md", "A patch.")
+        original = self.commit()
+        self.add_origin()
+        env = dict(
+            os.environ, GITHUB_OUTPUT=str(self.working / "output"), MISSING_RELEASE_APP="true", MISSING_NUGET="true"
+        )
+        for target in ("csharp", "cpp"):
+            with self.subTest(target=target):
+                result = self.run_command((sys.executable, RELEASE, "prepare", target), env=env)
+                self.assertNotEqual(result.returncode, 0)
+                for setting in ("RELEASE_APP_CLIENT_ID", "RELEASE_APP_PRIVATE_KEY", "NUGET_USER", "NUGET_TOKEN"):
+                    self.assertIn(setting, result.stderr)
+                self.assertEqual(self.git("rev-parse", "HEAD"), original)
+                self.assertEqual(self.git("status", "--porcelain"), "")
+                self.assertFalse(Path(env["GITHUB_OUTPUT"]).exists())
+
+    def test_no_release_needs_no_credentials(self):
+        self.add_origin()
+        env = dict(
+            os.environ, GITHUB_OUTPUT=str(self.working / "output"), MISSING_RELEASE_APP="true", MISSING_NUGET="true"
+        )
+        self.release("prepare", "cpp", env=env)
+        self.assertEqual(Path(env["GITHUB_OUTPUT"]).read_text(), "ref=\nwaiting=false\n")
 
     def test_protected_main_reports_the_release_app_setup_and_retry_steps(self):
         for target in ("csharp", "cpp"):
