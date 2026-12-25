@@ -15,7 +15,7 @@ runs:
         echo "73ffc9f5294c552c6abf3c647a014e3076a19e6dccd01286302e923a1cba9d1d  $RUNNER_TEMP/micromamba" | sha256sum -c
         chmod +x "$RUNNER_TEMP/micromamba"
         prefix="$RUNNER_TEMP/gcc"
-        "$RUNNER_TEMP/micromamba" create --yes --prefix "$prefix" --file "$GITHUB_ACTION_PATH/gcc-linux-64.lock"
+        "$RUNNER_TEMP/micromamba" create --yes --skip-run-link-scripts --prefix "$prefix" --file "$GITHUB_ACTION_PATH/gcc-linux-64.lock"
         cc="$prefix/bin/x86_64-conda-linux-gnu-gcc"
         cxx="$prefix/bin/x86_64-conda-linux-gnu-g++"
         test "$("$cc" -dumpfullversion)" = 16.2.0
