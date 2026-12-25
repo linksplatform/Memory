@@ -28,9 +28,10 @@ restricts pushes, install a release GitHub App on this repository with
 rule. Set the repository variable `RELEASE_APP_CLIENT_ID` to the App's client ID
 and the repository secret `RELEASE_APP_PRIVATE_KEY` to its private key. On an
 unprotected branch the workflow can use its built-in GitHub Actions token.
-Before staging a new release on protected main, the workflow checks for the
-App and NuGet settings together. An empty queue needs neither. Retrying a
-saved commit needs NuGet access but requires no new push.
+Before staging a new release on the protected main branch in this repository,
+the workflow checks for the App and NuGet settings together. An empty queue
+needs neither. Retrying a saved commit needs NuGet access but requires no
+new push.
 
 NuGet.org publication requires a valid `NUGET_TOKEN` with permission for the
 package, or a NuGet Trusted Publishing policy for the corresponding workflow

@@ -67,7 +67,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ inputs.target }}
           # The protected main branch restricts pushes to an allowlist.
-          MISSING_RELEASE_APP: ${{ github.ref_protected && vars.RELEASE_APP_CLIENT_ID == '' }}
+          MISSING_RELEASE_APP: ${{ github.repository == 'linksplatform/Memory' && github.ref_protected && vars.RELEASE_APP_CLIENT_ID == '' }}
           MISSING_NUGET: ${{ vars.NUGET_USER == '' && secrets.nuget-token == '' }}
         run: python3 scripts/release.py prepare "$TARGET"
 
