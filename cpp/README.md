@@ -369,7 +369,18 @@ element for as long as the array is alive. On a `const` array, `memory[index]`
 returns the element. Reading at or past `Length()` throws
 `std::out_of_range`. I/O errors throw `std::ios_base::failure`. A
 caller-supplied stream should be opened for binary read and write with random
-access. Synchronize concurrent access to the same instance externally.
+access. Individual operations are serialized. Synchronize compound
+read-modify-write sequences externally.
+
+`Push(value)` appends one element under the same instance lock used for
+length changes. It returns the assigned index and replaces any partial
+trailing element. `SetLength(count)` truncates or extends in elements.
+`ToArray()` copies all complete elements. `Sync()` waits for active transfers
+and requests a disk flush. Coordinate access through separate handles.
+Use the path constructor or `FileArrayMemory<T>::Temporary()` for
+`SetLength` and `Sync`. A supplied C++23 stream has no portable native
+descriptor, so these two operations throw `std::logic_error` on that
+constructor. Temporary arrays remove their backing file on close.
 
 ## Conan releases
 

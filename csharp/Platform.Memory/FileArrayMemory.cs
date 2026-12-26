@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Threading;
 using Microsoft.Win32.SafeHandles;
 using Platform.Disposables;
 using Platform.Unsafe;
@@ -24,7 +25,7 @@ namespace Platform.Memory
         private readonly SafeFileHandle _fileHandle;
         private readonly FileStream? _fileStream;
         private readonly string _path;
-        private readonly object _growthLock = new();
+        private readonly ReaderWriterLockSlim _resize = new();
 
         #endregion
 
@@ -117,6 +118,13 @@ namespace Platform.Memory
         /// <exception cref="ArgumentOutOfRangeException"><para>The requested range is outside the file's complete elements.</para><para>Запрошенный диапазон выходит за пределы полных элементов файла.</para></exception>
         public void Read(long index, Span<TElement> destination)
         {
+            _resize.EnterReadLock();
+            try { ReadElements(index, destination); }
+            finally { _resize.ExitReadLock(); }
+        }
+
+        private void ReadElements(long index, Span<TElement> destination)
+        {
             ArgumentOutOfRangeException.ThrowIfNegative(index);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Length - destination.Length);
             if (!destination.IsEmpty && _fileStream is { CanRead: false })
@@ -162,23 +170,81 @@ namespace Platform.Memory
             var elementSize = Structure<TElement>.Size;
             ArgumentOutOfRangeException.ThrowIfGreaterThan(index, long.MaxValue / elementSize - source.Length);
             var offset = index * elementSize;
-            // This instance never shrinks the file, so an in-bounds write cannot become an extending write.
-            var growsFile = offset + (long)source.Length * elementSize > Size;
+            EnsureWritable();
+            _resize.EnterReadLock();
+            try
+            {
+                if (offset + (long)source.Length * elementSize <= Size)
+                {
+                    WriteElements(offset, source);
+                    return;
+                }
+            }
+            finally { _resize.ExitReadLock(); }
+
+            _resize.EnterWriteLock();
+            try { WriteElements(offset, source); }
+            finally { _resize.ExitWriteLock(); }
+        }
+
+        /// <summary>Appends one element atomically with respect to other operations on this instance.</summary>
+        /// <returns>The index written, replacing any incomplete trailing element.</returns>
+        public long Push(TElement value)
+        {
+            EnsureWritable();
+            _resize.EnterWriteLock();
+            try
+            {
+                var index = Length;
+                var size = Structure<TElement>.Size;
+                if (index >= long.MaxValue / size)
+                {
+                    throw new IOException("The next element would exceed the file offset range.");
+                }
+                WriteElements(index * size, MemoryMarshal.CreateReadOnlySpan(in value, 1));
+                return index;
+            }
+            finally { _resize.ExitWriteLock(); }
+        }
+
+        /// <summary>Sets the file length in whole elements, extending with zero bytes or truncating.</summary>
+        public void SetLength(long length)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(length);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(length, long.MaxValue / Structure<TElement>.Size);
+            EnsureWritable();
+            _resize.EnterWriteLock();
+            try { RandomAccess.SetLength(_fileHandle, length * Structure<TElement>.Size); }
+            finally { _resize.ExitWriteLock(); }
+        }
+
+        /// <summary>Copies the complete elements while excluding length changes.</summary>
+        public TElement[] ToArray()
+        {
+            _resize.EnterReadLock();
+            try
+            {
+                var result = new TElement[checked((int)Length)];
+                ReadElements(0, result);
+                return result;
+            }
+            finally { _resize.ExitReadLock(); }
+        }
+
+        /// <summary>Waits for active transfers and flushes data and metadata to disk.</summary>
+        public void Sync()
+        {
+            _resize.EnterWriteLock();
+            try { RandomAccess.FlushToDisk(_fileHandle); }
+            finally { _resize.ExitWriteLock(); }
+        }
+
+        private void EnsureWritable()
+        {
             if (_fileStream is { CanWrite: false })
             {
                 throw new NotSupportedException("The file stream does not support writing.");
             }
-
-            if (growsFile)
-            {
-                lock (_growthLock)
-                {
-                    WriteElements(offset, source);
-                }
-                return;
-            }
-
-            WriteElements(offset, source);
         }
 
         private void WriteElements(long offset, ReadOnlySpan<TElement> source)
@@ -204,6 +270,7 @@ namespace Platform.Memory
         {
             if (!wasDisposed)
             {
+                _resize?.Dispose();
                 if (_fileStream is not null)
                 {
                     _fileStream.Dispose();

@@ -528,7 +528,15 @@ as the indexer, for value types without managed references.
 
 On a shared `FileArrayMemory<T>` instance, threads can access disjoint ranges
 concurrently. The instance serializes writes that extend the file. Synchronize
-overlapping ranges when any access is a write.
+overlapping ranges when any access is a write, including during a copy.
+
+`Push(value)` appends one element under the same instance lock used for
+length changes. It returns the assigned index and replaces any partial
+trailing element. `SetLength(count)` truncates or extends in elements.
+`ToArray()` copies all complete elements. `Sync()` waits for active transfers
+and requests a disk flush. Coordinate access through separate handles.
+For temporary storage pass a `FileStream` opened with
+`FileMode.CreateNew` and `FileOptions.DeleteOnClose`.
 
 See the [changelog](https://github.com/linksplatform/Memory/blob/main/CHANGELOG.md)
 for recent releases and the

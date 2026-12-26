@@ -9,6 +9,24 @@ namespace Platform.Memory.Tests
     public class FileArrayMemoryTests
     {
         [Fact]
+        public void ConcurrentPushReturnsDistinctIndicesAndResizeDropsTheTail()
+        {
+            using var file = OpenTemporaryFile();
+            file.WriteByte(42);
+            using var memory = new FileArrayMemory<int>(file);
+            var expected = new int[64];
+            Parallel.For(0, expected.Length, i => expected[memory.Push(i + 1)] = i + 1);
+            Assert.Equal(expected.Length, memory.Length);
+            Assert.Equal(expected, memory.ToArray());
+            memory.SetLength(1);
+            memory.SetLength(3);
+            memory.Sync();
+            Assert.Equal(new[] { expected[0], 0, 0 }, memory.ToArray());
+            Assert.Throws<ArgumentOutOfRangeException>(() => memory.SetLength(long.MaxValue));
+            Assert.Throws<ArgumentOutOfRangeException>(() => memory.SetLength(-1));
+        }
+
+        [Fact]
         public void BulkAccessUsesTheExistingFileLayout()
         {
             var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());

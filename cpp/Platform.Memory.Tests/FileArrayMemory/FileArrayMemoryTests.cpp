@@ -9,6 +9,7 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <thread>
 
 #include "IMemory.h"
 #include "IArrayMemory.h"
@@ -54,6 +55,28 @@ namespace
             return;
         }
         throw std::runtime_error(message);
+    }
+
+    void ConcurrentPushAndResize()
+    {
+        auto memory = FileArrayMemory<int>::Temporary();
+        std::vector<int> expected(64);
+        {
+            std::array<std::jthread, 4> workers;
+            int first = 1;
+            for (auto& worker : workers)
+            {
+                worker = std::jthread([&, first] {
+                    for (int i = first; i < first + 16; ++i) expected.at(memory.Push(i)) = i;
+                });
+                first += 16;
+            }
+        }
+        Expect(memory.ToArray() == expected, "Push must return unique slots");
+        memory.SetLength(1);
+        memory.SetLength(3);
+        memory.Sync();
+        Expect(memory.ToArray() == std::vector<int>{expected[0], 0, 0}, "Resize must remove stale bytes");
     }
 
     void OverwriteExistingElements()
@@ -224,6 +247,7 @@ int main()
 {
     try
     {
+        ConcurrentPushAndResize();
         OverwriteExistingElements();
         CreateFileAndKeepProxiesIndependent();
         RejectUnrepresentableAndIncompleteReads();
