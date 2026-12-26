@@ -36,6 +36,17 @@ namespace Platform::Memory::Tests
         EXPECT_EQ(0, bytes.AsSpan()[8192]);
     }
 
+    TEST(TranslationParity, BorrowedSliceIsFixedAndSharesItsBackingArray)
+    {
+        std::array<int, 4> source{1, 2, 3, 4};
+        ArrayMemoryAsDirectMemoryAdapter<int> view(std::span<int>{source}.subspan(1, 2));
+        auto values = AsRawMemory<int>(view);
+        values.Clear();
+        values.GrowFilled(2, 7);
+        EXPECT_THROW(values.GrowZeroed(1), OverGrowException);
+        EXPECT_EQ((std::array<int, 4>{1, 7, 7, 4}), source);
+    }
+
     TEST(TranslationParity, BlankMappedPathsAreRejected)
     {
         for (const std::string path : {"", " \t\r\n", "\v\f"})

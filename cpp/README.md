@@ -422,6 +422,11 @@ beyond that length may have changed. A factory may read old elements; it must
 not change the backing length or reservation. Reacquire spans after any
 reservation change or failed resize attempt.
 
+Pass `std::span<T>` to `ArrayMemoryAsDirectMemoryAdapter<T>`
+to borrow a slice as fixed storage. Its typed view initially spans the slice.
+Use `Clear()` to start empty and grow up to the slice length. Writes reach
+the source directly. Keep the buffer and adapter alive until all views expire.
+
 The concrete typed adapter (`AsRawMemory<int>(storage)`) reports `Capacity`
 and `SpareCapacity` in whole elements. On resizable storage, `ReserveExact`
 takes an additional count and `SetCapacity` takes a total. Both bypass the

@@ -26,6 +26,18 @@ namespace Platform.Memory.Tests
             Assert.Equal(1, values.Capacity);
         }
 
+        [Fact]
+        public void BorrowedSliceIsFixedAndSharesItsBackingArray()
+        {
+            int[] source = [1, 2, 3, 4];
+            using var view = new ArrayMemoryAsDirectMemoryAdapter<int>(source.AsMemory(1, 2));
+            var values = view.AsRawMemory<int>();
+            values.Clear();
+            values.GrowFilled(2, 7);
+            Assert.Throws<OverGrowException>(() => values.GrowZeroed(1));
+            Assert.Equal(new[] { 1, 7, 7, 4 }, source);
+        }
+
         [Theory]
         [InlineData("heap")]
         [InlineData("mapped")]

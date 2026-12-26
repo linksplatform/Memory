@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <span>
 #include <stdexcept>
 #include <type_traits>
 
@@ -25,6 +26,10 @@ namespace Platform::Memory
         explicit ArrayMemoryAsDirectMemoryAdapter(ArrayMemory<TElement, TArrayBase...>& source)
             : _pointer(source.Length() == 0 ? nullptr : std::addressof(source[0])), _size(source.Size()) {}
 
+        explicit ArrayMemoryAsDirectMemoryAdapter(std::span<TElement> source)
+            : _pointer(source.data()), _size(source.size_bytes()) {}
+
+        std::size_t Capacity() const { return _size; }
         std::size_t Size() const { return _size; }
         std::size_t size() const { return Size(); }
         void*& Pointer() { return _pointer; }

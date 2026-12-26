@@ -371,6 +371,11 @@ Initialize the bytes before reading or exposing them.
 
 ## Typed resizable memory
 
+Pass a pinnable `System.Memory<T>` to `ArrayMemoryAsDirectMemoryAdapter<T>`
+to borrow a slice as fixed storage. Its typed view initially spans the slice.
+Use `Clear()` to start empty and grow up to the slice length. Writes reach
+the source directly. Keep the buffer and adapter alive until all views expire.
+
 The concrete typed adapter (`new RawMemory<int>(storage)`) reports `Capacity`
 and `SpareCapacity` in whole elements. On resizable storage, `ReserveExact`
 takes an additional count and `SetCapacity` takes a total. Both bypass the
