@@ -470,6 +470,12 @@ namespace Platform::Memory::Tests
             return std::make_unique<ObservedAsyncHeap>(state);
         }).get();
         memory->GrowAsync(1, 42).get();
+        EXPECT_EQ(state->FactoryThread, memory->WithAsync([](auto& values)
+        {
+            values.GrowFrom(values.AsSpan());
+            return std::this_thread::get_id();
+        }).get());
+        EXPECT_EQ((std::vector<int>{42, 42}), memory->ReadAsync(0, 2).get());
         memory->SyncAsync().get();
         memory->FlushAsync().get();
         memory->DisposeAsync().get();

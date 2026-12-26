@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "RawMemory.h"
+#include "SharedMemory.h"
 
 namespace Platform::Memory
 {
@@ -181,6 +182,15 @@ namespace Platform::Memory
         template <typename Factory, typename Dispose>
         static std::future<std::unique_ptr<AsyncMemory>> CreateAsync(Factory factory, Dispose dispose)
         { return CreateAsync(std::move(factory), std::move(dispose), [](auto&) {}); }
+
+        // The callback must neither retain backend views nor wait for this worker.
+        template <typename F> auto WithAsync(F operation)
+        {
+            using result = std::invoke_result_t<F&, IRawMemory<T>&>;
+            static_assert(!std::is_reference_v<result> && !std::is_pointer_v<result> && !Internal::IsSpan<std::remove_cv_t<result>>,
+                "A callback must return an owned value.");
+            return Enqueue(std::move(operation));
+        }
 
         auto GetLengthAsync() { return Enqueue([](auto& memory) { return memory.Length(); }); }
         auto ReadAsync(std::size_t start, std::size_t count)

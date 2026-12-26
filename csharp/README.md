@@ -102,6 +102,11 @@ storage. Keep all access through the wrapper. A custom `IRawMemory<T>` can
 instead use the overload with an explicit disposal callback and an optional
 flush callback; both callbacks run on the I/O thread.
 
+Use `WithAsync` for a compound operation on the typed backend. The callback
+runs synchronously on the worker. Return an independent result, keep all
+views within the callback, and never wait on the same worker or dispose
+the backend from inside the callback.
+
 Use `GrowZeroedAsync` to append zeroed elements and `ShrinkAsync` to remove
 a count from the end. `SyncAsync` queues a view flush and file sync on
 built-in mappings. A custom typed backend controls durability through its
@@ -305,7 +310,8 @@ allocation or uninitialized values. Write each byte before reading, copying,
 or exposing it. A byte-level `Resize` can also expose bytes from previously
 used space within the reservation.
 
-`HeapResizableDirectMemory` accepts an `IHeapAllocator` as a fourth constructor argument.
+`HeapResizableDirectMemory` accepts an `IHeapAllocator` as a fourth
+constructor argument.
 Keep it alive until all blocks and copies have been released. The allocator
 must honor the requested alignment and release blocks without throwing.
 On resize the heap allocates a replacement before releasing the old block,

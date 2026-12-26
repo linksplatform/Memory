@@ -145,6 +145,14 @@ namespace Platform.Memory
         /// <returns>Completion of the reservation change.</returns>
         public ValueTask ShrinkToFitAsync() => Execute(owner => owner.Memory.ShrinkToFit());
 
+        /// <summary>Runs a synchronous operation on the owning worker and returns its independent result.</summary>
+        /// <remarks>Do not retain the memory or its views, dispose it, or wait on this worker from the operation.</remarks>
+        public ValueTask<TResult> WithAsync<TResult>(Func<IRawMemory<T>, TResult> operation)
+        {
+            ArgumentNullException.ThrowIfNull(operation);
+            return new(Enqueue(owner => operation(owner.Memory)));
+        }
+
         /// <summary>Appends the given count of zeroed elements on the I/O thread.</summary>
         public ValueTask GrowZeroedAsync(long count) => Execute(owner => owner.Memory.GrowZeroed(count));
 

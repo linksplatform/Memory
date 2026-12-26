@@ -481,6 +481,11 @@ auto snapshot = memory->ReadAsync(0, 3).get();
 memory->DisposeAsync().get();
 ```
 
+Use `WithAsync` for a compound operation on the typed backend. The callback
+runs synchronously on the worker. Return an independent result, keep all
+views within the callback, and never wait on the same worker or dispose
+the backend from inside the callback.
+
 Use `GrowZeroedAsync` to append zeroed elements and `ShrinkAsync` to remove
 a count from the end. `SyncAsync` queues a view flush and file sync on
 built-in mappings. A custom typed backend controls durability through its
