@@ -372,6 +372,10 @@ caller-supplied stream should be opened for binary read and write with random
 access. Individual operations are serialized. Synchronize compound
 read-modify-write sequences externally.
 
+Pass an optional `FileMappedMemoryLog` to the path constructor for append,
+length and sync diagnostics. Offsets and lengths are bytes. Logging is off
+by default. Log callbacks must avoid reentering the array.
+
 `Push(value)` appends one element under the same instance lock used for
 length changes. It returns the assigned index and replaces any partial
 trailing element. `SetLength(count)` truncates or extends in elements.

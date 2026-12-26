@@ -60,23 +60,46 @@ namespace
     void ConcurrentPushAndResize()
     {
         auto memory = FileArrayMemory<int>::Temporary();
-        std::vector<int> expected(64);
+        std::array<std::size_t, 64> slots{};
         {
             std::array<std::jthread, 4> workers;
             int first = 1;
             for (auto& worker : workers)
             {
                 worker = std::jthread([&, first] {
-                    for (int i = first; i < first + 16; ++i) expected.at(memory.Push(i)) = i;
+                    for (int i = first; i < first + 16; ++i) slots[static_cast<std::size_t>(i - 1)] = memory.Push(i);
                 });
                 first += 16;
             }
+        }
+        std::vector<int> expected(slots.size());
+        for (std::size_t i = 0; i < slots.size(); ++i)
+        {
+            Expect(expected.at(slots[i]) == 0, "Push returned a duplicate slot");
+            expected[slots[i]] = static_cast<int>(i + 1);
         }
         Expect(memory.ToArray() == expected, "Push must return unique slots");
         memory.SetLength(1);
         memory.SetLength(3);
         memory.Sync();
         Expect(memory.ToArray() == std::vector<int>{expected[0], 0, 0}, "Resize must remove stale bytes");
+    }
+
+    void FileArrayLogsOffsetsAndLengthsInBytes()
+    {
+        const TestFile file("logged.bin");
+        std::vector<std::string> events;
+        FileArrayMemory<int> memory(file.Path, [&](const auto& entry)
+        {
+            events.emplace_back(entry.Operation);
+            if (entry.Operation == "append" && entry.Offset == 2 * sizeof(int)) events.emplace_back("offset");
+            throw std::runtime_error("diagnostic provider failed");
+        });
+        memory.SetLength(2);
+        memory.Push(7);
+        memory.Sync();
+        Expect(events == std::vector<std::string>{"set-length", "append", "offset", "sync"}, "Unexpected file diagnostics");
+        Expect(memory.Get(2) == 7, "A logging failure must not interrupt writes");
     }
 
     void OverwriteExistingElements()
@@ -136,6 +159,8 @@ namespace
 
         std::fstream stream(file.Path, std::ios::in | std::ios::out | std::ios::binary);
         FileArrayMemory<Element> reopened(std::move(stream), file.Path);
+        ExpectException<std::logic_error>([&] { reopened.SetLength(1); }, "Cannot resize an opaque stream");
+        ExpectException<std::logic_error>([&] { reopened.Sync(); }, "Cannot sync an opaque stream");
         Expect(reopened.length() == 3 && reopened.size() == 3 * sizeof(Element) && static_cast<Element>(reopened[0]) == 17 &&
                    static_cast<Element>(reopened[1]) == binaryValue && static_cast<Element>(reopened[2]) == 17,
                "A supplied binary stream must read all persisted elements after reopening");
@@ -248,6 +273,7 @@ int main()
     try
     {
         ConcurrentPushAndResize();
+        FileArrayLogsOffsetsAndLengthsInBytes();
         OverwriteExistingElements();
         CreateFileAndKeepProxiesIndependent();
         RejectUnrepresentableAndIncompleteReads();

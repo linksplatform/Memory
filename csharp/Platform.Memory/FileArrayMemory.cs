@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
+using Microsoft.Extensions.Logging;
 using Microsoft.Win32.SafeHandles;
 using Platform.Disposables;
 using Platform.Unsafe;
@@ -25,6 +26,7 @@ namespace Platform.Memory
         private readonly SafeFileHandle _fileHandle;
         private readonly FileStream? _fileStream;
         private readonly string _path;
+        private readonly FileMappedMemoryLog? _log;
         private readonly ReaderWriterLockSlim _resize = new();
 
         #endregion
@@ -86,8 +88,12 @@ namespace Platform.Memory
         /// <para>The seekable file stream to take ownership of. Use this memory block for I/O after construction.</para>
         /// <para>Файловый поток с поддержкой поиска, передаваемый во владение блоку памяти. После создания используйте блок памяти для ввода-вывода.</para>
         /// </param>
-        public FileArrayMemory(FileStream file)
+        public FileArrayMemory(FileStream file) : this(file, null) { }
+
+        /// <summary>Opens a file array with optional append, length and sync diagnostics.</summary>
+        public FileArrayMemory(FileStream file, ILogger? logger)
         {
+            _log = logger is null ? null : FileMappedMemoryLog.Create(logger);
             ArgumentNullException.ThrowIfNull(file);
             _path = file.Name;
             _fileHandle = file.SafeFileHandle;
@@ -99,8 +105,12 @@ namespace Platform.Memory
         /// <para>Инициализирует новый экземпляр класса <see cref="FileArrayMemory{TElement}"/>.</para>
         /// </summary>
         /// <param name="path"><para>The path of the file to open or create.</para><para>Путь к открываемому или создаваемому файлу.</para></param>
-        public FileArrayMemory(string path)
+        public FileArrayMemory(string path) : this(path, null) { }
+
+        /// <summary>Opens a file array with optional append, length and sync diagnostics.</summary>
+        public FileArrayMemory(string path, ILogger? logger)
         {
+            _log = logger is null ? null : FileMappedMemoryLog.Create(logger);
             _path = Path.GetFullPath(path);
             _fileHandle = File.OpenHandle(_path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, FileOptions.RandomAccess);
         }
@@ -202,6 +212,7 @@ namespace Platform.Memory
                     throw new IOException("The next element would exceed the file offset range.");
                 }
                 WriteElements(index * size, MemoryMarshal.CreateReadOnlySpan(in value, 1));
+                _log?.Appended(_path, index * size, size);
                 return index;
             }
             finally { _resize.ExitWriteLock(); }
@@ -214,28 +225,37 @@ namespace Platform.Memory
             ArgumentOutOfRangeException.ThrowIfGreaterThan(length, long.MaxValue / Structure<TElement>.Size);
             EnsureWritable();
             _resize.EnterWriteLock();
-            try { RandomAccess.SetLength(_fileHandle, length * Structure<TElement>.Size); }
+            try
+            {
+                var bytes = length * Structure<TElement>.Size;
+                RandomAccess.SetLength(_fileHandle, bytes);
+                _log?.LengthChanged(_path, bytes);
+            }
             finally { _resize.ExitWriteLock(); }
         }
 
         /// <summary>Copies the complete elements while excluding length changes.</summary>
         public TElement[] ToArray()
         {
-            _resize.EnterReadLock();
+            _resize.EnterWriteLock();
             try
             {
                 var result = new TElement[checked((int)Length)];
                 ReadElements(0, result);
                 return result;
             }
-            finally { _resize.ExitReadLock(); }
+            finally { _resize.ExitWriteLock(); }
         }
 
         /// <summary>Waits for active transfers and flushes data and metadata to disk.</summary>
         public void Sync()
         {
             _resize.EnterWriteLock();
-            try { RandomAccess.FlushToDisk(_fileHandle); }
+            try
+            {
+                RandomAccess.FlushToDisk(_fileHandle);
+                _log?.Synced(_path);
+            }
             finally { _resize.ExitWriteLock(); }
         }
 

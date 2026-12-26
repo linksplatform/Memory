@@ -28,6 +28,7 @@
 #include <unistd.h>
 #endif
 
+#include "FileMappedMemoryLog.h"
 #include "IArrayMemory.h"
 
 namespace Platform::Memory
@@ -55,6 +56,16 @@ namespace Platform::Memory
         std::unique_ptr<std::FILE, CloseFile> _native;
         std::filesystem::path _path;
         mutable std::mutex _mutex;
+        FileMappedMemoryLog _logger;
+
+        void Log(std::string_view operation, std::size_t offset, std::size_t length) const noexcept
+        {
+            if (_logger)
+            {
+                try { _logger({FileMappedMemoryLogLevel::Trace, operation, _path, offset, length}); }
+                catch (...) { }
+            }
+        }
 
         class Index
         {
@@ -167,7 +178,8 @@ namespace Platform::Memory
             }
         }
 
-        explicit FileArrayMemory(const std::filesystem::path& path) : FileArrayMemory(Open(path), path) {}
+        explicit FileArrayMemory(const std::filesystem::path& path, FileMappedMemoryLog logger = {})
+            : FileArrayMemory(Open(path), path) { _logger = std::move(logger); }
 
         static FileArrayMemory Temporary()
         {
@@ -257,6 +269,7 @@ namespace Platform::Memory
             std::lock_guard lock(_mutex);
             const auto index = SizeUnlocked() / sizeof(TElement);
             WriteBytes(ByteOffset(index), std::as_bytes(std::span{std::addressof(value), 1}));
+            Log("append", index * sizeof(TElement), sizeof(TElement));
             return index;
         }
 
@@ -272,6 +285,7 @@ namespace Platform::Memory
             const auto result = ::ftruncate(Descriptor(), bytes);
 #endif
             if (result != 0) FileFailure("Cannot resize file array: ");
+            Log("set-length", 0, static_cast<std::size_t>(bytes));
         }
 
         void Sync()
@@ -283,6 +297,7 @@ namespace Platform::Memory
             const auto result = ::fsync(Descriptor());
 #endif
             if (result != 0) FileFailure("Cannot sync file array: ");
+            Log("sync", 0, 0);
         }
 
         std::vector<TElement> ToArray() const

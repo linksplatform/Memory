@@ -58,6 +58,12 @@ namespace Platform.Memory
         [LoggerMessage(11, LogLevel.Trace, "Synced {Path} to disk")]
         internal partial void Synced(string path);
 
+        [LoggerMessage(12, LogLevel.Trace, "Appended {Length} bytes at offset {Offset} of {Path}")]
+        internal partial void Appended(string path, long offset, int length);
+
+        [LoggerMessage(13, LogLevel.Debug, "Changed the length of {Path} to {Length} bytes")]
+        internal partial void LengthChanged(string path, long length);
+
         // Keep resize, rollback, and cleanup running when a logging provider throws.
         private sealed class SafeLogger(ILogger logger) : ILogger
         {

@@ -562,7 +562,12 @@ as the indexer, for value types without managed references.
 
 On a shared `FileArrayMemory<T>` instance, threads can access disjoint ranges
 concurrently. The instance serializes writes that extend the file. Synchronize
-overlapping ranges when any access is a write, including during a copy.
+overlapping ranges when any access is a write. A full `ToArray()` snapshot
+excludes other transfers for its duration.
+
+Pass an optional `ILogger` to the path constructor for append,
+length and sync diagnostics. Offsets and lengths are bytes. Logging is off
+by default. Log callbacks must avoid reentering the array.
 
 `Push(value)` appends one element under the same instance lock used for
 length changes. It returns the assigned index and replaces any partial
