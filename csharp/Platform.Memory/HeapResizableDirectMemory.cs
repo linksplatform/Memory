@@ -9,8 +9,8 @@ namespace Platform.Memory
     /// <summary>Supplies native blocks to a heap. The caller owns the allocator.</summary>
     public interface IHeapAllocator
     {
-        /// <summary>Returns a new, disjoint writable block or zero on failure. Zero alignment selects the native default.</summary>
-        IntPtr Allocate(nuint byteCount, nuint alignment);
+        /// <summary>Returns a new disjoint writable block and its actual byte count, or a zero address on failure. Zero alignment selects the native default.</summary>
+        (IntPtr Address, nuint ByteCount) Allocate(nuint byteCount, nuint alignment);
 
         /// <summary>Releases a block returned by Allocate. Must never throw, including during finalization.</summary>
         void Free(IntPtr address);
@@ -151,18 +151,32 @@ namespace Platform.Memory
             void* pointer;
             if (_allocator is not null)
             {
-                pointer = (void*)_allocator.Allocate(size, _alignment);
-                if (pointer == null)
+                var (address, available) = _allocator.Allocate(size, _alignment);
+                if (address == IntPtr.Zero || address == Pointer)
                 {
-                    throw new IOException("The heap allocator returned no storage.");
+                    throw new IOException("The heap allocator did not return a new block.");
+                }
+                if (available < size || (_alignment != 0 && (nuint)address % _alignment != 0))
+                {
+                    _allocator.Free(address);
+                    throw new IOException("The heap allocator returned an undersized or misaligned block.");
+                }
+
+                // Initialize the replacement before restoring the prefix. No interior pointer
+                // derived from a custom allocator is needed, even for very large blocks.
+                if (_zeroInitialize && newReservedCapacity > oldReservedCapacity)
+                {
+                    NativeMemory.Clear((void*)address, size);
                 }
                 if (currentPointer != null)
                 {
-                    Buffer.MemoryCopy(currentPointer, pointer, newReservedCapacity, Math.Min(oldReservedCapacity, newReservedCapacity));
+                    Buffer.MemoryCopy(currentPointer, (void*)address, newReservedCapacity, Math.Min(oldReservedCapacity, newReservedCapacity));
                     Free(currentPointer);
                 }
+                Pointer = address;
+                return;
             }
-            else if (_alignment == 0)
+            if (_alignment == 0)
             {
                 if (currentPointer == null)
                 {

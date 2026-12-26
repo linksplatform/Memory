@@ -13,12 +13,16 @@ namespace Platform.Memory.Tests
             public int LiveBlocks { get; private set; }
             public bool Reject { get; set; }
 
-            public IntPtr Allocate(nuint byteCount, nuint alignment)
+            public bool Undersized { get; set; }
+
+            public (IntPtr Address, nuint ByteCount) Allocate(nuint byteCount, nuint alignment)
             {
-                if (Reject) { return IntPtr.Zero; }
+                if (Reject) { return (IntPtr.Zero, 0); }
+                if (Undersized) { byteCount /= 2; }
                 var block = NativeMemory.AlignedAlloc(byteCount, alignment);
                 LiveBlocks++;
-                return (IntPtr)block;
+                NativeMemory.Fill(block, byteCount, 42);
+                return ((IntPtr)block, byteCount);
             }
 
             public void Free(IntPtr address)
@@ -38,9 +42,18 @@ namespace Platform.Memory.Tests
                 values.GrowFilled(1, 17);
                 values.SetCapacity(16);
                 Assert.Equal(1, allocator.LiveBlocks);
-                allocator.Reject = true;
+                allocator.Undersized = true;
                 Assert.Throws<AllocationException>(() => values.SetCapacity(32));
+                Assert.Equal(1, allocator.LiveBlocks);
                 Assert.Equal(16, values.Capacity);
+                Assert.Equal(17, values.AsSpan()[0]);
+                allocator.Undersized = false;
+                values.SetCapacity(32);
+                storage.Resize(32 * sizeof(int));
+                Assert.Equal(0, values.AsSpan()[31]);
+                allocator.Reject = true;
+                Assert.Throws<AllocationException>(() => values.SetCapacity(64));
+                Assert.Equal(32, values.Capacity);
                 Assert.Equal(17, values.AsSpan()[0]);
             }
             Assert.Equal(0, allocator.LiveBlocks);

@@ -311,7 +311,8 @@ or exposing it. A byte-level `Resize` can also expose bytes from previously
 used space within the reservation.
 
 `HeapResizableDirectMemory` accepts an `IHeapAllocator` as a fourth
-constructor argument.
+constructor argument. Return the block address and its actual byte count.
+The heap rejects short or misaligned allocations before accessing them.
 Keep it alive until all blocks and copies have been released. The allocator
 must honor the requested alignment and release blocks without throwing.
 On resize the heap allocates a replacement before releasing the old block,
