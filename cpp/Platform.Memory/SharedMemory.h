@@ -33,14 +33,19 @@ namespace Platform::Memory
         {
             TLock _lock;
         public:
-            explicit Guard(const SharedMemory& self) : _lock(self._mutex, std::defer_lock)
+            explicit Guard(const SharedMemory& self, bool tryOnly = false) : _lock(self._mutex, std::defer_lock)
             {
                 if (std::ranges::find(_active, &self) != _active.end())
                     throw std::logic_error("A shared-memory callback must not reenter its wrapper.");
-                _lock.lock();
+                if (tryOnly)
+                {
+                    if (!_lock.try_lock()) return;
+                }
+                else _lock.lock();
                 _active.push_back(&self);
             }
-            ~Guard() { _active.pop_back(); }
+            explicit operator bool() const { return _lock.owns_lock(); }
+            ~Guard() { if (_lock.owns_lock()) _active.pop_back(); }
         };
 
         template <typename F> decltype(auto) Mutate(F&& action)
@@ -66,6 +71,20 @@ namespace Platform::Memory
         {
             Guard<std::shared_lock<std::shared_mutex>> guard(*this);
             return _memory.Length();
+        }
+        template <typename F> bool TryRead(F&& callback) const
+        {
+            Guard<std::shared_lock<std::shared_mutex>> guard(*this, true);
+            if (!guard) return false;
+            Invoke(std::forward<F>(callback), std::span<const T>(_memory.AsSpan()));
+            return true;
+        }
+        template <typename F> bool TryWrite(F&& callback)
+        {
+            Guard<std::unique_lock<std::shared_mutex>> guard(*this, true);
+            if (!guard) return false;
+            Invoke(std::forward<F>(callback), _memory.AsSpan());
+            return true;
         }
         template <typename F> decltype(auto) Read(F&& callback) const
         {

@@ -83,6 +83,26 @@ namespace Platform.Memory
             }
         }
 
+        /// <summary>Invokes a reader if the read lock is immediately available. Returns whether it ran.</summary>
+        public bool TryRead(Action<ReadOnlySpan<T>> reader)
+        {
+            ArgumentNullException.ThrowIfNull(reader);
+            if (!_lock.TryEnterReadLock(0)) { return false; }
+            try { reader(_memory.AsSpan()); }
+            finally { _lock.ExitReadLock(); }
+            return true;
+        }
+
+        /// <summary>Invokes a writer if the write lock is immediately available. Returns whether it ran.</summary>
+        public bool TryWrite(Action<Span<T>> writer)
+        {
+            ArgumentNullException.ThrowIfNull(writer);
+            if (!_lock.TryEnterWriteLock(0)) { return false; }
+            try { writer(_memory.AsSpan()); }
+            finally { _lock.ExitWriteLock(); }
+            return true;
+        }
+
         /// <summary>Writes initialized elements while excluding all other access through this wrapper.</summary>
         /// <param name="writer">A synchronous callback receiving a writable view.</param>
         /// <exception cref="OverflowException">The length exceeds <see cref="int.MaxValue"/>. Use the range overload.</exception>

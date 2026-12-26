@@ -102,6 +102,11 @@ storage. Keep all access through the wrapper. A custom `IRawMemory<T>` can
 instead use the overload with an explicit disposal callback and an optional
 flush callback; both callbacks run on the I/O thread.
 
+Use `GrowZeroedAsync` to append zeroed elements and `ShrinkAsync` to remove
+a count from the end. `SyncAsync` queues a view flush and file sync on
+built-in mappings. A custom typed backend controls durability through its
+flush callback. Without one, synchronization on that backend is a no-op.
+
 Indices, lengths, growth, and reservation counts are in elements.
 `GetLengthAsync()` reads the initialized length. `ReadAsync` returns an
 independent array. `WriteAsync` overwrites an initialized range; keep its
@@ -454,6 +459,10 @@ The byte-oriented `DistributedDirectMemory` provides `ReadBytes` and
 within its own segment. Reacquire addresses and spans after resizing.
 
 ## Shared memory
+
+On a shared wrapper, `TryRead` and `TryWrite` return false immediately
+when the lock is unavailable. They return true after the callback runs.
+Recursive access is still an error.
 
 Share one `SharedMemory<T>` instance to synchronize access to an `IRawMemory<T>`
 over any writable backend. Read callbacks receive a `ReadOnlySpan<T>` under a

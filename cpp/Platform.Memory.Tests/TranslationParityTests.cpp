@@ -73,6 +73,17 @@ namespace Platform::Memory::Tests
         RawMemory<int, decltype(storage)> values(storage);
         SharedMemory<int, decltype(values)> shared(values);
         shared.GrowZeroed(1);
+        EXPECT_TRUE(shared.TryWrite([](auto v) { v[0] = 0; }));
+        EXPECT_TRUE(shared.TryRead([](auto v) { EXPECT_EQ(0, v[0]); }));
+        shared.Write([&](auto)
+        {
+            std::thread contender([&]
+            {
+                EXPECT_FALSE(shared.TryRead([](auto) { ADD_FAILURE(); }));
+                EXPECT_FALSE(shared.TryWrite([](auto) { ADD_FAILURE(); }));
+            });
+            contender.join();
+        });
         std::vector<std::thread> writers;
         for (int i = 0; i < 4; ++i)
             writers.emplace_back([&] { for (int j = 0; j < 100; ++j) shared.Write([](std::span<int> v) { ++v[0]; }); });
@@ -375,6 +386,10 @@ namespace Platform::Memory::Tests
         auto badRead = memory->ReadAsync(3, 1);
         auto reserve = memory->ReserveAsync(20);
         auto resize = memory->ResizeAsync(2);
+        memory->ShrinkAsync(1).get();
+        memory->GrowZeroedAsync(1).get();
+        EXPECT_EQ((std::vector<int>{7, 0}), memory->ReadAsync(0, 2).get());
+        memory->SyncAsync().get();
         auto shrink = memory->ShrinkToFitAsync();
         auto length = memory->GetLengthAsync();
         auto flush = memory->FlushAsync();
@@ -428,9 +443,10 @@ namespace Platform::Memory::Tests
             return std::make_unique<ObservedAsyncHeap>(state);
         }).get();
         memory->GrowAsync(1, 42).get();
+        memory->SyncAsync().get();
         memory->FlushAsync().get();
         memory->DisposeAsync().get();
-        EXPECT_EQ(1, state->Flushes);
+        EXPECT_EQ(2, state->Flushes);
         EXPECT_EQ(1, state->Closes);
         EXPECT_NE(std::this_thread::get_id(), state->FactoryThread);
         EXPECT_EQ(state->FactoryThread, state->FlushThread);

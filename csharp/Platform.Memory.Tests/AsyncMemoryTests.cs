@@ -76,6 +76,10 @@ namespace Platform.Memory.Tests
                     var copy = await memory.ReadAsync(0, 3);
                     copy[0] = 100;
                     Assert.Equal(new[] { 42, 8, 9 }, await memory.ReadAsync(0, 3));
+                    await memory.ShrinkAsync(2);
+                    await memory.GrowZeroedAsync(2);
+                    Assert.Equal(new[] { 42, 0, 0 }, await memory.ReadAsync(0, 3));
+                    await memory.SyncAsync();
                     await memory.ResizeAsync(1);
                     await memory.GrowAsync(2);
                     Assert.Equal(new[] { 42, 0, 0 }, await memory.ReadAsync(0, 3));

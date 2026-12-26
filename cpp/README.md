@@ -454,6 +454,10 @@ Use `std::shared_ptr` and `std::weak_ptr` for shared or weak wrapper handles.
 The [typed/shared example](https://github.com/linksplatform/Memory/tree/main/examples/cpp-typed-memory)
 is built and run by CTest when tests are enabled.
 
+On a shared wrapper, `TryRead` and `TryWrite` return false immediately
+when the lock is unavailable. They return true after the callback runs.
+Recursive access is still an error.
+
 ## Asynchronous memory
 
 `AsyncMemory<T>::CreateAsync(factory)` returns a future owning an asynchronous
@@ -471,6 +475,11 @@ memory->GrowAsync(3, 7).get();
 auto snapshot = memory->ReadAsync(0, 3).get();
 memory->DisposeAsync().get();
 ```
+
+Use `GrowZeroedAsync` to append zeroed elements and `ShrinkAsync` to remove
+a count from the end. `SyncAsync` queues a view flush and file sync on
+built-in mappings. A custom typed backend controls durability through its
+flush callback. Without one, synchronization on that backend is a no-op.
 
 `GetLengthAsync`, `WriteAsync`, `ResizeAsync`, `ReserveAsync`,
 `ShrinkToFitAsync` and `FlushAsync` return futures. Reads return independent

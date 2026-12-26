@@ -17,6 +17,8 @@ namespace Platform.Memory.Tests
             memory.Reserve(8);
             Assert.Equal(0, memory.Length);
             memory.GrowFilled(2, 5);
+            Assert.True(memory.TryWrite(values => values[1] = 7));
+            Assert.True(memory.TryRead(values => Assert.Equal(7, values[1])));
             memory.GrowZeroed(1);
             memory.GrowWith(2, index => (int)index * 10);
             memory.GrowFrom([50, 60]);
@@ -54,6 +56,7 @@ namespace Platform.Memory.Tests
             try
             {
                 Assert.True(entered.Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+                Assert.False(memory.TryWrite(_ => throw new InvalidOperationException()));
                 second = StartWorker(() => Assert.Equal(7, memory.Read(values => values[0])));
                 await second.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
             }
