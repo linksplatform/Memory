@@ -547,6 +547,8 @@ namespace Platform::Memory
             std::lock_guard lock(_operationMutex);
             FlushView(offset, length);
         }
+        public: bool IsFileMapping() const { return true; }
+
         public: void Sync()
         {
             std::lock_guard lock(_operationMutex);

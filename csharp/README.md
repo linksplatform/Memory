@@ -366,6 +366,14 @@ Initialize the bytes before reading or exposing them.
 
 ## Typed resizable memory
 
+The concrete typed adapter (`new RawMemory<int>(storage)`) reports `Capacity`
+and `SpareCapacity` in whole elements. On resizable storage, `ReserveExact`
+takes an additional count and `SetCapacity` takes a total. Both bypass the
+built-in growth step while respecting backend page sizes. Shrink the length
+first if necessary. `ResizeWith` passes absolute indices to a factory on
+growth. `ResizeZeroed` clears reused bytes and skips writes to already-zero
+chunks of mapped files. Both truncate without filling on shrink.
+
 Use `AsRawMemory<T>()` or `new RawMemory<T>(storage)` over a writable heap,
 virtual, file-mapped, or temporary-file memory block. `T` is unmanaged. The adapter
 adopts the existing used bytes as initialized elements and requires the used

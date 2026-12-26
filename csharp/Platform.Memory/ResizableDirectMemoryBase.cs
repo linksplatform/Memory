@@ -153,6 +153,9 @@ namespace Platform.Memory
         /// <inheritdoc/>
         public void ShrinkToFit() => SetReservedCapacity(_usedCapacity);
 
+        /// <summary>Sets the byte reservation without growth-step padding. Backend page rounding still applies.</summary>
+        public void SetCapacity(long capacity) => ChangeReservation(capacity, exact: true);
+
         internal void SetReservedCapacity(long value) => ChangeReservation(value);
 
         internal void SetUsedCapacityWithinReservation(long value) => ChangeUsedCapacity(value, grow: false, nameof(value));
@@ -181,7 +184,7 @@ namespace Platform.Memory
             _usedCapacity = value;
         }
 
-        private void ChangeReservation(long value, long? newUsedCapacity = null)
+        private void ChangeReservation(long value, long? newUsedCapacity = null, bool exact = false)
         {
             Ensure.Always.NotDisposed(this);
             if (value == _reservedCapacity)
@@ -197,7 +200,7 @@ namespace Platform.Memory
             {
                 throw new CapacityBelowUsedException(nameof(value), value, _usedCapacity);
             }
-            if (value > _reservedCapacity)
+            if (!exact && value > _reservedCapacity)
             {
                 var remainder = (value - _reservedCapacity) % _growthStep;
                 if (remainder != 0)

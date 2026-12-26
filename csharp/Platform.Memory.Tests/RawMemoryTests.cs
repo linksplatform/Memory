@@ -7,6 +7,25 @@ namespace Platform.Memory.Tests
 {
     public class RawMemoryTests
     {
+        [Fact]
+        public void ExactCapacitySkipsGrowthStepAndKeepsElementsInitialized()
+        {
+            using var storage = new HeapResizableDirectMemory { GrowthStep = 8192 };
+            storage.ShrinkToFit();
+            var values = new RawMemory<int>(storage);
+            values.ReserveExact(3);
+            Assert.Equal(3, values.Capacity);
+            values.ResizeWith(2, index => (int)index + 1);
+            Assert.Equal(1, values.SpareCapacity);
+            Assert.Throws<CapacityBelowUsedException>(() => values.SetCapacity(1));
+            values.ResizeZeroed(1);
+            values.ResizeZeroed(3);
+            Assert.Equal(new[] { 1, 0, 0 }, values.AsSpan().ToArray());
+            values.ResizeWith(1, _ => throw new InvalidOperationException());
+            values.SetCapacity(1);
+            Assert.Equal(1, values.Capacity);
+        }
+
         [Theory]
         [InlineData("heap")]
         [InlineData("mapped")]

@@ -31,6 +31,8 @@ namespace Platform::Memory
         // Optional backend operations let an asynchronous owner flush and close through this
         // interface. Heap backends need only their normal destructor.
         virtual void Flush() {}
+        virtual void Sync() { Flush(); }
+        virtual bool IsFileMapping() const { return false; }
         virtual void Close() {}
         virtual capacity_t ReservedCapacity() const = 0;
         [[deprecated("Use Reserve(additional) or ShrinkToFit().")]]
@@ -48,6 +50,8 @@ namespace Platform::Memory
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #endif
+        virtual void SetCapacity(capacity_t value) { ReservedCapacity(value); }
+
         // Makes room for additional bytes beyond UsedCapacity(), following the
         // implementation's growth policy. UsedCapacity() stays the same.
         void Reserve(capacity_t additional)

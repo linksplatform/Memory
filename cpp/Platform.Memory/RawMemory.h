@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -8,6 +9,7 @@
 #include <span>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 #include "CFixedDirectMemory.h"
 #include "IRawMemory.h"
@@ -97,6 +99,38 @@ namespace Platform::Memory
         explicit RawMemory(TMemory& memory) : _memory(memory) { (void)Used(); }
 
         std::size_t Length() const { return Used() / sizeof(T); }
+        std::size_t Capacity() const { return _memory.ReservedCapacity() / sizeof(T); }
+        std::size_t SpareCapacity() const { return Capacity() - Length(); }
+
+        void SetCapacity(std::size_t capacity) requires CResizableDirectMemory<TMemory>
+        {
+            const auto bytes = End(0, capacity);
+            const auto used = Used();
+            if (bytes < used) throw CapacityBelowUsedException(bytes, used);
+            _memory.SetCapacity(bytes);
+        }
+
+        void ReserveExact(std::size_t additional) requires CResizableDirectMemory<TMemory>
+        {
+            const auto end = End(Used(), additional);
+            if (end > _memory.ReservedCapacity()) SetCapacity(end / sizeof(T));
+        }
+
+        void ResizeWith(std::size_t length, std::function<T(std::size_t)> factory)
+        {
+            if (!factory) throw std::invalid_argument("A growth factory is required.");
+            const auto current = Length();
+            if (length > current) GrowWith(length - current, std::move(factory));
+            else Truncate(length);
+        }
+
+        void ResizeZeroed(std::size_t length)
+        {
+            const auto current = Length();
+            if (length > current) GrowZeroed(length - current);
+            else Truncate(length);
+        }
+
         std::span<T> AsSpan() { return {static_cast<T*>(_memory.Pointer()), Length()}; }
         std::span<T> Slice(std::size_t start, std::size_t length)
         {
@@ -122,7 +156,25 @@ namespace Platform::Memory
             const auto start = Used();
             const auto end = End(start, count);
             if (count == 0) return;
-            std::memset(ReserveTail(start, end), 0, end - start);
+            auto* tail = ReserveTail(start, end);
+            if constexpr (requires { _memory.IsFileMapping(); })
+            {
+                if (_memory.IsFileMapping())
+                {
+                    // Avoid dirtying sparse holes, including space reserved before growth.
+                    std::span<std::byte> bytes{tail, end - start};
+                    while (!bytes.empty())
+                    {
+                        const auto chunk = bytes.first((std::min)(bytes.size(), std::size_t{4096}));
+                        if (std::ranges::any_of(chunk, [](auto b) { return b != std::byte{}; }))
+                            std::ranges::fill(chunk, std::byte{});
+                        bytes = bytes.subspan(chunk.size());
+                    }
+                    _memory.Resize(end);
+                    return;
+                }
+            }
+            std::memset(tail, 0, end - start);
             _memory.Resize(end);
         }
 

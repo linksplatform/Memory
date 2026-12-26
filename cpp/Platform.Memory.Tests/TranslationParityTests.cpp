@@ -9,6 +9,33 @@
 
 namespace Platform::Memory::Tests
 {
+    TEST(TranslationParity, ExactCapacitySkipsGrowthStepAndKeepsElementsInitialized)
+    {
+        HeapResizableDirectMemory storage;
+        storage.GrowthStep(8192);
+        storage.ShrinkToFit();
+        auto values = AsRawMemory<int>(storage);
+        values.ReserveExact(3);
+        EXPECT_EQ(3u, values.Capacity());
+        values.ResizeWith(2, [](std::size_t index) { return static_cast<int>(index) + 1; });
+        EXPECT_EQ(1u, values.SpareCapacity());
+        EXPECT_THROW(values.SetCapacity(1), CapacityBelowUsedException);
+        values.ResizeZeroed(1);
+        values.ResizeZeroed(3);
+        EXPECT_EQ((std::vector<int>{1, 0, 0}), std::vector<int>(values.AsSpan().begin(), values.AsSpan().end()));
+        values.ResizeWith(1, [](std::size_t) -> int { throw std::logic_error("unexpected growth"); });
+        values.SetCapacity(1);
+        EXPECT_EQ(1u, values.Capacity());
+
+        TemporaryFileMappedResizableDirectMemory mapped;
+        auto bytes = AsRawMemory<unsigned char>(mapped);
+        bytes.GrowFilled(8193, 42);
+        bytes.Truncate(1);
+        bytes.GrowZeroed(8192);
+        EXPECT_EQ(42, bytes.AsSpan()[0]);
+        EXPECT_EQ(0, bytes.AsSpan()[8192]);
+    }
+
     TEST(TranslationParity, BlankMappedPathsAreRejected)
     {
         for (const std::string path : {"", " \t\r\n", "\v\f"})

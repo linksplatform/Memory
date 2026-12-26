@@ -422,6 +422,14 @@ beyond that length may have changed. A factory may read old elements; it must
 not change the backing length or reservation. Reacquire spans after any
 reservation change or failed resize attempt.
 
+The concrete typed adapter (`AsRawMemory<int>(storage)`) reports `Capacity`
+and `SpareCapacity` in whole elements. On resizable storage, `ReserveExact`
+takes an additional count and `SetCapacity` takes a total. Both bypass the
+built-in growth step while respecting backend page sizes. Shrink the length
+first if necessary. `ResizeWith` passes absolute indices to a factory on
+growth. `ResizeZeroed` clears reused bytes and skips writes to already-zero
+chunks of mapped files. Both truncate without filling on shrink.
+
 Pass `IRawMemory<T>` in the trailing base list for dynamic dispatch:
 `RawMemory<int, HeapResizableDirectMemory, IRawMemory<int>>`.
 The default type has no virtual dispatch.
