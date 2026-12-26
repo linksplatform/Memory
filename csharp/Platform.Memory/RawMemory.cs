@@ -124,7 +124,8 @@ namespace Platform.Memory
                     // Spare bytes can have been written through a raw pointer. Only dirty
                     // chunks containing stale data so zero-filled holes stay sparse.
                     var page = Environment.SystemPageSize;
-                    for (var offset = start; offset < end;)
+                    var offset = start;
+                    while (offset < end)
                     {
                         var size = (int)Math.Min(page - offset % page, end - offset);
                         var chunk = new Span<byte>(tail + (offset - start), size);
