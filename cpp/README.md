@@ -500,6 +500,13 @@ both `OperationException` and `CleanupException` as exception pointers.
 
 ## Heap alignment and capacity errors
 
+`ConfigurableHeapResizableDirectMemory<>` accepts a pointer to a
+`std::pmr::memory_resource` as a fourth constructor argument.
+Keep it alive until all blocks and copies have been released. The allocator
+must honor the requested alignment and release blocks without throwing.
+On resize the heap allocates a replacement before releasing the old block,
+preserving the common prefix and retaining the old block on allocation failure.
+
 For aligned storage, use the configurable heap alias and pass a power-of-two
 alignment as the third argument. Default heap instances retain their original
 size and initialization policy.

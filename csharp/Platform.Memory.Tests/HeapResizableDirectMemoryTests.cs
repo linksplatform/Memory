@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using Xunit;
 
 #pragma warning disable CS0618 // Exercise the compatibility setters for explicit capacity changes.
@@ -7,6 +8,44 @@ namespace Platform.Memory.Tests
 {
     public unsafe class HeapResizableDirectMemoryTests
     {
+        private sealed class CountingAllocator : IHeapAllocator
+        {
+            public int LiveBlocks { get; private set; }
+            public bool Reject { get; set; }
+
+            public IntPtr Allocate(nuint byteCount, nuint alignment)
+            {
+                if (Reject) { return IntPtr.Zero; }
+                var block = NativeMemory.AlignedAlloc(byteCount, alignment);
+                LiveBlocks++;
+                return (IntPtr)block;
+            }
+
+            public void Free(IntPtr address)
+            {
+                NativeMemory.AlignedFree((void*)address);
+                LiveBlocks--;
+            }
+        }
+
+        [Fact]
+        public void CustomAllocatorRetainsOwnershipAndRollsBackFailedGrowth()
+        {
+            var allocator = new CountingAllocator();
+            using (var storage = new HeapResizableDirectMemory(1, true, 64, allocator))
+            {
+                var values = new RawMemory<int>(storage);
+                values.GrowFilled(1, 17);
+                values.SetCapacity(16);
+                Assert.Equal(1, allocator.LiveBlocks);
+                allocator.Reject = true;
+                Assert.Throws<AllocationException>(() => values.SetCapacity(32));
+                Assert.Equal(16, values.Capacity);
+                Assert.Equal(17, values.AsSpan()[0]);
+            }
+            Assert.Equal(0, allocator.LiveBlocks);
+        }
+
         [Fact]
         public void CorrectMemoryReallocationTest()
         {

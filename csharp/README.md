@@ -305,6 +305,12 @@ allocation or uninitialized values. Write each byte before reading, copying,
 or exposing it. A byte-level `Resize` can also expose bytes from previously
 used space within the reservation.
 
+`HeapResizableDirectMemory` accepts an `IHeapAllocator` as a fourth constructor argument.
+Keep it alive until all blocks and copies have been released. The allocator
+must honor the requested alignment and release blocks without throwing.
+On resize the heap allocates a replacement before releasing the old block,
+preserving the common prefix and retaining the old block on allocation failure.
+
 Pass a power-of-two byte alignment to request an aligned address, for example
 for SIMD. Alignment applies after growth, shrinking, and reallocation from
 zero capacity. `ReservedCapacity` still reports the logical byte count.

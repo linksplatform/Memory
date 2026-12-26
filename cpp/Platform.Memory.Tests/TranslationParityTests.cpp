@@ -47,6 +47,22 @@ namespace Platform::Memory::Tests
         EXPECT_EQ((std::array<int, 4>{1, 7, 7, 4}), source);
     }
 
+    TEST(TranslationParity, CustomAllocatorRetainsOwnershipAndRollsBackFailedGrowth)
+    {
+        std::vector<std::byte> buffer(HeapResizableDirectMemory::MinimumCapacity + 512);
+        std::pmr::monotonic_buffer_resource pool(buffer.data(), buffer.size(), std::pmr::null_memory_resource());
+        ConfigurableHeapResizableDirectMemory<> storage(1, HeapMemoryInitialization::Zero, 64, &pool);
+        auto values = AsRawMemory<int>(storage);
+        values.GrowFilled(1, 17);
+        values.SetCapacity(16);
+        auto copy = storage;
+        EXPECT_NE(copy.Pointer(), storage.Pointer());
+        EXPECT_EQ(17, AsRawMemory<int>(copy).AsSpan()[0]);
+        EXPECT_THROW(values.SetCapacity(buffer.size()), AllocationException);
+        EXPECT_EQ(16u, values.Capacity());
+        EXPECT_EQ(17, values.AsSpan()[0]);
+    }
+
     TEST(TranslationParity, BlankMappedPathsAreRejected)
     {
         for (const std::string path : {"", " \t\r\n", "\v\f"})
