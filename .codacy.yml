@@ -1,7 +1,10 @@
 ---
-# Analysis artifacts are not library code:
-# - docs/case-studies: long Markdown tables and generated issue maps (markdownlint MD013/MD043 cannot apply);
-# - experiments: one-off reproduction and GitHub-triage scripts that intentionally shell out to `gh`, compilers and `cargo`.
+# Codacy configuration: https://docs.codacy.com/repositories-configure/codacy-configuration-file/
 exclude_paths:
+  # Case studies archive collected evidence (issue and pull request JSON, diffs)
+  # and long reference tables, not code or user documentation.
   - "docs/case-studies/**"
-  - "experiments/**"
+  - "dev/log/**"
+  # Fragments are paragraphs inserted into the changelog, so standalone
+  # Markdown heading rules apply to the generated changelog and guide.
+  - "changelog.d/*.*.*.md"

@@ -1,0 +1,9 @@
+# Remove after rhysd/actionlint#682 and #657 ship. The trigger check
+# independently validates the queue value and cancellation policy.
+self-hosted-runner:
+  labels: [ubuntu-26.04]
+
+paths:
+  .github/workflows/**/*.{yml,yaml}:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'

@@ -1,7 +1,70 @@
 version: 2
 updates:
-- package-ecosystem: nuget
-  directory: "/"
-  schedule:
-    interval: daily
-  open-pull-requests-limit: 10
+  - package-ecosystem: nuget
+    directories:
+      - '/'
+      - '/csharp'
+      - '/csharp/Docs'
+      - '/csharp/Platform.Memory'
+      - '/csharp/Platform.Memory.Tests'
+      - '/csharp/Platform.Memory.Benchmarks'
+      - '/examples/function-memory'
+      - '/examples/mapped-file-interop'
+      - '/examples/mapped-file-persistence'
+      - '/experiments/csharp-resize-rollback'
+      - '/experiments/heap-native-memory'
+      - '/experiments/heap-zero-initialization'
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    cooldown:
+      default-days: 7
+  - package-ecosystem: github-actions
+    groups:
+      codeql:
+        patterns: ["github/codeql-action/*"]
+    directories:
+      - '/'
+      - '/.github/actions/*'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: pip
+    directories: ['/cpp', '/scripts']
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: conda
+    directory: '/.github/actions/setup-cpp'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: cargo
+    directories:
+      - '/'
+      - '/examples/mapped-file-interop/rust-fixture'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: dotnet-sdk
+    directory: '/'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: rust-toolchain
+    directory: '/'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: gitsubmodule
+    directory: '/'
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

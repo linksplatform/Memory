@@ -1,0 +1,6 @@
+name: memory-gcc
+channels:
+  - conda-forge
+dependencies:
+  - gxx_linux-64=16.2.0
+  - binutils_impl_linux-64=2.46.1

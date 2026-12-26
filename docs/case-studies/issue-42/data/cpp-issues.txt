@@ -1,0 +1,20 @@
+125 CLOSED [C++] FileMappedResizableDirectMemory never persists UsedCapacity: Close() is empty and MapFile ignores capacity
+124 CLOSED [C++] Platform.Memory.h includes memory_mapped_file.cpp and defines non-inline functions in headers (multiple definition link errors)
+123 CLOSED [C++] FileArrayMemory: wrong byte offset (index instead of index*sizeof), UB self() cast, text mode, Size in bytes
+122 CLOSED [C++] TemporaryFileMappedResizableDirectMemory: insecure tmpnam in CWD, prints to stdout, capacities never synced
+121 OPEN [C++] HeapResizableDirectMemory copy constructor writes through nullptr and stores the end iterator as Pointer
+116 OPEN CI: cpp-test.yml runs on pull requests only for 'edited' events
+115 CLOSED CI: deploy-cpp.yml publishes the wrong conan recipe (recipe_folder: platform.delegates)
+101 CLOSED Uniform on-disk format: C# truncates mapped files to UsedCapacity bytes, mem-rs keeps whole pages
+93 OPEN HeapResizableDirectMemory zero-fill uses negative or underflowing length when shrinking
+92 CLOSED C++ HeapResizableDirectMemory pairs malloc/realloc with delete
+90 OPEN Modernize Ranges usage in ResizableDirectMemoryBase
+89 OPEN Implement const operator[] in IArrayMemory interface
+88 OPEN Consider using rvalue friend function in FileMappedResizableDirectMemory::Close()
+87 CLOSED Improve capacity calculation in FileMappedResizableDirectMemory constructor
+75 OPEN Use optional static polymorphism instead of direct inheritance from interface
+48 OPEN Add non-resizable memory implementations
+42 OPEN Translate the code from C# to C++
+22 OPEN Think about a way to convert IArrayMemory into IDirectMemory
+21 OPEN Add DistributedDirectMemory
+11 OPEN Add VirtualResizableDirectMemory, that uses virtual memory API

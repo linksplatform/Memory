@@ -1,0 +1,17 @@
+ok (edited-only): fail
+ok (flow-types): fail
+ok (inline-mapping): fail
+ok (default-types): pass
+ok (bare-trigger): pass
+ok (event-list): pass
+ok (quoted-activity): fail
+ok (unrelated-types): pass
+ok (with-ready): pass
+ok (cancel-ready): fail
+ok (floating-matrix): fail
+ok (cancel-writer): fail
+ok (invalid-queue): fail
+ok (mixed-codeql): fail
+ok (manual-overlay): fail
+ok (invalid-run-filter): fail
+Checked 18 workflows.

@@ -1,0 +1,21 @@
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 200 -
+..127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 403 -
+.127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 200 -
+.127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 404 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 404 -
+.127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123 HTTP/1.1" 200 -
+127.0.0.1 - - [25/Dec/2026 22:38:26] "GET /repos/example/memory/actions/artifacts/123/zip HTTP/1.1" 200 -
+.
+----------------------------------------------------------------------
+Ran 6 tests in 0.302s
+
+OK

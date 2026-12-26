@@ -1,39 +1,34 @@
-﻿namespace Platform::Memory
+﻿#pragma once
+
+#include <cstddef>
+
+#include "FileMappedResizableDirectMemory.h"
+
+namespace Platform::Memory
 {
-    class TemporaryFileMappedResizableDirectMemory final : public ResizableDirectMemoryBase
+    // A file-mapped memory backed by a new temporary file that is deleted with the memory. TBase is
+    // the optional list of interfaces to implement, as in BasicFileMappedResizableDirectMemory.
+    // ObjectName() reports "Temporary file stored memory block at '<path>' path.", like C#.
+    template <typename TMapper, typename... TBase>
+    class TemporaryFileMappedResizableDirectMemoryWithMapper final : public FileMappedResizableDirectMemoryWithMapper<TMapper, TBase...>
     {
-        using base_t = FileMappedResizableDirectMemory;
-        base_t base;
+        using base = FileMappedResizableDirectMemoryWithMapper<TMapper, TBase...>;
 
-        pointer_t& Pointer() override
+        public: explicit TemporaryFileMappedResizableDirectMemoryWithMapper(std::size_t minimumReservedCapacity)
+            : base(minimumReservedCapacity)
         {
-            return base.Pointer();
         }
 
-        const pointer_t& Pointer() const override
-        {
-            return base.Pointer();
-        }
+        public: TemporaryFileMappedResizableDirectMemoryWithMapper(std::size_t minimumReservedCapacity,
+            std::shared_ptr<TMapper> mapper, FileMappedMemoryLog logger = {})
+            : base(minimumReservedCapacity, std::move(mapper), std::move(logger)) {}
 
-        //protected: override std::string ObjectName
-        //{
-        //    get => std::string("Temporary file stored memory block at '").append(Platform::Converters::To<std::string>(Path)).append("' path.");
-        //}
-
-        void OnReservedCapacityChanged(capacity_t oldReservedCapacity, capacity_t newReservedCapacity) override
-        {
-            base.OnReservedCapacityChanged(oldReservedCapacity, newReservedCapacity);
-        }
-
-        public: explicit TemporaryFileMappedResizableDirectMemory(std::size_t minimumReservedCapacity) : base((std::filesystem::current_path() / std::tmpnam(nullptr)).string(), minimumReservedCapacity){}
-
-        public: TemporaryFileMappedResizableDirectMemory() : TemporaryFileMappedResizableDirectMemory(base_t::MinimumCapacity) { }
-
-        public: ~TemporaryFileMappedResizableDirectMemory() final
-        {
-            base.Close();
-            std::cout << base.Path;
-            std::filesystem::remove(base.Path);
-        }
+        public: TemporaryFileMappedResizableDirectMemoryWithMapper()
+            : TemporaryFileMappedResizableDirectMemoryWithMapper(base::MinimumCapacity) { }
     };
+
+    template <typename... TBase>
+    using BasicTemporaryFileMappedResizableDirectMemory = TemporaryFileMappedResizableDirectMemoryWithMapper<IMapper, TBase...>;
+
+    using TemporaryFileMappedResizableDirectMemory = BasicTemporaryFileMappedResizableDirectMemory<>;
 }

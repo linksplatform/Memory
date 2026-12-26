@@ -1,0 +1,193 @@
+name: Documentation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/documentation.yml'
+      - 'scripts/pages.py'
+      - '.github/actions/verify-artifact/**'
+      - '.github/workflows/csharp.yml'
+      - '.github/workflows/deploy-cpp.yml'
+      - 'docs/**'
+      - 'README.md'
+      - 'examples/**/README.md'
+      - 'examples/csharp-api-docs/**'
+      - 'csharp/**'
+      - 'global.json'
+      - 'scripts/check-csharp-changes.sh'
+      - 'cpp/README.md'
+      - 'cpp/Platform.Memory/**'
+      - 'rust'
+      - 'rust-toolchain.toml'
+      - 'scripts/prepare-rust.py'
+      - 'Cargo.*'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/documentation.yml'
+      - 'scripts/pages.py'
+      - '.github/actions/verify-artifact/**'
+      - '.github/workflows/csharp.yml'
+      - '.github/workflows/deploy-cpp.yml'
+      - 'docs/**'
+      - 'README.md'
+      - 'examples/**/README.md'
+      - 'examples/csharp-api-docs/**'
+      - 'csharp/**'
+      - 'global.json'
+      - 'scripts/check-csharp-changes.sh'
+      - 'cpp/README.md'
+      - 'cpp/Platform.Memory/**'
+      - 'rust'
+      - 'rust-toolchain.toml'
+      - 'scripts/prepare-rust.py'
+      - 'Cargo.*'
+  workflow_dispatch:
+  # Releases created with GITHUB_TOKEN don't trigger a release event.
+  workflow_call:
+    inputs:
+      release-ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: documentation-${{ github.event_name == 'pull_request' && github.run_id || github.ref }}
+  cancel-in-progress: false
+  queue: max
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.release-ref || github.sha }}
+          submodules: true
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Build and verify the C# API
+        working-directory: csharp
+        run: |
+          dotnet restore --locked-mode
+          dotnet restore Docs --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
+          dotnet build Platform.Memory -c Release --no-restore -p:ContinuousIntegrationBuild=true
+          dotnet run --project Docs -c Release --no-restore -p:ContinuousIntegrationBuild=true -- Platform.Memory/bin/Release/*/Platform.Memory.xml
+          bash ../examples/csharp-api-docs/check.sh obj/docfx/site
+          cp obj/docfx/site/README.html obj/docfx/site/index.html
+          mkdir -p obj/pages
+          cp ../docs/index.html obj/pages/
+          mv obj/docfx/site obj/pages/csharp
+      - name: Detect C# source changes
+        id: changes
+        env:
+          BEFORE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          RELEASE_REF: ${{ inputs.release-ref }}
+        run: |
+          if [[ -n "$RELEASE_REF" || -z "$BEFORE_SHA" ]] ||
+             ! git diff --quiet "$BEFORE_SHA" HEAD -- csharp/source.typst .github/workflows/documentation.yml; then
+            echo 'isCsFilesChanged=true' >> "$GITHUB_OUTPUT"
+          else
+            bash scripts/check-csharp-changes.sh "$BEFORE_SHA" HEAD
+          fi
+      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+        if: steps.changes.outputs.isCsFilesChanged == 'true'
+        with:
+          typst-version: '0.15.1'
+      - name: Generate the C# source PDF
+        if: steps.changes.outputs.isCsFilesChanged == 'true'
+        working-directory: csharp
+        run: |
+          git ls-files 'Platform.Memory/*.cs' > obj/pdf-sources.txt
+          typst compile source.typst obj/pages/csharp/Platform.Memory.pdf
+          test -s obj/pages/csharp/Platform.Memory.pdf
+      - name: Generate the C++ header reference
+        run: |
+          curl -fsSL --retry 3 https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz -o "$RUNNER_TEMP/doxygen.tgz"
+          echo "14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90  $RUNNER_TEMP/doxygen.tgz" | sha256sum -c
+          tar xf "$RUNNER_TEMP/doxygen.tgz" -C "$RUNNER_TEMP" --strip-components=2 doxygen-1.18.0/bin/doxygen
+          "$RUNNER_TEMP/doxygen" docs/Doxyfile
+      - name: Prepare the Rust workspace
+        run: |
+          rustup toolchain install --no-self-update
+          python3 scripts/prepare-rust.py
+      - name: Document the pinned Rust library
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: |
+          cargo doc --locked --all-features --no-deps -p platform-mem
+          mv target/doc csharp/obj/pages/rust
+      - name: Check the assembled site
+        run: python3 examples/csharp-api-docs/check-links.py csharp/obj/pages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: documentation
+          path: csharp/obj/pages
+          if-no-files-found: error
+
+      - name: Test the publication download on the PR
+        if: github.event_name == 'pull_request'
+        uses: $/.github/actions/verify-artifact
+        with:
+          name: documentation
+          destination: ${{ runner.temp }}/downloaded-site
+      - name: Check links in the downloaded site
+        if: github.event_name == 'pull_request'
+        run: python3 examples/csharp-api-docs/check-links.py "$RUNNER_TEMP/downloaded-site"
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: gh-pages
+      - uses: $/.github/actions/verify-artifact
+        with:
+          name: documentation
+          destination: ${{ github.workspace }}/site
+      - name: Publish the checked site to GitHub Pages
+        working-directory: gh-pages
+        env:
+          CI_VERBOSE: ${{ vars.CI_VERBOSE }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.release-ref || github.sha }}
+        run: |
+          touch .nojekyll
+          cp ../site/index.html .
+          for language in csharp cpp rust; do
+            rsync -a --delete --filter='P /Platform.Memory.pdf' "../site/$language/" "$language/"
+          done
+          test -s csharp/Platform.Memory.pdf
+          git add -- .nojekyll index.html csharp cpp rust
+          pushed=false
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish API docs for $SOURCE_SHA"
+            git push origin HEAD:gh-pages
+            pushed=true
+          fi
+          python3 ../scripts/pages.py "$(git rev-parse HEAD)" "$pushed"

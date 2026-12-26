@@ -1,0 +1,11 @@
+ok (edited-only): fail
+ok (flow-types): fail
+ok (inline-mapping): fail
+ok (default-types): pass
+ok (bare-trigger): pass
+ok (event-list): pass
+ok (quoted-activity): fail
+ok (unrelated-types): pass
+ok (with-ready): pass
+FAIL (cancel-ready): expected fail, checker exited 0:
+Checked 1 workflows.

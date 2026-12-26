@@ -1,0 +1,49 @@
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+{"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1, "components": [{"type": "library", "name": "cmake", "purl": "pkg:conan/cmake@4.5.1"}, {"type": "library", "name": "gtest", "purl": "pkg:conan/gtest@1.18.0"}, {"type": "library", "name": "mio", "purl": "pkg:conan/mio@cci.20230303"}, {"type": "library", "name": "ms-gsl", "purl": "pkg:conan/ms-gsl@5.0.1"}]}
+ok (edited-only): fail
+ok (flow-types): fail
+ok (inline-mapping): fail
+ok (default-types): pass
+ok (bare-trigger): pass
+ok (event-list): pass
+ok (quoted-activity): fail
+ok (unrelated-types): pass
+ok (with-ready): pass
+ok (cancel-ready): fail
+ok (floating-matrix): fail
+ok (cancel-writer): fail
+ok (invalid-queue): fail
+ok (mixed-codeql): fail
+ok (manual-overlay): fail
+ok (invalid-run-filter): fail
+Checked 18 workflows.
+All checks passed!
+19 files already formatted
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed .github/actions/publish-nuget/action.yml
+ INFO audit: zizmor: 🌈 completed .github/actions/setup-cpp/action.yml
+ INFO audit: zizmor: 🌈 completed .github/actions/verify-artifact/action.yml
+ INFO audit: zizmor: 🌈 completed .github/dependabot.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/AutoMerge.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/analysis.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/changelog.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/comments.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/cpp-sanitizers.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/cpp-test.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/csharp-benchmarks.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/csharp-change-detection.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/csharp.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/deploy-cpp.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/documentation.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/file-array-memory.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/mapped-file-interop.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/prepare-release.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/quality.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/runner-recovery.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/update-rust-submodule.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/workflow-triggers.yml
+No findings to report. Good job! (4 ignored, 69 suppressed)

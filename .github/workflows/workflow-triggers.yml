@@ -1,0 +1,80 @@
+name: Workflow triggers
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/**'
+      - '**/*.sh'
+      - '**/*.py'
+      - '.python-version'
+      - 'scripts/requirements.txt'
+      - 'ruff.toml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/**'
+      - '**/*.sh'
+      - '**/*.py'
+      - '.python-version'
+      - 'scripts/requirements.txt'
+      - 'ruff.toml'
+  schedule:
+    - cron: '10 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: lint-${{ github.event.action == 'synchronize' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event.action == 'synchronize' }}
+
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
+
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install --only-binary=':all:' -r scripts/requirements.txt
+      - name: Check triggers, deadlines, credentials and writer queues
+        run: bash experiments/workflow-triggers/check.sh
+      - run: python experiments/ci-audit/test_diagnostics.py
+      - run: python experiments/ci-audit/test_sarif.py
+      - run: python experiments/ci-audit/test_pages.py
+      - run: python experiments/dependencies/test_inventory.py
+      - run: bash experiments/ci-audit/check-runner.sh
+      - name: Lint Python and shell scripts
+        run: |
+          git ls-files -z '*.py' | xargs -0 ruff check
+          git ls-files -z '*.py' | xargs -0 ruff format --check
+          curl -fsSL --retry 3 https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.gz -o "$RUNNER_TEMP/shellcheck.tgz"
+          echo "11b3672390576d2dc9d7172d52d51a90f917100b07e0f840a1a96bcc6bc9294e  $RUNNER_TEMP/shellcheck.tgz" | sha256sum -c
+          tar xf "$RUNNER_TEMP/shellcheck.tgz" -C "$RUNNER_TEMP" --strip-components=1 shellcheck-v0.12.0/shellcheck
+          git ls-files -z '*.sh' | xargs -0 "$RUNNER_TEMP/shellcheck"
+      - name: Audit workflow and composite action permissions and pins
+        run: |
+          zizmor --offline --min-confidence medium .github
+          zizmor --offline --persona pedantic --min-confidence high --min-severity high .github
+      # Translate commit-relative references for actionlint 1.7.12 in this
+      # disposable checkout until rhysd/actionlint#711 ships.
+      - run: |
+          sed -i 's|uses: \$/\.github/|uses: ./.github/|g' .github/workflows/*.y*ml
+      - name: Check workflow expressions and inline shell and Python
+        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # v1.7.12
+        with:
+          args: -color

@@ -1,0 +1,15 @@
+<Project>
+  <!-- Both benchmark executables use the same tools and diagnostic libraries. -->
+  <Import Project="../DiagnosticsDependencies.props" />
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="Iced" Version="1.22.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <PackageReference Include="Microsoft.Diagnostics.NETCore.Client" Version="0.2.756701" />
+    <PackageReference Include="Microsoft.Diagnostics.Runtime" Version="4.2.751201" />
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
+    <PackageReference Include="Microsoft.Security.AntiSSRF" Version="1.0.1" />
+    <PackageReference Include="System.Management" Version="11.0.1" />
+  </ItemGroup>
+</Project>
