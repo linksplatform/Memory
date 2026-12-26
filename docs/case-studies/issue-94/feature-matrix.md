@@ -1,5 +1,10 @@
 # Feature matrix: C# vs C++ vs mem-rs
 
+> **Historical snapshot from November 2026.** See the [current parity review](parity.md)
+> for the delivered APIs, regression tests and remaining upstream differences.
+> Probe links point to the original checkout. The old probes deliberately exercise
+> failing versions and are unsuitable for current release validation.
+
 Versions compared: Memory `main` [`bf31e5d`](https://github.com/linksplatform/Memory/commit/bf31e5d) (C# 0.4.1, C++ translation) and mem-rs [`8c9fb2f`](https://github.com/linksplatform/mem-rs/commit/8c9fb2f) (`platform-mem` 0.6.2).
 
 Legend:

@@ -1,5 +1,10 @@
 # Solutions and plans per sub-issue
 
+> **Historical snapshot from November 2026.** See the [current parity review](parity.md)
+> for the delivered APIs, regression tests and remaining upstream differences.
+> Probe links point to the original checkout. The old probes deliberately exercise
+> failing versions and are unsuitable for current release validation.
+
 Each sub-issue of #94 has its own section here, with:
 
 - the proposed solution;
@@ -39,7 +44,7 @@ Cross-cutting conventions for all C# work:
 
 ### #116 CI: `cpp-test.yml` runs only on `edited`
 
-- **Solution:** use the default `pull_request` types. Add an ASan/UBSan job, with the same flags as [`experiments/issue-94-cpp-probes`](../../../experiments/issue-94-cpp-probes), and a two-translation-unit link test (#124).
+- **Solution:** use the default `pull_request` types. Add an ASan/UBSan job, with the same flags as [`experiments/issue-94-cpp-probes`](https://github.com/linksplatform/Memory/tree/72fe1591d65d3277b89df3ba2ed5f4f96ecdea0f/experiments/issue-94-cpp-probes), and a two-translation-unit link test (#124).
 - **Verify:** opening a PR runs the C++ tests; the sanitizer job fails on `main` until #92 and #121 are fixed.
 
 ### #115 CI: `deploy-cpp.yml` publishes `platform.delegates`

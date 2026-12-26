@@ -1,5 +1,10 @@
 # Case study: issue #94, "Plan to catch up with github.com/linksplatform/mem-rs"
 
+> **Historical snapshot from November 2026.** See the [current parity review](parity.md)
+> for the delivered APIs, regression tests and remaining upstream differences.
+> Probe links point to the original checkout. The old probes deliberately exercise
+> failing versions and are unsuitable for current release validation.
+
 - Issue: <https://github.com/linksplatform/Memory/issues/94> (opened 2026-11-29)
 - Pull request: <https://github.com/linksplatform/Memory/pull/95>
 - Compared versions:
@@ -23,18 +28,18 @@ Each requirement from the issue text is listed below with how this pull request 
 | # | Requirement (issue text) | How it is addressed | Status |
 |---|---|---|---|
 | R1 | "Check all open issues, make sure they all marked as features/bugs and so on" | All 16 previously open issues (#11–#93) were reviewed. Each got labels (`bug`/`enhancement`/`documentation` plus the new `csharp`, `cpp`, `ci-cd`, `security`, `tests` and `mem-rs-parity`) and a GitHub issue **type** (Bug, Feature or Task). Two mislabelled issues were corrected: #88 and #89 are enhancements, not bugs. See [`issue-map.md`](issue-map.md). | Done |
-| R2 | "each of them must also have blockers on dependencies between each other" | 28 `blocked by` relations were added through the GitHub issue-dependencies API ([`data/dependencies-created.txt`](data/dependencies-created.txt), script [`dependencies.sh`](../../../experiments/issue-94-triage/dependencies.sh)). The order is explained in [§6](#6-dependency-graph-and-roadmap). | Done |
+| R2 | "each of them must also have blockers on dependencies between each other" | 28 `blocked by` relations were added through the GitHub issue-dependencies API ([`data/dependencies-created.txt`](data/dependencies-created.txt), script [`dependencies.sh`](https://github.com/linksplatform/Memory/tree/72fe1591d65d3277b89df3ba2ed5f4f96ecdea0f/experiments/issue-94-triage/dependencies.sh)). The order is explained in [§6](#6-dependency-graph-and-roadmap). | Done |
 | R3 | "plan for all missing features or bug fixes … mem-rs already has, and we in C# version missing" | Every mem-rs module, test and CI job was compared with C# and C++ ([`feature-matrix.md`](feature-matrix.md)). Every gap now has an issue (#96–#125) with a proposed design. | Done |
 | R4 | "provide all the same feature and use all the best practices, and uniform behavior" | Behaviour differences were reproduced by probes P1–P7 ([`evidence.md`](evidence.md)). The on-disk format and close semantics are a cross-language decision in #101 / linksplatform/mem-rs#50. The best-practice gaps (CI on PRs, multi-OS, property tests, benchmarks, changelog fragments, SHA-pinned actions) are #111–#119. | Done (planned) |
 | R5 | "if we find any bugs or missing features there [mem-rs] we should report issues there also" | mem-rs 0.6.2 was reviewed and 5 issues were filed, 3 of them with failing tests that reproduce the bug: linksplatform/mem-rs#46, linksplatform/mem-rs#47, linksplatform/mem-rs#48, linksplatform/mem-rs#49, linksplatform/mem-rs#50. | Done |
 | R6 | "both C# and Rust implementations must become best possible" | The plan covers both directions. C# gets the mem-rs feature set; mem-rs gets the soundness, durability and documentation fixes above. C++ bugs found on the way are included too (#121–#125). | Done (planned) |
 | R7 | "All existing issues and new issues … should be added to this issue as sub issues" | 51 sub-issues: 16 existing, 30 new in Memory and 5 in mem-rs. Cross-repository sub-issues are supported by GitHub and were used for mem-rs. | Done |
-| R8 | "the scope of this issue itself is deep analysis only and docs update" | No library code is changed in this PR. It adds this case study, experiments that reproduce the findings, and a README section that links the plan. | Done |
+| R8 | "the scope of this issue itself is deep analysis only and docs update" | The first draft changed only documentation and probes. Later PR feedback expanded the scope. It adds this case study, experiments that reproduce the findings, and a README section that links the plan. | Done |
 | R9 | "collect data … compile that data to `./docs/case-studies/issue-{id}` folder" | [`data/`](data) holds the JSON dumps of the issues and PRs of both repositories, the probe logs, and the issues and dependencies that were created. | Done |
 | R10 | "deep case study analysis (also … search online for additional facts and data)" | This document, [`feature-matrix.md`](feature-matrix.md) and [`evidence.md`](evidence.md). The online sources are listed in [§8](#8-sources). | Done |
 | R11 | "list of each and all requirements … propose possible solutions and solution plans for each requirement" | This table plus [`solutions.md`](solutions.md), which has one section per sub-issue. | Done |
 | R12 | "check known existing components/libraries, that solve similar problem or can help" | [§7](#7-existing-components-and-libraries) and the "Libraries" lines in [`solutions.md`](solutions.md). | Done |
-| R13 | "plan and execute everything in this single pull request" | All triage, issue creation, probes and documentation are in PR #95. | Done |
+| R13 | "plan and execute everything in this single pull request" | The original PR commits preserve the triage tools and probes alongside the data and documentation. | Done |
 
 ## 2. Timeline
 

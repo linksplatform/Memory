@@ -1,6 +1,11 @@
 # Evidence: reproductions of every finding
 
-Every claim in the case study that is not a direct code reading is reproduced by a script in [`experiments/`](../../../experiments). The raw output is in [`data/`](data).
+> **Historical snapshot from November 2026.** See the [current parity review](parity.md)
+> for the delivered APIs, regression tests and remaining upstream differences.
+> Probe links point to the original checkout. The old probes deliberately exercise
+> failing versions and are unsuitable for current release validation.
+
+Every claim in the case study that is not a direct code reading is reproduced by a script in [`experiments/`](https://github.com/linksplatform/Memory/tree/72fe1591d65d3277b89df3ba2ed5f4f96ecdea0f/experiments). The raw output is in [`data/`](data).
 
 Environment:
 
@@ -11,7 +16,7 @@ Environment:
 
 ## C# probes
 
-- Script: [`experiments/issue-94-csharp-probes/Program.cs`](../../../experiments/issue-94-csharp-probes/Program.cs)
+- Script: [`experiments/issue-94-csharp-probes/Program.cs`](https://github.com/linksplatform/Memory/tree/72fe1591d65d3277b89df3ba2ed5f4f96ecdea0f/experiments/issue-94-csharp-probes/Program.cs)
 - Run: `dotnet run --project experiments/issue-94-csharp-probes`
 - Output: [`data/csharp-probes.log`](data/csharp-probes.log)
 
@@ -27,7 +32,7 @@ Environment:
 
 ## C++ probes
 
-- Scripts: [`experiments/issue-94-cpp-probes/run.sh`](../../../experiments/issue-94-cpp-probes/run.sh) (header stubs for `Platform.Ranges` / `Platform.Exceptions` in `stubs.h`) and [`experiments/issue-94-cpp-odr/run.sh`](../../../experiments/issue-94-cpp-odr/run.sh)
+- Scripts: [`experiments/issue-94-cpp-probes/run.sh`](https://github.com/linksplatform/Memory/tree/72fe1591d65d3277b89df3ba2ed5f4f96ecdea0f/experiments/issue-94-cpp-probes/run.sh) (header stubs for `Platform.Ranges` / `Platform.Exceptions` in `stubs.h`) and [`experiments/issue-94-cpp-odr/run.sh`](https://github.com/linksplatform/Memory/tree/72fe1591d65d3277b89df3ba2ed5f4f96ecdea0f/experiments/issue-94-cpp-odr/run.sh)
 - Output: [`data/cpp-probes.log`](data/cpp-probes.log), [`data/cpp-odr-probe.log`](data/cpp-odr-probe.log)
 
 ```text
@@ -62,8 +67,8 @@ exit status of link: 1
 
 ## mem-rs review tests
 
-- Tests: [`experiments/issue-94-mem-rs-review/tests/`](../../../experiments/issue-94-mem-rs-review/tests)
-- Runner: [`run.sh`](../../../experiments/issue-94-mem-rs-review/run.sh), which clones mem-rs at `8c9fb2f`, copies the tests and runs them
+- Tests: [`experiments/issue-94-mem-rs-review/tests/`](https://github.com/linksplatform/Memory/tree/72fe1591d65d3277b89df3ba2ed5f4f96ecdea0f/experiments/issue-94-mem-rs-review/tests)
+- Runner: [`run.sh`](https://github.com/linksplatform/Memory/tree/72fe1591d65d3277b89df3ba2ed5f4f96ecdea0f/experiments/issue-94-mem-rs-review/run.sh), which clones mem-rs at `8c9fb2f`, copies the tests and runs them
 - Output: [`data/mem-rs-review-tests.log`](data/mem-rs-review-tests.log)
 
 The tests assert the **correct** behaviour, so they fail until mem-rs is fixed.
