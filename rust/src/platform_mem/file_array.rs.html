@@ -214,8 +214,8 @@
 <a href=#214 id=214 data-nosnippet>214</a>        <span class="prelude-val">Ok</span>(<span class="self">self</span>.len()<span class="question-mark">? </span>== <span class="number">0</span>)
 <a href=#215 id=215 data-nosnippet>215</a>    }
 <a href=#216 id=216 data-nosnippet>216</a>
-<a href=#217 id=217 data-nosnippet>217</a>    <span class="doccomment">/// The element at `index`, or `None` if it is past the end (C# returns
-<a href=#218 id=218 data-nosnippet>218</a>    /// a default value instead).
+<a href=#217 id=217 data-nosnippet>217</a>    <span class="doccomment">/// The element at `index`, or `None` if it is past the end. C#
+<a href=#218 id=218 data-nosnippet>218</a>    /// `FileArrayMemory` throws on an out-of-range read.
 <a href=#219 id=219 data-nosnippet>219</a>    </span><span class="kw">pub fn </span>get(<span class="kw-2">&amp;</span><span class="self">self</span>, index: usize) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;T&gt;&gt; {
 <a href=#220 id=220 data-nosnippet>220</a>        <span class="kw">let </span>_guard = <span class="self">self</span>.resize.read().unwrap_or_else(PoisonError::into_inner);
 <a href=#221 id=221 data-nosnippet>221</a>        <span class="kw">if </span>index &gt;= <span class="self">self</span>.file_len()<span class="question-mark">? </span>{
