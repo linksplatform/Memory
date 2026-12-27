@@ -1,0 +1,31 @@
++ python3 experiments/release-automation/test_release.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 2.214s
+
+OK
++ bash experiments/workflow-triggers/check.sh
+ok (edited-only): fail
+ok (flow-types): fail
+ok (inline-mapping): fail
+ok (default-types): pass
+ok (bare-trigger): pass
+ok (event-list): pass
+ok (quoted-activity): fail
+ok (unrelated-types): pass
+ok (with-ready): pass
+ok (cancel-ready): fail
+ok (floating-matrix): fail
+ok (cancel-writer): fail
+ok (invalid-queue): fail
+ok (mixed-codeql): fail
+ok (manual-overlay): fail
+ok (invalid-run-filter): fail
+ok (premature-release): fail
+ok (missing-public-check): fail
+Checked 18 workflows.
++ ruff check scripts/check-workflow-triggers.py experiments/release-automation/test_release.py
+All checks passed!
++ ruff format --check scripts/check-workflow-triggers.py experiments/release-automation/test_release.py
+2 files already formatted
++ git diff --check

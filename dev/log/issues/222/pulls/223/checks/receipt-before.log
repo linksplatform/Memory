@@ -1,0 +1,21 @@
+..FF........
+======================================================================
+FAIL: test_github_release_resumes_an_incomplete_draft_with_the_saved_assets (__main__.ReleaseTest.test_github_release_resumes_an_incomplete_draft_with_the_saved_assets) (fields={'isDraft': 'false'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/release-automation/test_release.py", line 335, in test_github_release_resumes_an_incomplete_draft_with_the_saved_assets
+    self.assertEqual(result.returncode == 0, valid)
+AssertionError: True != False
+
+======================================================================
+FAIL: test_github_release_resumes_an_incomplete_draft_with_the_saved_assets (__main__.ReleaseTest.test_github_release_resumes_an_incomplete_draft_with_the_saved_assets) (fields={'isDraft': False, 'tagName': 'wrong'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/release-automation/test_release.py", line 335, in test_github_release_resumes_an_incomplete_draft_with_the_saved_assets
+    self.assertEqual(result.returncode == 0, valid)
+AssertionError: True != False
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.205s
+
+FAILED (failures=2)
