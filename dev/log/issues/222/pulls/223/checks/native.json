@@ -1,0 +1,1 @@
+{"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1, "components": [{"type": "library", "name": "cmake", "purl": "pkg:conan/cmake@4.5.1"}, {"type": "library", "name": "gtest", "purl": "pkg:conan/gtest@1.18.0"}, {"type": "library", "name": "mio", "purl": "pkg:conan/mio@cci.20230303"}, {"type": "library", "name": "ms-gsl", "purl": "pkg:conan/ms-gsl@5.0.1"}]}

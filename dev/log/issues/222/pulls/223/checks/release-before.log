@@ -1,0 +1,37 @@
+F...FF..F...
+======================================================================
+FAIL: test_branch_protection_alone_does_not_prove_a_push_will_fail (__main__.ReleaseTest.test_branch_protection_alone_does_not_prove_a_push_will_fail)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/release-automation/test_release.py", line 243, in test_branch_protection_alone_does_not_prove_a_push_will_fail
+    self.assertNotIn("github.ref_protected", workflow)
+AssertionError: 'github.ref_protected' unexpectedly found in 'name: Prepare package release\n\non:\n  workflow_call:\n    inputs:\n      target:\n        type: string\n        required: true\n    secrets:\n      nuget-token:\n        required: false\n      release-app-key:\n        required: false\n    outputs:\n      ref:\n        value: ${{ jobs.prepare.outputs.ref }}\n      waiting:\n        value: ${{ jobs.prepare.outputs.waiting }}\n\npermissions:\n  contents: read\n\nenv:\n  GIT_CONFIG_COUNT: \'1\'\n  GIT_CONFIG_KEY_0: init.defaultBranch\n  GIT_CONFIG_VALUE_0: main\n\njobs:\n  prepare:\n    permissions:\n      contents: write\n    if: github.ref == \'refs/heads/main\'\n    concurrency:\n      group: memory-version-commit\n      cancel-in-progress: false\n      queue: max\n    runs-on: ubuntu-26.04\n    timeout-minutes: 5\n    outputs:\n      ref: ${{ steps.prepare.outputs.ref }}\n      waiting: ${{ steps.prepare.outputs.waiting }}\n    steps:\n      - name: Check release App configuration\n        env:\n          CLIENT_ID: ${{ vars.RELEASE_APP_CLIENT_ID }}\n          HAS_KEY: ${{ secrets.release-app-key != \'\' }}\n        run: |\n          if [[ -n "$CLIENT_ID" && "$HAS_KEY" != true || -z "$CLIENT_ID" && "$HAS_KEY" == true ]]; then\n            echo "::error::Set both RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY for the App allowed to push to main."\n            exit 1\n          fi\n      - name: Authenticate the release App for protected branches\n        if: vars.RELEASE_APP_CLIENT_ID != \'\'\n        id: release-app\n        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0\n        with:\n          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}\n          private-key: ${{ secrets.release-app-key }}\n          permission-contents: write\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          fetch-depth: 0\n          token: ${{ steps.release-app.outputs.token || github.token }}\n      - name: Save the version and changelog on main\n        id: prepare\n        env:\n          GH_TOKEN: ${{ github.token }}\n          TARGET: ${{ inputs.target }}\n          # The protected main branch restricts pushes to an allowlist.\n          MISSING_RELEASE_APP: ${{ github.repository == \'linksplatform/Memory\' && github.ref_protected && vars.RELEASE_APP_CLIENT_ID == \'\' }}\n          MISSING_NUGET: ${{ vars.NUGET_USER == \'\' && secrets.nuget-token == \'\' }}\n        run: python3 scripts/release.py prepare "$TARGET"\n\n  authenticate:\n    needs: prepare\n    if: needs.prepare.outputs.ref != \'\'\n    permissions:\n      contents: read\n      id-token: write\n    runs-on: ubuntu-26.04\n    timeout-minutes: 5\n    steps:\n      - name: Check Trusted Publishing before building the saved release\n        if: vars.NUGET_USER != \'\'\n        id: login\n        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0\n        with:\n          user: ${{ vars.NUGET_USER }}\n      - name: Require a successful NuGet token exchange\n        if: always() && vars.NUGET_USER != \'\'\n        env:\n          AUTHENTICATED: ${{ steps.login.outcome == \'success\' && steps.login.outputs.NUGET_API_KEY != \'\' }}\n        run: |\n          if [[ "$AUTHENTICATED" != true ]]; then\n            echo "::error::Check NUGET_USER and the NuGet Trusted Publishing policy for this workflow, then retry on main."\n            exit 1\n          fi\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        if: vars.NUGET_USER == \'\'\n        with:\n          persist-credentials: false\n      - name: Check API key authentication before building the saved release\n        if: vars.NUGET_USER == \'\'\n        env:\n          TARGET: ${{ inputs.target }}\n          NUGET_TOKEN: ${{ secrets.nuget-token }}\n        run: bash scripts/check-nuget.sh "$TARGET"\n'
+
+======================================================================
+FAIL: test_partial_app_and_missing_nuget_are_reported_together_before_staging (__main__.ReleaseTest.test_partial_app_and_missing_nuget_are_reported_together_before_staging) (target='csharp')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/release-automation/test_release.py", line 228, in test_partial_app_and_missing_nuget_are_reported_together_before_staging
+    self.assertIn(setting, result.stderr)
+AssertionError: 'RELEASE_APP_CLIENT_ID' not found in 'From /tmp/tmp_3g9cv4c/remote\n * branch            main       -> FETCH_HEAD\nHEAD is now at d00e65f Test input\nRelease automation: Configure Trusted Publishing with NUGET_USER or set a package-scoped NUGET_TOKEN. Then rerun the release workflow on main. See changelog.d/README.md.\n'
+
+======================================================================
+FAIL: test_partial_app_and_missing_nuget_are_reported_together_before_staging (__main__.ReleaseTest.test_partial_app_and_missing_nuget_are_reported_together_before_staging) (target='cpp')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/release-automation/test_release.py", line 228, in test_partial_app_and_missing_nuget_are_reported_together_before_staging
+    self.assertIn(setting, result.stderr)
+AssertionError: 'RELEASE_APP_CLIENT_ID' not found in 'From /tmp/tmp_3g9cv4c/remote\n * branch            main       -> FETCH_HEAD\nHEAD is now at d00e65f Test input\nRelease automation: Configure Trusted Publishing with NUGET_USER or set a package-scoped NUGET_TOKEN. Then rerun the release workflow on main. See changelog.d/README.md.\n'
+
+======================================================================
+FAIL: test_prepare_retries_the_saved_commit_and_leaves_new_fragments_queued (__main__.ReleaseTest.test_prepare_retries_the_saved_commit_and_leaves_new_fragments_queued)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/release-automation/test_release.py", line 203, in test_prepare_retries_the_saved_commit_and_leaves_new_fragments_queued
+    self.assertNotEqual(malformed.returncode, 0)
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.451s
+
+FAILED (failures=4)

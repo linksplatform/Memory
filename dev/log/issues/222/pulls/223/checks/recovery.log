@@ -1,0 +1,4 @@
+Retrying unacquired jobs in run 42 after attempt 1.
+No runner acquisition failure confirmed for job 123.
+Job 123 acquired a runner or ran steps. Leaving the result intact.
+Job 456 acquired a runner or ran steps. Leaving the result intact.

@@ -31,7 +31,14 @@ def check(path):
             if not isinstance(types, list) or set(types) != {"opened", "synchronize", "reopened", "ready_for_review"}:
                 raise ValueError("keep all default pull_request activities when adding ready_for_review")
 
-    for job in [workflow, *(workflow.get("jobs") or {}).values()]:
+    jobs = workflow.get("jobs") or {}
+    if "publish-nuget" in jobs:
+        for name in ("publish-release", "verify-nuget"):
+            needs = jobs.get(name, {}).get("needs", [])
+            if "publish-nuget" not in (needs if isinstance(needs, list) else [needs]):
+                raise ValueError(f"{name} must depend on successful NuGet publication")
+
+    for job in [workflow, *jobs.values()]:
         check_runner(job)
         concurrency = job.get("concurrency")
         if isinstance(concurrency, dict) and concurrency.get("cancel-in-progress") not in (

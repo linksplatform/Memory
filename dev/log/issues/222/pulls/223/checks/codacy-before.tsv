@@ -1,0 +1,7 @@
+scripts/check-dependabot.py	5	Bandit_B404	Consider possible security implications associated with the subprocess module.
+scripts/check-nupkg.py	4	Bandit_B405	Using ElementTree to parse untrusted XML data is known to be vulnerable to XML attacks. Replace ElementTree with the equivalent defusedxml package, or make sure defusedxml.defuse_stdlib() is called.
+scripts/check-nupkg.py	15	Bandit_B314	Using xml.etree.ElementTree.fromstring to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.fromstring with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called
+scripts/check-dependabot.py	14	Bandit_B603	subprocess call - check for execution of untrusted input.
+experiments/ci-audit/test_native_workflow.py	4	Bandit_B404	Consider possible security implications associated with the subprocess module.
+experiments/ci-audit/test_native_workflow.py	23	Bandit_B603	subprocess call - check for execution of untrusted input.
+scripts/check-dependabot.py	42	PyLintPython3_C0123	Use isinstance() rather than type() for a typecheck.

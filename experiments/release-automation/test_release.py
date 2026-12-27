@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the release commands against disposable Git repositories."""
 
+import json
 import os
 import shutil
 import subprocess  # nosec B404 - Commands run in a disposable test repository.
@@ -159,8 +160,11 @@ class ReleaseTest(unittest.TestCase):
         gh.write_text(
             "#!/bin/sh\n"
             'case "$TEST_RELEASE_STATUS" in\n'
-            '  published) printf "HTTP/2.0 200 OK\\n\\nfalse\\n" ;;\n'
+            '  published) printf \'HTTP/2.0 200 OK\\n\\n{"tag_name":"%s","draft":false}\\n\' "${3##*/}" ;;\n'
+            '  wrong) printf \'HTTP/2.0 200 OK\\n\\n{"tag_name":"other","draft":false}\\n\' ;;\n'
+            '  string) printf \'HTTP/2.0 200 OK\\n\\n{"tag_name":"%s","draft":"false"}\\n\' "${3##*/}" ;;\n'
             '  missing) printf "HTTP/2.0 404 Not Found\\n"; exit 1 ;;\n'
+            '  malformed) printf "HTTP/2.0 200 OK\\n\\nnull\\n" ;;\n'
             '  denied) printf "HTTP/2.0 403 Forbidden\\n"; exit 1 ;;\n'
             "  *) exit 2 ;;\n"
             "esac\n",
@@ -185,17 +189,19 @@ class ReleaseTest(unittest.TestCase):
         newer = self.commit()
         self.git("push", "origin", "main")
         output.unlink()
-        self.release("prepare", "cpp", env=dict(env, MISSING_RELEASE_APP="true"))
+        self.release("prepare", "cpp", env=dict(env, INCOMPLETE_RELEASE_APP="true"))
         self.assertEqual(output.read_text(), f"ref={saved}\nwaiting=true\n")
         self.assertEqual(self.git("rev-parse", "origin/main"), newer)
         self.assertTrue((self.repo / "changelog.d/2.cpp.patch.md").is_file())
 
         output.unlink()
-        denied = self.run_command(
-            (sys.executable, RELEASE, "prepare", "cpp"), env=dict(env, TEST_RELEASE_STATUS="denied")
-        )
-        self.assertNotEqual(denied.returncode, 0)
-        self.assertFalse(output.exists())
+        for status in ("denied", "malformed", "string", "wrong"):
+            with self.subTest(status=status):
+                result = self.run_command(
+                    (sys.executable, RELEASE, "prepare", "cpp"), env=dict(env, TEST_RELEASE_STATUS=status)
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(output.exists())
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
         new_release = self.git("rev-parse", "HEAD")
         self.assertNotEqual(new_release, newer)
@@ -206,13 +212,13 @@ class ReleaseTest(unittest.TestCase):
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
         self.assertEqual(output.read_text(), "ref=\nwaiting=false\n")
 
-    def test_protected_release_checks_all_missing_settings_before_staging(self):
+    def test_partial_app_and_missing_nuget_are_reported_together_before_staging(self):
         for target in ("csharp", "cpp"):
             self.write(f"changelog.d/restricted.{target}.patch.md", "A patch.")
         original = self.commit()
         self.add_origin()
         env = dict(
-            os.environ, GITHUB_OUTPUT=str(self.working / "output"), MISSING_RELEASE_APP="true", MISSING_NUGET="true"
+            os.environ, GITHUB_OUTPUT=str(self.working / "output"), INCOMPLETE_RELEASE_APP="true", MISSING_NUGET="true"
         )
         for target in ("csharp", "cpp"):
             with self.subTest(target=target):
@@ -224,10 +230,22 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(self.git("status", "--porcelain"), "")
                 self.assertFalse(Path(env["GITHUB_OUTPUT"]).exists())
 
+    def test_branch_protection_alone_does_not_prove_a_push_will_fail(self):
+        # A protected ref can permit pushes, e.g. when only deletion is restricted.
+        self.write("changelog.d/1.cpp.patch.md", "A patch.")
+        self.commit()
+        self.add_origin()
+        output = self.working / "output"
+        env = dict(os.environ, GITHUB_OUTPUT=str(output), GITHUB_REF_PROTECTED="true")
+        self.release("prepare", "cpp", env=env)
+        self.assertEqual(output.read_text(), f"ref={self.git('rev-parse', 'origin/main')}\nwaiting=false\n")
+        workflow = (ROOT / ".github/workflows/prepare-release.yml").read_text()
+        self.assertNotIn("github.ref_protected", workflow)
+
     def test_no_release_needs_no_credentials(self):
         self.add_origin()
         env = dict(
-            os.environ, GITHUB_OUTPUT=str(self.working / "output"), MISSING_RELEASE_APP="true", MISSING_NUGET="true"
+            os.environ, GITHUB_OUTPUT=str(self.working / "output"), INCOMPLETE_RELEASE_APP="true", MISSING_NUGET="true"
         )
         self.release("prepare", "cpp", env=env)
         self.assertEqual(Path(env["GITHUB_OUTPUT"]).read_text(), "ref=\nwaiting=false\n")
@@ -272,7 +290,7 @@ class ReleaseTest(unittest.TestCase):
             'printf "%s\\n" "$*" >> "$RUNNER_TEMP/gh.log"\n'
             'if [ "$2" = view ] && [ -n "$LOOKUP_ERROR" ]; then echo "$LOOKUP_ERROR" >&2; exit 1; fi\n'
             'case "$2" in\n'
-            '  view) printf "true\\t%s\\n" "$TEST_DRAFT_REF" ;;\n'
+            '  view) echo "$TEST_RELEASE" ;;\n'
             "  upload|edit|create) exit 0 ;;\n"
             "  *) exit 2 ;;\n"
             "esac\n",
@@ -284,12 +302,13 @@ class ReleaseTest(unittest.TestCase):
             asset.touch()
         # Use the same Python executable that runs this experiment.
         (self.working / "python3").symlink_to(sys.executable)
+        receipt = {"isDraft": True, "targetCommitish": ref, "tagName": f"cpp_{version}"}
         env = dict(
             os.environ,
             GITHUB_REPOSITORY="test/Memory",
             RUNNER_TEMP=str(self.working),
             PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}",
-            TEST_DRAFT_REF=ref,
+            TEST_RELEASE=json.dumps(receipt),
         )
         command = ("bash", ROOT / "scripts/publish-github-release.sh", "cpp", version, ref, *assets)
         self.run_command(command, env=env, check=True)
@@ -299,10 +318,22 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("--draft=false", calls[2])
 
         (self.working / "gh.log").unlink()
-        failure = self.run_command(command, env=dict(env, TEST_DRAFT_REF="different-commit"))
+        different = dict(receipt, targetCommitish="different-commit")
+        failure = self.run_command(command, env=dict(env, TEST_RELEASE=json.dumps(different)))
         self.assertNotEqual(failure.returncode, 0)
         self.assertIn("draft targets different-commit", failure.stdout)
         self.assertEqual(len((self.working / "gh.log").read_text().splitlines()), 1)
+
+        for fields, valid in (
+            ({"isDraft": "false"}, False),
+            ({"isDraft": False, "tagName": "wrong"}, False),
+            ({"isDraft": False}, True),
+        ):
+            with self.subTest(fields=fields):
+                (self.working / "gh.log").unlink()
+                result = self.run_command(command, env=dict(env, TEST_RELEASE=json.dumps(receipt | fields)))
+                self.assertEqual(result.returncode == 0, valid)
+                self.assertEqual(len((self.working / "gh.log").read_text().splitlines()), 1)
 
         for reason, expected in (("HTTP 403", ["view"]), ("release not found", ["view", "create"])):
             (self.working / "gh.log").unlink()

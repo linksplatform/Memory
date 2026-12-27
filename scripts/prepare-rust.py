@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def workspace_manifest(source, root):
-    """Remove only redundant metadata until linksplatform/mem-rs#60 is fixed."""
+    """Support pins preceding the workspace fixes in mem-rs v0.10.0."""
     member = tomllib.loads(source)
     package = member["package"]
     if "homepage" in package and package["homepage"] == package.get("repository"):

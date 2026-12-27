@@ -16,6 +16,7 @@ on:
       - 'scripts/publish-github-release.sh'
       - 'scripts/check-nuget.sh'
       - 'scripts/verify-nuget.sh'
+      - 'scripts/check-nupkg.py'
       - 'global.json'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
@@ -37,6 +38,7 @@ on:
       - 'scripts/publish-github-release.sh'
       - 'scripts/check-nuget.sh'
       - 'scripts/verify-nuget.sh'
+      - 'scripts/check-nupkg.py'
       - 'global.json'
       - '.python-version'
       - '.github/actions/setup-cpp/**'
@@ -161,7 +163,7 @@ jobs:
             https://raw.githubusercontent.com/linksplatform/Files/ed0dc702f52d56d80ea2f19c93df5cf2fdcbccbf/TemplateLibrary.targets \
             -o "$pack_dir/Platform.Memory.TemplateLibrary.targets"
           dotnet pack "$pack_dir/Platform.Memory.TemplateLibrary.nuspec" --output "$RUNNER_TEMP/cpp-release"
-          unzip -t "$RUNNER_TEMP/cpp-release/Platform.Memory.TemplateLibrary.$VERSION.nupkg"
+          python3 scripts/check-nupkg.py "$RUNNER_TEMP/cpp-release/Platform.Memory.TemplateLibrary.$VERSION.nupkg" Platform.Memory.TemplateLibrary "$VERSION"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload-package

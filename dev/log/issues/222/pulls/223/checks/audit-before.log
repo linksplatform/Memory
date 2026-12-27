@@ -1,0 +1,83 @@
+.FFFFFEEFF
+======================================================================
+ERROR: test_invalid_coordinates_cannot_claim_coverage (__main__.AuditTests.test_invalid_coordinates_cannot_claim_coverage) (entry=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/ci-audit/test_audit.py", line 29, in test_invalid_coordinates_cannot_claim_coverage
+    audit["components"]({"requires": ["a/1#revision", entry]})
+  File "/tmp/gh-issue-solver-1798380833287/scripts/audit-conan.py", line 13, in components
+    ref = item if isinstance(item, str) else item[0]
+                                             ~~~~^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_invalid_coordinates_cannot_claim_coverage (__main__.AuditTests.test_invalid_coordinates_cannot_claim_coverage) (entry=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/ci-audit/test_audit.py", line 29, in test_invalid_coordinates_cannot_claim_coverage
+    audit["components"]({"requires": ["a/1#revision", entry]})
+  File "/tmp/gh-issue-solver-1798380833287/scripts/audit-conan.py", line 13, in components
+    ref = item if isinstance(item, str) else item[0]
+                                             ~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_invalid_coordinates_cannot_claim_coverage (__main__.AuditTests.test_invalid_coordinates_cannot_claim_coverage) (entry='')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/ci-audit/test_audit.py", line 28, in test_invalid_coordinates_cannot_claim_coverage
+    with self.subTest(entry=entry), self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_coordinates_cannot_claim_coverage (__main__.AuditTests.test_invalid_coordinates_cannot_claim_coverage) (entry='name')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/ci-audit/test_audit.py", line 28, in test_invalid_coordinates_cannot_claim_coverage
+    with self.subTest(entry=entry), self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_coordinates_cannot_claim_coverage (__main__.AuditTests.test_invalid_coordinates_cannot_claim_coverage) (entry='name/')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/ci-audit/test_audit.py", line 28, in test_invalid_coordinates_cannot_claim_coverage
+    with self.subTest(entry=entry), self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_coordinates_cannot_claim_coverage (__main__.AuditTests.test_invalid_coordinates_cannot_claim_coverage) (entry='/1.2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/ci-audit/test_audit.py", line 28, in test_invalid_coordinates_cannot_claim_coverage
+    with self.subTest(entry=entry), self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_coordinates_cannot_claim_coverage (__main__.AuditTests.test_invalid_coordinates_cannot_claim_coverage) (entry='a/1@user/channel')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/ci-audit/test_audit.py", line 28, in test_invalid_coordinates_cannot_claim_coverage
+    with self.subTest(entry=entry), self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_and_partial_reports_never_pass (__main__.AuditTests.test_malformed_and_partial_reports_never_pass) (report={'data': {'lib/1': {'vulnerabilities': {'totalCount': 0, 'edges': []}}}, 'errors': ['partial']})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/ci-audit/test_audit.py", line 23, in test_malformed_and_partial_reports_never_pass
+    with self.subTest(report=report), self.assertRaises((ValueError, TypeError)):
+AssertionError: (<class 'ValueError'>, <class 'TypeError'>) not raised
+
+======================================================================
+FAIL: test_malformed_and_partial_reports_never_pass (__main__.AuditTests.test_malformed_and_partial_reports_never_pass) (report={'data': {'lib/1': {'vulnerabilities': {'totalCount': 0, 'edges': []}, 'errors': ['unavailable']}}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798380833287/experiments/ci-audit/test_audit.py", line 23, in test_malformed_and_partial_reports_never_pass
+    with self.subTest(report=report), self.assertRaises((ValueError, TypeError)):
+AssertionError: (<class 'ValueError'>, <class 'TypeError'>) not raised
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+FAILED (failures=7, errors=2)

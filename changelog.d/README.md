@@ -26,10 +26,11 @@ Saving the release commit requires write access to `main`. If the branch
 restricts pushes, install a release GitHub App on this repository with
 **Contents: Read and write** and allow that App to push in the `main` branch
 rule. Set the repository variable `RELEASE_APP_CLIENT_ID` to the App's client ID
-and the repository secret `RELEASE_APP_PRIVATE_KEY` to its private key. On an
-unprotected branch the workflow can use its built-in GitHub Actions token.
-Before staging a new release on the protected main branch in this repository,
-the workflow checks for the App and NuGet settings together. An empty queue
+and the repository secret `RELEASE_APP_PRIVATE_KEY` to its private key. With
+both App settings unset, the workflow uses its built-in GitHub Actions token.
+A protected branch may still permit this writer. GitHub evaluates the actual
+push against the current rules. Before staging a new release, CI rejects
+partial App settings and missing NuGet credentials together. An empty queue
 needs neither. Retrying a saved commit needs NuGet access but requires no
 new push.
 

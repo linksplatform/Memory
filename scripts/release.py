@@ -2,6 +2,7 @@
 """Check changelog fragments and prepare C# and C++ package releases."""
 
 import argparse
+import json
 import os
 import re
 import subprocess  # nosec B404 - Git and gh run directly without a shell.
@@ -145,14 +146,22 @@ def stage(target, fragments):
 
 def published(target, version):
     repo = os.environ["GITHUB_REPOSITORY"]
+    tag = f"{target}_{version}"
     result = subprocess.run(  # nosec B603
-        ("gh", "api", "--include", f"repos/{repo}/releases/tags/{target}_{version}", "--jq", ".draft"),
+        ("gh", "api", "--include", f"repos/{repo}/releases/tags/{tag}"),
         capture_output=True,
         text=True,
         check=False,
     )
     if result.returncode == 0:
-        return result.stdout.strip().endswith("false")
+        release = json.loads(result.stdout.partition("\n\n")[2])
+        if (
+            not isinstance(release, dict)
+            or release.get("tag_name") != tag
+            or not isinstance(release.get("draft"), bool)
+        ):
+            raise ValueError(f"Invalid release data for {tag}. Check the GitHub release before retrying.")
+        return not release["draft"]
     if not re.match(r"HTTP/\S+ 404(?:\s|$)", result.stdout):
         raise ValueError(result.stderr.strip() or f"Could not check the {target}_{version} GitHub release")
     return False
@@ -161,11 +170,8 @@ def published(target, version):
 def check_credentials():
     # The caller passes only presence checks. A saved release needs no new push.
     errors = []
-    if os.getenv("MISSING_RELEASE_APP") == "true":
-        errors.append(
-            "Install a release App with Contents: Read and write, allow it to push to main, "
-            "and set RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY."
-        )
+    if os.getenv("INCOMPLETE_RELEASE_APP") == "true":
+        errors.append("Set both RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY or leave both unset.")
     if os.getenv("MISSING_NUGET") == "true":
         errors.append("Configure Trusted Publishing with NUGET_USER or set a package-scoped NUGET_TOKEN.")
     if errors:
@@ -178,6 +184,8 @@ def prepare(target):
         git("checkout", "--detach", "FETCH_HEAD")
         current = git("rev-parse", "HEAD").strip()
         fragments = pending_fragments(target)
+        if os.getenv("CI_VERBOSE") == "true":
+            print(f"Preparing {target} at {current}, attempt {attempt}/4, {len(fragments)} queued fragments.")
         previous = git(
             "log", "-1", "--first-parent", "--format=%H", "--grep", f"^Memory-Release: {target}/[0-9]"
         ).strip()

@@ -39,18 +39,11 @@ jobs:
     outputs:
       ref: ${{ steps.prepare.outputs.ref }}
       waiting: ${{ steps.prepare.outputs.waiting }}
+    env:
+      HAS_APP_KEY: ${{ secrets.release-app-key != '' }}
     steps:
-      - name: Check release App configuration
-        env:
-          CLIENT_ID: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          HAS_KEY: ${{ secrets.release-app-key != '' }}
-        run: |
-          if [[ -n "$CLIENT_ID" && "$HAS_KEY" != true || -z "$CLIENT_ID" && "$HAS_KEY" == true ]]; then
-            echo "::error::Set both RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY for the App allowed to push to main."
-            exit 1
-          fi
       - name: Authenticate the release App for protected branches
-        if: vars.RELEASE_APP_CLIENT_ID != ''
+        if: vars.RELEASE_APP_CLIENT_ID != '' && env.HAS_APP_KEY == 'true'
         id: release-app
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
@@ -66,8 +59,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET: ${{ inputs.target }}
-          # The protected main branch restricts pushes to an allowlist.
-          MISSING_RELEASE_APP: ${{ github.repository == 'linksplatform/Memory' && github.ref_protected && vars.RELEASE_APP_CLIENT_ID == '' }}
+          # Protection alone says nothing about this token's push access.
+          INCOMPLETE_RELEASE_APP: ${{ (vars.RELEASE_APP_CLIENT_ID != '') != (env.HAS_APP_KEY == 'true') }}
+          CI_VERBOSE: ${{ vars.CI_VERBOSE }}
           MISSING_NUGET: ${{ vars.NUGET_USER == '' && secrets.nuget-token == '' }}
         run: python3 scripts/release.py prepare "$TARGET"
 

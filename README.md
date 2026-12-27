@@ -71,7 +71,7 @@ or select `mmap-rs` as described in the [installation guide](https://github.com/
 
 To check out the version used by this repository, run
 `git submodule update --init rust`.
-The current pin is `v0.9.0`. The [Rust submodule workflow](.github/workflows/update-rust-submodule.yml)
+The current pin is `v0.10.0`. The [Rust submodule workflow](.github/workflows/update-rust-submodule.yml)
 checks for new upstream releases weekly and opens a pull request for updates.
 
 ## Anonymous virtual memory

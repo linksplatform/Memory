@@ -60,6 +60,7 @@ concurrency:
   queue: max
 
 env:
+  RUSTFLAGS: -D warnings
   GIT_CONFIG_COUNT: '1'
   GIT_CONFIG_KEY_0: init.defaultBranch
   GIT_CONFIG_VALUE_0: main
@@ -81,7 +82,7 @@ jobs:
       - name: Build and verify the C# API
         working-directory: csharp
         run: |
-          dotnet restore --locked-mode
+          dotnet restore --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
           dotnet restore Docs --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
           dotnet build Platform.Memory -c Release --no-restore -p:ContinuousIntegrationBuild=true
           dotnet run --project Docs -c Release --no-restore -p:ContinuousIntegrationBuild=true -- Platform.Memory/bin/Release/*/Platform.Memory.xml
