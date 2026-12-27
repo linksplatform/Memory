@@ -161,6 +161,7 @@ class ReleaseTest(unittest.TestCase):
             'case "$TEST_RELEASE_STATUS" in\n'
             '  published) printf "HTTP/2.0 200 OK\\n\\nfalse\\n" ;;\n'
             '  missing) printf "HTTP/2.0 404 Not Found\\n"; exit 1 ;;\n'
+            '  malformed) printf "HTTP/2.0 200 OK\\n\\nnull\\n" ;;\n'
             '  denied) printf "HTTP/2.0 403 Forbidden\\n"; exit 1 ;;\n'
             "  *) exit 2 ;;\n"
             "esac\n",
@@ -185,7 +186,7 @@ class ReleaseTest(unittest.TestCase):
         newer = self.commit()
         self.git("push", "origin", "main")
         output.unlink()
-        self.release("prepare", "cpp", env=dict(env, MISSING_RELEASE_APP="true"))
+        self.release("prepare", "cpp", env=dict(env, INCOMPLETE_RELEASE_APP="true"))
         self.assertEqual(output.read_text(), f"ref={saved}\nwaiting=true\n")
         self.assertEqual(self.git("rev-parse", "origin/main"), newer)
         self.assertTrue((self.repo / "changelog.d/2.cpp.patch.md").is_file())
@@ -195,6 +196,11 @@ class ReleaseTest(unittest.TestCase):
             (sys.executable, RELEASE, "prepare", "cpp"), env=dict(env, TEST_RELEASE_STATUS="denied")
         )
         self.assertNotEqual(denied.returncode, 0)
+        self.assertFalse(output.exists())
+        malformed = self.run_command(
+            (sys.executable, RELEASE, "prepare", "cpp"), env=dict(env, TEST_RELEASE_STATUS="malformed")
+        )
+        self.assertNotEqual(malformed.returncode, 0)
         self.assertFalse(output.exists())
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
         new_release = self.git("rev-parse", "HEAD")
@@ -206,13 +212,13 @@ class ReleaseTest(unittest.TestCase):
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
         self.assertEqual(output.read_text(), "ref=\nwaiting=false\n")
 
-    def test_protected_release_checks_all_missing_settings_before_staging(self):
+    def test_partial_app_and_missing_nuget_are_reported_together_before_staging(self):
         for target in ("csharp", "cpp"):
             self.write(f"changelog.d/restricted.{target}.patch.md", "A patch.")
         original = self.commit()
         self.add_origin()
         env = dict(
-            os.environ, GITHUB_OUTPUT=str(self.working / "output"), MISSING_RELEASE_APP="true", MISSING_NUGET="true"
+            os.environ, GITHUB_OUTPUT=str(self.working / "output"), INCOMPLETE_RELEASE_APP="true", MISSING_NUGET="true"
         )
         for target in ("csharp", "cpp"):
             with self.subTest(target=target):
@@ -224,10 +230,22 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(self.git("status", "--porcelain"), "")
                 self.assertFalse(Path(env["GITHUB_OUTPUT"]).exists())
 
+    def test_branch_protection_alone_does_not_prove_a_push_will_fail(self):
+        # A protected ref can permit pushes, e.g. when only deletion is restricted.
+        self.write("changelog.d/1.cpp.patch.md", "A patch.")
+        self.commit()
+        self.add_origin()
+        output = self.working / "output"
+        env = dict(os.environ, GITHUB_OUTPUT=str(output), GITHUB_REF_PROTECTED="true")
+        self.release("prepare", "cpp", env=env)
+        self.assertEqual(output.read_text(), f"ref={self.git('rev-parse', 'origin/main')}\nwaiting=false\n")
+        workflow = (ROOT / ".github/workflows/prepare-release.yml").read_text()
+        self.assertNotIn("github.ref_protected", workflow)
+
     def test_no_release_needs_no_credentials(self):
         self.add_origin()
         env = dict(
-            os.environ, GITHUB_OUTPUT=str(self.working / "output"), MISSING_RELEASE_APP="true", MISSING_NUGET="true"
+            os.environ, GITHUB_OUTPUT=str(self.working / "output"), INCOMPLETE_RELEASE_APP="true", MISSING_NUGET="true"
         )
         self.release("prepare", "cpp", env=env)
         self.assertEqual(Path(env["GITHUB_OUTPUT"]).read_text(), "ref=\nwaiting=false\n")
