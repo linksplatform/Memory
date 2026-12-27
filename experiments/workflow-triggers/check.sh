@@ -145,4 +145,21 @@ on:
     workflows: ['C++ file array regression']
 YAML
 
+# The December 4 workflows published GitHub releases despite NuGet returning HTTP 403.
+expect premature-release fail <<'YAML'
+on: push
+jobs:
+  publish-nuget: {}
+  publish-release:
+    needs: [build, sanitizers]
+YAML
+
+expect missing-public-check fail <<'YAML'
+on: push
+jobs:
+  publish-nuget: {}
+  publish-release:
+    needs: [pack, publish-nuget]
+YAML
+
 bash "$checker"

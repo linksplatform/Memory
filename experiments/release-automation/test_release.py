@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the release commands against disposable Git repositories."""
 
+import json
 import os
 import shutil
 import subprocess  # nosec B404 - Commands run in a disposable test repository.
@@ -289,7 +290,7 @@ class ReleaseTest(unittest.TestCase):
             'printf "%s\\n" "$*" >> "$RUNNER_TEMP/gh.log"\n'
             'if [ "$2" = view ] && [ -n "$LOOKUP_ERROR" ]; then echo "$LOOKUP_ERROR" >&2; exit 1; fi\n'
             'case "$2" in\n'
-            '  view) printf "true\\t%s\\n" "$TEST_DRAFT_REF" ;;\n'
+            '  view) echo "$TEST_RELEASE" ;;\n'
             "  upload|edit|create) exit 0 ;;\n"
             "  *) exit 2 ;;\n"
             "esac\n",
@@ -301,12 +302,13 @@ class ReleaseTest(unittest.TestCase):
             asset.touch()
         # Use the same Python executable that runs this experiment.
         (self.working / "python3").symlink_to(sys.executable)
+        receipt = {"isDraft": True, "targetCommitish": ref, "tagName": f"cpp_{version}"}
         env = dict(
             os.environ,
             GITHUB_REPOSITORY="test/Memory",
             RUNNER_TEMP=str(self.working),
             PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}",
-            TEST_DRAFT_REF=ref,
+            TEST_RELEASE=json.dumps(receipt),
         )
         command = ("bash", ROOT / "scripts/publish-github-release.sh", "cpp", version, ref, *assets)
         self.run_command(command, env=env, check=True)
@@ -316,10 +318,22 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("--draft=false", calls[2])
 
         (self.working / "gh.log").unlink()
-        failure = self.run_command(command, env=dict(env, TEST_DRAFT_REF="different-commit"))
+        different = dict(receipt, targetCommitish="different-commit")
+        failure = self.run_command(command, env=dict(env, TEST_RELEASE=json.dumps(different)))
         self.assertNotEqual(failure.returncode, 0)
         self.assertIn("draft targets different-commit", failure.stdout)
         self.assertEqual(len((self.working / "gh.log").read_text().splitlines()), 1)
+
+        for fields, valid in (
+            ({"isDraft": "false"}, False),
+            ({"isDraft": False, "tagName": "wrong"}, False),
+            ({"isDraft": False}, True),
+        ):
+            with self.subTest(fields=fields):
+                (self.working / "gh.log").unlink()
+                result = self.run_command(command, env=dict(env, TEST_RELEASE=json.dumps(receipt | fields)))
+                self.assertEqual(result.returncode == 0, valid)
+                self.assertEqual(len((self.working / "gh.log").read_text().splitlines()), 1)
 
         for reason, expected in (("HTTP 403", ["view"]), ("release not found", ["view", "create"])):
             (self.working / "gh.log").unlink()

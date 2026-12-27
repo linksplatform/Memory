@@ -27,8 +27,15 @@ if [[ -n "$tags" ]]; then
   fi
 fi
 
-if state=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish \
-  --jq '[.isDraft,.targetCommitish] | @tsv' 2>"$RUNNER_TEMP/release-lookup.log"); then
+if receipt=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish,tagName \
+  2>"$RUNNER_TEMP/release-lookup.log"); then
+  if ! state=$(jq -er --arg tag "$tag" '
+    select(.tagName == $tag and (.isDraft | type) == "boolean" and
+           (.targetCommitish | type) == "string" and .targetCommitish != "") |
+    [.isDraft, .targetCommitish] | @tsv' <<< "$receipt"); then
+    echo "::error::Invalid release data for $tag. Check the GitHub release before retrying."
+    exit 1
+  fi
   IFS=$'\t' read -r draft draft_ref <<< "$state"
   if [[ "$draft" == false ]]; then
     exit 0
