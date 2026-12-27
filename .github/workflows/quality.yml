@@ -69,21 +69,13 @@ jobs:
           echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  $RUNNER_TEMP/osv" | sha256sum -c
           chmod +x "$RUNNER_TEMP/osv"
           "$RUNNER_TEMP/osv" scan source --recursive .
+      - run: python3 experiments/ci-audit/test_dependabot.py
       - name: Check for stalled Dependabot updates
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq '.[] | select(.user.login == "dependabot[bot]") | [.number,.created_at] | @tsv' > "$RUNNER_TEMP/bots"
-          status=0
-          while read -r number created; do
-            banners=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$number/comments" --jq '.[] | select(.user.login == "dependabot[bot]" and (.body | contains("Dependabot is rebasing this PR"))) | .id' | wc -l)
-            if (( $(date -d "$created" +%s) < $(date -d '14 days ago' +%s) || banners > 2 )); then
-              echo "::error::Review stalled Dependabot PR #$number, open since $created with $banners rebases."
-              status=1
-            fi
-          done < "$RUNNER_TEMP/bots"
-          exit "$status"
+          CI_VERBOSE: ${{ vars.CI_VERBOSE }}
+        run: python3 scripts/check-dependabot.py
 
   native-audit:
     runs-on: ubuntu-26.04

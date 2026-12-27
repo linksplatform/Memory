@@ -4,7 +4,13 @@ set -euo pipefail
 [[ $RUN_ID =~ ^[0-9]+$ && $ATTEMPT =~ ^[0-9]+$ ]]
 api="repos/$GITHUB_REPOSITORY"
 jobs=$(gh api --paginate "$api/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" |
-    jq -r '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") |
+    jq -sr 'if length == 0 or any(.[]; (.jobs | type) != "array") then
+            error("Expected paginated Actions job metadata")
+        else .[].jobs[] end |
+        select(.conclusion == "failure" or .conclusion == "cancelled") |
+        if (.id | type) != "number" or (.steps | type) != "array" then
+            error("Failed job has incomplete metadata")
+        else . end |
         [.id, ((.steps | length) == 0 and (.runner_name // "") == "")] | @tsv')
 [[ -n $jobs ]] || exit 0
 while read -r job unstarted; do
@@ -12,7 +18,10 @@ while read -r job unstarted; do
         echo "Job $job acquired a runner or ran steps. Leaving the result intact."
         exit 0
     fi
-    messages=$(gh api --paginate "$api/check-runs/$job/annotations?per_page=100" --jq '.[].message')
+    messages=$(gh api --paginate "$api/check-runs/$job/annotations?per_page=100" |
+        jq -sr 'if length == 0 or any(.[]; type != "array") then
+            error("Expected paginated check annotations")
+        else .[][].message end')
     if [[ $messages != *"was not acquired by Runner"* ]]; then
         echo "No runner acquisition failure confirmed for job $job."
         exit 0

@@ -7,7 +7,7 @@ cat > "$tmp/gh" <<'STUB'
 #!/usr/bin/env bash
 case "$*" in
     *'/jobs?'*) echo "$JOBS" ;;
-    *'/annotations?'*) echo "$MESSAGE" ;;
+    *'/annotations?'*) jq -nc --arg message "$MESSAGE" '[{message: $message}]' ;;
     'run rerun 42 --failed --repo test/Memory') touch "$0.called" ;;
     *) exit 2 ;;
 esac
@@ -20,5 +20,11 @@ test -e "$tmp/gh.called"
 rm "$tmp/gh.called"
 MESSAGE='Cancelled by the user' bash scripts/check-runner.sh
 JOBS='{"jobs":[{"id":123,"steps":[{}],"conclusion":"failure"}]}' bash scripts/check-runner.sh
+if JOBS='' bash scripts/check-runner.sh > "$tmp/missing" 2>&1; then
+    echo 'Empty job metadata passed as a completed inspection.'
+    exit 1
+fi
+JOBS='{"jobs":[{"id":123,"steps":[],"conclusion":"failure"}]}
+{"jobs":[{"id":456,"steps":[{}],"conclusion":"failure"}]}' bash scripts/check-runner.sh
 if ATTEMPT=3 bash scripts/check-runner.sh > "$tmp/exhausted"; then exit 1; fi
 test ! -e "$tmp/gh.called"
