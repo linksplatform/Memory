@@ -21,6 +21,7 @@ on:
       - 'scripts/publish-github-release.sh'
       - 'scripts/check-nuget.sh'
       - 'scripts/verify-nuget.sh'
+      - 'scripts/check-nupkg.py'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -43,6 +44,7 @@ on:
       - 'scripts/publish-github-release.sh'
       - 'scripts/check-nuget.sh'
       - 'scripts/verify-nuget.sh'
+      - 'scripts/check-nupkg.py'
       - 'scripts/check-csharp-warnings-as-errors.sh'
   workflow_dispatch:
 
@@ -153,7 +155,7 @@ jobs:
           dotnet pack "$project" --configuration Release --no-restore \
             -p:ContinuousIntegrationBuild=true --output "$RUNNER_TEMP/csharp-package"
           version=$(dotnet msbuild "$project" -getProperty:PackageVersion)
-          unzip -t "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.nupkg"
+          python3 ../scripts/check-nupkg.py "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.nupkg" Platform.Memory "$version"
           unzip -t "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.snupkg"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
