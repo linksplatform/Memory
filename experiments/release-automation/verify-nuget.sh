@@ -13,6 +13,13 @@ for name, package, version in (("good", "Platform.Memory", "1.2.3"), ("wrong", "
     with ZipFile(Path(argv[1]) / name, "w") as archive:
         archive.writestr(f"{package}.nuspec", f'<package xmlns="urn:nuget"><metadata><id>{package}</id>'
                         f'<version>{version}</version></metadata></package>')
+for name, declaration, identity in (
+    ("entity", '<!DOCTYPE package [<!ENTITY id "Platform.Memory">]>', "&id;"),
+    ("duplicate", "", "Platform.Memory</id><id>Other"),
+):
+    with ZipFile(Path(argv[1]) / name, "w") as archive:
+        archive.writestr("test.nuspec", f'{declaration}<package><metadata><id>{identity}</id>'
+                         '<version>1.2.3</version></metadata></package>')
 PYTHON
 echo 'not a package' > "$tmp/invalid"
 cat > "$tmp/curl" <<'STUB'
@@ -31,7 +38,7 @@ ln -s /bin/true "$tmp/sleep"
 chmod +x "$tmp/curl"
 CODE=retry bash scripts/verify-nuget.sh Platform.Memory 1.2.3 > "$tmp/result"
 test "$(wc -l < "$tmp/curl.calls")" == 2
-for package in invalid stale wrong; do
+for package in invalid stale wrong entity duplicate; do
     if PACKAGE=$package CODE=200 bash scripts/verify-nuget.sh Platform.Memory 1.2.3 > "$tmp/result" 2>&1; then
         echo "Accepted package fixture $package"
         exit 1

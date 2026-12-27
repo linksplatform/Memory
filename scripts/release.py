@@ -2,6 +2,7 @@
 """Check changelog fragments and prepare C# and C++ package releases."""
 
 import argparse
+import json
 import os
 import re
 import subprocess  # nosec B404 - Git and gh run directly without a shell.
@@ -145,17 +146,22 @@ def stage(target, fragments):
 
 def published(target, version):
     repo = os.environ["GITHUB_REPOSITORY"]
+    tag = f"{target}_{version}"
     result = subprocess.run(  # nosec B603
-        ("gh", "api", "--include", f"repos/{repo}/releases/tags/{target}_{version}", "--jq", ".draft"),
+        ("gh", "api", "--include", f"repos/{repo}/releases/tags/{tag}"),
         capture_output=True,
         text=True,
         check=False,
     )
     if result.returncode == 0:
-        draft = result.stdout.strip().splitlines()[-1:]
-        if draft not in (["true"], ["false"]):
-            raise ValueError(f"Missing draft status for {target}_{version}. Check the GitHub release before retrying.")
-        return draft == ["false"]
+        release = json.loads(result.stdout.partition("\n\n")[2])
+        if (
+            not isinstance(release, dict)
+            or release.get("tag_name") != tag
+            or not isinstance(release.get("draft"), bool)
+        ):
+            raise ValueError(f"Invalid release data for {tag}. Check the GitHub release before retrying.")
+        return not release["draft"]
     if not re.match(r"HTTP/\S+ 404(?:\s|$)", result.stdout):
         raise ValueError(result.stderr.strip() or f"Could not check the {target}_{version} GitHub release")
     return False

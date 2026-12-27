@@ -159,7 +159,9 @@ class ReleaseTest(unittest.TestCase):
         gh.write_text(
             "#!/bin/sh\n"
             'case "$TEST_RELEASE_STATUS" in\n'
-            '  published) printf "HTTP/2.0 200 OK\\n\\nfalse\\n" ;;\n'
+            '  published) printf \'HTTP/2.0 200 OK\\n\\n{"tag_name":"%s","draft":false}\\n\' "${3##*/}" ;;\n'
+            '  wrong) printf \'HTTP/2.0 200 OK\\n\\n{"tag_name":"other","draft":false}\\n\' ;;\n'
+            '  string) printf \'HTTP/2.0 200 OK\\n\\n{"tag_name":"%s","draft":"false"}\\n\' "${3##*/}" ;;\n'
             '  missing) printf "HTTP/2.0 404 Not Found\\n"; exit 1 ;;\n'
             '  malformed) printf "HTTP/2.0 200 OK\\n\\nnull\\n" ;;\n'
             '  denied) printf "HTTP/2.0 403 Forbidden\\n"; exit 1 ;;\n'
@@ -192,16 +194,13 @@ class ReleaseTest(unittest.TestCase):
         self.assertTrue((self.repo / "changelog.d/2.cpp.patch.md").is_file())
 
         output.unlink()
-        denied = self.run_command(
-            (sys.executable, RELEASE, "prepare", "cpp"), env=dict(env, TEST_RELEASE_STATUS="denied")
-        )
-        self.assertNotEqual(denied.returncode, 0)
-        self.assertFalse(output.exists())
-        malformed = self.run_command(
-            (sys.executable, RELEASE, "prepare", "cpp"), env=dict(env, TEST_RELEASE_STATUS="malformed")
-        )
-        self.assertNotEqual(malformed.returncode, 0)
-        self.assertFalse(output.exists())
+        for status in ("denied", "malformed", "string", "wrong"):
+            with self.subTest(status=status):
+                result = self.run_command(
+                    (sys.executable, RELEASE, "prepare", "cpp"), env=dict(env, TEST_RELEASE_STATUS=status)
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(output.exists())
         self.release("prepare", "cpp", env=dict(env, TEST_RELEASE_STATUS="published"))
         new_release = self.git("rev-parse", "HEAD")
         self.assertNotEqual(new_release, newer)
