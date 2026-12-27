@@ -153,6 +153,14 @@ The factory runs on the I/O thread and transfers exclusive ownership of the
 storage. Keep all access through the wrapper. A custom <code>IRawMemory&lt;T&gt;</code> can
 instead use the overload with an explicit disposal callback and an optional
 flush callback; both callbacks run on the I/O thread.</p>
+<p>Use <code>WithAsync</code> for a compound operation on the typed backend. The callback
+runs synchronously on the worker. Return an independent result, keep all
+views within the callback, and never wait on the same worker or dispose
+the backend from inside the callback.</p>
+<p>Use <code>GrowZeroedAsync</code> to append zeroed elements and <code>ShrinkAsync</code> to remove
+a count from the end. <code>SyncAsync</code> queues a view flush and file sync on
+built-in mappings. A custom typed backend controls durability through its
+flush callback. Without one, synchronization on that backend is a no-op.</p>
 <p>Indices, lengths, growth, and reservation counts are in elements.
 <code>GetLengthAsync()</code> reads the initialized length. <code>ReadAsync</code> returns an
 independent array. <code>WriteAsync</code> overwrites an initialized range; keep its
@@ -300,6 +308,13 @@ pass <code>zeroInitialize: false</code> to skip clearing.</p>
 allocation or uninitialized values. Write each byte before reading, copying,
 or exposing it. A byte-level <code>Resize</code> can also expose bytes from previously
 used space within the reservation.</p>
+<p><code>HeapResizableDirectMemory</code> accepts an <code>IHeapAllocator</code> as a fourth
+constructor argument. Return the block address and its actual byte count.
+The heap rejects short or misaligned allocations before accessing them.
+Keep it alive until all blocks and copies have been released. The allocator
+must honor the requested alignment and release blocks without throwing.
+On resize the heap allocates a replacement before releasing the old block,
+preserving the common prefix and retaining the old block on allocation failure.</p>
 <p>Pass a power-of-two byte alignment to request an aligned address, for example
 for SIMD. Alignment applies after growth, shrinking, and reallocation from
 zero capacity. <code>ReservedCapacity</code> still reports the logical byte count.</p>
@@ -353,6 +368,17 @@ code of an underlying <code>IOException</code>.</p>
 reservation. It returns <code>false</code> when the bytes exceed the available space.
 Initialize the bytes before reading or exposing them.</p>
 <h2 id="typed-resizable-memory">Typed resizable memory</h2>
+<p>Pass a pinnable <code>System.Memory&lt;T&gt;</code> to <code>ArrayMemoryAsDirectMemoryAdapter&lt;T&gt;</code>
+to borrow a slice as fixed storage. Its typed view initially spans the slice.
+Use <code>Clear()</code> to start empty and grow up to the slice length. Writes reach
+the source directly. Keep the buffer and adapter alive until all views expire.</p>
+<p>The concrete typed adapter (<code>new RawMemory&lt;int&gt;(storage)</code>) reports <code>Capacity</code>
+and <code>SpareCapacity</code> in whole elements. On resizable storage, <code>ReserveExact</code>
+takes an additional count and <code>SetCapacity</code> takes a total. Both bypass the
+built-in growth step while respecting backend page sizes. Shrink the length
+first if necessary. <code>ResizeWith</code> passes absolute indices to a factory on
+growth. <code>ResizeZeroed</code> clears reused bytes and skips writes to already-zero
+chunks of mapped files. Both truncate without filling on shrink.</p>
 <p>Use <code>AsRawMemory&lt;T&gt;()</code> or <code>new RawMemory&lt;T&gt;(storage)</code> over a writable heap,
 virtual, file-mapped, or temporary-file memory block. <code>T</code> is unmanaged. The adapter
 adopts the existing used bytes as initialized elements and requires the used
@@ -421,6 +447,9 @@ span separate allocations. Use <code>Slice</code> only within one segment.</p>
 <code>WriteBytes</code> across segment boundaries. <code>GetPointerAt</code> returns an address
 within its own segment. Reacquire addresses and spans after resizing.</p>
 <h2 id="shared-memory">Shared memory</h2>
+<p>On a shared wrapper, <code>TryRead</code> and <code>TryWrite</code> return false immediately
+when the lock is unavailable. They return true after the callback runs.
+Recursive access is still an error.</p>
 <p>Share one <code>SharedMemory&lt;T&gt;</code> instance to synchronize access to an <code>IRawMemory&lt;T&gt;</code>
 over any writable backend. Read callbacks receive a <code>ReadOnlySpan&lt;T&gt;</code> under a
 read lock; write callbacks receive a <code>Span&lt;T&gt;</code> under an exclusive write lock.
@@ -487,7 +516,18 @@ unchanged. Both methods use element indices and the same binary representation
 as the indexer, for value types without managed references.</p>
 <p>On a shared <code>FileArrayMemory&lt;T&gt;</code> instance, threads can access disjoint ranges
 concurrently. The instance serializes writes that extend the file. Synchronize
-overlapping ranges when any access is a write.</p>
+overlapping ranges when any access is a write. A full <code>ToArray()</code> snapshot
+excludes other transfers for its duration.</p>
+<p>Pass an optional <code>ILogger</code> to the path constructor for append,
+length and sync diagnostics. Offsets and lengths are bytes. Logging is off
+by default. Log callbacks must avoid reentering the array.</p>
+<p><code>Push(value)</code> appends one element under the same instance lock used for
+length changes. It returns the assigned index and replaces any partial
+trailing element. <code>SetLength(count)</code> truncates or extends in elements.
+<code>ToArray()</code> copies all complete elements. <code>Sync()</code> waits for active transfers
+and requests a disk flush. Coordinate access through separate handles.
+For temporary storage pass a <code>FileStream</code> opened with
+<code>FileMode.CreateNew</code> and <code>FileOptions.DeleteOnClose</code>.</p>
 <p>See the <a href="https://github.com/linksplatform/Memory/blob/main/CHANGELOG.md">changelog</a>
 for recent releases and the
 <a href="https://github.com/linksplatform/Memory/blob/main/csharp/CHANGELOG.md">earlier C# changelog</a>

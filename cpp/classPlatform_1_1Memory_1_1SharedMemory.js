@@ -16,6 +16,8 @@ var classPlatform_1_1Memory_1_1SharedMemory =
     [ "Shrink", "classPlatform_1_1Memory_1_1SharedMemory.html#ab33d6c6c7bfbfefd3c75645281a76f09", null ],
     [ "ShrinkToFit", "classPlatform_1_1Memory_1_1SharedMemory.html#a2a6b178b6ebc7fef4aed527b538479ed", null ],
     [ "Truncate", "classPlatform_1_1Memory_1_1SharedMemory.html#ad19c0a2e48dcdb2ed00fd8e8fe3f7732", null ],
+    [ "TryRead", "classPlatform_1_1Memory_1_1SharedMemory.html#a23ca1a5401e090c557b5e3e291b3cc32", null ],
+    [ "TryWrite", "classPlatform_1_1Memory_1_1SharedMemory.html#aa58197de49d7f92b9e3b9001c3126e8d", null ],
     [ "Write", "classPlatform_1_1Memory_1_1SharedMemory.html#a4da928f71dcfef21c02aeb280cafdbd7", null ],
     [ "Write", "classPlatform_1_1Memory_1_1SharedMemory.html#ac08024a33714606a2476fb38653966df", null ]
 ];

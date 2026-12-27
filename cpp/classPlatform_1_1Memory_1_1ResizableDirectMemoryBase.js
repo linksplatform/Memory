@@ -13,6 +13,7 @@ var classPlatform_1_1Memory_1_1ResizableDirectMemoryBase =
     [ "ReservedCapacity", "classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#adefe7a62d07889c279febe870730a371", null ],
     [ "ReservedCapacity", "classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a9cf63cd35f491df957bdb7ee9eee99d2", null ],
     [ "Resize", "classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#acd64f49b1a35b102354cf3c75da243ce", null ],
+    [ "SetCapacity", "classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#acf3ef91e076c72e003281a320d333919", null ],
     [ "ShrinkToFit", "classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a75da35580a581d6c1bf5bf5ba7a31039", null ],
     [ "Size", "classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a406008f9528223d968d8b4582998cde7", null ],
     [ "size", "classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a2514c511c2307d599c2bc450ad55a52f", null ],

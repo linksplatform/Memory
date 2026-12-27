@@ -141,6 +141,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a641e707fe7c966e14b796e1467f7d818" id="r_a641e707fe7c966e14b796e1467f7d818"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a641e707fe7c966e14b796e1467f7d818">OnReservedCapacityChanged</a> (<a class="el" href="#a70c19d3693059a8e091a5ee069df41d0">capacity_t</a> oldCapacity, <a class="el" href="#a70c19d3693059a8e091a5ee069df41d0">capacity_t</a> newReservedCapacity)</td></tr>
 <tr class="memitem:a63774431c5960c56f7a00ec449d3cfca" id="r_a63774431c5960c56f7a00ec449d3cfca"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a63774431c5960c56f7a00ec449d3cfca">Flush</a> ()</td></tr>
 <tr class="memitem:a27ffbe982ab55585021db6898987208a" id="r_a27ffbe982ab55585021db6898987208a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a27ffbe982ab55585021db6898987208a">Flush</a> (std::size_t offset, std::size_t length)</td></tr>
+<tr class="memitem:a1e8ac750e0f791b0017409e2b2060a67" id="r_a1e8ac750e0f791b0017409e2b2060a67"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a1e8ac750e0f791b0017409e2b2060a67">IsFileMapping</a> () const</td></tr>
 <tr class="memitem:ab7dfd4de301bc70b660afdbb5d270fda" id="r_ab7dfd4de301bc70b660afdbb5d270fda"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab7dfd4de301bc70b660afdbb5d270fda">Sync</a> ()</td></tr>
 <tr class="memitem:a3b70a77c3ee21cf33d18a5a46e7b4c5d" id="r_a3b70a77c3ee21cf33d18a5a46e7b4c5d"><td class="memItemLeft">std::shared_future&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a3b70a77c3ee21cf33d18a5a46e7b4c5d">FlushAsync</a> (std::stop_token cancellation={})</td></tr>
 <tr class="memitem:a2b7e0a67d943702e5cb1c9a6fd7f4b0e" id="r_a2b7e0a67d943702e5cb1c9a6fd7f4b0e"><td class="memItemLeft">std::future&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a2b7e0a67d943702e5cb1c9a6fd7f4b0e">FlushPeriodicallyAsync</a> (std::chrono::milliseconds interval, std::stop_token cancellation={})</td></tr>
@@ -160,6 +161,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3faee569d5ddd1c11e19cf2e1cc902b9 pub_methods_classPlatform_1_1Memory_1_1ResizableDirectMemoryBase" id="r_a3faee569d5ddd1c11e19cf2e1cc902b9"><td class="memItemLeft">const <a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a52dd3ad813bd37a08a4feefa65da3a6f">pointer_t</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a3faee569d5ddd1c11e19cf2e1cc902b9">Pointer</a> () const</td></tr>
 <tr class="memitem:adefe7a62d07889c279febe870730a371 pub_methods_classPlatform_1_1Memory_1_1ResizableDirectMemoryBase" id="r_adefe7a62d07889c279febe870730a371"><td class="memItemLeft"><a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#adefe7a62d07889c279febe870730a371">ReservedCapacity</a> () const</td></tr>
 <tr class="memitem:a9cf63cd35f491df957bdb7ee9eee99d2 pub_methods_classPlatform_1_1Memory_1_1ResizableDirectMemoryBase" id="r_a9cf63cd35f491df957bdb7ee9eee99d2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a9cf63cd35f491df957bdb7ee9eee99d2">ReservedCapacity</a> (<a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a> value)</td></tr>
+<tr class="memitem:acf3ef91e076c72e003281a320d333919 pub_methods_classPlatform_1_1Memory_1_1ResizableDirectMemoryBase" id="r_acf3ef91e076c72e003281a320d333919"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#acf3ef91e076c72e003281a320d333919">SetCapacity</a> (<a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a> value)</td></tr>
 <tr class="memitem:a8953183ada80a54883da55f76941d1b4 pub_methods_classPlatform_1_1Memory_1_1ResizableDirectMemoryBase" id="r_a8953183ada80a54883da55f76941d1b4"><td class="memItemLeft"><a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a>&#160;</td><td class="memItemRight"><a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a8953183ada80a54883da55f76941d1b4">GrowthStep</a> () const</td></tr>
 <tr class="memitem:ad9ea589d5d54a75f2d6db5cff40193a3 pub_methods_classPlatform_1_1Memory_1_1ResizableDirectMemoryBase" id="r_ad9ea589d5d54a75f2d6db5cff40193a3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#ad9ea589d5d54a75f2d6db5cff40193a3">GrowthStep</a> (<a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a> value)</td></tr>
 <tr class="memitem:a00bd3055a70d36bd906a19df8cc2b0ea pub_methods_classPlatform_1_1Memory_1_1ResizableDirectMemoryBase" id="r_a00bd3055a70d36bd906a19df8cc2b0ea"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a00bd3055a70d36bd906a19df8cc2b0ea">Reserve</a> (<a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a> additional)</td></tr>
@@ -499,7 +501,7 @@ template&lt;typename TMapper, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00628">628</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00630">630</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
 
 </div>
 </div>
@@ -595,7 +597,7 @@ template&lt;typename TMapper, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00611">611</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00613">613</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
 
 </div>
 </div>
@@ -686,7 +688,7 @@ template&lt;typename TMapper, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00556">556</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00558">558</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
 
 </div>
 </div>
@@ -719,7 +721,36 @@ template&lt;typename TMapper, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00568">568</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00570">570</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a1e8ac750e0f791b0017409e2b2060a67" name="a1e8ac750e0f791b0017409e2b2060a67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e8ac750e0f791b0017409e2b2060a67">&#9670;&#160;</a></span>IsFileMapping()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename TMapper, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper.html">Platform::Memory::FileMappedResizableDirectMemoryWithMapper</a>&lt; TMapper, TBase &gt;::IsFileMapping </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00550">550</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
 
 </div>
 </div>
@@ -954,7 +985,7 @@ template&lt;typename TMapper, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00550">550</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileMappedResizableDirectMemory_8h_source.html#l00552">552</a> of file <a class="el" href="FileMappedResizableDirectMemory_8h_source.html">FileMappedResizableDirectMemory.h</a>.</p>
 
 </div>
 </div>
@@ -983,7 +1014,7 @@ template&lt;typename TMapper, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00213">213</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00217">217</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>
@@ -1013,7 +1044,7 @@ template&lt;typename TMapper, typename... TBase&gt; </div>
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000004">Deprecated</a></b></dt><dd>Use Resize(size).</dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00218">218</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00222">222</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>

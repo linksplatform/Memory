@@ -119,6 +119,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classPlatform_
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a65966f83b3549285529bce3e00880af0" id="r_a65966f83b3549285529bce3e00880af0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a65966f83b3549285529bce3e00880af0">AsyncMemory</a> (const AsyncMemory &amp;)=delete</td></tr>
 <tr class="memitem:ab658690ac42bf8f6edb4bf5a9a9e6732" id="r_ab658690ac42bf8f6edb4bf5a9a9e6732"><td class="memItemLeft">AsyncMemory &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ab658690ac42bf8f6edb4bf5a9a9e6732">operator=</a> (const AsyncMemory &amp;)=delete</td></tr>
+<tr class="memitem:a1a8d278358861db377b1273771a8dee0" id="r_a1a8d278358861db377b1273771a8dee0"><td class="memTemplParams" colspan="2">template&lt;typename F&gt; </td></tr>
+<tr class="memitem:a1a8d278358861db377b1273771a8dee0 template"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a1a8d278358861db377b1273771a8dee0">WithAsync</a> (F operation)</td></tr>
 <tr class="memitem:ab4cef6f05c435379c76c59840a275825" id="r_ab4cef6f05c435379c76c59840a275825"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#ab4cef6f05c435379c76c59840a275825">GetLengthAsync</a> ()</td></tr>
 <tr class="memitem:a358606e489a7d9cba7806469df3c6888" id="r_a358606e489a7d9cba7806469df3c6888"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a358606e489a7d9cba7806469df3c6888">ReadAsync</a> (std::size_t start, std::size_t count)</td></tr>
 <tr class="memitem:a67df85f20c4f6f9d4d199942209d7e85" id="r_a67df85f20c4f6f9d4d199942209d7e85"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a67df85f20c4f6f9d4d199942209d7e85">WriteAsync</a> (std::size_t start, std::span&lt; const T &gt; source)</td></tr>
@@ -126,6 +128,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a0038c2b8365cfaf30afc10fe8d0775d6" id="r_a0038c2b8365cfaf30afc10fe8d0775d6"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a0038c2b8365cfaf30afc10fe8d0775d6">ResizeAsync</a> (std::size_t length, T fill=T{})</td></tr>
 <tr class="memitem:a4d340305afce6791c2bf119093c104bc" id="r_a4d340305afce6791c2bf119093c104bc"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a4d340305afce6791c2bf119093c104bc">ReserveAsync</a> (std::size_t additional)</td></tr>
 <tr class="memitem:a95f9f09b8ed3a664a487f9aa60a578c6" id="r_a95f9f09b8ed3a664a487f9aa60a578c6"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a95f9f09b8ed3a664a487f9aa60a578c6">ShrinkToFitAsync</a> ()</td></tr>
+<tr class="memitem:a527f59536f474a8846467c7712c85353" id="r_a527f59536f474a8846467c7712c85353"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a527f59536f474a8846467c7712c85353">ShrinkAsync</a> (std::size_t count)</td></tr>
+<tr class="memitem:a8ea4dc858e535cbe4a6ff03ffaf616f5" id="r_a8ea4dc858e535cbe4a6ff03ffaf616f5"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a8ea4dc858e535cbe4a6ff03ffaf616f5">GrowZeroedAsync</a> (std::size_t count)</td></tr>
+<tr class="memitem:a191b3f4062579df1a820446de4422320" id="r_a191b3f4062579df1a820446de4422320"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a191b3f4062579df1a820446de4422320">SyncAsync</a> ()</td></tr>
 <tr class="memitem:a5acbe4ad17a24e9be7631005fb683b89" id="r_a5acbe4ad17a24e9be7631005fb683b89"><td class="memItemLeft">auto&#160;</td><td class="memItemRight"><a class="el" href="#a5acbe4ad17a24e9be7631005fb683b89">FlushAsync</a> ()</td></tr>
 <tr class="memitem:a251961a595521edd0b02b12d1b121617" id="r_a251961a595521edd0b02b12d1b121617"><td class="memItemLeft">std::shared_future&lt; void &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a251961a595521edd0b02b12d1b121617">DisposeAsync</a> ()</td></tr>
 <tr class="memitem:a819ca26971c15a5c3587f69a45ef7632" id="r_a819ca26971c15a5c3587f69a45ef7632"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a819ca26971c15a5c3587f69a45ef7632">~AsyncMemory</a> ()</td></tr>
@@ -143,7 +148,7 @@ Static Public Member Functions</h2></td></tr>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T&gt;<br />
 requires std::is_trivially_copyable_v&lt;T&gt;<br />
 class Platform::Memory::AsyncMemory&lt; T &gt;</div>
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00035">35</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00036">36</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a65966f83b3549285529bce3e00880af0" name="a65966f83b3549285529bce3e00880af0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a65966f83b3549285529bce3e00880af0">&#9670;&#160;</a></span>AsyncMemory()</h2>
@@ -197,7 +202,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00210">210</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00231">231</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -229,7 +234,7 @@ template&lt;typename Factory&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00118">118</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00126">126</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -264,7 +269,7 @@ template&lt;typename Factory, typename Dispose&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00174">174</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00183">183</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -304,7 +309,7 @@ template&lt;typename Factory, typename Dispose, typename Flush&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00147">147</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00156">156</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -333,7 +338,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00204">204</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00225">225</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -362,7 +367,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00202">202</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00223">223</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -391,7 +396,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00177">177</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00195">195</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -424,7 +429,36 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00195">195</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00213">213</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a8ea4dc858e535cbe4a6ff03ffaf616f5" name="a8ea4dc858e535cbe4a6ff03ffaf616f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8ea4dc858e535cbe4a6ff03ffaf616f5">&#9670;&#160;</a></span>GrowZeroedAsync()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto <a class="el" href="classPlatform_1_1Memory_1_1AsyncMemory.html">Platform::Memory::AsyncMemory</a>&lt; T &gt;::GrowZeroedAsync </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00221">221</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -484,7 +518,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00178">178</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00196">196</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -513,7 +547,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00199">199</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00217">217</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -546,7 +580,36 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00197">197</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00215">215</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a527f59536f474a8846467c7712c85353" name="a527f59536f474a8846467c7712c85353"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a527f59536f474a8846467c7712c85353">&#9670;&#160;</a></span>ShrinkAsync()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto <a class="el" href="classPlatform_1_1Memory_1_1AsyncMemory.html">Platform::Memory::AsyncMemory</a>&lt; T &gt;::ShrinkAsync </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>count</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00220">220</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -575,7 +638,67 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00201">201</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00219">219</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a191b3f4062579df1a820446de4422320" name="a191b3f4062579df1a820446de4422320"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a191b3f4062579df1a820446de4422320">&#9670;&#160;</a></span>SyncAsync()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto <a class="el" href="classPlatform_1_1Memory_1_1AsyncMemory.html">Platform::Memory::AsyncMemory</a>&lt; T &gt;::SyncAsync </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00222">222</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a1a8d278358861db377b1273771a8dee0" name="a1a8d278358861db377b1273771a8dee0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1a8d278358861db377b1273771a8dee0">&#9670;&#160;</a></span>WithAsync()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+<div class="memtemplate">
+template&lt;typename F&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto <a class="el" href="classPlatform_1_1Memory_1_1AsyncMemory.html">Platform::Memory::AsyncMemory</a>&lt; T &gt;::WithAsync </td>
+          <td>(</td>
+          <td class="paramtype">F</td>          <td class="paramname"><span class="paramname"><em>operation</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00187">187</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>
@@ -608,7 +731,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00187">187</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="AsyncMemory_8h_source.html#l00205">205</a> of file <a class="el" href="AsyncMemory_8h_source.html">AsyncMemory.h</a>.</p>
 
 </div>
 </div>

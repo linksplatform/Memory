@@ -57,10 +57,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "ArrayMemoryAsDirectMemoryAdapter_8h.html",
-"classPlatform_1_1Memory_1_1DemandPagedMemory.html#ab0c0ed57c656cefd5e1e8aa4e17585db",
-"classPlatform_1_1Memory_1_1FunctionArrayMemory.html#a0a2440befa9e20cbddea8a81e4b4b5a1",
-"classPlatform_1_1Memory_1_1NativeVirtualMemoryReservation.html#a2798efbd3c6544e73423ff8f86693392",
-"namespacePlatform_1_1Memory.html#acb54f52476d2380950c15cfc084980d4"
+"classPlatform_1_1Memory_1_1CapacityBelowUsedException.html#add96892a66f6b9c37dd5d23d106fde1a",
+"classPlatform_1_1Memory_1_1FixedDirectMemoryBase.html",
+"classPlatform_1_1Memory_1_1MappedVirtualResizableDirectMemory.html#a838696761f29805ca71ce7a2b4020e66",
+"functions_func_w.html"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

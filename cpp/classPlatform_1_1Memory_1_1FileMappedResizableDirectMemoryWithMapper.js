@@ -16,6 +16,7 @@ var classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper =
     [ "Flush", "classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper.html#a27ffbe982ab55585021db6898987208a", null ],
     [ "FlushAsync", "classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper.html#a3b70a77c3ee21cf33d18a5a46e7b4c5d", null ],
     [ "FlushPeriodicallyAsync", "classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper.html#a2b7e0a67d943702e5cb1c9a6fd7f4b0e", null ],
+    [ "IsFileMapping", "classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper.html#a1e8ac750e0f791b0017409e2b2060a67", null ],
     [ "ObjectName", "classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper.html#a955761d2d21f0df45aca83331d2259f4", null ],
     [ "OnReservedCapacityChanged", "classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper.html#a641e707fe7c966e14b796e1467f7d818", null ],
     [ "operator=", "classPlatform_1_1Memory_1_1FileMappedResizableDirectMemoryWithMapper.html#a597c1e3bf18b66c1bad614518682f32b", null ],

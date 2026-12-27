@@ -345,6 +345,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "obj/docfx/api/Platform.Memory.IHeapAllocator.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Platform.Memory.IHeapAllocator.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Platform.Memory.IHeapAllocator",
+      "Summary": "<p sourcefile=\"obj/docfx/api/Platform.Memory.IHeapAllocator.yml\" sourcestartlinenumber=\"1\">Supplies native blocks to a heap. The caller owns the allocator.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "obj/docfx/api/Platform.Memory.IMapper.yml",
       "output": {
         ".html": {

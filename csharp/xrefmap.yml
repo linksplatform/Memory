@@ -172,6 +172,15 @@ references:
   fullName.vb: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter(Of TElement).New(Platform.Memory.ArrayMemory(Of TElement))
   nameWithType: ArrayMemoryAsDirectMemoryAdapter<TElement>.ArrayMemoryAsDirectMemoryAdapter(ArrayMemory<TElement>)
   nameWithType.vb: ArrayMemoryAsDirectMemoryAdapter(Of TElement).New(ArrayMemory(Of TElement))
+- uid: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter`1.#ctor(System.Memory{`0})
+  name: ArrayMemoryAsDirectMemoryAdapter(Memory<TElement>)
+  href: api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapter-1.html#Platform_Memory_ArrayMemoryAsDirectMemoryAdapter_1__ctor_System_Memory__0__
+  commentId: M:Platform.Memory.ArrayMemoryAsDirectMemoryAdapter`1.#ctor(System.Memory{`0})
+  name.vb: New(Memory(Of TElement))
+  fullName: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter<TElement>.ArrayMemoryAsDirectMemoryAdapter(System.Memory<TElement>)
+  fullName.vb: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter(Of TElement).New(System.Memory(Of TElement))
+  nameWithType: ArrayMemoryAsDirectMemoryAdapter<TElement>.ArrayMemoryAsDirectMemoryAdapter(Memory<TElement>)
+  nameWithType.vb: ArrayMemoryAsDirectMemoryAdapter(Of TElement).New(Memory(Of TElement))
 - uid: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter`1.#ctor*
   name: ArrayMemoryAsDirectMemoryAdapter
   href: api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapter-1.html#Platform_Memory_ArrayMemoryAsDirectMemoryAdapter_1__ctor_
@@ -182,6 +191,23 @@ references:
   fullName.vb: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter(Of TElement).New
   nameWithType: ArrayMemoryAsDirectMemoryAdapter<TElement>.ArrayMemoryAsDirectMemoryAdapter
   nameWithType.vb: ArrayMemoryAsDirectMemoryAdapter(Of TElement).New
+- uid: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter`1.Capacity
+  name: Capacity
+  href: api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapter-1.html#Platform_Memory_ArrayMemoryAsDirectMemoryAdapter_1_Capacity
+  commentId: P:Platform.Memory.ArrayMemoryAsDirectMemoryAdapter`1.Capacity
+  fullName: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter<TElement>.Capacity
+  fullName.vb: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter(Of TElement).Capacity
+  nameWithType: ArrayMemoryAsDirectMemoryAdapter<TElement>.Capacity
+  nameWithType.vb: ArrayMemoryAsDirectMemoryAdapter(Of TElement).Capacity
+- uid: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter`1.Capacity*
+  name: Capacity
+  href: api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapter-1.html#Platform_Memory_ArrayMemoryAsDirectMemoryAdapter_1_Capacity_
+  commentId: Overload:Platform.Memory.ArrayMemoryAsDirectMemoryAdapter`1.Capacity
+  isSpec: "True"
+  fullName: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter<TElement>.Capacity
+  fullName.vb: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter(Of TElement).Capacity
+  nameWithType: ArrayMemoryAsDirectMemoryAdapter<TElement>.Capacity
+  nameWithType.vb: ArrayMemoryAsDirectMemoryAdapter(Of TElement).Capacity
 - uid: Platform.Memory.ArrayMemoryAsDirectMemoryAdapter`1.Dispose
   name: Dispose()
   href: api/Platform.Memory.ArrayMemoryAsDirectMemoryAdapter-1.html#Platform_Memory_ArrayMemoryAsDirectMemoryAdapter_1_Dispose
@@ -453,6 +479,24 @@ references:
   fullName.vb: Platform.Memory.AsyncMemory(Of T).GrowAsync
   nameWithType: AsyncMemory<T>.GrowAsync
   nameWithType.vb: AsyncMemory(Of T).GrowAsync
+- uid: Platform.Memory.AsyncMemory`1.GrowZeroedAsync(System.Int64)
+  name: GrowZeroedAsync(long)
+  href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_GrowZeroedAsync_System_Int64_
+  commentId: M:Platform.Memory.AsyncMemory`1.GrowZeroedAsync(System.Int64)
+  name.vb: GrowZeroedAsync(Long)
+  fullName: Platform.Memory.AsyncMemory<T>.GrowZeroedAsync(long)
+  fullName.vb: Platform.Memory.AsyncMemory(Of T).GrowZeroedAsync(Long)
+  nameWithType: AsyncMemory<T>.GrowZeroedAsync(long)
+  nameWithType.vb: AsyncMemory(Of T).GrowZeroedAsync(Long)
+- uid: Platform.Memory.AsyncMemory`1.GrowZeroedAsync*
+  name: GrowZeroedAsync
+  href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_GrowZeroedAsync_
+  commentId: Overload:Platform.Memory.AsyncMemory`1.GrowZeroedAsync
+  isSpec: "True"
+  fullName: Platform.Memory.AsyncMemory<T>.GrowZeroedAsync
+  fullName.vb: Platform.Memory.AsyncMemory(Of T).GrowZeroedAsync
+  nameWithType: AsyncMemory<T>.GrowZeroedAsync
+  nameWithType.vb: AsyncMemory(Of T).GrowZeroedAsync
 - uid: Platform.Memory.AsyncMemory`1.ReadAsync(System.Int64,System.Int32)
   name: ReadAsync(long, int)
   href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_ReadAsync_System_Int64_System_Int32_
@@ -516,6 +560,24 @@ references:
   fullName.vb: Platform.Memory.AsyncMemory(Of T).ResizeAsync
   nameWithType: AsyncMemory<T>.ResizeAsync
   nameWithType.vb: AsyncMemory(Of T).ResizeAsync
+- uid: Platform.Memory.AsyncMemory`1.ShrinkAsync(System.Int64)
+  name: ShrinkAsync(long)
+  href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_ShrinkAsync_System_Int64_
+  commentId: M:Platform.Memory.AsyncMemory`1.ShrinkAsync(System.Int64)
+  name.vb: ShrinkAsync(Long)
+  fullName: Platform.Memory.AsyncMemory<T>.ShrinkAsync(long)
+  fullName.vb: Platform.Memory.AsyncMemory(Of T).ShrinkAsync(Long)
+  nameWithType: AsyncMemory<T>.ShrinkAsync(long)
+  nameWithType.vb: AsyncMemory(Of T).ShrinkAsync(Long)
+- uid: Platform.Memory.AsyncMemory`1.ShrinkAsync*
+  name: ShrinkAsync
+  href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_ShrinkAsync_
+  commentId: Overload:Platform.Memory.AsyncMemory`1.ShrinkAsync
+  isSpec: "True"
+  fullName: Platform.Memory.AsyncMemory<T>.ShrinkAsync
+  fullName.vb: Platform.Memory.AsyncMemory(Of T).ShrinkAsync
+  nameWithType: AsyncMemory<T>.ShrinkAsync
+  nameWithType.vb: AsyncMemory(Of T).ShrinkAsync
 - uid: Platform.Memory.AsyncMemory`1.ShrinkToFitAsync
   name: ShrinkToFitAsync()
   href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_ShrinkToFitAsync
@@ -533,6 +595,41 @@ references:
   fullName.vb: Platform.Memory.AsyncMemory(Of T).ShrinkToFitAsync
   nameWithType: AsyncMemory<T>.ShrinkToFitAsync
   nameWithType.vb: AsyncMemory(Of T).ShrinkToFitAsync
+- uid: Platform.Memory.AsyncMemory`1.SyncAsync
+  name: SyncAsync()
+  href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_SyncAsync
+  commentId: M:Platform.Memory.AsyncMemory`1.SyncAsync
+  fullName: Platform.Memory.AsyncMemory<T>.SyncAsync()
+  fullName.vb: Platform.Memory.AsyncMemory(Of T).SyncAsync()
+  nameWithType: AsyncMemory<T>.SyncAsync()
+  nameWithType.vb: AsyncMemory(Of T).SyncAsync()
+- uid: Platform.Memory.AsyncMemory`1.SyncAsync*
+  name: SyncAsync
+  href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_SyncAsync_
+  commentId: Overload:Platform.Memory.AsyncMemory`1.SyncAsync
+  isSpec: "True"
+  fullName: Platform.Memory.AsyncMemory<T>.SyncAsync
+  fullName.vb: Platform.Memory.AsyncMemory(Of T).SyncAsync
+  nameWithType: AsyncMemory<T>.SyncAsync
+  nameWithType.vb: AsyncMemory(Of T).SyncAsync
+- uid: Platform.Memory.AsyncMemory`1.WithAsync*
+  name: WithAsync
+  href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_WithAsync_
+  commentId: Overload:Platform.Memory.AsyncMemory`1.WithAsync
+  isSpec: "True"
+  fullName: Platform.Memory.AsyncMemory<T>.WithAsync
+  fullName.vb: Platform.Memory.AsyncMemory(Of T).WithAsync
+  nameWithType: AsyncMemory<T>.WithAsync
+  nameWithType.vb: AsyncMemory(Of T).WithAsync
+- uid: Platform.Memory.AsyncMemory`1.WithAsync``1(System.Func{Platform.Memory.IRawMemory{`0},``0})
+  name: WithAsync<TResult>(Func<IRawMemory<T>, TResult>)
+  href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_WithAsync__1_System_Func_Platform_Memory_IRawMemory__0____0__
+  commentId: M:Platform.Memory.AsyncMemory`1.WithAsync``1(System.Func{Platform.Memory.IRawMemory{`0},``0})
+  name.vb: WithAsync(Of TResult)(Func(Of IRawMemory(Of T), TResult))
+  fullName: Platform.Memory.AsyncMemory<T>.WithAsync<TResult>(System.Func<Platform.Memory.IRawMemory<T>, TResult>)
+  fullName.vb: Platform.Memory.AsyncMemory(Of T).WithAsync(Of TResult)(System.Func(Of Platform.Memory.IRawMemory(Of T), TResult))
+  nameWithType: AsyncMemory<T>.WithAsync<TResult>(Func<IRawMemory<T>, TResult>)
+  nameWithType.vb: AsyncMemory(Of T).WithAsync(Of TResult)(Func(Of IRawMemory(Of T), TResult))
 - uid: Platform.Memory.AsyncMemory`1.WriteAsync(System.Int64,System.ReadOnlyMemory{`0})
   name: WriteAsync(long, ReadOnlyMemory<T>)
   href: api/Platform.Memory.AsyncMemory-1.html#Platform_Memory_AsyncMemory_1_WriteAsync_System_Int64_System_ReadOnlyMemory__0__
@@ -1727,6 +1824,15 @@ references:
   fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).New(System.IO.FileStream)
   nameWithType: FileArrayMemory<TElement>.FileArrayMemory(FileStream)
   nameWithType.vb: FileArrayMemory(Of TElement).New(FileStream)
+- uid: Platform.Memory.FileArrayMemory`1.#ctor(System.IO.FileStream,Microsoft.Extensions.Logging.ILogger)
+  name: FileArrayMemory(FileStream, ILogger?)
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1__ctor_System_IO_FileStream_Microsoft_Extensions_Logging_ILogger_
+  commentId: M:Platform.Memory.FileArrayMemory`1.#ctor(System.IO.FileStream,Microsoft.Extensions.Logging.ILogger)
+  name.vb: New(FileStream, ILogger)
+  fullName: Platform.Memory.FileArrayMemory<TElement>.FileArrayMemory(System.IO.FileStream, Microsoft.Extensions.Logging.ILogger?)
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).New(System.IO.FileStream, Microsoft.Extensions.Logging.ILogger)
+  nameWithType: FileArrayMemory<TElement>.FileArrayMemory(FileStream, ILogger?)
+  nameWithType.vb: FileArrayMemory(Of TElement).New(FileStream, ILogger)
 - uid: Platform.Memory.FileArrayMemory`1.#ctor(System.String)
   name: FileArrayMemory(string)
   href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1__ctor_System_String_
@@ -1736,6 +1842,15 @@ references:
   fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).New(String)
   nameWithType: FileArrayMemory<TElement>.FileArrayMemory(string)
   nameWithType.vb: FileArrayMemory(Of TElement).New(String)
+- uid: Platform.Memory.FileArrayMemory`1.#ctor(System.String,Microsoft.Extensions.Logging.ILogger)
+  name: FileArrayMemory(string, ILogger?)
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1__ctor_System_String_Microsoft_Extensions_Logging_ILogger_
+  commentId: M:Platform.Memory.FileArrayMemory`1.#ctor(System.String,Microsoft.Extensions.Logging.ILogger)
+  name.vb: New(String, ILogger)
+  fullName: Platform.Memory.FileArrayMemory<TElement>.FileArrayMemory(string, Microsoft.Extensions.Logging.ILogger?)
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).New(String, Microsoft.Extensions.Logging.ILogger)
+  nameWithType: FileArrayMemory<TElement>.FileArrayMemory(string, ILogger?)
+  nameWithType.vb: FileArrayMemory(Of TElement).New(String, ILogger)
 - uid: Platform.Memory.FileArrayMemory`1.#ctor*
   name: FileArrayMemory
   href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1__ctor_
@@ -1817,6 +1932,23 @@ references:
   fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).ObjectName
   nameWithType: FileArrayMemory<TElement>.ObjectName
   nameWithType.vb: FileArrayMemory(Of TElement).ObjectName
+- uid: Platform.Memory.FileArrayMemory`1.Push(`0)
+  name: Push(TElement)
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Push__0_
+  commentId: M:Platform.Memory.FileArrayMemory`1.Push(`0)
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Push(TElement)
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Push(TElement)
+  nameWithType: FileArrayMemory<TElement>.Push(TElement)
+  nameWithType.vb: FileArrayMemory(Of TElement).Push(TElement)
+- uid: Platform.Memory.FileArrayMemory`1.Push*
+  name: Push
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Push_
+  commentId: Overload:Platform.Memory.FileArrayMemory`1.Push
+  isSpec: "True"
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Push
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Push
+  nameWithType: FileArrayMemory<TElement>.Push
+  nameWithType.vb: FileArrayMemory(Of TElement).Push
 - uid: Platform.Memory.FileArrayMemory`1.Read(System.Int64,System.Span{`0})
   name: Read(long, Span<TElement>)
   href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Read_System_Int64_System_Span__0__
@@ -1835,6 +1967,24 @@ references:
   fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Read
   nameWithType: FileArrayMemory<TElement>.Read
   nameWithType.vb: FileArrayMemory(Of TElement).Read
+- uid: Platform.Memory.FileArrayMemory`1.SetLength(System.Int64)
+  name: SetLength(long)
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_SetLength_System_Int64_
+  commentId: M:Platform.Memory.FileArrayMemory`1.SetLength(System.Int64)
+  name.vb: SetLength(Long)
+  fullName: Platform.Memory.FileArrayMemory<TElement>.SetLength(long)
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).SetLength(Long)
+  nameWithType: FileArrayMemory<TElement>.SetLength(long)
+  nameWithType.vb: FileArrayMemory(Of TElement).SetLength(Long)
+- uid: Platform.Memory.FileArrayMemory`1.SetLength*
+  name: SetLength
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_SetLength_
+  commentId: Overload:Platform.Memory.FileArrayMemory`1.SetLength
+  isSpec: "True"
+  fullName: Platform.Memory.FileArrayMemory<TElement>.SetLength
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).SetLength
+  nameWithType: FileArrayMemory<TElement>.SetLength
+  nameWithType.vb: FileArrayMemory(Of TElement).SetLength
 - uid: Platform.Memory.FileArrayMemory`1.Size
   name: Size
   href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Size
@@ -1852,6 +2002,40 @@ references:
   fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Size
   nameWithType: FileArrayMemory<TElement>.Size
   nameWithType.vb: FileArrayMemory(Of TElement).Size
+- uid: Platform.Memory.FileArrayMemory`1.Sync
+  name: Sync()
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Sync
+  commentId: M:Platform.Memory.FileArrayMemory`1.Sync
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Sync()
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Sync()
+  nameWithType: FileArrayMemory<TElement>.Sync()
+  nameWithType.vb: FileArrayMemory(Of TElement).Sync()
+- uid: Platform.Memory.FileArrayMemory`1.Sync*
+  name: Sync
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Sync_
+  commentId: Overload:Platform.Memory.FileArrayMemory`1.Sync
+  isSpec: "True"
+  fullName: Platform.Memory.FileArrayMemory<TElement>.Sync
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).Sync
+  nameWithType: FileArrayMemory<TElement>.Sync
+  nameWithType.vb: FileArrayMemory(Of TElement).Sync
+- uid: Platform.Memory.FileArrayMemory`1.ToArray
+  name: ToArray()
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_ToArray
+  commentId: M:Platform.Memory.FileArrayMemory`1.ToArray
+  fullName: Platform.Memory.FileArrayMemory<TElement>.ToArray()
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).ToArray()
+  nameWithType: FileArrayMemory<TElement>.ToArray()
+  nameWithType.vb: FileArrayMemory(Of TElement).ToArray()
+- uid: Platform.Memory.FileArrayMemory`1.ToArray*
+  name: ToArray
+  href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_ToArray_
+  commentId: Overload:Platform.Memory.FileArrayMemory`1.ToArray
+  isSpec: "True"
+  fullName: Platform.Memory.FileArrayMemory<TElement>.ToArray
+  fullName.vb: Platform.Memory.FileArrayMemory(Of TElement).ToArray
+  nameWithType: FileArrayMemory<TElement>.ToArray
+  nameWithType.vb: FileArrayMemory(Of TElement).ToArray
 - uid: Platform.Memory.FileArrayMemory`1.Write(System.Int64,System.ReadOnlySpan{`0})
   name: Write(long, ReadOnlySpan<TElement>)
   href: api/Platform.Memory.FileArrayMemory-1.html#Platform_Memory_FileArrayMemory_1_Write_System_Int64_System_ReadOnlySpan__0__
@@ -2479,6 +2663,15 @@ references:
   fullName.vb: Platform.Memory.HeapResizableDirectMemory.New(Long, Boolean, System.UIntPtr)
   nameWithType: HeapResizableDirectMemory.HeapResizableDirectMemory(long, bool, nuint)
   nameWithType.vb: HeapResizableDirectMemory.New(Long, Boolean, UIntPtr)
+- uid: Platform.Memory.HeapResizableDirectMemory.#ctor(System.Int64,System.Boolean,System.UIntPtr,Platform.Memory.IHeapAllocator)
+  name: HeapResizableDirectMemory(long, bool, nuint, IHeapAllocator?)
+  href: api/Platform.Memory.HeapResizableDirectMemory.html#Platform_Memory_HeapResizableDirectMemory__ctor_System_Int64_System_Boolean_System_UIntPtr_Platform_Memory_IHeapAllocator_
+  commentId: M:Platform.Memory.HeapResizableDirectMemory.#ctor(System.Int64,System.Boolean,System.UIntPtr,Platform.Memory.IHeapAllocator)
+  name.vb: New(Long, Boolean, UIntPtr, IHeapAllocator)
+  fullName: Platform.Memory.HeapResizableDirectMemory.HeapResizableDirectMemory(long, bool, nuint, Platform.Memory.IHeapAllocator?)
+  fullName.vb: Platform.Memory.HeapResizableDirectMemory.New(Long, Boolean, System.UIntPtr, Platform.Memory.IHeapAllocator)
+  nameWithType: HeapResizableDirectMemory.HeapResizableDirectMemory(long, bool, nuint, IHeapAllocator?)
+  nameWithType.vb: HeapResizableDirectMemory.New(Long, Boolean, UIntPtr, IHeapAllocator)
 - uid: Platform.Memory.HeapResizableDirectMemory.#ctor*
   name: HeapResizableDirectMemory
   href: api/Platform.Memory.HeapResizableDirectMemory.html#Platform_Memory_HeapResizableDirectMemory__ctor_
@@ -2630,6 +2823,44 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.IFixedDirectMemory.Capacity
   nameWithType: IFixedDirectMemory.Capacity
+- uid: Platform.Memory.IHeapAllocator
+  name: IHeapAllocator
+  href: api/Platform.Memory.IHeapAllocator.html
+  commentId: T:Platform.Memory.IHeapAllocator
+  fullName: Platform.Memory.IHeapAllocator
+  nameWithType: IHeapAllocator
+- uid: Platform.Memory.IHeapAllocator.Allocate(System.UIntPtr,System.UIntPtr)
+  name: Allocate(nuint, nuint)
+  href: api/Platform.Memory.IHeapAllocator.html#Platform_Memory_IHeapAllocator_Allocate_System_UIntPtr_System_UIntPtr_
+  commentId: M:Platform.Memory.IHeapAllocator.Allocate(System.UIntPtr,System.UIntPtr)
+  name.vb: Allocate(UIntPtr, UIntPtr)
+  fullName: Platform.Memory.IHeapAllocator.Allocate(nuint, nuint)
+  fullName.vb: Platform.Memory.IHeapAllocator.Allocate(System.UIntPtr, System.UIntPtr)
+  nameWithType: IHeapAllocator.Allocate(nuint, nuint)
+  nameWithType.vb: IHeapAllocator.Allocate(UIntPtr, UIntPtr)
+- uid: Platform.Memory.IHeapAllocator.Allocate*
+  name: Allocate
+  href: api/Platform.Memory.IHeapAllocator.html#Platform_Memory_IHeapAllocator_Allocate_
+  commentId: Overload:Platform.Memory.IHeapAllocator.Allocate
+  isSpec: "True"
+  fullName: Platform.Memory.IHeapAllocator.Allocate
+  nameWithType: IHeapAllocator.Allocate
+- uid: Platform.Memory.IHeapAllocator.Free(System.IntPtr)
+  name: Free(nint)
+  href: api/Platform.Memory.IHeapAllocator.html#Platform_Memory_IHeapAllocator_Free_System_IntPtr_
+  commentId: M:Platform.Memory.IHeapAllocator.Free(System.IntPtr)
+  name.vb: Free(IntPtr)
+  fullName: Platform.Memory.IHeapAllocator.Free(nint)
+  fullName.vb: Platform.Memory.IHeapAllocator.Free(System.IntPtr)
+  nameWithType: IHeapAllocator.Free(nint)
+  nameWithType.vb: IHeapAllocator.Free(IntPtr)
+- uid: Platform.Memory.IHeapAllocator.Free*
+  name: Free
+  href: api/Platform.Memory.IHeapAllocator.html#Platform_Memory_IHeapAllocator_Free_
+  commentId: Overload:Platform.Memory.IHeapAllocator.Free
+  isSpec: "True"
+  fullName: Platform.Memory.IHeapAllocator.Free
+  nameWithType: IHeapAllocator.Free
 - uid: Platform.Memory.IMapper
   name: IMapper
   href: api/Platform.Memory.IMapper.html
@@ -3266,6 +3497,23 @@ references:
   fullName.vb: Platform.Memory.RawMemory(Of T).AsSpan
   nameWithType: RawMemory<T>.AsSpan
   nameWithType.vb: RawMemory(Of T).AsSpan
+- uid: Platform.Memory.RawMemory`1.Capacity
+  name: Capacity
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Capacity
+  commentId: P:Platform.Memory.RawMemory`1.Capacity
+  fullName: Platform.Memory.RawMemory<T>.Capacity
+  fullName.vb: Platform.Memory.RawMemory(Of T).Capacity
+  nameWithType: RawMemory<T>.Capacity
+  nameWithType.vb: RawMemory(Of T).Capacity
+- uid: Platform.Memory.RawMemory`1.Capacity*
+  name: Capacity
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Capacity_
+  commentId: Overload:Platform.Memory.RawMemory`1.Capacity
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.Capacity
+  fullName.vb: Platform.Memory.RawMemory(Of T).Capacity
+  nameWithType: RawMemory<T>.Capacity
+  nameWithType.vb: RawMemory(Of T).Capacity
 - uid: Platform.Memory.RawMemory`1.Clear
   name: Clear()
   href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Clear
@@ -3390,6 +3638,24 @@ references:
   fullName.vb: Platform.Memory.RawMemory(Of T).Reserve
   nameWithType: RawMemory<T>.Reserve
   nameWithType.vb: RawMemory(Of T).Reserve
+- uid: Platform.Memory.RawMemory`1.ReserveExact(System.Int64)
+  name: ReserveExact(long)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_ReserveExact_System_Int64_
+  commentId: M:Platform.Memory.RawMemory`1.ReserveExact(System.Int64)
+  name.vb: ReserveExact(Long)
+  fullName: Platform.Memory.RawMemory<T>.ReserveExact(long)
+  fullName.vb: Platform.Memory.RawMemory(Of T).ReserveExact(Long)
+  nameWithType: RawMemory<T>.ReserveExact(long)
+  nameWithType.vb: RawMemory(Of T).ReserveExact(Long)
+- uid: Platform.Memory.RawMemory`1.ReserveExact*
+  name: ReserveExact
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_ReserveExact_
+  commentId: Overload:Platform.Memory.RawMemory`1.ReserveExact
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.ReserveExact
+  fullName.vb: Platform.Memory.RawMemory(Of T).ReserveExact
+  nameWithType: RawMemory<T>.ReserveExact
+  nameWithType.vb: RawMemory(Of T).ReserveExact
 - uid: Platform.Memory.RawMemory`1.Resize(System.Int64,`0)
   name: Resize(long, T)
   href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Resize_System_Int64__0_
@@ -3408,6 +3674,60 @@ references:
   fullName.vb: Platform.Memory.RawMemory(Of T).Resize
   nameWithType: RawMemory<T>.Resize
   nameWithType.vb: RawMemory(Of T).Resize
+- uid: Platform.Memory.RawMemory`1.ResizeWith(System.Int64,System.Func{System.Int64,`0})
+  name: ResizeWith(long, Func<long, T>)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_ResizeWith_System_Int64_System_Func_System_Int64__0__
+  commentId: M:Platform.Memory.RawMemory`1.ResizeWith(System.Int64,System.Func{System.Int64,`0})
+  name.vb: ResizeWith(Long, Func(Of Long, T))
+  fullName: Platform.Memory.RawMemory<T>.ResizeWith(long, System.Func<long, T>)
+  fullName.vb: Platform.Memory.RawMemory(Of T).ResizeWith(Long, System.Func(Of Long, T))
+  nameWithType: RawMemory<T>.ResizeWith(long, Func<long, T>)
+  nameWithType.vb: RawMemory(Of T).ResizeWith(Long, Func(Of Long, T))
+- uid: Platform.Memory.RawMemory`1.ResizeWith*
+  name: ResizeWith
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_ResizeWith_
+  commentId: Overload:Platform.Memory.RawMemory`1.ResizeWith
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.ResizeWith
+  fullName.vb: Platform.Memory.RawMemory(Of T).ResizeWith
+  nameWithType: RawMemory<T>.ResizeWith
+  nameWithType.vb: RawMemory(Of T).ResizeWith
+- uid: Platform.Memory.RawMemory`1.ResizeZeroed(System.Int64)
+  name: ResizeZeroed(long)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_ResizeZeroed_System_Int64_
+  commentId: M:Platform.Memory.RawMemory`1.ResizeZeroed(System.Int64)
+  name.vb: ResizeZeroed(Long)
+  fullName: Platform.Memory.RawMemory<T>.ResizeZeroed(long)
+  fullName.vb: Platform.Memory.RawMemory(Of T).ResizeZeroed(Long)
+  nameWithType: RawMemory<T>.ResizeZeroed(long)
+  nameWithType.vb: RawMemory(Of T).ResizeZeroed(Long)
+- uid: Platform.Memory.RawMemory`1.ResizeZeroed*
+  name: ResizeZeroed
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_ResizeZeroed_
+  commentId: Overload:Platform.Memory.RawMemory`1.ResizeZeroed
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.ResizeZeroed
+  fullName.vb: Platform.Memory.RawMemory(Of T).ResizeZeroed
+  nameWithType: RawMemory<T>.ResizeZeroed
+  nameWithType.vb: RawMemory(Of T).ResizeZeroed
+- uid: Platform.Memory.RawMemory`1.SetCapacity(System.Int64)
+  name: SetCapacity(long)
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_SetCapacity_System_Int64_
+  commentId: M:Platform.Memory.RawMemory`1.SetCapacity(System.Int64)
+  name.vb: SetCapacity(Long)
+  fullName: Platform.Memory.RawMemory<T>.SetCapacity(long)
+  fullName.vb: Platform.Memory.RawMemory(Of T).SetCapacity(Long)
+  nameWithType: RawMemory<T>.SetCapacity(long)
+  nameWithType.vb: RawMemory(Of T).SetCapacity(Long)
+- uid: Platform.Memory.RawMemory`1.SetCapacity*
+  name: SetCapacity
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_SetCapacity_
+  commentId: Overload:Platform.Memory.RawMemory`1.SetCapacity
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.SetCapacity
+  fullName.vb: Platform.Memory.RawMemory(Of T).SetCapacity
+  nameWithType: RawMemory<T>.SetCapacity
+  nameWithType.vb: RawMemory(Of T).SetCapacity
 - uid: Platform.Memory.RawMemory`1.Shrink(System.Int64)
   name: Shrink(long)
   href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Shrink_System_Int64_
@@ -3461,6 +3781,23 @@ references:
   fullName.vb: Platform.Memory.RawMemory(Of T).Slice
   nameWithType: RawMemory<T>.Slice
   nameWithType.vb: RawMemory(Of T).Slice
+- uid: Platform.Memory.RawMemory`1.SpareCapacity
+  name: SpareCapacity
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_SpareCapacity
+  commentId: P:Platform.Memory.RawMemory`1.SpareCapacity
+  fullName: Platform.Memory.RawMemory<T>.SpareCapacity
+  fullName.vb: Platform.Memory.RawMemory(Of T).SpareCapacity
+  nameWithType: RawMemory<T>.SpareCapacity
+  nameWithType.vb: RawMemory(Of T).SpareCapacity
+- uid: Platform.Memory.RawMemory`1.SpareCapacity*
+  name: SpareCapacity
+  href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_SpareCapacity_
+  commentId: Overload:Platform.Memory.RawMemory`1.SpareCapacity
+  isSpec: "True"
+  fullName: Platform.Memory.RawMemory<T>.SpareCapacity
+  fullName.vb: Platform.Memory.RawMemory(Of T).SpareCapacity
+  nameWithType: RawMemory<T>.SpareCapacity
+  nameWithType.vb: RawMemory(Of T).SpareCapacity
 - uid: Platform.Memory.RawMemory`1.Truncate(System.Int64)
   name: Truncate(long)
   href: api/Platform.Memory.RawMemory-1.html#Platform_Memory_RawMemory_1_Truncate_System_Int64_
@@ -3632,6 +3969,22 @@ references:
   isSpec: "True"
   fullName: Platform.Memory.ResizableDirectMemoryBase.Resize
   nameWithType: ResizableDirectMemoryBase.Resize
+- uid: Platform.Memory.ResizableDirectMemoryBase.SetCapacity(System.Int64)
+  name: SetCapacity(long)
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_SetCapacity_System_Int64_
+  commentId: M:Platform.Memory.ResizableDirectMemoryBase.SetCapacity(System.Int64)
+  name.vb: SetCapacity(Long)
+  fullName: Platform.Memory.ResizableDirectMemoryBase.SetCapacity(long)
+  fullName.vb: Platform.Memory.ResizableDirectMemoryBase.SetCapacity(Long)
+  nameWithType: ResizableDirectMemoryBase.SetCapacity(long)
+  nameWithType.vb: ResizableDirectMemoryBase.SetCapacity(Long)
+- uid: Platform.Memory.ResizableDirectMemoryBase.SetCapacity*
+  name: SetCapacity
+  href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_SetCapacity_
+  commentId: Overload:Platform.Memory.ResizableDirectMemoryBase.SetCapacity
+  isSpec: "True"
+  fullName: Platform.Memory.ResizableDirectMemoryBase.SetCapacity
+  nameWithType: ResizableDirectMemoryBase.SetCapacity
 - uid: Platform.Memory.ResizableDirectMemoryBase.ShrinkToFit
   name: ShrinkToFit()
   href: api/Platform.Memory.ResizableDirectMemoryBase.html#Platform_Memory_ResizableDirectMemoryBase_ShrinkToFit
@@ -3992,6 +4345,42 @@ references:
   fullName.vb: Platform.Memory.SharedMemory(Of T).Truncate
   nameWithType: SharedMemory<T>.Truncate
   nameWithType.vb: SharedMemory(Of T).Truncate
+- uid: Platform.Memory.SharedMemory`1.TryRead(System.Action{System.ReadOnlySpan{`0}})
+  name: TryRead(Action<ReadOnlySpan<T>>)
+  href: api/Platform.Memory.SharedMemory-1.html#Platform_Memory_SharedMemory_1_TryRead_System_Action_System_ReadOnlySpan__0___
+  commentId: M:Platform.Memory.SharedMemory`1.TryRead(System.Action{System.ReadOnlySpan{`0}})
+  name.vb: TryRead(Action(Of ReadOnlySpan(Of T)))
+  fullName: Platform.Memory.SharedMemory<T>.TryRead(System.Action<System.ReadOnlySpan<T>>)
+  fullName.vb: Platform.Memory.SharedMemory(Of T).TryRead(System.Action(Of System.ReadOnlySpan(Of T)))
+  nameWithType: SharedMemory<T>.TryRead(Action<ReadOnlySpan<T>>)
+  nameWithType.vb: SharedMemory(Of T).TryRead(Action(Of ReadOnlySpan(Of T)))
+- uid: Platform.Memory.SharedMemory`1.TryRead*
+  name: TryRead
+  href: api/Platform.Memory.SharedMemory-1.html#Platform_Memory_SharedMemory_1_TryRead_
+  commentId: Overload:Platform.Memory.SharedMemory`1.TryRead
+  isSpec: "True"
+  fullName: Platform.Memory.SharedMemory<T>.TryRead
+  fullName.vb: Platform.Memory.SharedMemory(Of T).TryRead
+  nameWithType: SharedMemory<T>.TryRead
+  nameWithType.vb: SharedMemory(Of T).TryRead
+- uid: Platform.Memory.SharedMemory`1.TryWrite(System.Action{System.Span{`0}})
+  name: TryWrite(Action<Span<T>>)
+  href: api/Platform.Memory.SharedMemory-1.html#Platform_Memory_SharedMemory_1_TryWrite_System_Action_System_Span__0___
+  commentId: M:Platform.Memory.SharedMemory`1.TryWrite(System.Action{System.Span{`0}})
+  name.vb: TryWrite(Action(Of Span(Of T)))
+  fullName: Platform.Memory.SharedMemory<T>.TryWrite(System.Action<System.Span<T>>)
+  fullName.vb: Platform.Memory.SharedMemory(Of T).TryWrite(System.Action(Of System.Span(Of T)))
+  nameWithType: SharedMemory<T>.TryWrite(Action<Span<T>>)
+  nameWithType.vb: SharedMemory(Of T).TryWrite(Action(Of Span(Of T)))
+- uid: Platform.Memory.SharedMemory`1.TryWrite*
+  name: TryWrite
+  href: api/Platform.Memory.SharedMemory-1.html#Platform_Memory_SharedMemory_1_TryWrite_
+  commentId: Overload:Platform.Memory.SharedMemory`1.TryWrite
+  isSpec: "True"
+  fullName: Platform.Memory.SharedMemory<T>.TryWrite
+  fullName.vb: Platform.Memory.SharedMemory(Of T).TryWrite
+  nameWithType: SharedMemory<T>.TryWrite
+  nameWithType.vb: SharedMemory(Of T).TryWrite
 - uid: Platform.Memory.SharedMemory`1.Write(System.Action{System.Span{`0}})
   name: Write(Action<Span<T>>)
   href: api/Platform.Memory.SharedMemory-1.html#Platform_Memory_SharedMemory_1_Write_System_Action_System_Span__0___

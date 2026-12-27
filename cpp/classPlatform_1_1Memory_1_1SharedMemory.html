@@ -121,6 +121,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ac10d50ddd04a02aa8be307f9ea632105" id="r_ac10d50ddd04a02aa8be307f9ea632105"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac10d50ddd04a02aa8be307f9ea632105">SharedMemory</a> (const SharedMemory &amp;)=delete</td></tr>
 <tr class="memitem:a6264014b6c55089ad861ea56668a71d0" id="r_a6264014b6c55089ad861ea56668a71d0"><td class="memItemLeft"><a class="el" href="#ab794cdd2f7fb53cb3fbdef6892596c7e">SharedMemory</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a6264014b6c55089ad861ea56668a71d0">operator=</a> (const <a class="el" href="#ab794cdd2f7fb53cb3fbdef6892596c7e">SharedMemory</a> &amp;)=delete</td></tr>
 <tr class="memitem:a4d39e3cb676f7f222b325a2ad78cd906" id="r_a4d39e3cb676f7f222b325a2ad78cd906"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a4d39e3cb676f7f222b325a2ad78cd906">Length</a> () const</td></tr>
+<tr class="memitem:a23ca1a5401e090c557b5e3e291b3cc32" id="r_a23ca1a5401e090c557b5e3e291b3cc32"><td class="memTemplParams" colspan="2">template&lt;typename F&gt; </td></tr>
+<tr class="memitem:a23ca1a5401e090c557b5e3e291b3cc32 template"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a23ca1a5401e090c557b5e3e291b3cc32">TryRead</a> (F &amp;&amp;callback) const</td></tr>
+<tr class="memitem:aa58197de49d7f92b9e3b9001c3126e8d" id="r_aa58197de49d7f92b9e3b9001c3126e8d"><td class="memTemplParams" colspan="2">template&lt;typename F&gt; </td></tr>
+<tr class="memitem:aa58197de49d7f92b9e3b9001c3126e8d template"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aa58197de49d7f92b9e3b9001c3126e8d">TryWrite</a> (F &amp;&amp;callback)</td></tr>
 <tr class="memitem:a2ddc46d9e7fdf4f4266daf0d39e671b8" id="r_a2ddc46d9e7fdf4f4266daf0d39e671b8"><td class="memTemplParams" colspan="2">template&lt;typename F&gt; </td></tr>
 <tr class="memitem:a2ddc46d9e7fdf4f4266daf0d39e671b8 template"><td class="memItemLeft">decltype(auto)&#160;</td><td class="memItemRight"><a class="el" href="#a2ddc46d9e7fdf4f4266daf0d39e671b8">Read</a> (F &amp;&amp;callback) const</td></tr>
 <tr class="memitem:a2b9bc34fb954f4baeca11aff70cb0982" id="r_a2b9bc34fb954f4baeca11aff70cb0982"><td class="memTemplParams" colspan="2">template&lt;typename F&gt; </td></tr>
@@ -171,7 +175,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00061">61</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00066">66</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -228,7 +232,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00097">97</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00116">116</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -261,7 +265,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00090">90</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00109">109</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -290,7 +294,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00094">94</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00113">113</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -323,7 +327,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00092">92</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00111">111</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -352,7 +356,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00091">91</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00110">110</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -381,7 +385,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00065">65</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00070">70</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -439,7 +443,7 @@ template&lt;typename F&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00070">70</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00089">89</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -479,7 +483,7 @@ template&lt;typename F&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00075">75</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00094">94</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -508,7 +512,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00099">99</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00118">118</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -541,7 +545,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00098">98</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00117">117</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -570,7 +574,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00095">95</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00114">114</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -599,7 +603,7 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00100">100</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00119">119</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -628,7 +632,69 @@ template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00096">96</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00115">115</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a23ca1a5401e090c557b5e3e291b3cc32" name="a23ca1a5401e090c557b5e3e291b3cc32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23ca1a5401e090c557b5e3e291b3cc32">&#9670;&#160;</a></span>TryRead()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
+<div class="memtemplate">
+template&lt;typename F&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="classPlatform_1_1Memory_1_1SharedMemory.html">Platform::Memory::SharedMemory</a>&lt; T, TMemory &gt;::TryRead </td>
+          <td>(</td>
+          <td class="paramtype">F &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>callback</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00075">75</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="aa58197de49d7f92b9e3b9001c3126e8d" name="aa58197de49d7f92b9e3b9001c3126e8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa58197de49d7f92b9e3b9001c3126e8d">&#9670;&#160;</a></span>TryWrite()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, typename TMemory = IRawMemory&lt;T&gt;&gt; </div>
+<div class="memtemplate">
+template&lt;typename F&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool <a class="el" href="classPlatform_1_1Memory_1_1SharedMemory.html">Platform::Memory::SharedMemory</a>&lt; T, TMemory &gt;::TryWrite </td>
+          <td>(</td>
+          <td class="paramtype">F &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>callback</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00082">82</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -659,7 +725,7 @@ template&lt;typename F&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00080">80</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00099">99</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>
@@ -699,7 +765,7 @@ template&lt;typename F&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00085">85</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="SharedMemory_8h_source.html#l00104">104</a> of file <a class="el" href="SharedMemory_8h_source.html">SharedMemory.h</a>.</p>
 
 </div>
 </div>

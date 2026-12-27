@@ -124,9 +124,9 @@ Inheritance diagram for Platform::Memory::FileArrayMemory&lt; TElement, TBase...
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ab32999159751e614cf37976044f141bc" id="r_ab32999159751e614cf37976044f141bc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab32999159751e614cf37976044f141bc">FileArrayMemory</a> (std::fstream &amp;&amp;file, std::filesystem::path path)</td></tr>
-<tr class="memitem:ae41a4758b0d7d9ed5df9d2077b360559" id="r_ae41a4758b0d7d9ed5df9d2077b360559"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae41a4758b0d7d9ed5df9d2077b360559">FileArrayMemory</a> (const std::filesystem::path &amp;path)</td></tr>
+<tr class="memitem:a7ee511233faf5fa17b7322d1d3bc6040" id="r_a7ee511233faf5fa17b7322d1d3bc6040"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7ee511233faf5fa17b7322d1d3bc6040">FileArrayMemory</a> (const std::filesystem::path &amp;path, <a class="el" href="namespacePlatform_1_1Memory.html#a36fb598dd934ee23446cf6b6284a0273">FileMappedMemoryLog</a> logger={})</td></tr>
 <tr class="memitem:a4953ad9d18ac6eb8ec0441044e1b5213" id="r_a4953ad9d18ac6eb8ec0441044e1b5213"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4953ad9d18ac6eb8ec0441044e1b5213">FileArrayMemory</a> (const FileArrayMemory &amp;)=delete</td></tr>
-<tr class="memitem:a928b777dbf1129af4eb85d85e12d4020" id="r_a928b777dbf1129af4eb85d85e12d4020"><td class="memItemLeft"><a class="el" href="#ab32999159751e614cf37976044f141bc">FileArrayMemory</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a928b777dbf1129af4eb85d85e12d4020">operator=</a> (const <a class="el" href="#ab32999159751e614cf37976044f141bc">FileArrayMemory</a> &amp;)=delete</td></tr>
+<tr class="memitem:a928b777dbf1129af4eb85d85e12d4020" id="r_a928b777dbf1129af4eb85d85e12d4020"><td class="memItemLeft">FileArrayMemory &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a928b777dbf1129af4eb85d85e12d4020">operator=</a> (const FileArrayMemory &amp;)=delete</td></tr>
 <tr class="memitem:a2f69295830b16b89a9127c2bbd573575" id="r_a2f69295830b16b89a9127c2bbd573575"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#a2f69295830b16b89a9127c2bbd573575">ObjectName</a> () const</td></tr>
 <tr class="memitem:a864ec78c361374d4bcbc47071868f23b" id="r_a864ec78c361374d4bcbc47071868f23b"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a864ec78c361374d4bcbc47071868f23b">Size</a> () const</td></tr>
 <tr class="memitem:aa769310b61c5fb319d76f9e5d0f0ab30" id="r_aa769310b61c5fb319d76f9e5d0f0ab30"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#aa769310b61c5fb319d76f9e5d0f0ab30">Length</a> () const</td></tr>
@@ -134,16 +134,24 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1b1fa9475073cdbeb011fafab11a34fd" id="r_a1b1fa9475073cdbeb011fafab11a34fd"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a1b1fa9475073cdbeb011fafab11a34fd">length</a> () const</td></tr>
 <tr class="memitem:a7545a033deab52305eb6db40e02d3dec" id="r_a7545a033deab52305eb6db40e02d3dec"><td class="memItemLeft">TElement&#160;</td><td class="memItemRight"><a class="el" href="#a7545a033deab52305eb6db40e02d3dec">Get</a> (std::size_t index) const</td></tr>
 <tr class="memitem:aa8a8d183b2d1aebe75777194f2eda156" id="r_aa8a8d183b2d1aebe75777194f2eda156"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa8a8d183b2d1aebe75777194f2eda156">Set</a> (std::size_t index, TElement value)</td></tr>
+<tr class="memitem:a8a6fa0009ed53e9ecc28327686dc3c13" id="r_a8a6fa0009ed53e9ecc28327686dc3c13"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a8a6fa0009ed53e9ecc28327686dc3c13">Push</a> (TElement value)</td></tr>
+<tr class="memitem:a87f0c49f3a7754a8924c44986cd1670a" id="r_a87f0c49f3a7754a8924c44986cd1670a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a87f0c49f3a7754a8924c44986cd1670a">SetLength</a> (std::size_t length)</td></tr>
+<tr class="memitem:ab3f49c6b96d3005df725f5b1e5fba696" id="r_ab3f49c6b96d3005df725f5b1e5fba696"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab3f49c6b96d3005df725f5b1e5fba696">Sync</a> ()</td></tr>
+<tr class="memitem:a8f6d57806b71e2769302b625be5a1661" id="r_a8f6d57806b71e2769302b625be5a1661"><td class="memItemLeft">std::vector&lt; TElement &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a8f6d57806b71e2769302b625be5a1661">ToArray</a> () const</td></tr>
 <tr class="memitem:abeed1d543d4254c3edaa5dc99101e91d" id="r_abeed1d543d4254c3edaa5dc99101e91d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#abeed1d543d4254c3edaa5dc99101e91d">Read</a> (std::size_t index, std::span&lt; TElement &gt; destination) const</td></tr>
 <tr class="memitem:af748156ab00abc48f65e7690cb9ad8e2" id="r_af748156ab00abc48f65e7690cb9ad8e2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af748156ab00abc48f65e7690cb9ad8e2">Write</a> (std::size_t index, std::span&lt; const TElement &gt; source)</td></tr>
 <tr class="memitem:acbb839e51e4701f590df31d17f5c4982" id="r_acbb839e51e4701f590df31d17f5c4982"><td class="memItemLeft">Index&#160;</td><td class="memItemRight"><a class="el" href="#acbb839e51e4701f590df31d17f5c4982">operator[]</a> (std::size_t index) noexcept</td></tr>
 <tr class="memitem:a7095fb53d626269a8126882ffc238c25" id="r_a7095fb53d626269a8126882ffc238c25"><td class="memItemLeft">TElement&#160;</td><td class="memItemRight"><a class="el" href="#a7095fb53d626269a8126882ffc238c25">operator[]</a> (std::size_t index) const</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:a1c65784cf920a770e0599c667cb6f56f" id="r_a1c65784cf920a770e0599c667cb6f56f"><td class="memItemLeft">static FileArrayMemory&#160;</td><td class="memItemRight"><a class="el" href="#a1c65784cf920a770e0599c667cb6f56f">Temporary</a> ()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename TElement, typename... TBase&gt;<br />
 requires std::is_trivially_copyable_v&lt;TElement&gt;<br />
 class Platform::Memory::FileArrayMemory&lt; TElement, TBase... &gt;</div>
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00036">36</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00048">48</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ab32999159751e614cf37976044f141bc" name="ab32999159751e614cf37976044f141bc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab32999159751e614cf37976044f141bc">&#9670;&#160;</a></span>FileArrayMemory() <span class="overload">[1/3]</span></h2>
@@ -174,12 +182,12 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00127">127</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00172">172</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
-<a id="ae41a4758b0d7d9ed5df9d2077b360559" name="ae41a4758b0d7d9ed5df9d2077b360559"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae41a4758b0d7d9ed5df9d2077b360559">&#9670;&#160;</a></span>FileArrayMemory() <span class="overload">[2/3]</span></h2>
+<a id="a7ee511233faf5fa17b7322d1d3bc6040" name="a7ee511233faf5fa17b7322d1d3bc6040"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ee511233faf5fa17b7322d1d3bc6040">&#9670;&#160;</a></span>FileArrayMemory() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -192,8 +200,12 @@ template&lt;typename TElement, typename... TBase&gt; </div>
         <tr>
           <td class="memname"><a class="el" href="classPlatform_1_1Memory_1_1FileArrayMemory.html">Platform::Memory::FileArrayMemory</a>&lt; TElement, TBase... &gt;::FileArrayMemory </td>
           <td>(</td>
-          <td class="paramtype">const std::filesystem::path &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span></td><td>)</td>
+          <td class="paramtype">const std::filesystem::path &amp;</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype"><a class="el" href="namespacePlatform_1_1Memory.html#a36fb598dd934ee23446cf6b6284a0273">FileMappedMemoryLog</a></td>          <td class="paramname"><span class="paramname"><em>logger</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -203,7 +215,7 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00136">136</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00181">181</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -260,7 +272,7 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00183">183</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00255">255</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -289,7 +301,7 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00173">173</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00245">245</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -318,7 +330,7 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00180">180</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00252">252</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -347,7 +359,7 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00142">142</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00201">201</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -363,9 +375,9 @@ template&lt;typename TElement, typename... TBase&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#ab32999159751e614cf37976044f141bc">FileArrayMemory</a> &amp; <a class="el" href="classPlatform_1_1Memory_1_1FileArrayMemory.html">Platform::Memory::FileArrayMemory</a>&lt; TElement, TBase... &gt;::operator= </td>
+          <td class="memname">FileArrayMemory &amp; <a class="el" href="classPlatform_1_1Memory_1_1FileArrayMemory.html">Platform::Memory::FileArrayMemory</a>&lt; TElement, TBase... &gt;::operator= </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="#ab32999159751e614cf37976044f141bc">FileArrayMemory</a>&lt; TElement, TBase... &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td class="paramtype">const FileArrayMemory&lt; TElement, TBase... &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -403,7 +415,7 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00241">241</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00398">398</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -432,7 +444,36 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00235">235</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00392">392</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a8a6fa0009ed53e9ecc28327686dc3c13" name="a8a6fa0009ed53e9ecc28327686dc3c13"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a6fa0009ed53e9ecc28327686dc3c13">&#9670;&#160;</a></span>Push()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename TElement, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t <a class="el" href="classPlatform_1_1Memory_1_1FileArrayMemory.html">Platform::Memory::FileArrayMemory</a>&lt; TElement, TBase... &gt;::Push </td>
+          <td>(</td>
+          <td class="paramtype">TElement</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00267">267</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -465,7 +506,7 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00195">195</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00327">327</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -498,7 +539,36 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00189">189</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00261">261</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a87f0c49f3a7754a8924c44986cd1670a" name="a87f0c49f3a7754a8924c44986cd1670a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a87f0c49f3a7754a8924c44986cd1670a">&#9670;&#160;</a></span>SetLength()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename TElement, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classPlatform_1_1Memory_1_1FileArrayMemory.html">Platform::Memory::FileArrayMemory</a>&lt; TElement, TBase... &gt;::SetLength </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00276">276</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -527,7 +597,7 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00148">148</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00207">207</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -556,7 +626,94 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00178">178</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00250">250</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="ab3f49c6b96d3005df725f5b1e5fba696" name="ab3f49c6b96d3005df725f5b1e5fba696"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3f49c6b96d3005df725f5b1e5fba696">&#9670;&#160;</a></span>Sync()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename TElement, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classPlatform_1_1Memory_1_1FileArrayMemory.html">Platform::Memory::FileArrayMemory</a>&lt; TElement, TBase... &gt;::Sync </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00291">291</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a1c65784cf920a770e0599c667cb6f56f" name="a1c65784cf920a770e0599c667cb6f56f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c65784cf920a770e0599c667cb6f56f">&#9670;&#160;</a></span>Temporary()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename TElement, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">FileArrayMemory <a class="el" href="classPlatform_1_1Memory_1_1FileArrayMemory.html">Platform::Memory::FileArrayMemory</a>&lt; TElement, TBase... &gt;::Temporary </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00184">184</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a8f6d57806b71e2769302b625be5a1661" name="a8f6d57806b71e2769302b625be5a1661"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f6d57806b71e2769302b625be5a1661">&#9670;&#160;</a></span>ToArray()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename TElement, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; TElement &gt; <a class="el" href="classPlatform_1_1Memory_1_1FileArrayMemory.html">Platform::Memory::FileArrayMemory</a>&lt; TElement, TBase... &gt;::ToArray </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00303">303</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>
@@ -589,7 +746,7 @@ template&lt;typename TElement, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00215">215</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="FileArrayMemory_8h_source.html#l00359">359</a> of file <a class="el" href="FileArrayMemory_8h_source.html">FileArrayMemory.h</a>.</p>
 
 </div>
 </div>

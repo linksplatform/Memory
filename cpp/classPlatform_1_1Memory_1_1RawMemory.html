@@ -125,6 +125,12 @@ Inheritance diagram for Platform::Memory::RawMemory&lt; T, TMemory, TBase &gt;:<
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a726539d025c470d8a92235b6275dede5" id="r_a726539d025c470d8a92235b6275dede5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a726539d025c470d8a92235b6275dede5">RawMemory</a> (TMemory &amp;memory)</td></tr>
 <tr class="memitem:af40ddfbf42be14f1adb966b840548d71" id="r_af40ddfbf42be14f1adb966b840548d71"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#af40ddfbf42be14f1adb966b840548d71">Length</a> () const</td></tr>
+<tr class="memitem:a24dc508b89f78bc079dd9dd45d1f69ac" id="r_a24dc508b89f78bc079dd9dd45d1f69ac"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a24dc508b89f78bc079dd9dd45d1f69ac">Capacity</a> () const</td></tr>
+<tr class="memitem:a3f6cdec65b82604216df1034754916ce" id="r_a3f6cdec65b82604216df1034754916ce"><td class="memItemLeft">std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a3f6cdec65b82604216df1034754916ce">SpareCapacity</a> () const</td></tr>
+<tr class="memitem:a5591f1c85d7b197a2d3c4d9c6bd7c981" id="r_a5591f1c85d7b197a2d3c4d9c6bd7c981"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5591f1c85d7b197a2d3c4d9c6bd7c981">SetCapacity</a> (std::size_t capacity)</td></tr>
+<tr class="memitem:a54ffe0325f3a6a4305624586d9e2900e" id="r_a54ffe0325f3a6a4305624586d9e2900e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a54ffe0325f3a6a4305624586d9e2900e">ReserveExact</a> (std::size_t additional)</td></tr>
+<tr class="memitem:a7df5d05ae0de52f00b07845e031dc460" id="r_a7df5d05ae0de52f00b07845e031dc460"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7df5d05ae0de52f00b07845e031dc460">ResizeWith</a> (std::size_t length, std::function&lt; T(std::size_t)&gt; factory)</td></tr>
+<tr class="memitem:afe025b0869d1858eb374722609819f31" id="r_afe025b0869d1858eb374722609819f31"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#afe025b0869d1858eb374722609819f31">ResizeZeroed</a> (std::size_t length)</td></tr>
 <tr class="memitem:a57b28cb4f6e8941ea0e0f2523dc502f6" id="r_a57b28cb4f6e8941ea0e0f2523dc502f6"><td class="memItemLeft">std::span&lt; T &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a57b28cb4f6e8941ea0e0f2523dc502f6">AsSpan</a> ()</td></tr>
 <tr class="memitem:ab3fe056397da4c11ec32e702b2b35975" id="r_ab3fe056397da4c11ec32e702b2b35975"><td class="memItemLeft">std::span&lt; T &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab3fe056397da4c11ec32e702b2b35975">Slice</a> (std::size_t start, std::size_t length)</td></tr>
 <tr class="memitem:ad7890bd0b011f09048f82751db802f31" id="r_ad7890bd0b011f09048f82751db802f31"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad7890bd0b011f09048f82751db802f31">GrowFilled</a> (std::size_t count, T value)</td></tr>
@@ -142,7 +148,7 @@ Public Member Functions</h2></td></tr>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... TBase&gt;<br />
 requires std::is_trivially_copyable_v&lt;T&gt; &amp;&amp; (CResizableDirectMemory&lt;TMemory&gt; || CFixedDirectMemory&lt;TMemory&gt;)<br />
 class Platform::Memory::RawMemory&lt; T, TMemory, TBase &gt;</div>
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00055">55</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00057">57</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a726539d025c470d8a92235b6275dede5" name="a726539d025c470d8a92235b6275dede5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a726539d025c470d8a92235b6275dede5">&#9670;&#160;</a></span>RawMemory()</h2>
@@ -169,7 +175,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00097">97</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00099">99</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -199,7 +205,36 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00100">100</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00134">134</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a24dc508b89f78bc079dd9dd45d1f69ac" name="a24dc508b89f78bc079dd9dd45d1f69ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a24dc508b89f78bc079dd9dd45d1f69ac">&#9670;&#160;</a></span>Capacity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t <a class="el" href="classPlatform_1_1Memory_1_1RawMemory.html">Platform::Memory::RawMemory</a>&lt; T, TMemory, TBase &gt;::Capacity </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00102">102</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -228,7 +263,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00173">173</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00225">225</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -261,7 +296,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00109">109</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00143">143</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -290,7 +325,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00146">146</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00198">198</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -323,7 +358,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00129">129</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00181">181</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -352,7 +387,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00120">120</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00154">154</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -381,7 +416,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00099">99</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00101">101</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -410,7 +445,36 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00180">180</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00232">232</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a54ffe0325f3a6a4305624586d9e2900e" name="a54ffe0325f3a6a4305624586d9e2900e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54ffe0325f3a6a4305624586d9e2900e">&#9670;&#160;</a></span>ReserveExact()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classPlatform_1_1Memory_1_1RawMemory.html">Platform::Memory::RawMemory</a>&lt; T, TMemory, TBase &gt;::ReserveExact </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>additional</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00113">113</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -443,7 +507,98 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00174">174</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00226">226</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a7df5d05ae0de52f00b07845e031dc460" name="a7df5d05ae0de52f00b07845e031dc460"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7df5d05ae0de52f00b07845e031dc460">&#9670;&#160;</a></span>ResizeWith()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classPlatform_1_1Memory_1_1RawMemory.html">Platform::Memory::RawMemory</a>&lt; T, TMemory, TBase &gt;::ResizeWith </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::function&lt; T(std::size_t)&gt;</td>          <td class="paramname"><span class="paramname"><em>factory</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00119">119</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="afe025b0869d1858eb374722609819f31" name="afe025b0869d1858eb374722609819f31"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe025b0869d1858eb374722609819f31">&#9670;&#160;</a></span>ResizeZeroed()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classPlatform_1_1Memory_1_1RawMemory.html">Platform::Memory::RawMemory</a>&lt; T, TMemory, TBase &gt;::ResizeZeroed </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>length</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00127">127</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a5591f1c85d7b197a2d3c4d9c6bd7c981" name="a5591f1c85d7b197a2d3c4d9c6bd7c981"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5591f1c85d7b197a2d3c4d9c6bd7c981">&#9670;&#160;</a></span>SetCapacity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classPlatform_1_1Memory_1_1RawMemory.html">Platform::Memory::RawMemory</a>&lt; T, TMemory, TBase &gt;::SetCapacity </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>capacity</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00105">105</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -472,7 +627,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00166">166</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00218">218</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -501,7 +656,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00185">185</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00237">237</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -534,7 +689,36 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00101">101</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00135">135</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+
+</div>
+</div>
+<a id="a3f6cdec65b82604216df1034754916ce" name="a3f6cdec65b82604216df1034754916ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f6cdec65b82604216df1034754916ce">&#9670;&#160;</a></span>SpareCapacity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t <a class="el" href="classPlatform_1_1Memory_1_1RawMemory.html">Platform::Memory::RawMemory</a>&lt; T, TMemory, TBase &gt;::SpareCapacity </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00103">103</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>
@@ -563,7 +747,7 @@ template&lt;typename T, typename TMemory = IResizableDirectMemory, typename... T
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00172">172</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="RawMemory_8h_source.html#l00224">224</a> of file <a class="el" href="RawMemory_8h_source.html">RawMemory.h</a>.</p>
 
 </div>
 </div>

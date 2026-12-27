@@ -135,6 +135,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3faee569d5ddd1c11e19cf2e1cc902b9" id="r_a3faee569d5ddd1c11e19cf2e1cc902b9"><td class="memItemLeft">const <a class="el" href="#a52dd3ad813bd37a08a4feefa65da3a6f">pointer_t</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a3faee569d5ddd1c11e19cf2e1cc902b9">Pointer</a> () const</td></tr>
 <tr class="memitem:adefe7a62d07889c279febe870730a371" id="r_adefe7a62d07889c279febe870730a371"><td class="memItemLeft"><a class="el" href="#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#adefe7a62d07889c279febe870730a371">ReservedCapacity</a> () const</td></tr>
 <tr class="memitem:a9cf63cd35f491df957bdb7ee9eee99d2" id="r_a9cf63cd35f491df957bdb7ee9eee99d2"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9cf63cd35f491df957bdb7ee9eee99d2">ReservedCapacity</a> (<a class="el" href="#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a> value)</td></tr>
+<tr class="memitem:acf3ef91e076c72e003281a320d333919" id="r_acf3ef91e076c72e003281a320d333919"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acf3ef91e076c72e003281a320d333919">SetCapacity</a> (<a class="el" href="#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a> value)</td></tr>
 <tr class="memitem:a8953183ada80a54883da55f76941d1b4" id="r_a8953183ada80a54883da55f76941d1b4"><td class="memItemLeft"><a class="el" href="#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8953183ada80a54883da55f76941d1b4">GrowthStep</a> () const</td></tr>
 <tr class="memitem:ad9ea589d5d54a75f2d6db5cff40193a3" id="r_ad9ea589d5d54a75f2d6db5cff40193a3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad9ea589d5d54a75f2d6db5cff40193a3">GrowthStep</a> (<a class="el" href="#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a> value)</td></tr>
 <tr class="memitem:a00bd3055a70d36bd906a19df8cc2b0ea" id="r_a00bd3055a70d36bd906a19df8cc2b0ea"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a00bd3055a70d36bd906a19df8cc2b0ea">Reserve</a> (<a class="el" href="#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a> additional)</td></tr>
@@ -270,7 +271,7 @@ template&lt;typename TSelf, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00149">149</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00153">153</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>
@@ -299,7 +300,7 @@ template&lt;typename TSelf, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00154">154</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00158">158</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>
@@ -444,7 +445,7 @@ template&lt;typename TSelf, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00165">165</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00169">169</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>
@@ -532,7 +533,36 @@ template&lt;typename TSelf, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00175">175</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00179">179</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+
+</div>
+</div>
+<a id="acf3ef91e076c72e003281a320d333919" name="acf3ef91e076c72e003281a320d333919"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acf3ef91e076c72e003281a320d333919">&#9670;&#160;</a></span>SetCapacity()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename TSelf, typename... TBase&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classPlatform_1_1Memory_1_1ResizableDirectMemoryBase.html">Platform::Memory::ResizableDirectMemoryBase</a>&lt; TSelf, TBase &gt;::SetCapacity </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a1c9dc06ba3120f83d41efb9becdd3b59">capacity_t</a></td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00106">106</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>
@@ -561,7 +591,7 @@ template&lt;typename TSelf, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00191">191</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00195">195</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>
@@ -648,7 +678,7 @@ template&lt;typename TSelf, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00229">229</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00233">233</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>
@@ -677,7 +707,7 @@ template&lt;typename TSelf, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00196">196</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00200">200</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>
@@ -706,7 +736,7 @@ template&lt;typename TSelf, typename... TBase&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00213">213</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00217">217</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>
@@ -736,7 +766,7 @@ template&lt;typename TSelf, typename... TBase&gt; </div>
 </div><div class="memdoc">
 <dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000004">Deprecated</a></b></dt><dd>Use Resize(size).</dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00218">218</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ResizableDirectMemoryBase_8h_source.html#l00222">222</a> of file <a class="el" href="ResizableDirectMemoryBase_8h_source.html">ResizableDirectMemoryBase.h</a>.</p>
 
 </div>
 </div>

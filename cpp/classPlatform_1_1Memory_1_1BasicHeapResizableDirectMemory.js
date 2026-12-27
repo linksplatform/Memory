@@ -2,7 +2,7 @@ var classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory =
 [
     [ "BasicHeapResizableDirectMemory", "classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory.html#ab33bd9647fb8642a2c556c4f6f30a28f", null ],
     [ "BasicHeapResizableDirectMemory", "classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory.html#af0ed9912cec5a2c654c4f72c17cc2d9b", null ],
-    [ "BasicHeapResizableDirectMemory", "classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory.html#a8ba88901140a774e805898bccdec0a46", null ],
+    [ "BasicHeapResizableDirectMemory", "classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory.html#a333019a71d1d883971cb687f048f0506", null ],
     [ "BasicHeapResizableDirectMemory", "classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory.html#a9a15209245ab020254b7c08451aaacaa", null ],
     [ "BasicHeapResizableDirectMemory", "classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory.html#aa61c4fe17bc171567afb97ceba57d130", null ],
     [ "~BasicHeapResizableDirectMemory", "classPlatform_1_1Memory_1_1BasicHeapResizableDirectMemory.html#a364c42b41833db2f7f451b35c26bb721", null ],
