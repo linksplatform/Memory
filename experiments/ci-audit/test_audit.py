@@ -13,6 +13,8 @@ class AuditTests(unittest.TestCase):
         data = {"lib/1": clean}
         for report in (
             {"data": data, "error": "incomplete"},
+            {"data": data, "errors": ["partial"]},
+            {"data": {"lib/1": {**clean, "errors": ["unavailable"]}}},
             {"data": data, "conan_error": "Authentication error (403)."},
             {"data": {"lib/1": {"vulnerabilities": {"totalCount": False, "edges": []}}}},
             {"data": {"lib/1": None}},
@@ -20,6 +22,11 @@ class AuditTests(unittest.TestCase):
         ):
             with self.subTest(report=report), self.assertRaises((ValueError, TypeError)):
                 audit["validate"](["lib/1"], report)
+
+    def test_invalid_coordinates_cannot_claim_coverage(self):
+        for entry in ("", "name", "name/", "/1.2", "a/1@user/channel", None, []):
+            with self.subTest(entry=entry), self.assertRaises(ValueError):
+                audit["components"]({"requires": ["a/1#revision", entry]})
 
     def test_build_and_runtime_dependencies(self):
         lock = {"requires": ["a/1#rev"], "build_requires": ["b/2#rev", "a/1#rev"]}

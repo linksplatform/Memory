@@ -54,6 +54,7 @@ jobs:
       - name: Check triggers, deadlines, credentials and writer queues
         run: bash experiments/workflow-triggers/check.sh
       - run: python experiments/ci-audit/test_diagnostics.py
+      - run: python experiments/ci-audit/test_native_workflow.py
       - run: python experiments/ci-audit/test_sarif.py
       - run: python experiments/ci-audit/test_pages.py
       - run: python experiments/dependencies/test_inventory.py
