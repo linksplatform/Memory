@@ -31,7 +31,7 @@ for checked in Platform.Memory/Platform.Memory.csproj Platform.Memory.Tests/Plat
   fi
 done
 
-dotnet restore "$project" --locked-mode > "$log" 2>&1 || { cat "$log"; exit 1; }
+dotnet restore "$project" --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905' > "$log" 2>&1 || { cat "$log"; exit 1; }
 
 if ! build -p:ContinuousIntegrationBuild=true; then
   cat "$log"

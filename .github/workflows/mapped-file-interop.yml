@@ -38,6 +38,7 @@ permissions:
   contents: read
 
 env:
+  RUSTFLAGS: -D warnings
   GIT_CONFIG_COUNT: '1'
   GIT_CONFIG_KEY_0: init.defaultBranch
   GIT_CONFIG_VALUE_0: main
@@ -65,8 +66,8 @@ jobs:
           global-json-file: global.json
       - name: Build C# fixture
         run: |
-          dotnet restore examples/mapped-file-interop/Fixture.csproj --locked-mode
-          dotnet build examples/mapped-file-interop/Fixture.csproj -c Release --no-restore
+          dotnet restore examples/mapped-file-interop/Fixture.csproj --locked-mode -p:NuGetAuditMode=all '-warnaserror:NU1900;NU1901;NU1902;NU1903;NU1904;NU1905'
+          dotnet build examples/mapped-file-interop/Fixture.csproj -c Release --no-restore -p:ContinuousIntegrationBuild=true
       - uses: $/.github/actions/setup-cpp
       - name: Install C++ dependencies
         run: |
