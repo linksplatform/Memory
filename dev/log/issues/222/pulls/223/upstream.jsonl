@@ -1,0 +1,4 @@
+{"closed_at":null,"html_url":"https://github.com/dependabot/dependabot-core/issues/16738","state":"open","title":"uv graph job: updater prints 'rehash: warning: skipping ca-certificates.crt' on every run"}
+{"closed_at":null,"html_url":"https://github.com/conan-io/conan/issues/20669","state":"open","title":"[bug] audit list --lockfile omits build_requires from provider queries"}
+{"closed_at":"2026-12-27T10:32:52Z","html_url":"https://github.com/linksplatform/mem-rs/issues/60","state":"closed","title":"Avoid redundant homepage and workspace profile warnings for Cargo workspace consumers"}
+{"closed_at":"2026-12-26T14:11:12Z","html_url":"https://github.com/link-foundation/cpp-ai-driven-development-pipeline-template/issues/76","state":"closed","title":"Check Conan audit access before bootstrap and avoid incompatible CodeQL overlays for traced builds"}

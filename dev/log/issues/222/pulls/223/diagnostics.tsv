@@ -1,0 +1,19 @@
+Run	Line	Diagnostic
+50865812887	175	2026-12-21T18:09:27.5042531Z Warning: you are leaving 1 commit behind, not connected to
+50865812887	189	2026-12-21T18:09:35.2238163Z warn: the missing active toolchain `1.100.1-x86_64-unknown-linux-gnu` has been auto-installed
+50865812887	190	2026-12-21T18:09:35.2238727Z warn: this might cause rustup commands to take longer time to finish than expected
+50865812887	192	2026-12-21T18:09:35.2390509Z warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+50865812887	200	2026-12-21T18:09:35.5931332Z warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+50865812887	203	2026-12-21T18:09:35.5933178Z warning: `package.homepage` is redundant with `package.repository`
+50865812887	213	2026-12-21T18:09:35.5940846Z warning: `platform-mem` (manifest) generated 1 warning
+50865812887	258	2026-12-21T18:09:40.2103247Z error[E0599]: no associated function or constant named `from_path_for_exchange` found for struct `FileMapped<u64>` in the current scope
+50865812887	286	2026-12-21T18:09:40.2128033Z error[E0599]: no associated function or constant named `open_for_exchange` found for struct `FileMapped<u64>` in the current scope
+50865812887	316	2026-12-21T18:09:40.2219832Z ##[error]Process completed with exit code 101.
+51440426216	68	2026-12-23T21:19:51.5581325Z updater | rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+51853423900	68	2026-12-25T21:54:24.0426187Z updater | rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+52090508973	366	2026-12-27T09:49:50.3683383Z ##[error]Native audit unavailable. Register at https://conan.io/audit/register, activate the token, set CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER in Actions secrets and rerun Repository checks on main.
+52090508973	367	2026-12-27T09:49:50.3689883Z ##[error]Process completed with exit code 1.
+52090509021	276	2026-12-27T09:49:54.6420132Z ##[error]Release automation: Install a release App with Contents: Read and write, allow it to push to main, and set RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY. Then rerun the release workflow on main. See changelog.d/README.md.
+52090509021	277	2026-12-27T09:49:54.6473230Z ##[error]Process completed with exit code 1.
+52090509022	276	2026-12-27T09:49:39.4212887Z ##[error]Release automation: Install a release App with Contents: Read and write, allow it to push to main, and set RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY. Then rerun the release workflow on main. See changelog.d/README.md.
+52090509022	277	2026-12-27T09:49:39.4278255Z ##[error]Process completed with exit code 1.

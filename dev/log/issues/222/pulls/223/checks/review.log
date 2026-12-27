@@ -1,0 +1,31 @@
++ python3 experiments/release-automation/test_release.py
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 1.955s
+
+OK
++ bash experiments/release-automation/verify-nuget.sh
++ python3 experiments/ci-audit/test_dependabot.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
++ python3 experiments/ci-audit/test_native_workflow.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.019s
+
+OK
++ git ls-files -z '*.py'
++ xargs -0 ruff check
+All checks passed!
++ git ls-files -z '*.py'
++ xargs -0 ruff format --check
+23 files already formatted
++ GITHUB_REPOSITORY=linksplatform/Memory
++ python3 -c 'import runpy; published=runpy.run_path("scripts/release.py")["published"]; assert published("cpp","0.9.0") and published("csharp","0.18.0")'
++ bash scripts/verify-nuget.sh Platform.Memory 0.4.1
+platform.memory 0.4.1 is publicly downloadable after 2s.
++ bash scripts/verify-nuget.sh Platform.Memory.TemplateLibrary 0.1.0
+platform.memory.templatelibrary 0.1.0 is publicly downloadable after 0s.
