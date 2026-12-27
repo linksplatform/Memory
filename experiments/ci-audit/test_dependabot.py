@@ -21,7 +21,14 @@ class HealthTests(unittest.TestCase):
             return monitor["stalled"]("owner/repo", now)
 
     def test_incomplete_pages_never_mean_healthy(self):
-        for pages in ([], [None], [[pull], [{}]], [[dict(pull, state="unknown")]], [[{"state": "open"}]]):
+        for pages in (
+            [],
+            [None],
+            [[pull], [{}]],
+            [[dict(pull, number=True)]],
+            [[dict(pull, state="unknown")]],
+            [[{"state": "open"}]],
+        ):
             with self.subTest(pages=pages), self.assertRaises(ValueError):
                 self.check(pages)
         with self.assertRaises(ValueError):

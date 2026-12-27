@@ -2,7 +2,7 @@
 
 import json
 import os
-import subprocess
+import subprocess  # nosec B404 - fixed gh executable, no shell
 import sys
 from datetime import UTC, datetime, timedelta
 
@@ -11,7 +11,8 @@ BANNER = "Dependabot is rebasing this PR"
 
 
 def records(endpoint):
-    pages = json.loads(subprocess.check_output(["gh", "api", "--paginate", "--slurp", endpoint]))
+    command = ["gh", "api", "--paginate", "--slurp", endpoint]
+    pages = json.loads(subprocess.check_output(command))  # nosec B603 - repository path and integer PR ID
     if not isinstance(pages, list) or not pages or any(not isinstance(page, list) for page in pages):
         raise ValueError("Expected paginated GitHub arrays")
     for page in pages:
@@ -39,7 +40,7 @@ def stalled(repository, now):
     failures = []
     for pull in records(f"{api}/pulls?state=open&per_page=100"):
         number = pull.get("number")
-        if pull.get("state") != "open" or type(number) is not int or number < 1:
+        if pull.get("state") != "open" or not isinstance(number, int) or isinstance(number, bool) or number < 1:
             raise ValueError("Invalid open Dependabot pull request")
         created = datetime.fromisoformat(pull["created_at"])
         age = now - created

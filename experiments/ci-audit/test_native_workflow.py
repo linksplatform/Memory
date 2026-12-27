@@ -1,7 +1,7 @@
 """Replay the native audit steps without installing tools or using secrets."""
 
 import os
-import subprocess
+import subprocess  # nosec B404 - replay checked-in steps with a minimal environment
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +20,7 @@ class NativeWorkflowTest(unittest.TestCase):
 
     def step(self, name, **env):
         step = next(step for step in self.steps if step.get("name", "").startswith(name))
-        return subprocess.run(
+        return subprocess.run(  # nosec B603 - static workflow code, no API or secret input
             ["bash", "-eo", "pipefail", "-c", step["run"]],
             env=dict(PATH=os.environ["PATH"], RUNNER_TEMP=str(self.root), GITHUB_STEP_SUMMARY=str(self.summary), **env),
             capture_output=True,
