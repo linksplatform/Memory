@@ -1,0 +1,332 @@
+{
+  "cs-reopen-overshoot": {
+    "number": 96,
+    "url": "https://github.com/linksplatform/Memory/issues/96",
+    "title": "[C#] FileMappedResizableDirectMemory over-reserves when reopening a page-aligned file",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-failed-resize-unmapped": {
+    "number": 97,
+    "url": "https://github.com/linksplatform/Memory/issues/97",
+    "title": "[C#] A failed ReservedCapacity change leaves FileMappedResizableDirectMemory unmapped (Pointer = 0)",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-size-units": {
+    "number": 98,
+    "url": "https://github.com/linksplatform/Memory/issues/98",
+    "title": "[C#] IMemory.Size uses different units: bytes in FileArrayMemory/adapter, elements in ArrayMemory",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-negative-docs": {
+    "number": 99,
+    "url": "https://github.com/linksplatform/Memory/issues/99",
+    "title": "[C#] XML docs say negative capacities are clamped to zero, but the code throws",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "documentation",
+      "csharp"
+    ]
+  },
+  "cs-stale-bytes-typed-api": {
+    "number": 100,
+    "url": "https://github.com/linksplatform/Memory/issues/100",
+    "title": "[C#] Add a typed, initialising grow/shrink API (RawMem parity); stale bytes reappear after shrink + grow",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-file-format": {
+    "number": 101,
+    "url": "https://github.com/linksplatform/Memory/issues/101",
+    "title": "Uniform on-disk format: C# truncates mapped files to UsedCapacity bytes, mem-rs keeps whole pages",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "cpp",
+      "mem-rs-parity",
+      "documentation"
+    ]
+  },
+  "cs-flush": {
+    "number": 102,
+    "url": "https://github.com/linksplatform/Memory/issues/102",
+    "title": "[C#] Add Flush / FlushRange / Sync durability API to file-mapped memory",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-sparse": {
+    "number": 103,
+    "url": "https://github.com/linksplatform/Memory/issues/103",
+    "title": "[C#] Grow file-mapped memory sparsely (Windows FSCTL_SET_SPARSE, Unix ftruncate holes)",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-shared": {
+    "number": 104,
+    "url": "https://github.com/linksplatform/Memory/issues/104",
+    "title": "[C#] Add a thread-safe Shared memory wrapper",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-async": {
+    "number": 105,
+    "url": "https://github.com/linksplatform/Memory/issues/105",
+    "title": "[C#] Add asynchronous memory access (I/O thread / channels) with benchmarks",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-randomaccess": {
+    "number": 106,
+    "url": "https://github.com/linksplatform/Memory/issues/106",
+    "title": "[C#] Reimplement FileArrayMemory with RandomAccess positional I/O (thread-safe, no shared Seek)",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-nativememory": {
+    "number": 107,
+    "url": "https://github.com/linksplatform/Memory/issues/107",
+    "title": "[C#] Modernise HeapResizableDirectMemory with NativeMemory (Realloc/Clear/AlignedAlloc)",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-errors": {
+    "number": 108,
+    "url": "https://github.com/linksplatform/Memory/issues/108",
+    "title": "[C#] Define and document an error model matching mem-rs Error (capacity overflow, over-grow, below-used, alloc)",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-logging": {
+    "number": 109,
+    "url": "https://github.com/linksplatform/Memory/issues/109",
+    "title": "[C#] Add optional diagnostics logging (Microsoft.Extensions.Logging), off by default",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-mappers-readonly": {
+    "number": 110,
+    "url": "https://github.com/linksplatform/Memory/issues/110",
+    "title": "[C#] Pluggable mapping backends and read-only views",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "tests-parity": {
+    "number": 111,
+    "url": "https://github.com/linksplatform/Memory/issues/111",
+    "title": "[C#] Test-suite parity with mem-rs: every implementation, property tests, coverage, persistence example",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "tests",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "bench": {
+    "number": 112,
+    "url": "https://github.com/linksplatform/Memory/issues/112",
+    "title": "[C#] Add BenchmarkDotNet benchmarks comparable to mem-rs criterion benches",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "tests",
+      "csharp",
+      "mem-rs-parity"
+    ]
+  },
+  "ci-pr": {
+    "number": 113,
+    "url": "https://github.com/linksplatform/Memory/issues/113",
+    "title": "CI: run C# (and C++) tests on pull requests, multi-OS, and modernise csharp.yml",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "ci-cd"
+    ]
+  },
+  "ci-tj-actions": {
+    "number": 114,
+    "url": "https://github.com/linksplatform/Memory/issues/114",
+    "title": "Security: csharp.yml uses compromised tj-actions/changed-files@v21 (CVE-2025-30066)",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "security",
+      "ci-cd"
+    ]
+  },
+  "ci-deploy-cpp": {
+    "number": 115,
+    "url": "https://github.com/linksplatform/Memory/issues/115",
+    "title": "CI: deploy-cpp.yml publishes the wrong conan recipe (recipe_folder: platform.delegates)",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "ci-cd",
+      "cpp"
+    ]
+  },
+  "ci-cpp-trigger": {
+    "number": 116,
+    "url": "https://github.com/linksplatform/Memory/issues/116",
+    "title": "CI: cpp-test.yml runs on pull requests only for 'edited' events",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "ci-cd",
+      "cpp"
+    ]
+  },
+  "ci-changelog-release": {
+    "number": 117,
+    "url": "https://github.com/linksplatform/Memory/issues/117",
+    "title": "CI: changelog fragments and automated releases for C# and C++ (as in mem-rs)",
+    "type": "Feature",
+    "labels": [
+      "enhancement",
+      "ci-cd",
+      "mem-rs-parity"
+    ]
+  },
+  "rust-submodule": {
+    "number": 118,
+    "url": "https://github.com/linksplatform/Memory/issues/118",
+    "title": "Update the rust submodule pin (2022 f7f6bf6 \u2192 mem-rs 0.6.2) and keep it current",
+    "type": "Task",
+    "labels": [
+      "enhancement",
+      "ci-cd",
+      "mem-rs-parity"
+    ]
+  },
+  "cs-deps": {
+    "number": 119,
+    "url": "https://github.com/linksplatform/Memory/issues/119",
+    "title": "[C#] Remove unnecessary System.IO.MemoryMappedFiles 4.3.0 package and refresh dependencies",
+    "type": "Task",
+    "labels": [
+      "enhancement",
+      "csharp",
+      "dependencies"
+    ]
+  },
+  "cs-xml-include": {
+    "number": 120,
+    "url": "https://github.com/linksplatform/Memory/issues/120",
+    "title": "[C#] Broken <include file='bin\\Release\\netstandard2.0\\Platform.Memory.xml'> doc comments (CS1589 warnings)",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "documentation",
+      "csharp"
+    ]
+  },
+  "cpp-copy-ctor": {
+    "number": 121,
+    "url": "https://github.com/linksplatform/Memory/issues/121",
+    "title": "[C++] HeapResizableDirectMemory copy constructor writes through nullptr and stores the end iterator as Pointer",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "cpp"
+    ]
+  },
+  "cpp-tempfile": {
+    "number": 122,
+    "url": "https://github.com/linksplatform/Memory/issues/122",
+    "title": "[C++] TemporaryFileMappedResizableDirectMemory: insecure tmpnam in CWD, prints to stdout, capacities never synced",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "cpp",
+      "security"
+    ]
+  },
+  "cpp-filearray": {
+    "number": 123,
+    "url": "https://github.com/linksplatform/Memory/issues/123",
+    "title": "[C++] FileArrayMemory: wrong byte offset (index instead of index*sizeof), UB self() cast, text mode, Size in bytes",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "cpp"
+    ]
+  },
+  "cpp-odr": {
+    "number": 124,
+    "url": "https://github.com/linksplatform/Memory/issues/124",
+    "title": "[C++] Platform.Memory.h includes memory_mapped_file.cpp and defines non-inline functions in headers (multiple definition link errors)",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "cpp"
+    ]
+  },
+  "cpp-close-truncate": {
+    "number": 125,
+    "url": "https://github.com/linksplatform/Memory/issues/125",
+    "title": "[C++] FileMappedResizableDirectMemory never persists UsedCapacity: Close() is empty and MapFile ignores capacity",
+    "type": "Bug",
+    "labels": [
+      "bug",
+      "cpp",
+      "mem-rs-parity"
+    ]
+  }
+}

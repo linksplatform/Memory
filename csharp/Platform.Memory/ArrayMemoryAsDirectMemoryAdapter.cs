@@ -7,7 +7,7 @@ namespace Platform.Memory
 {
     /// <summary>Pins an array for shared, zero-copy direct access until disposal.</summary>
     /// <remarks>Keep the adapter alive throughout pointer use and dispose it promptly.</remarks>
-    public sealed class ArrayMemoryAsDirectMemoryAdapter<TElement> : IDirectMemory
+    public sealed class ArrayMemoryAsDirectMemoryAdapter<TElement> : IFixedDirectMemory
         where TElement : unmanaged
     {
         private MemoryHandle _pin;
@@ -15,12 +15,21 @@ namespace Platform.Memory
 
         /// <summary>Pins the storage without taking ownership of the source.</summary>
         public ArrayMemoryAsDirectMemoryAdapter(ArrayMemory<TElement> arrayMemory)
+            : this((arrayMemory ?? throw new ArgumentNullException(nameof(arrayMemory))).Buffer) { }
+
+        /// <summary>Pins a caller-owned buffer or slice for the lifetime of this view.</summary>
+        public unsafe ArrayMemoryAsDirectMemoryAdapter(System.Memory<TElement> buffer)
         {
-            ArgumentNullException.ThrowIfNull(arrayMemory);
-            Size = arrayMemory.Size;
+            Size = (long)buffer.Length * sizeof(TElement);
             if (Size != 0)
             {
-                _pin = arrayMemory.Buffer.Pin();
+                _pin = buffer.Pin();
+                if (_pin.Pointer == null)
+                {
+                    _pin.Dispose();
+                    _pin = default;
+                    throw new NotSupportedException("The buffer does not support pinning.");
+                }
             }
         }
 
@@ -29,6 +38,16 @@ namespace Platform.Memory
 
         /// <inheritdoc/>
         public long Size { get; }
+
+        /// <inheritdoc/>
+        public long Capacity
+        {
+            get
+            {
+                ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+                return Size;
+            }
+        }
 
         /// <inheritdoc/>
         [SuppressMessage("Naming", "CA1720:Identifier contains type name", Justification = "Implements IDirectMemory.Pointer.")]

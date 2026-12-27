@@ -57,6 +57,9 @@ or the [C++ typed and shared memory example](examples/cpp-typed-memory/).
 
 ## Rust
 
+See the [cross-language comparison](docs/case-studies/issue-94/parity.md)
+for equivalent operations and differences between the three APIs.
+
 The Rust implementation lives in [mem-rs](https://github.com/linksplatform/mem-rs)
 and is published on crates.io as [`platform-mem`](https://crates.io/crates/platform-mem).
 See the [backend table](https://github.com/linksplatform/mem-rs#backends)

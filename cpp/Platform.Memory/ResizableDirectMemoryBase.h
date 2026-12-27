@@ -102,7 +102,11 @@ namespace Platform::Memory
             ChangeReservation(value);
         }
 
-        private: void ChangeReservation(capacity_t value, std::optional<capacity_t> newUsedCapacity = std::nullopt)
+        // Backend page rounding still applies to exact requests.
+        public: void SetCapacity(capacity_t value) { ChangeReservation(value, std::nullopt, true); }
+
+        private: void ChangeReservation(capacity_t value, std::optional<capacity_t> newUsedCapacity = std::nullopt,
+                                        bool exact = false)
         {
             if (value < _usedCapacity)
             {
@@ -114,7 +118,7 @@ namespace Platform::Memory
             }
             if (value != _reservedCapacity)
             {
-                if (value > _reservedCapacity)
+                if (!exact && value > _reservedCapacity)
                 {
                     const auto remainder = (value - _reservedCapacity) % _growthStep;
                     const auto padding = remainder == 0 ? 0 : _growthStep - remainder;

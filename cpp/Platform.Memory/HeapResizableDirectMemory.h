@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <format>
+#include <memory_resource>
 #include <new>
 #include <string>
 #include <type_traits>
@@ -29,6 +30,7 @@ namespace Platform::Memory
         {
             protected: HeapMemoryInitialization _heapInitialization = HeapMemoryInitialization::Zero;
             protected: std::size_t _heapAlignment = 0;
+            protected: std::pmr::memory_resource* _resource = nullptr;
         };
     }
 
@@ -62,13 +64,14 @@ namespace Platform::Memory
             : BasicHeapResizableDirectMemory(minimumReservedCapacity, initialization, 0) {}
 
         public: BasicHeapResizableDirectMemory(capacity_t minimumReservedCapacity, HeapMemoryInitialization initialization,
-            std::size_t alignment) requires HasInitializationOption
+            std::size_t alignment, std::pmr::memory_resource* resource = nullptr) requires HasInitializationOption
         {
             if (alignment != 0 && !std::has_single_bit(alignment))
             {
                 throw std::invalid_argument("Alignment must be zero or a power of two.");
             }
             this->_heapAlignment = alignment;
+            this->_resource = resource;
             SetInitialization(initialization);
             ReserveInitialCapacity(minimumReservedCapacity);
         }
@@ -78,7 +81,11 @@ namespace Platform::Memory
         public: BasicHeapResizableDirectMemory(const BasicHeapResizableDirectMemory& other)
         {
             SetInitialization(other.Initialization());
-            if constexpr (HasInitializationOption) this->_heapAlignment = other.Alignment();
+            if constexpr (HasInitializationOption)
+            {
+                this->_heapAlignment = other.Alignment();
+                this->_resource = other._resource;
+            }
             this->Reserve(other.ReservedCapacity());
             if (other.UsedCapacity() > 0)
             {
@@ -93,7 +100,11 @@ namespace Platform::Memory
         public: BasicHeapResizableDirectMemory(BasicHeapResizableDirectMemory&& other) noexcept
         {
             SetInitialization(other.Initialization());
-            if constexpr (HasInitializationOption) this->_heapAlignment = other.Alignment();
+            if constexpr (HasInitializationOption)
+            {
+                this->_heapAlignment = other.Alignment();
+                this->_resource = other._resource;
+            }
             this->Swap(other);
         }
 
@@ -103,7 +114,11 @@ namespace Platform::Memory
         {
             this->Swap(other);
             SetInitialization(other.Initialization());
-            if constexpr (HasInitializationOption) std::swap(this->_heapAlignment, other._heapAlignment);
+            if constexpr (HasInitializationOption)
+            {
+                std::swap(this->_heapAlignment, other._heapAlignment);
+                std::swap(this->_resource, other._resource);
+            }
             return *this;
         }
 
@@ -158,6 +173,24 @@ namespace Platform::Memory
             {
                 throw CapacityOverflowException("Heap reservation exceeds the addressable size.");
             }
+            if constexpr (HasInitializationOption)
+            {
+                if (this->_resource)
+                {
+                    void* block;
+                    try { block = this->_resource->allocate(newReservedCapacity, ResourceAlignment()); }
+                    catch (const std::bad_alloc&)
+                    {
+                        throw AllocationException("Could not allocate heap memory.", std::current_exception());
+                    }
+                    if (Pointer()) std::memcpy(block, Pointer(), (std::min)(oldReservedCapacity, newReservedCapacity));
+                    if (newReservedCapacity > oldReservedCapacity && Initialization() == HeapMemoryInitialization::Zero)
+                        std::memset(static_cast<std::byte*>(block) + oldReservedCapacity, 0, newReservedCapacity - oldReservedCapacity);
+                    Free(Pointer());
+                    Pointer() = block;
+                    return;
+                }
+            }
             void* pointer;
             if (Alignment() > __STDCPP_DEFAULT_NEW_ALIGNMENT__)
             {
@@ -183,8 +216,22 @@ namespace Platform::Memory
             Pointer() = pointer;
         }
 
+        private: std::size_t ResourceAlignment() const noexcept
+        {
+            return Alignment() == 0 ? alignof(std::max_align_t) : Alignment();
+        }
+
         private: void Free(void* pointer) noexcept
         {
+            if (!pointer) return;
+            if constexpr (HasInitializationOption)
+            {
+                if (this->_resource)
+                {
+                    this->_resource->deallocate(pointer, ReservedCapacity(), ResourceAlignment());
+                    return;
+                }
+            }
             if (Alignment() > __STDCPP_DEFAULT_NEW_ALIGNMENT__)
             {
                 ::operator delete(pointer, std::align_val_t{Alignment()});

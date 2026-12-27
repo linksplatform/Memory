@@ -32,6 +32,61 @@ namespace Platform.Memory
         /// <inheritdoc/>
         public long Length => GetUsedCapacity() / ElementSize;
 
+        /// <summary>Gets the number of whole elements that fit in the reservation.</summary>
+        public long Capacity => _memory.ReservedCapacity / ElementSize;
+
+        /// <summary>Gets the number of elements that fit without reallocating.</summary>
+        public long SpareCapacity => Capacity - Length;
+
+        /// <summary>Sets the reservation in elements, allowing backend page rounding.</summary>
+        public void SetCapacity(long capacity)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(capacity);
+            var bytes = GetGrowthEnd(0, capacity, nameof(capacity));
+            var used = GetUsedCapacity();
+            if (bytes < used)
+            {
+                throw new CapacityBelowUsedException(nameof(capacity), bytes, used);
+            }
+            if (_memory is ResizableDirectMemoryBase storage)
+            {
+                storage.SetCapacity(bytes);
+            }
+            else if (bytes != _memory.ReservedCapacity)
+            {
+                ResizableDirectMemoryExtensions.SetReservedCapacity(_memory, bytes);
+            }
+        }
+
+        /// <summary>Makes room for additional elements without applying the built-in growth step.</summary>
+        public void ReserveExact(long additional)
+        {
+            var (_, end) = GetGrowthRange(additional, nameof(additional));
+            if (end > _memory.ReservedCapacity)
+            {
+                SetCapacity(end / ElementSize);
+            }
+        }
+
+        /// <summary>Changes length using a factory for each new element.</summary>
+        public void ResizeWith(long length, Func<long, T> factory)
+        {
+            ArgumentNullException.ThrowIfNull(factory);
+            ArgumentOutOfRangeException.ThrowIfNegative(length);
+            var current = Length;
+            if (length > current) { GrowWith(length - current, factory); }
+            else { Truncate(length); }
+        }
+
+        /// <summary>Changes length with zero bytes for every new element.</summary>
+        public void ResizeZeroed(long length)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(length);
+            var current = Length;
+            if (length > current) { GrowZeroed(length - current); }
+            else { Truncate(length); }
+        }
+
         /// <inheritdoc/>
         public Span<T> AsSpan()
         {
@@ -63,7 +118,25 @@ namespace Platform.Memory
             var (start, end) = GetGrowthRange(count, nameof(count));
             if (start != end)
             {
-                NativeMemory.Clear(ReserveTail(start, end), (nuint)(end - start));
+                var tail = ReserveTail(start, end);
+                if (_memory is FileMappedResizableDirectMemory)
+                {
+                    // Spare bytes can have been written through a raw pointer. Only dirty
+                    // chunks containing stale data so zero-filled holes stay sparse.
+                    var page = Environment.SystemPageSize;
+                    var offset = start;
+                    while (offset < end)
+                    {
+                        var size = (int)Math.Min(page - offset % page, end - offset);
+                        var chunk = new Span<byte>(tail + (offset - start), size);
+                        if (chunk.IndexOfAnyExcept((byte)0) >= 0) { chunk.Clear(); }
+                        offset += size;
+                    }
+                }
+                else
+                {
+                    NativeMemory.Clear(tail, (nuint)(end - start));
+                }
                 ResizableDirectMemoryExtensions.SetUsedCapacityWithinReservation(_memory, end);
             }
         }

@@ -35,6 +35,11 @@ namespace Platform.Memory.Tests
             }
 
             await using var memory = await creation;
+            var workerId = await memory.WithAsync(values =>
+            {
+                values.Reserve(3);
+                return Environment.CurrentManagedThreadId;
+            });
             await memory.ReserveAsync(3);
             await memory.GrowAsync(3, 7);
             await memory.WriteAsync(1, new[] { 9 });
@@ -46,6 +51,7 @@ namespace Platform.Memory.Tests
             await memory.DisposeAsync();
 
             Assert.NotNull(backend);
+            Assert.Equal(backend.OwnerThread, workerId);
             Assert.False(backend.OwnerIsThreadPoolThread);
             Assert.All(backend.Threads, thread => Assert.Equal(backend.OwnerThread, thread));
             Assert.Contains("flush", backend.Operations);
@@ -76,6 +82,10 @@ namespace Platform.Memory.Tests
                     var copy = await memory.ReadAsync(0, 3);
                     copy[0] = 100;
                     Assert.Equal(new[] { 42, 8, 9 }, await memory.ReadAsync(0, 3));
+                    await memory.ShrinkAsync(2);
+                    await memory.GrowZeroedAsync(2);
+                    Assert.Equal(new[] { 42, 0, 0 }, await memory.ReadAsync(0, 3));
+                    await memory.SyncAsync();
                     await memory.ResizeAsync(1);
                     await memory.GrowAsync(2);
                     Assert.Equal(new[] { 42, 0, 0 }, await memory.ReadAsync(0, 3));

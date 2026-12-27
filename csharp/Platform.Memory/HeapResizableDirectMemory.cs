@@ -1,10 +1,21 @@
 using System;
+using System.IO;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Platform.Memory
 {
+    /// <summary>Supplies native blocks to a heap. The caller owns the allocator.</summary>
+    public interface IHeapAllocator
+    {
+        /// <summary>Returns a new disjoint writable block and its actual byte count, or a zero address on failure. Zero alignment selects the native default.</summary>
+        (IntPtr Address, nuint ByteCount) Allocate(nuint byteCount, nuint alignment);
+
+        /// <summary>Releases a block returned by Allocate. Must never throw, including during finalization.</summary>
+        void Free(IntPtr address);
+    }
+
     /// <summary>
     /// <para>Represents a memory block allocated in Heap.</para>
     /// <para>Представляет блок памяти, выделенный в "куче".</para>
@@ -13,6 +24,7 @@ namespace Platform.Memory
     {
         private readonly bool _zeroInitialize;
         private readonly nuint _alignment;
+        private readonly IHeapAllocator? _allocator;
 
         #region DisposableBase Properties
 
@@ -82,7 +94,12 @@ namespace Platform.Memory
         /// <exception cref="AllocationException"><para>The heap allocation failed.</para><para>Не удалось выделить память в куче.</para></exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public HeapResizableDirectMemory(long minimumReservedCapacity, bool zeroInitialize, nuint alignment)
+            : this(minimumReservedCapacity, zeroInitialize, alignment, null) { }
+
+        /// <summary>Creates a heap with an optional custom allocator that must remain usable until disposal.</summary>
+        public HeapResizableDirectMemory(long minimumReservedCapacity, bool zeroInitialize, nuint alignment, IHeapAllocator? allocator)
         {
+            _allocator = allocator;
             if (alignment != 0 && !BitOperations.IsPow2(alignment))
             {
                 throw new ArgumentOutOfRangeException(nameof(alignment), alignment, "Alignment must be zero or a power of two.");
@@ -132,6 +149,33 @@ namespace Platform.Memory
             var size = (nuint)new IntPtr(newReservedCapacity);
             // NativeMemory throws on allocation failure, leaving the old block intact.
             void* pointer;
+            if (_allocator is not null)
+            {
+                var (address, available) = _allocator.Allocate(size, _alignment);
+                if (address == IntPtr.Zero || address == Pointer)
+                {
+                    throw new IOException("The heap allocator did not return a new block.");
+                }
+                if (available < size || (_alignment != 0 && (nuint)address % _alignment != 0))
+                {
+                    _allocator.Free(address);
+                    throw new IOException("The heap allocator returned an undersized or misaligned block.");
+                }
+
+                // Initialize the replacement before restoring the prefix. No interior pointer
+                // derived from a custom allocator is needed, even for very large blocks.
+                if (_zeroInitialize && newReservedCapacity > oldReservedCapacity)
+                {
+                    NativeMemory.Clear((void*)address, size);
+                }
+                if (currentPointer != null)
+                {
+                    Buffer.MemoryCopy(currentPointer, (void*)address, newReservedCapacity, Math.Min(oldReservedCapacity, newReservedCapacity));
+                    Free(currentPointer);
+                }
+                Pointer = address;
+                return;
+            }
             if (_alignment == 0)
             {
                 if (currentPointer == null)
@@ -158,7 +202,12 @@ namespace Platform.Memory
 
         private void Free(void* pointer)
         {
-            if (_alignment == 0)
+            if (pointer == null) { return; }
+            if (_allocator is not null)
+            {
+                _allocator.Free((IntPtr)pointer);
+            }
+            else if (_alignment == 0)
             {
                 NativeMemory.Free(pointer);
             }

@@ -56,6 +56,27 @@ namespace Platform.Memory.Tests
         }
 
         [Fact]
+        public void FileArrayLogsOffsetsAndLengthsInBytes()
+        {
+            var path = Path.GetTempFileName();
+            var logger = new RecordingLogger();
+            try
+            {
+                using var memory = new FileArrayMemory<int>(path, logger);
+                memory.SetLength(2);
+                memory.Push(7);
+                memory.Sync();
+                Assert.Contains(logger.Entries, entry => entry.Name == "LengthChanged" && Equals(entry.Properties["Length"], 8L));
+                Assert.Contains(logger.Entries, entry => entry.Name == "Appended" && Equals(entry.Properties["Offset"], 8L));
+                Assert.Single(logger.Entries, entry => entry.Name == "Synced");
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
         public void TemporaryMappingUsesTheLoggerAndHonorsFiltering()
         {
             var logger = new RecordingLogger(LogLevel.Debug);

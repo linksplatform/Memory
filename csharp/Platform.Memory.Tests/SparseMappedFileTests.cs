@@ -43,7 +43,8 @@ namespace Platform.Memory.Tests
                     Assert.Equal(42, grown[writtenOffset]);
                     Assert.Equal(-1, grown[(writtenOffset + 1)..].IndexOfAnyExcept((byte)0));
                     Assert.Equal(prefix.Length, memory.UsedCapacity);
-                    memory.Resize(finalCapacity);
+                    memory.Resize(writtenOffset + 1);
+                    memory.AsRawMemory<byte>().GrowZeroed(finalCapacity - memory.Size);
                 }
 
                 Assert.Equal(finalCapacity, new FileInfo(path).Length);

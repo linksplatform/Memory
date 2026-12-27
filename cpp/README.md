@@ -369,7 +369,22 @@ element for as long as the array is alive. On a `const` array, `memory[index]`
 returns the element. Reading at or past `Length()` throws
 `std::out_of_range`. I/O errors throw `std::ios_base::failure`. A
 caller-supplied stream should be opened for binary read and write with random
-access. Synchronize concurrent access to the same instance externally.
+access. Individual operations are serialized. Synchronize compound
+read-modify-write sequences externally.
+
+Pass an optional `FileMappedMemoryLog` to the path constructor for append,
+length and sync diagnostics. Offsets and lengths are bytes. Logging is off
+by default. Log callbacks must avoid reentering the array.
+
+`Push(value)` appends one element under the same instance lock used for
+length changes. It returns the assigned index and replaces any partial
+trailing element. `SetLength(count)` truncates or extends in elements.
+`ToArray()` copies all complete elements. `Sync()` waits for active transfers
+and requests a disk flush. Coordinate access through separate handles.
+Use the path constructor or `FileArrayMemory<T>::Temporary()` for
+`SetLength` and `Sync`. A supplied C++23 stream has no portable native
+descriptor, so these two operations throw `std::logic_error` on that
+constructor. Temporary arrays remove their backing file on close.
 
 ## Conan releases
 
@@ -411,6 +426,19 @@ beyond that length may have changed. A factory may read old elements; it must
 not change the backing length or reservation. Reacquire spans after any
 reservation change or failed resize attempt.
 
+Pass `std::span<T>` to `ArrayMemoryAsDirectMemoryAdapter<T>`
+to borrow a slice as fixed storage. Its typed view initially spans the slice.
+Use `Clear()` to start empty and grow up to the slice length. Writes reach
+the source directly. Keep the buffer and adapter alive until all views expire.
+
+The concrete typed adapter (`AsRawMemory<int>(storage)`) reports `Capacity`
+and `SpareCapacity` in whole elements. On resizable storage, `ReserveExact`
+takes an additional count and `SetCapacity` takes a total. Both bypass the
+built-in growth step while respecting backend page sizes. Shrink the length
+first if necessary. `ResizeWith` passes absolute indices to a factory on
+growth. `ResizeZeroed` clears reused bytes and skips writes to already-zero
+chunks of mapped files. Both truncate without filling on shrink.
+
 Pass `IRawMemory<T>` in the trailing base list for dynamic dispatch:
 `RawMemory<int, HeapResizableDirectMemory, IRawMemory<int>>`.
 The default type has no virtual dispatch.
@@ -435,6 +463,10 @@ Use `std::shared_ptr` and `std::weak_ptr` for shared or weak wrapper handles.
 The [typed/shared example](https://github.com/linksplatform/Memory/tree/main/examples/cpp-typed-memory)
 is built and run by CTest when tests are enabled.
 
+On a shared wrapper, `TryRead` and `TryWrite` return false immediately
+when the lock is unavailable. They return true after the callback runs.
+Recursive access is still an error.
+
 ## Asynchronous memory
 
 `AsyncMemory<T>::CreateAsync(factory)` returns a future owning an asynchronous
@@ -453,6 +485,16 @@ auto snapshot = memory->ReadAsync(0, 3).get();
 memory->DisposeAsync().get();
 ```
 
+Use `WithAsync` for a compound operation on the typed backend. The callback
+runs synchronously on the worker. Return an independent result, keep all
+views within the callback, and never wait on the same worker or dispose
+the backend from inside the callback.
+
+Use `GrowZeroedAsync` to append zeroed elements and `ShrinkAsync` to remove
+a count from the end. `SyncAsync` queues a view flush and file sync on
+built-in mappings. A custom typed backend controls durability through its
+flush callback. Without one, synchronization on that backend is a no-op.
+
 `GetLengthAsync`, `WriteAsync`, `ResizeAsync`, `ReserveAsync`,
 `ShrinkToFitAsync` and `FlushAsync` return futures. Reads return independent
 vectors. Writes copy input on submission, so the caller may reuse its source
@@ -466,6 +508,13 @@ If initialization and cleanup both fail, `MemoryCleanupException` retains
 both `OperationException` and `CleanupException` as exception pointers.
 
 ## Heap alignment and capacity errors
+
+`ConfigurableHeapResizableDirectMemory<>` accepts a pointer to a
+`std::pmr::memory_resource` as a fourth constructor argument.
+Keep it alive until all blocks and copies have been released. The allocator
+must honor the requested alignment and release blocks without throwing.
+On resize the heap allocates a replacement before releasing the old block,
+preserving the common prefix and retaining the old block on allocation failure.
 
 For aligned storage, use the configurable heap alias and pass a power-of-two
 alignment as the third argument. Default heap instances retain their original

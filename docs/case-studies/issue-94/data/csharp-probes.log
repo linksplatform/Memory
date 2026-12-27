@@ -1,0 +1,24 @@
+page size = 4096, OS = Unix 6.8.0.151, runtime = 10.0.12
+## P1 (#93) HeapResizableDirectMemory: shrink ReservedCapacity of an empty memory
+   EXPECTED: ReservedCapacity becomes 1024 (mem-rs: set_capacity below capacity only releases room)
+   ACTUAL: ArgumentOutOfRangeException: toExclusive ('-3072') must be greater than '0'. (Parameter 'toExclusive')
+## P2 FileMappedResizableDirectMemory: reopening a file whose size is an exact multiple of the reservation step
+   EXPECTED: ReservedCapacity = 8192 (mem-rs capacity::round_up does not add a page for exact multiples)
+   ACTUAL: UsedCapacity = 8192, ReservedCapacity = 12288
+## P3 FileMappedResizableDirectMemory: failed resize leaves the memory without a mapping
+   EXPECTED: the resize throws, and Pointer/ReservedCapacity keep the previous valid mapping (mem-rs#38 behaviour)
+   resize threw ArgumentOutOfRangeException: Specified file length was too large for the file system. (Parameter 'value')
+   ACTUAL: Pointer before = 0x74c4c44f0000, after = 0x0, ReservedCapacity = 4096, file length = 4096
+## P4 FileArrayMemory<long>.Size and DirectMemoryAsArrayMemoryAdapter<long>.Size units
+   EXPECTED: one unit for every IArrayMemory<T> (mem-rs: len() is always an element count)
+   ACTUAL: FileArrayMemory<long> after f[2] = 7: Size = 24 (bytes), f[2] = 7, f[100] = 0 (read past end returns default)
+   ACTUAL: ArrayMemory<long>(3).Size = 3 (elements)
+   ACTUAL: DirectMemoryAsArrayMemoryAdapter<long> over 3 longs: Size = 24 (bytes)
+## P5 Negative capacities: docs say 'If less than zero the value is replaced with zero'
+   ACTUAL: ArgumentOutOfRangeException: Argument value [-1] is out of range [0..4096].
+## P6 Shrinking UsedCapacity and growing it again does not re-zero the cut bytes
+   EXPECTED (mem-rs grow_zeroed): bytes cut by a shrink read as zeros after regrowth
+   ACTUAL: byte[7] after shrink+regrow = 42 (UsedCapacity is only a counter; there is no initializing grow API)
+## P7 Disposed TemporaryFileMappedResizableDirectMemory removes its file; FileMapped truncates the file to UsedCapacity
+   while open: file length = 4096
+   ACTUAL: after Dispose file length = 10 (mem-rs keeps a whole number of pages and tracks length externally)

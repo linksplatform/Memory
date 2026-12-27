@@ -16,7 +16,19 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <vector>
+#include <cstdio>
+#include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#include <share.h>
+#include <random>
+#include <sys/stat.h>
+#else
+#include <unistd.h>
+#endif
 
+#include "FileMappedMemoryLog.h"
 #include "IArrayMemory.h"
 
 namespace Platform::Memory
@@ -37,9 +49,23 @@ namespace Platform::Memory
     {
 
         // Reading moves the stream position, so const reads need a mutable stream.
+        // Preserve the supplied-stream API. For path-based arrays keep the actual descriptor
+        // for resize and sync, even if the directory entry is renamed or replaced.
         mutable std::fstream _file;
+        struct CloseFile { void operator()(std::FILE* file) const noexcept { std::fclose(file); } };
+        std::unique_ptr<std::FILE, CloseFile> _native;
         std::filesystem::path _path;
         mutable std::mutex _mutex;
+        FileMappedMemoryLog _logger;
+
+        void Log(std::string_view operation, std::size_t offset, std::size_t length) const noexcept
+        {
+            if (_logger)
+            {
+                try { _logger({FileMappedMemoryLogLevel::Trace, operation, _path, offset, length}); }
+                catch (...) { }
+            }
+        }
 
         class Index
         {
@@ -67,17 +93,31 @@ namespace Platform::Memory
             }
         };
 
-        static std::fstream Open(const std::filesystem::path& path)
+        static std::FILE* Open(const std::filesystem::path& path, [[maybe_unused]] int extraFlags = 0)
         {
-            constexpr auto mode = std::ios::in | std::ios::out | std::ios::binary;
-            std::fstream file(path, mode);
-            if (!file.is_open())
-            {
-                // Append mode creates a missing file and preserves any contents if it already exists.
-                std::ofstream(path, std::ios::app | std::ios::binary).close();
-                file.open(path, mode);
-            }
+#ifdef _WIN32
+            int fd = -1;
+            if (_wsopen_s(&fd, path.c_str(), _O_BINARY | _O_RDWR | _O_CREAT | _O_NOINHERIT | extraFlags,
+                          _SH_DENYNO, _S_IREAD | _S_IWRITE) != 0) return nullptr;
+            auto* file = _fdopen(fd, "r+b");
+            if (!file) _close(fd);
+#else
+            const int fd = ::open(path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0666);
+            if (fd < 0) return nullptr;
+            auto* file = ::fdopen(fd, "r+b");
+            if (!file) ::close(fd);
+#endif
             return file;
+        }
+
+        void Seek(std::streamoff offset, int origin) const
+        {
+#ifdef _WIN32
+            const auto result = _fseeki64(_native.get(), offset, origin);
+#else
+            const auto result = ::fseeko(_native.get(), offset, origin);
+#endif
+            if (result != 0) FileFailure("Cannot seek file array: ");
         }
 
         static std::streamoff ByteOffset(std::size_t index)
@@ -103,24 +143,29 @@ namespace Platform::Memory
                 throw std::out_of_range("File array index must be less than Length().");
             }
             std::array<std::byte, sizeof(TElement)> bytes;
-            _file.clear();
-            if (!_file.seekg(ByteOffset(index), std::ios::beg).read(reinterpret_cast<char*>(bytes.data()), sizeof(TElement)))
-            {
-                FileFailure("Cannot read file array element: ");
-            }
+            ReadBytes(ByteOffset(index), bytes);
             return std::bit_cast<TElement>(bytes);
         }
 
         void Write(std::size_t index, const TElement& value)
         {
-            std::lock_guard lock(_mutex);
-            _file.clear();
-            if (!_file.seekp(ByteOffset(index), std::ios::beg)
-                     .write(reinterpret_cast<const char*>(std::addressof(value)), sizeof(TElement))
-                     .flush())
-            {
-                FileFailure("Cannot write file array element: ");
-            }
+            Write(index, std::span<const TElement>{std::addressof(value), 1});
+        }
+
+        FileArrayMemory(std::FILE* file, const std::filesystem::path& path) : _native(file), _path(path)
+        {
+            if (!_native) FileFailure("Cannot open file array: ");
+            if (std::setvbuf(_native.get(), nullptr, _IONBF, 0) != 0) FileFailure("Cannot configure file array: ");
+        }
+
+        int Descriptor() const
+        {
+            if (!_native) throw std::logic_error("Sync and SetLength require a path or temporary file array.");
+#ifdef _WIN32
+            return _fileno(_native.get());
+#else
+            return ::fileno(_native.get());
+#endif
         }
 
     public:
@@ -133,7 +178,21 @@ namespace Platform::Memory
             }
         }
 
-        explicit FileArrayMemory(const std::filesystem::path& path) : FileArrayMemory(Open(path), path) {}
+        explicit FileArrayMemory(const std::filesystem::path& path, FileMappedMemoryLog logger = {})
+            : FileArrayMemory(Open(path), path) { _logger = std::move(logger); }
+
+        static FileArrayMemory Temporary()
+        {
+#ifdef _WIN32
+            const auto directory = std::filesystem::temp_directory_path();
+            std::random_device random;
+            const auto path = directory / std::format("platform-memory-{}-{}.tmp", random(), random());
+            auto* file = Open(path, _O_EXCL | _O_TEMPORARY);
+#else
+            auto* file = std::tmpfile();
+#endif
+            return FileArrayMemory(file, {});
+        }
 
         FileArrayMemory(const FileArrayMemory&) = delete;
         FileArrayMemory& operator=(const FileArrayMemory&) = delete;
@@ -154,9 +213,22 @@ namespace Platform::Memory
     private:
         std::size_t SizeUnlocked() const
         {
-            _file.clear();
-            _file.seekg(0, std::ios::end);
-            const std::streamoff bytes = _file.tellg();
+            std::streamoff bytes;
+            if (_native)
+            {
+                Seek(0, SEEK_END);
+#ifdef _WIN32
+                bytes = _ftelli64(_native.get());
+#else
+                bytes = ::ftello(_native.get());
+#endif
+            }
+            else
+            {
+                _file.clear();
+                _file.seekg(0, std::ios::end);
+                bytes = _file.tellg();
+            }
             if (bytes < 0)
             {
                 FileFailure("Cannot determine file array size: ");
@@ -191,6 +263,66 @@ namespace Platform::Memory
             Write(index, value);
         }
 
+        // Select the slot and write it under one lock, including a partial final slot.
+        std::size_t Push(TElement value)
+        {
+            std::lock_guard lock(_mutex);
+            const auto index = SizeUnlocked() / sizeof(TElement);
+            WriteBytes(ByteOffset(index), std::as_bytes(std::span{std::addressof(value), 1}));
+            Log("append", index * sizeof(TElement), sizeof(TElement));
+            return index;
+        }
+
+        void SetLength(std::size_t length)
+        {
+            std::lock_guard lock(_mutex);
+            if (length > (std::numeric_limits<std::size_t>::max)() / sizeof(TElement))
+                throw std::out_of_range("File length exceeds the addressable byte range.");
+            const auto bytes = length == 0 ? 0 : ByteOffset(length - 1) + static_cast<std::streamoff>(sizeof(TElement));
+#ifdef _WIN32
+            const auto result = _chsize_s(Descriptor(), bytes);
+#else
+            const auto result = ::ftruncate(Descriptor(), bytes);
+#endif
+            if (result != 0) FileFailure("Cannot resize file array: ");
+            Log("set-length", 0, static_cast<std::size_t>(bytes));
+        }
+
+        void Sync()
+        {
+            std::lock_guard lock(_mutex);
+#ifdef _WIN32
+            const auto result = _commit(Descriptor());
+#else
+            const auto result = ::fsync(Descriptor());
+#endif
+            if (result != 0) FileFailure("Cannot sync file array: ");
+            Log("sync", 0, 0);
+        }
+
+        std::vector<TElement> ToArray() const
+        {
+            std::lock_guard lock(_mutex);
+            const auto length = SizeUnlocked() / sizeof(TElement);
+            std::vector<TElement> values;
+            if constexpr (std::is_default_constructible_v<TElement> && !std::is_same_v<TElement, bool>)
+            {
+                values.resize(length);
+                if (!values.empty()) ReadBytes(0, std::as_writable_bytes(std::span{values}));
+            }
+            else
+            {
+                values.reserve(length);
+                std::array<std::byte, sizeof(TElement)> bytes;
+                for (std::size_t i = 0; i < length; ++i)
+                {
+                    ReadBytes(ByteOffset(i), bytes);
+                    values.push_back(std::bit_cast<TElement>(bytes));
+                }
+            }
+            return values;
+        }
+
         // A shared instance serializes stream positioning and file extension.
         void Read(std::size_t index, std::span<TElement> destination) const
         {
@@ -199,10 +331,21 @@ namespace Platform::Memory
             if (index > length || destination.size() > length - index)
                 throw std::out_of_range("The read range exceeds the complete file elements.");
             if (destination.empty()) return;
-            const auto offset = ByteOffset(index);
+            ReadBytes(ByteOffset(index), std::as_writable_bytes(destination));
+        }
+
+    private:
+        void ReadBytes(std::streamoff offset, std::span<std::byte> bytes) const
+        {
+            if (_native)
+            {
+                Seek(offset, SEEK_SET);
+                if (std::fread(bytes.data(), 1, bytes.size(), _native.get()) != bytes.size())
+                    FileFailure("Cannot read file array range: ");
+                return;
+            }
             _file.clear();
             if (!_file.seekg(offset, std::ios::beg)) FileFailure("Cannot seek file array: ");
-            auto bytes = std::as_writable_bytes(destination);
             while (!bytes.empty())
             {
                 const auto count = (std::min)(bytes.size(), static_cast<std::size_t>((std::numeric_limits<std::streamsize>::max)()));
@@ -212,6 +355,7 @@ namespace Platform::Memory
             }
         }
 
+    public:
         void Write(std::size_t index, std::span<const TElement> source)
         {
             constexpr auto maxBytes = static_cast<std::uintmax_t>((std::numeric_limits<std::streamoff>::max)());
@@ -219,9 +363,21 @@ namespace Platform::Memory
                 throw std::out_of_range("The write range exceeds the stream offset range.");
             if (source.empty()) return;
             std::lock_guard lock(_mutex);
+            WriteBytes(ByteOffset(index), std::as_bytes(source));
+        }
+
+    private:
+        void WriteBytes(std::streamoff offset, std::span<const std::byte> bytes)
+        {
+            if (_native)
+            {
+                Seek(offset, SEEK_SET);
+                if (std::fwrite(bytes.data(), 1, bytes.size(), _native.get()) != bytes.size() ||
+                    std::fflush(_native.get()) != 0) FileFailure("Cannot write file array range: ");
+                return;
+            }
             _file.clear();
-            if (!_file.seekp(ByteOffset(index), std::ios::beg)) FileFailure("Cannot seek file array: ");
-            auto bytes = std::as_bytes(source);
+            if (!_file.seekp(offset, std::ios::beg)) FileFailure("Cannot seek file array: ");
             while (!bytes.empty())
             {
                 const auto count = (std::min)(bytes.size(), static_cast<std::size_t>((std::numeric_limits<std::streamsize>::max)()));
@@ -232,6 +388,7 @@ namespace Platform::Memory
             if (!_file.flush()) FileFailure("Cannot flush file array: ");
         }
 
+    public:
         Index operator[](std::size_t index) noexcept
         {
             return Index(*this, index);

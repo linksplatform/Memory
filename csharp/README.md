@@ -102,6 +102,16 @@ storage. Keep all access through the wrapper. A custom `IRawMemory<T>` can
 instead use the overload with an explicit disposal callback and an optional
 flush callback; both callbacks run on the I/O thread.
 
+Use `WithAsync` for a compound operation on the typed backend. The callback
+runs synchronously on the worker. Return an independent result, keep all
+views within the callback, and never wait on the same worker or dispose
+the backend from inside the callback.
+
+Use `GrowZeroedAsync` to append zeroed elements and `ShrinkAsync` to remove
+a count from the end. `SyncAsync` queues a view flush and file sync on
+built-in mappings. A custom typed backend controls durability through its
+flush callback. Without one, synchronization on that backend is a no-op.
+
 Indices, lengths, growth, and reservation counts are in elements.
 `GetLengthAsync()` reads the initialized length. `ReadAsync` returns an
 independent array. `WriteAsync` overwrites an initialized range; keep its
@@ -300,6 +310,14 @@ allocation or uninitialized values. Write each byte before reading, copying,
 or exposing it. A byte-level `Resize` can also expose bytes from previously
 used space within the reservation.
 
+`HeapResizableDirectMemory` accepts an `IHeapAllocator` as a fourth
+constructor argument. Return the block address and its actual byte count.
+The heap rejects short or misaligned allocations before accessing them.
+Keep it alive until all blocks and copies have been released. The allocator
+must honor the requested alignment and release blocks without throwing.
+On resize the heap allocates a replacement before releasing the old block,
+preserving the common prefix and retaining the old block on allocation failure.
+
 Pass a power-of-two byte alignment to request an aligned address, for example
 for SIMD. Alignment applies after growth, shrinking, and reallocation from
 zero capacity. `ReservedCapacity` still reports the logical byte count.
@@ -365,6 +383,19 @@ reservation. It returns `false` when the bytes exceed the available space.
 Initialize the bytes before reading or exposing them.
 
 ## Typed resizable memory
+
+Pass a pinnable `System.Memory<T>` to `ArrayMemoryAsDirectMemoryAdapter<T>`
+to borrow a slice as fixed storage. Its typed view initially spans the slice.
+Use `Clear()` to start empty and grow up to the slice length. Writes reach
+the source directly. Keep the buffer and adapter alive until all views expire.
+
+The concrete typed adapter (`new RawMemory<int>(storage)`) reports `Capacity`
+and `SpareCapacity` in whole elements. On resizable storage, `ReserveExact`
+takes an additional count and `SetCapacity` takes a total. Both bypass the
+built-in growth step while respecting backend page sizes. Shrink the length
+first if necessary. `ResizeWith` passes absolute indices to a factory on
+growth. `ResizeZeroed` clears reused bytes and skips writes to already-zero
+chunks of mapped files. Both truncate without filling on shrink.
 
 Use `AsRawMemory<T>()` or `new RawMemory<T>(storage)` over a writable heap,
 virtual, file-mapped, or temporary-file memory block. `T` is unmanaged. The adapter
@@ -447,6 +478,10 @@ within its own segment. Reacquire addresses and spans after resizing.
 
 ## Shared memory
 
+On a shared wrapper, `TryRead` and `TryWrite` return false immediately
+when the lock is unavailable. They return true after the callback runs.
+Recursive access is still an error.
+
 Share one `SharedMemory<T>` instance to synchronize access to an `IRawMemory<T>`
 over any writable backend. Read callbacks receive a `ReadOnlySpan<T>` under a
 read lock; write callbacks receive a `Span<T>` under an exclusive write lock.
@@ -528,7 +563,20 @@ as the indexer, for value types without managed references.
 
 On a shared `FileArrayMemory<T>` instance, threads can access disjoint ranges
 concurrently. The instance serializes writes that extend the file. Synchronize
-overlapping ranges when any access is a write.
+overlapping ranges when any access is a write. A full `ToArray()` snapshot
+excludes other transfers for its duration.
+
+Pass an optional `ILogger` to the path constructor for append,
+length and sync diagnostics. Offsets and lengths are bytes. Logging is off
+by default. Log callbacks must avoid reentering the array.
+
+`Push(value)` appends one element under the same instance lock used for
+length changes. It returns the assigned index and replaces any partial
+trailing element. `SetLength(count)` truncates or extends in elements.
+`ToArray()` copies all complete elements. `Sync()` waits for active transfers
+and requests a disk flush. Coordinate access through separate handles.
+For temporary storage pass a `FileStream` opened with
+`FileMode.CreateNew` and `FileOptions.DeleteOnClose`.
 
 See the [changelog](https://github.com/linksplatform/Memory/blob/main/CHANGELOG.md)
 for recent releases and the

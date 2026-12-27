@@ -47,6 +47,7 @@ namespace Platform.Memory
                 {
                     return new OwnedMemory(storage.AsRawMemory<T>(),
                         () => { if (storage is FileMappedResizableDirectMemory mapped) { mapped.Flush(); } },
+                        () => { if (storage is FileMappedResizableDirectMemory mapped) { mapped.Sync(); } },
                         storage.Dispose);
                 }
                 catch (Exception initializationError)
@@ -88,7 +89,7 @@ namespace Platform.Memory
             return Start(() =>
             {
                 var memory = memoryFactory() ?? throw new InvalidOperationException("The memory factory returned null.");
-                return new OwnedMemory(memory, () => flush?.Invoke(memory), () => dispose(memory));
+                return new OwnedMemory(memory, () => flush?.Invoke(memory), () => flush?.Invoke(memory), () => dispose(memory));
             });
         }
 
@@ -143,6 +144,23 @@ namespace Platform.Memory
         /// <summary>Releases unused reservation on the I/O thread.</summary>
         /// <returns>Completion of the reservation change.</returns>
         public ValueTask ShrinkToFitAsync() => Execute(owner => owner.Memory.ShrinkToFit());
+
+        /// <summary>Runs a synchronous operation on the owning worker and returns its independent result.</summary>
+        /// <remarks>Do not retain the memory or its views, dispose it, or wait on this worker from the operation.</remarks>
+        public ValueTask<TResult> WithAsync<TResult>(Func<IRawMemory<T>, TResult> operation)
+        {
+            ArgumentNullException.ThrowIfNull(operation);
+            return new(Enqueue(owner => operation(owner.Memory)));
+        }
+
+        /// <summary>Appends the given count of zeroed elements on the I/O thread.</summary>
+        public ValueTask GrowZeroedAsync(long count) => Execute(owner => owner.Memory.GrowZeroed(count));
+
+        /// <summary>Removes the given number of elements from the end on the I/O thread.</summary>
+        public ValueTask ShrinkAsync(long count) => Execute(owner => owner.Memory.Shrink(count));
+
+        /// <summary>Synchronizes a file mapping and its file, or calls the custom backend's flush callback.</summary>
+        public ValueTask SyncAsync() => Execute(owner => owner.Sync());
 
         /// <summary>Flushes the backing memory on the I/O thread after earlier requests.</summary>
         /// <returns>Completion of the flush, including any backing I/O error.</returns>
@@ -226,7 +244,7 @@ namespace Platform.Memory
             }
         }
 
-        private sealed record OwnedMemory(IRawMemory<T> Memory, Action Flush, Action Dispose);
+        private sealed record OwnedMemory(IRawMemory<T> Memory, Action Flush, Action Sync, Action Dispose);
 
         private interface IRequest
         {

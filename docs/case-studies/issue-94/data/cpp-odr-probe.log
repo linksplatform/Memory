@@ -1,0 +1,6 @@
+b.cpp:(.text+0x0): multiple definition of `memory_mapped_file::mmf_granularity()'; /tmp/cclPbdzO.o:a.cpp:(.text+0x0): first defined here
+b.cpp:(.text+0x14): multiple definition of `memory_mapped_file::base_mmf::base_mmf()'; /tmp/cclPbdzO.o:a.cpp:(.text+0x14): first defined here
+b.cpp:(.text+0x14): multiple definition of `memory_mapped_file::base_mmf::base_mmf()'; /tmp/cclPbdzO.o:a.cpp:(.text+0x14): first defined here
+b.cpp:(.text+0x70): multiple definition of `memory_mapped_file::base_mmf::~base_mmf()'; /tmp/cclPbdzO.o:a.cpp:(.text+0x70): first defined here
+b.cpp:(.text+0x90): multiple definition of `memory_mapped_file::base_mmf::close()'; /tmp/cclPbdzO.o:a.cpp:(.text+0x90): first defined here
+exit status of link: 1

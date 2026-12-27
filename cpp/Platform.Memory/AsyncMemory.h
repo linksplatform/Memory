@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "RawMemory.h"
+#include "SharedMemory.h"
 
 namespace Platform::Memory
 {
@@ -39,6 +40,7 @@ namespace Platform::Memory
         std::queue<std::function<void(IRawMemory<T>&)>> _requests;
         bool _accepting = true;
         std::function<void()> _flush;
+        std::function<void()> _sync;
         std::promise<void> _ready;
         std::promise<void> _disposed;
         std::shared_future<void> _completion = _disposed.get_future().share();
@@ -49,6 +51,12 @@ namespace Platform::Memory
         template <typename Storage> static void FlushStorage(Storage& storage)
         {
             if constexpr (requires(Storage& value) { value.Flush(); }) storage.Flush();
+        }
+
+        template <typename Storage> static void SyncStorage(Storage& storage)
+        {
+            if constexpr (requires(Storage& value) { value.Sync(); }) storage.Sync();
+            else FlushStorage(storage);
         }
 
         template <typename Storage> static void CloseStorage(Storage& storage)
@@ -128,6 +136,7 @@ namespace Platform::Memory
                     {
                         RawMemory<T, storage_type, IRawMemory<T>> memory(*storage);
                         self._flush = [&] { FlushStorage(*storage); };
+                        self._sync = [&] { SyncStorage(*storage); };
                         self.Process(memory);
                     }
                     catch (...)
@@ -174,6 +183,15 @@ namespace Platform::Memory
         static std::future<std::unique_ptr<AsyncMemory>> CreateAsync(Factory factory, Dispose dispose)
         { return CreateAsync(std::move(factory), std::move(dispose), [](auto&) {}); }
 
+        // The callback must neither retain backend views nor wait for this worker.
+        template <typename F> auto WithAsync(F operation)
+        {
+            using result = std::invoke_result_t<F&, IRawMemory<T>&>;
+            static_assert(!std::is_reference_v<result> && !std::is_pointer_v<result> && !Internal::IsSpan<std::remove_cv_t<result>>,
+                "A callback must return an owned value.");
+            return Enqueue(std::move(operation));
+        }
+
         auto GetLengthAsync() { return Enqueue([](auto& memory) { return memory.Length(); }); }
         auto ReadAsync(std::size_t start, std::size_t count)
         {
@@ -199,6 +217,9 @@ namespace Platform::Memory
         auto ReserveAsync(std::size_t additional)
         { return Enqueue([=](auto& memory) { memory.Reserve(additional); }); }
         auto ShrinkToFitAsync() { return Enqueue([](auto& memory) { memory.ShrinkToFit(); }); }
+        auto ShrinkAsync(std::size_t count) { return Enqueue([=](auto& memory) { memory.Shrink(count); }); }
+        auto GrowZeroedAsync(std::size_t count) { return Enqueue([=](auto& memory) { memory.GrowZeroed(count); }); }
+        auto SyncAsync() { return Enqueue([this](auto&) { (_sync ? _sync : _flush)(); }); }
         auto FlushAsync() { return Enqueue([this](auto&) { _flush(); }); }
 
         std::shared_future<void> DisposeAsync()
