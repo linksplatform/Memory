@@ -55,6 +55,7 @@ jobs:
         run: bash experiments/workflow-triggers/check.sh
       - run: python experiments/release-automation/test_workflow.py
       - run: python experiments/ci-audit/test_diagnostics.py
+      - run: python experiments/ci-audit/test_interop.py
       - run: python experiments/ci-audit/test_native_workflow.py
       - run: python experiments/ci-audit/test_sarif.py
       - run: python experiments/ci-audit/test_pages.py
