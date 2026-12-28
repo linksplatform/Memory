@@ -157,7 +157,7 @@ jobs:
             -p:ContinuousIntegrationBuild=true --output "$RUNNER_TEMP/csharp-package"
           version=$(dotnet msbuild "$project" -getProperty:PackageVersion)
           python3 ../scripts/check-nupkg.py "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.nupkg" Platform.Memory "$version"
-          unzip -t "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.snupkg"
+          python3 ../scripts/check-nupkg.py "$RUNNER_TEMP/csharp-package/Platform.Memory.$version.snupkg" Platform.Memory "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload-package

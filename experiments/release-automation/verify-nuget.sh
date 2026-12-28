@@ -5,7 +5,9 @@ trap 'rm -rf "$tmp"' EXIT
 export PATH="$tmp:$PATH"
 python3 - "$tmp" <<'PYTHON'
 from pathlib import Path
+from runpy import run_path
 from sys import argv
+from unittest.mock import patch
 from zipfile import ZipFile
 
 for name, package, version in (("good", "Platform.Memory", "1.2.3"), ("wrong", "Other", "1.2.3"),
@@ -20,6 +22,16 @@ for name, declaration, identity in (
     with ZipFile(Path(argv[1]) / name, "w") as archive:
         archive.writestr("test.nuspec", f'{declaration}<package><metadata><id>{identity}</id>'
                          '<version>1.2.3</version></metadata></package>')
+# Use a tiny valid package and simulate the registry size boundary.
+check = run_path("scripts/check-nupkg.py")["check"]
+with patch.object(Path, "stat") as stat:
+    stat.return_value.st_size = 250_000_001
+    try:
+        check(Path(argv[1]) / "good", "Platform.Memory", "1.2.3")
+    except ValueError as error:
+        assert "250 MB" in str(error)
+    else:
+        raise AssertionError("Accepted an oversized package")
 PYTHON
 echo 'not a package' > "$tmp/invalid"
 cat > "$tmp/curl" <<'STUB'

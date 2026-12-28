@@ -1,11 +1,14 @@
 """Check the package identity and archive integrity without extracting files."""
 
 import sys
+from pathlib import Path
 from xml.etree import ElementTree  # nosec B405 - only bounded UTF-8 without DTDs below
 from zipfile import BadZipFile, ZipFile
 
 
 def check(path, package, version):
+    if Path(path).stat().st_size > 250_000_000:
+        raise ValueError("package exceeds the NuGet.org 250 MB limit")
     with ZipFile(path) as archive:
         manifests = [item for item in archive.infolist() if item.filename.lower().endswith(".nuspec")]
         if len(manifests) != 1 or "/" in manifests[0].filename or "\\" in manifests[0].filename:
