@@ -1,0 +1,8 @@
+POST https://www.nuget.org/api/v2/package/create-verification-key/Example.Package
+{
+  auth: 'token-fallback',
+  authenticated: true,
+  authorized: 'unknown',
+  status: 'ok',
+  detail: 'Trusted publishing unavailable: configure NUGET_USER and an exact publisher policy. Fallback key validity checked. A derived verification key does not prove the original key package glob; publication must enforce push authorization.'
+}

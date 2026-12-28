@@ -1,0 +1,29 @@
+FFF
+======================================================================
+FAIL: test_both_packages_wait_for_preflight_and_verification (__main__.ReleaseWorkflowTest.test_both_packages_wait_for_preflight_and_verification) (name='csharp')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/release-automation/test_workflow.py", line 35, in test_both_packages_wait_for_preflight_and_verification
+    self.assertIn("verify-nuget", workflow["publish-release"]["needs"])
+AssertionError: 'verify-nuget' not found in ['prepare-release', 'pack', 'publish-github-package', 'publish-nuget']
+
+======================================================================
+FAIL: test_both_packages_wait_for_preflight_and_verification (__main__.ReleaseWorkflowTest.test_both_packages_wait_for_preflight_and_verification) (name='deploy-cpp')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/release-automation/test_workflow.py", line 35, in test_both_packages_wait_for_preflight_and_verification
+    self.assertIn("verify-nuget", workflow["publish-release"]["needs"])
+AssertionError: 'verify-nuget' not found in ['prepare-release', 'build', 'publish-nuget']
+
+======================================================================
+FAIL: test_failed_credentials_cannot_consume_fragments (__main__.ReleaseWorkflowTest.test_failed_credentials_cannot_consume_fragments)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/release-automation/test_workflow.py", line 16, in test_failed_credentials_cannot_consume_fragments
+    self.assertEqual(release["prepare"].get("needs"), "authenticate")
+AssertionError: None != 'authenticate'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.024s
+
+FAILED (failures=3)

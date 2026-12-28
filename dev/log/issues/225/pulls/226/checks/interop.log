@@ -1,0 +1,7 @@
+test_native_suite_runs_on_all_fixture_platforms (__main__.InteropTest.test_native_suite_runs_on_all_fixture_platforms) ... ok
+test_only_build_the_mapper_and_preserve_failures (__main__.InteropTest.test_only_build_the_mapper_and_preserve_failures) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.016s
+
+OK

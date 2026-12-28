@@ -1,0 +1,38 @@
+Run	Line	Message
+51440426216	68	updater | rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+51853423900	68	updater | rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+52090509056	414	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52090509056	561	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52126278911	5017	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52126278911	5182	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52136186367	180	Filtered 8 local/unscannable package/s from the scan.
+52136186367	568	##[error]Native audit unavailable. Register at https://conan.io/audit/register, activate the token, set CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER in Actions secrets and rerun Repository checks on main.
+52136186367	569	##[error]Process completed with exit code 1.
+52136186409	455	##[error]NuGet rejected NUGET_TOKEN (HTTP 403). Renew it with push scope for Platform.Memory or configure NUGET_USER.
+52136186409	456	##[error]Process completed with exit code 1.
+52136186426	463	##[error]NuGet rejected NUGET_TOKEN (HTTP 403). Renew it with push scope for Platform.Memory.TemplateLibrary or configure NUGET_USER.
+52136186426	464	##[error]Process completed with exit code 1.
+52136186612	4074	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52136186612	4239	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52136227090	166	Job 161214217999 acquired a runner or ran steps. Leaving the result intact.
+52136247403	166	Job 161214316451 acquired a runner or ran steps. Leaving the result intact.
+52136277899	166	Job 161214415342 acquired a runner or ran steps. Leaving the result intact.
+52139316620	166	Job 161214217711 acquired a runner or ran steps. Leaving the result intact.
+52311612962	371	Job 123 acquired a runner or ran steps. Leaving the result intact.
+52311612962	372	Job 456 acquired a runner or ran steps. Leaving the result intact.
+52344889686	168	##[error]Native audit unavailable. Register at https://conan.io/audit/register, activate the token, set CONAN_AUDIT_PROVIDER_TOKEN_CONANCENTER in Actions secrets and rerun Repository checks on main.
+52344889686	169	##[error]Process completed with exit code 1.
+52344889686	603	Filtered 8 local/unscannable package/s from the scan.
+52344963367	166	Job 161897336474 acquired a runner or ran steps. Leaving the result intact.
+52367848002	351	Created pull request #224 (linksplatform:automation/update-mem-rs => main)
+52379350045	443	Filtered 8 local/unscannable package/s from the scan.
+52380993179	1987	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52380993179	2134	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52380993185	4900	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52380993185	5065	-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+52380993199	195	Previewing csharp 0.19.1
+52380993209	216	Filtered 8 local/unscannable package/s from the scan.
+52380993209	431	##[notice]Native audit: inventory only. Provider checks require credentials on main. No vulnerability verdict.
+52380993226	421	Job 123 acquired a runner or ran steps. Leaving the result intact.
+52380993226	422	Job 456 acquired a runner or ran steps. Leaving the result intact.
+52380993253	309	Previewing cpp 0.10.1

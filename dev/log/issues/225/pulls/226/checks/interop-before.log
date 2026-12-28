@@ -1,0 +1,13 @@
+.F
+======================================================================
+FAIL: test_only_build_the_mapper_and_preserve_failures (__main__.InteropTest.test_only_build_the_mapper_and_preserve_failures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/ci-audit/test_interop.py", line 37, in test_only_build_the_mapper_and_preserve_failures
+    self.assertIn("--target MappedFileFixture", run.stdout)
+AssertionError: '--target MappedFileFixture' not found in '--build build/cpp --config Release --parallel 2\n'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.011s
+
+FAILED (failures=1)

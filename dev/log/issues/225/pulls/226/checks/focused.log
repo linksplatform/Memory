@@ -1,0 +1,62 @@
++ python3 experiments/ci-audit/test_audit.py -v
+test_build_and_runtime_dependencies (__main__.AuditTests.test_build_and_runtime_dependencies) ... ok
+test_invalid_coordinates_cannot_claim_coverage (__main__.AuditTests.test_invalid_coordinates_cannot_claim_coverage) ... ok
+test_inventory_cannot_drop_declared_libraries_or_build_tools (__main__.AuditTests.test_inventory_cannot_drop_declared_libraries_or_build_tools) ... ok
+test_malformed_and_partial_reports_never_pass (__main__.AuditTests.test_malformed_and_partial_reports_never_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
++ python3 scripts/audit-conan.py
+{"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1, "components": [{"type": "library", "name": "cmake", "purl": "pkg:conan/cmake@4.5.1"}, {"type": "library", "name": "gtest", "purl": "pkg:conan/gtest@1.18.0"}, {"type": "library", "name": "mio", "purl": "pkg:conan/mio@cci.20230303"}, {"type": "library", "name": "ms-gsl", "purl": "pkg:conan/ms-gsl@5.0.1"}]}
++ python3 experiments/ci-audit/test_native_workflow.py -v
+test_missing_token_fails_before_bootstrap (__main__.NativeWorkflowTest.test_missing_token_fails_before_bootstrap) ... ok
+test_provider_failure_cannot_become_a_clean_summary (__main__.NativeWorkflowTest.test_provider_failure_cannot_become_a_clean_summary) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.072s
+
+OK
++ python3 experiments/ci-audit/test_dependabot.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+
+OK
++ bash experiments/ci-audit/check-runner.sh
+Retrying unacquired jobs in run 42 after attempt 1.
+No runner acquisition failure confirmed for job 123.
+Job 123 acquired a runner or ran steps. Leaving the result intact.
+Job 456 acquired a runner or ran steps. Leaving the result intact.
++ git ls-files -z '*.py'
++ xargs -0 /tmp/memory225/tools/bin/ruff check
+All checks passed!
++ git ls-files -z '*.py'
++ xargs -0 /tmp/memory225/tools/bin/ruff format --check
+25 files already formatted
++ /tmp/memory225/tools/bin/zizmor --offline --persona pedantic --min-confidence high --min-severity high .github
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed .github/actions/publish-nuget/action.yml
+ INFO audit: zizmor: 🌈 completed .github/actions/setup-cpp/action.yml
+ INFO audit: zizmor: 🌈 completed .github/actions/verify-artifact/action.yml
+ INFO audit: zizmor: 🌈 completed .github/dependabot.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/AutoMerge.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/analysis.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/changelog.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/comments.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/cpp-sanitizers.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/cpp-test.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/csharp-benchmarks.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/csharp-change-detection.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/csharp.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/deploy-cpp.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/documentation.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/file-array-memory.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/mapped-file-interop.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/prepare-release.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/quality.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/runner-recovery.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/update-rust-submodule.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/workflow-triggers.yml
+No findings to report. Good job! (66 ignored, 5 suppressed)

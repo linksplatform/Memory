@@ -1,0 +1,32 @@
++ bash experiments/release-automation/verify-nuget.sh
++ bash scripts/verify-nuget.sh Platform.Memory 0.4.1
+platform.memory 0.4.1 is publicly downloadable after 4s.
++ bash scripts/verify-nuget.sh Platform.Memory.TemplateLibrary 0.1.0
+platform.memory.templatelibrary 0.1.0 is publicly downloadable after 3s.
++ /tmp/memory225/tools/bin/ruff check scripts/check-nupkg.py
+All checks passed!
++ /tmp/memory225/tools/bin/zizmor --offline --min-confidence medium .github
+ INFO zizmor: 🌈 zizmor v1.33.1
+ INFO audit: zizmor: 🌈 completed .github/actions/publish-nuget/action.yml
+ INFO audit: zizmor: 🌈 completed .github/actions/setup-cpp/action.yml
+ INFO audit: zizmor: 🌈 completed .github/actions/verify-artifact/action.yml
+ INFO audit: zizmor: 🌈 completed .github/dependabot.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/AutoMerge.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/analysis.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/changelog.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/comments.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/cpp-sanitizers.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/cpp-test.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/csharp-benchmarks.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/csharp-change-detection.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/csharp.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/deploy-cpp.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/documentation.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/file-array-memory.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/mapped-file-interop.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/prepare-release.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/quality.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/runner-recovery.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/update-rust-submodule.yml
+ INFO audit: zizmor: 🌈 completed .github/workflows/workflow-triggers.yml
+No findings to report. Good job! (4 ignored, 68 suppressed)
