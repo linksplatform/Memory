@@ -51,34 +51,44 @@ for code in 403 429; do
     test "$(wc -l < "$tmp/curl.calls")" == "$expected"
 done
 
-# Simulate the credential exchange. Neither credential may appear in output.
+# Only the original key can prove its package scope. Never send it to a redirect.
 cat > "$tmp/curl" <<'STUB'
 #!/usr/bin/env bash
 set -eu
 read -r header
 [[ $header == "X-NuGet-ApiKey: $NUGET_TOKEN" ]]
-[[ $* != *"$NUGET_TOKEN"* ]]
-[[ ${!#} == "https://www.nuget.org/api/v2/package/create-verification-key/$EXPECTED" ]]
+[[ $* != *"$NUGET_TOKEN"* && $* != *--location* && $* != *-L* ]]
+[[ ${!#} == "https://www.nuget.org/api/v2/verifykey/$EXPECTED" ]]
+echo "$CODE" >> "$0.calls"
 while [[ $1 != --output ]]; do shift; done
 case "$CODE" in
     network) exit 7 ;;
-    malformed) echo '{}' > "$2"; echo 200 ;;
-    *) echo '{"Key":"temporary-value"}' > "$2"; echo "$CODE" ;;
+    malformed) echo 'temporary-value' > "$2"; echo 200 ;;
+    transient) if [[ $(wc -l < "$0.calls") == 1 ]]; then echo 503; else echo 200; fi ;;
+    *) echo "$CODE" ;;
 esac
 STUB
-export NUGET_TOKEN=fixture-value
+export NUGET_TOKEN=fixture-value CI_VERBOSE=true
 for target in csharp cpp; do
-    export EXPECTED=Platform.Memory
-    if [[ $target == cpp ]]; then EXPECTED+=.TemplateLibrary; fi
-    for code in 200 401 403 429 network malformed; do
+    export EXPECTED=Platform.Memory/0.4.1
+    if [[ $target == cpp ]]; then EXPECTED=Platform.Memory.TemplateLibrary/0.1.0; fi
+    for code in 200 302 401 403 404 429 500 network malformed transient; do
+        : > "$tmp/curl.calls"
         if CODE=$code bash scripts/check-nuget.sh "$target" > "$tmp/result" 2>&1; then
-            [[ $code == 200 ]]
+            [[ $code == 200 || $code == transient ]]
+            grep -q 'verified push scope' "$tmp/result"
         elif [[ $code == 401 || $code == 403 ]]; then
             grep -q 'rejected' "$tmp/result"
         else
-            [[ $code != 200 ]]
+            [[ $code != 200 && $code != transient ]]
             grep -q 'unknown' "$tmp/result"
         fi
+        case "$code" in
+            transient) expected=2 ;;
+            network|429|500) expected=3 ;;
+            *) expected=1 ;;
+        esac
+        test "$(wc -l < "$tmp/curl.calls")" == "$expected"
         if grep -Eq 'fixture-value|temporary-value' "$tmp/result"; then exit 1; fi
     done
 done

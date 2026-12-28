@@ -178,6 +178,23 @@ def check_credentials():
         raise ValueError(" ".join(errors) + " Then rerun the release workflow on main. See changelog.d/README.md.")
 
 
+def unpublished(target):
+    previous = git("log", "-1", "--first-parent", "--format=%H", "--grep", f"^Memory-Release: {target}/[0-9]").strip()
+    if previous and not published(target, metadata(target, previous)[0]):
+        return previous
+    return None
+
+
+def plan(target):
+    # Read only. Re-evaluate after acquiring the shared writer queue in prepare().
+    if unpublished(target):
+        return True
+    if pending_fragments(target):
+        check_credentials()
+        return True
+    return False
+
+
 def prepare(target):
     for attempt in range(1, 5):
         git("fetch", "origin", "main")
@@ -186,10 +203,8 @@ def prepare(target):
         fragments = pending_fragments(target)
         if os.getenv("CI_VERBOSE") == "true":
             print(f"Preparing {target} at {current}, attempt {attempt}/4, {len(fragments)} queued fragments.")
-        previous = git(
-            "log", "-1", "--first-parent", "--format=%H", "--grep", f"^Memory-Release: {target}/[0-9]"
-        ).strip()
-        if previous and not published(target, metadata(target, previous)[0]):
+        previous = unpublished(target)
+        if previous:
             # Retry a failed release from its original commit and keep newer fragments queued.
             print(f"Retrying the unpublished {target} release at {previous}.")
             return previous, bool(fragments)
@@ -243,7 +258,7 @@ def main():
     check_parser = commands.add_parser("check")
     check_parser.add_argument("base")
     check_parser.add_argument("head")
-    for command in ("preview", "prepare", "version", "notes"):
+    for command in ("preview", "plan", "prepare", "version", "notes"):
         commands.add_parser(command).add_argument("target", choices=PACKAGES)
     args = parser.parse_args()
     try:
@@ -253,6 +268,8 @@ def main():
             fragments = pending_fragments(args.target)
             if fragments:
                 print(f"Previewing {args.target} {stage(args.target, fragments)}")
+        elif args.command == "plan":
+            print(f"needed={str(plan(args.target)).lower()}")
         elif args.command == "prepare":
             ref, waiting = prepare(args.target)
             with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:

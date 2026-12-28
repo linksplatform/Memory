@@ -80,7 +80,8 @@ jobs:
 
   test:
     needs: prepare-release
-    if: ${{ !cancelled() && (needs.prepare-release.result == 'success' || needs.prepare-release.result == 'skipped') }}
+    # Keep testing the triggering commit if release credentials fail.
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
@@ -230,7 +231,7 @@ jobs:
           nuget-token: ${{ secrets.NUGET_TOKEN }}
 
   publish-release:
-    needs: [prepare-release, pack, publish-github-package, publish-nuget]
+    needs: [prepare-release, pack, publish-github-package, publish-nuget, verify-nuget]
     if: needs.prepare-release.outputs.ref != ''
     runs-on: ubuntu-26.04
     timeout-minutes: 5
