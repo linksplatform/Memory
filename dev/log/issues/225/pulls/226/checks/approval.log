@@ -1,0 +1,2 @@
+PR #224 e8dd5d8562c1c41991e40e06776a9457b89d3b78 attempt 1/6: approval
+::error::Review PR #224 and select Approve workflows to run. For unattended updates configure RUST_UPDATE_APP_CLIENT_ID and RUST_UPDATE_APP_PRIVATE_KEY.

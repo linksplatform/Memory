@@ -1,0 +1,28 @@
++ bash experiments/rust-submodule-updates/check-runs.sh
+Rust and interop checks registered for PR #224. Check their results before merging.
+Rust and interop checks registered for PR #224. Check their results before merging.
++ bash experiments/rust-submodule-updates/check.sh
+The Rust submodule already points to v0.8.1 (7b4983540d3f5296252678941334bfd0ae33a75e).
+Skipping v0.8.1 (0123456789abcdef0123456789abcdef01234567) because it predates the Rust pin 7b4983540d3f5296252678941334bfd0ae33a75e.
+Expected a stable mem-rs release tag, got v0.8.1-rc.1
+Release selection tests passed.
++ bash experiments/workflow-triggers/check.sh
+ok (edited-only): fail
+ok (flow-types): fail
+ok (inline-mapping): fail
+ok (default-types): pass
+ok (bare-trigger): pass
+ok (event-list): pass
+ok (quoted-activity): fail
+ok (unrelated-types): pass
+ok (with-ready): pass
+ok (cancel-ready): fail
+ok (floating-matrix): fail
+ok (cancel-writer): fail
+ok (invalid-queue): fail
+ok (mixed-codeql): fail
+ok (manual-overlay): fail
+ok (invalid-run-filter): fail
+ok (premature-release): fail
+ok (missing-public-check): fail
+Checked 18 workflows.

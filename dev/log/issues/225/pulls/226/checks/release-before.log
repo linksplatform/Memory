@@ -1,0 +1,31 @@
+...F...F...
+======================================================================
+FAIL: test_no_release_needs_no_credentials (__main__.ReleaseTest.test_no_release_needs_no_credentials)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/release-automation/test_release.py", line 255, in test_no_release_needs_no_credentials
+    self.assertEqual(self.release("plan", "cpp", env=env), "needed=false")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/gh-issue-solver-1798489638016/experiments/release-automation/test_release.py", line 46, in release
+    self.fail(result.stdout + result.stderr)
+AssertionError: usage: release.py [-h] {check,preview,prepare,version,notes} ...
+release.py: error: argument command: invalid choice: 'plan' (choose from 'check', 'preview', 'prepare', 'version', 'notes')
+
+
+======================================================================
+FAIL: test_prepare_retries_the_saved_commit_and_leaves_new_fragments_queued (__main__.ReleaseTest.test_prepare_retries_the_saved_commit_and_leaves_new_fragments_queued)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/release-automation/test_release.py", line 182, in test_prepare_retries_the_saved_commit_and_leaves_new_fragments_queued
+    self.assertEqual(self.release("plan", "cpp", env=env), "needed=true")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/gh-issue-solver-1798489638016/experiments/release-automation/test_release.py", line 46, in release
+    self.fail(result.stdout + result.stderr)
+AssertionError: usage: release.py [-h] {check,preview,prepare,version,notes} ...
+release.py: error: argument command: invalid choice: 'plan' (choose from 'check', 'preview', 'prepare', 'version', 'notes')
+
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.713s
+
+FAILED (failures=2)

@@ -26,10 +26,60 @@ env:
   GIT_CONFIG_VALUE_0: main
 
 jobs:
+  authenticate:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      needed: ${{ steps.plan.outputs.needed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect queued changes or a saved release without writing
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ inputs.target }}
+          INCOMPLETE_RELEASE_APP: ${{ (vars.RELEASE_APP_CLIENT_ID != '') != (secrets.release-app-key != '') }}
+          MISSING_NUGET: ${{ vars.NUGET_USER == '' && secrets.nuget-token == '' }}
+        run: python3 scripts/release.py plan "$TARGET" >> "$GITHUB_OUTPUT"
+      - name: Explain an empty queue
+        if: steps.plan.outputs.needed == 'false'
+        run: echo "::notice::No queued changes or unpublished version. Skipping release authentication and publication."
+      - name: Check Trusted Publishing before saving a release
+        if: steps.plan.outputs.needed == 'true' && vars.NUGET_USER != ''
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Require a successful NuGet token exchange
+        if: always() && steps.plan.outputs.needed == 'true' && vars.NUGET_USER != ''
+        env:
+          AUTHENTICATED: ${{ steps.login.outcome == 'success' && steps.login.outputs.NUGET_API_KEY != '' }}
+        run: |
+          if [[ "$AUTHENTICATED" != true ]]; then
+            echo "::error::Check NUGET_USER and the NuGet Trusted Publishing policy for this workflow, then retry on main."
+            exit 1
+          fi
+      - name: Check package push scope before saving a release
+        if: steps.plan.outputs.needed == 'true'
+        env:
+          TARGET: ${{ inputs.target }}
+          CI_VERBOSE: ${{ vars.CI_VERBOSE }}
+          NUGET_TOKEN: ${{ steps.login.outputs.NUGET_API_KEY || secrets.nuget-token }}
+        run: bash scripts/check-nuget.sh "$TARGET"
+
   prepare:
     permissions:
       contents: write
-    if: github.ref == 'refs/heads/main'
+    needs: authenticate
+    if: needs.authenticate.outputs.needed == 'true'
     concurrency:
       group: memory-version-commit
       cancel-in-progress: false
@@ -64,38 +114,3 @@ jobs:
           CI_VERBOSE: ${{ vars.CI_VERBOSE }}
           MISSING_NUGET: ${{ vars.NUGET_USER == '' && secrets.nuget-token == '' }}
         run: python3 scripts/release.py prepare "$TARGET"
-
-  authenticate:
-    needs: prepare
-    if: needs.prepare.outputs.ref != ''
-    permissions:
-      contents: read
-      id-token: write
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    steps:
-      - name: Check Trusted Publishing before building the saved release
-        if: vars.NUGET_USER != ''
-        id: login
-        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
-        with:
-          user: ${{ vars.NUGET_USER }}
-      - name: Require a successful NuGet token exchange
-        if: always() && vars.NUGET_USER != ''
-        env:
-          AUTHENTICATED: ${{ steps.login.outcome == 'success' && steps.login.outputs.NUGET_API_KEY != '' }}
-        run: |
-          if [[ "$AUTHENTICATED" != true ]]; then
-            echo "::error::Check NUGET_USER and the NuGet Trusted Publishing policy for this workflow, then retry on main."
-            exit 1
-          fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: vars.NUGET_USER == ''
-        with:
-          persist-credentials: false
-      - name: Check API key authentication before building the saved release
-        if: vars.NUGET_USER == ''
-        env:
-          TARGET: ${{ inputs.target }}
-          NUGET_TOKEN: ${{ secrets.nuget-token }}
-        run: bash scripts/check-nuget.sh "$TARGET"

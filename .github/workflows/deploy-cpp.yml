@@ -183,7 +183,7 @@ jobs:
 
   publish-release:
     if: needs.prepare-release.outputs.ref != ''
-    needs: [prepare-release, build, publish-nuget]
+    needs: [prepare-release, build, publish-nuget, verify-nuget]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:

@@ -73,6 +73,13 @@ To check out the version used by this repository, run
 `git submodule update --init rust`.
 The current pin is `v0.10.0`. The [Rust submodule workflow](.github/workflows/update-rust-submodule.yml)
 checks for new upstream releases weekly and opens a pull request for updates.
+If GitHub holds the checks for approval, the updater fails with instructions.
+Review the generated PR, select **Approve workflows to run**, and check the
+Rust and interoperability results before merging. For unattended validation,
+install a GitHub App on this repository with write access to Contents and
+Pull requests. Set the Actions variable `RUST_UPDATE_APP_CLIENT_ID` and the
+secret `RUST_UPDATE_APP_PRIVATE_KEY`. The updater checks that both workflows
+registered for the proposed commit. The PR shows their final results.
 
 ## Anonymous virtual memory
 

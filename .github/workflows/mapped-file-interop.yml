@@ -76,15 +76,25 @@ jobs:
         run: |
           cmake -S cpp -B build/cpp -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake \
             -DCMAKE_BUILD_TYPE=Release -DLINKS_PLATFORM_TESTS=ON
-      - name: Build C++ fixture and tests
+      # cpp-test.yml runs the full CTest matrix. Build only what the readers need
+      # here and leave time to upload the compiler transcript on a stalled build.
+      - name: Build C++ fixture
+        id: mapper
+        timeout-minutes: 6
         env:
           CI_VERBOSE: ${{ vars.CI_VERBOSE }}
         run: |
           options=()
           if [[ "$CI_VERBOSE" == true ]]; then options+=(--verbose); fi
-          cmake --build build/cpp --config Release --parallel 2 "${options[@]}"
-      - name: Run CTest
-        run: ctest --test-dir build/cpp --build-config Release --output-on-failure --no-tests=error ${{ vars.CI_VERBOSE == 'true' && '--verbose' || '' }}
+          cmake --build build/cpp --target MappedFileFixture --config Release --parallel 2 "${options[@]}" \
+            2>&1 | tee "$RUNNER_TEMP/mapper-build.log"
+      - name: Retain C++ build diagnostics
+        if: failure() && steps.mapper.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mapper-build-${{ matrix.os }}
+          path: ${{ runner.temp }}/mapper-build.log
+          if-no-files-found: error
       - name: Prepare the Rust workspace
         run: |
           rustup toolchain install --no-self-update

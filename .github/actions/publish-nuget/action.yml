@@ -24,7 +24,7 @@ runs:
     - name: Push package
       shell: bash
       env:
-        NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY || inputs.nuget-token }}
+        NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY || (inputs.nuget-user == '' && inputs.nuget-token) || '' }}
         NUGET_PACKAGE: ${{ inputs.package }}
       run: |
         if [[ -z "$NUGET_API_KEY" ]]; then

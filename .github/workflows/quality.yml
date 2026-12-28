@@ -78,6 +78,7 @@ jobs:
         run: python3 scripts/check-dependabot.py
 
   native-audit:
+    name: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'Native provider audit' || 'Native inventory only' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
@@ -122,6 +123,7 @@ jobs:
             verdict="clean for all locked build and runtime references."
           else
             verdict="inventory only. Provider checks require credentials on main. No vulnerability verdict."
+            echo "::notice::Native audit: $verdict"
           fi
           echo "Native audit: $verdict" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/native-status.txt"
       - name: Retain the inventory and available provider evidence

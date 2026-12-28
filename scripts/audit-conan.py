@@ -1,5 +1,6 @@
 """Build the full Conan SBOM and validate provider coverage (conan-io/conan#20669)."""
 
+import configparser
 import json
 import re
 import sys
@@ -24,6 +25,24 @@ def components(lock):
     return sorted(refs)
 
 
+def inventory(lock):
+    # A nonempty subset can produce a clean provider response even when a
+    # direct dependency or the build tool was silently dropped from the lock.
+    manifest = configparser.ConfigParser(allow_no_value=True, interpolation=None)
+    manifest.optionxform = str
+    manifest.read_string(Path("cpp/conanfile.txt").read_text())
+    required = set(manifest["requires"])
+    if not required:
+        raise ValueError("Expected pinned Conan requirements")
+    missing = required.difference(components({"requires": lock.get("requires")}))
+    if missing:
+        raise ValueError(f"Missing from cpp/conan.lock requires: {sorted(missing)}")
+    tools = components({"build_requires": lock.get("build_requires")})
+    if not any(ref.startswith("cmake/") for ref in tools):
+        raise ValueError("Missing CMake build requirement in cpp/conan.lock")
+    return components(lock)
+
+
 def validate(refs, report):
     if not isinstance(report, dict) or not isinstance(report.get("data"), dict):
         raise TypeError("Missing Conan audit data")
@@ -40,7 +59,7 @@ def validate(refs, report):
 
 
 if __name__ == "__main__":
-    refs = components(json.loads(Path("cpp/conan.lock").read_text()))
+    refs = inventory(json.loads(Path("cpp/conan.lock").read_text()))
     if len(sys.argv) == 1:
         packages = [
             {"type": "library", "name": ref.split("/")[0], "purl": "pkg:conan/" + ref.replace("/", "@", 1)}

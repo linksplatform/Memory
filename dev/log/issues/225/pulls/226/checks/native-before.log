@@ -1,0 +1,43 @@
+..EEEE.
+======================================================================
+ERROR: test_inventory_cannot_drop_declared_libraries_or_build_tools (__main__.AuditTests.test_inventory_cannot_drop_declared_libraries_or_build_tools) (missing='ms-gsl/5.0.1#f0f97a261155a672980aa2c05252449e%1791965286.433')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/ci-audit/test_audit.py", line 33, in test_inventory_cannot_drop_declared_libraries_or_build_tools
+    audit["inventory"](partial)
+    ~~~~~^^^^^^^^^^^^^
+KeyError: 'inventory'
+
+======================================================================
+ERROR: test_inventory_cannot_drop_declared_libraries_or_build_tools (__main__.AuditTests.test_inventory_cannot_drop_declared_libraries_or_build_tools) (missing='mio/cci.20230303#5282b6d56ac5f9601e17186dbd763db1%1701388788.407')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/ci-audit/test_audit.py", line 33, in test_inventory_cannot_drop_declared_libraries_or_build_tools
+    audit["inventory"](partial)
+    ~~~~~^^^^^^^^^^^^^
+KeyError: 'inventory'
+
+======================================================================
+ERROR: test_inventory_cannot_drop_declared_libraries_or_build_tools (__main__.AuditTests.test_inventory_cannot_drop_declared_libraries_or_build_tools) (missing='gtest/1.18.0#c90cf4afa960901aae4923bb63a56e56%1796037113.765')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/ci-audit/test_audit.py", line 33, in test_inventory_cannot_drop_declared_libraries_or_build_tools
+    audit["inventory"](partial)
+    ~~~~~^^^^^^^^^^^^^
+KeyError: 'inventory'
+
+======================================================================
+ERROR: test_inventory_cannot_drop_declared_libraries_or_build_tools (__main__.AuditTests.test_inventory_cannot_drop_declared_libraries_or_build_tools) (missing='cmake/4.5.1#60efa24751433668330c83a45b149047%1795694694.031')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/gh-issue-solver-1798489638016/experiments/ci-audit/test_audit.py", line 33, in test_inventory_cannot_drop_declared_libraries_or_build_tools
+    audit["inventory"](partial)
+    ~~~~~^^^^^^^^^^^^^
+KeyError: 'inventory'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (errors=4)
+Accepted despite missing requires ['cmake/4.5.1']
+Accepted despite missing build_requires ['gtest/1.18.0', 'mio/cci.20230303', 'ms-gsl/5.0.1']

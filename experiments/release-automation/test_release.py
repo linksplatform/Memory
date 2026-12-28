@@ -179,7 +179,12 @@ class ReleaseTest(unittest.TestCase):
             PATH=f"{self.working}{os.pathsep}{os.environ['PATH']}",
             TEST_RELEASE_STATUS="missing",
         )
+        self.assertEqual(self.release("plan", "cpp", env=env), "needed=true")
+        self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "origin/main"))
+        self.assertEqual(self.git("status", "--porcelain"), "")
         self.release("prepare", "cpp", env=env)
+        self.assertEqual(self.release("plan", "cpp", env=env), "needed=true")
+        self.assertEqual(self.release("plan", "cpp", env=dict(env, TEST_RELEASE_STATUS="published")), "needed=false")
         saved = self.git("rev-parse", "HEAD")
         self.assertEqual(output.read_text(), f"ref={saved}\nwaiting=false\n")
         self.assertEqual(self.git("rev-parse", "origin/main"), saved)
@@ -247,6 +252,7 @@ class ReleaseTest(unittest.TestCase):
         env = dict(
             os.environ, GITHUB_OUTPUT=str(self.working / "output"), INCOMPLETE_RELEASE_APP="true", MISSING_NUGET="true"
         )
+        self.assertEqual(self.release("plan", "cpp", env=env), "needed=false")
         self.release("prepare", "cpp", env=env)
         self.assertEqual(Path(env["GITHUB_OUTPUT"]).read_text(), "ref=\nwaiting=false\n")
 

@@ -1,5 +1,6 @@
 """Coverage and verdict regression tests for the Conan audit."""
 
+import json
 import runpy
 import unittest
 from pathlib import Path
@@ -22,6 +23,14 @@ class AuditTests(unittest.TestCase):
         ):
             with self.subTest(report=report), self.assertRaises((ValueError, TypeError)):
                 audit["validate"](["lib/1"], report)
+
+    def test_inventory_cannot_drop_declared_libraries_or_build_tools(self):
+        lock = json.loads(Path("cpp/conan.lock").read_text())
+        for group in ("requires", "build_requires"):
+            for entry in lock[group]:
+                partial = {**lock, group: [ref for ref in lock[group] if ref != entry]}
+                with self.subTest(missing=entry), self.assertRaises(ValueError):
+                    audit["inventory"](partial)
 
     def test_invalid_coordinates_cannot_claim_coverage(self):
         for entry in ("", "name", "name/", "/1.2", "a/1@user/channel", None, []):
