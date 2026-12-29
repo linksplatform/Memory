@@ -16,12 +16,17 @@ files in the same commit that updates the version, package notes, and
 [changelog](../CHANGELOG.md).
 
 On `main`, the C# and C++ workflows build and publish from the saved release
-commit. They create a GitHub release after NuGet accepts the package and an anonymous
-download confirms its identity. The C++
-release also includes the source ZIP and Conan archive. To retry a failed
-release after correcting its cause, dispatch `csharp.yml` on `main`, or dispatch
-`deploy-cpp.yml` on `main` with **publish** selected. The workflow resumes the
-saved version, then dispatches another run if that package has queued fragments.
+commit. They create a GitHub release after NuGet accepts the package and an
+anonymous download confirms its ID and version. The C++ release also includes
+the source ZIP and Conan archive. Each workflow resumes the saved version
+first, then dispatches another run if that package has queued fragments.
+
+Before retrying a failed release, check for existing runs on `main`. Look up
+the exact version on NuGet and GitHub Releases. Avoid duplicate runs and
+never republish an existing version. If a retry is needed, dispatch
+`csharp.yml` on `main`, or dispatch `deploy-cpp.yml` on `main` with **publish**
+selected. Verify the public package and GitHub release for both the saved
+version and any follow-up release.
 
 Saving the release commit requires write access to `main`. If the branch
 restricts pushes, install a release GitHub App on this repository with
@@ -35,9 +40,30 @@ partial App settings and missing NuGet credentials together. An empty queue
 needs neither. Retrying a saved commit needs NuGet access but requires no
 new push.
 
-NuGet.org publication requires a valid `NUGET_TOKEN` with permission for the
-package, or a NuGet Trusted Publishing policy for the corresponding workflow
-file and the `NUGET_USER` repository variable.
+## NuGet authentication
+
+On `main`, a read-only job checks for a saved release or queued fragments
+before authenticating. The writer rechecks the queue under the shared lock.
+
+With `NUGET_USER` set, [Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
+requires a successful OIDC exchange and a nonempty key. A failed exchange
+stops preparation even if `NUGET_TOKEN` is set. Configure three policies for
+`linksplatform/Memory`, scoped to new versions with no environment.
+
+| Workflow identity | Exact package IDs |
+| --- | --- |
+| `prepare-release.yml` | `Platform.Memory`, `Platform.Memory.TemplateLibrary` |
+| `csharp.yml` | `Platform.Memory` |
+| `deploy-cpp.yml` | `Platform.Memory.TemplateLibrary` |
+
+The reusable workflow authenticates under its own filename. Each caller logs
+in again for the actual push. Only the upload establishes permission for the
+new version. An older version's `verifykey` response can be inconclusive even
+after a successful exchange, so OIDC skips that probe.
+
+With `NUGET_USER` unset, the [static key check](../scripts/check-nuget.sh)
+requires a package-scoped `NUGET_TOKEN` and verifies it against an existing
+public version. A missing key, a denial or an unknown result stops preparation.
 
 ## Diagnosing a blocked release
 
@@ -51,17 +77,8 @@ fresh calculation and retry. A failed push produces no publication reference.
 The changelog check also rejects hand-edited package versions. CI previews
 the generated version on a PR without requiring publishing credentials.
 
-On main a read-only job looks for an unpublished version or pending fragments.
-It checks the Trusted Publishing key or `NUGET_TOKEN` against an existing
-public version of the target package before saving changes. NuGet evaluates
-the owner's push scope for that package. Only the actual upload proves the new
-version can be published. The writer rechecks the queue after acquiring the
-shared lock.
-
-For HTTP 401 or 403, check the key's expiry, package owner, push permission
-and ID or glob for both `Platform.Memory` and `Platform.Memory.TemplateLibrary`.
-Prefer [Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
-with policies for the calling workflows `csharp.yml` and `deploy-cpp.yml`.
-For an unknown result, check registry availability and the reference versions
-in [the scope check](../scripts/check-nuget.sh). Set the repository variable
-`CI_VERBOSE=true` for attempt and status details. No credentials are printed.
+For HTTP 401 or 403, check the workflow policy and `NUGET_USER` or the static
+key's expiry, package owner, push permission and package ID. For an unknown
+static key result (including HTTP 400), check registry availability and the
+reference version before retrying. Set the repository variable `CI_VERBOSE=true`
+for attempt and status details. No credentials are printed.
