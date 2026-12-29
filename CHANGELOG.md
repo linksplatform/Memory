@@ -5,6 +5,11 @@ The C# and C++ packages have independent versions.
 
 <!-- releases -->
 
+## C# 0.19.1 (2026-12-29)
+
+- Verify package push scope before saving a C# release and confirm the public download before announcing it.
+- Allow C# releases to proceed after NuGet Trusted Publishing succeeds even when verification against an older package version fails.
+
 ## C++ 0.10.1 (2026-12-29)
 
 - Check push access for the native package before saving a release and verify public availability before announcing it.
