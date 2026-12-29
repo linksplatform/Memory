@@ -64,15 +64,16 @@ jobs:
           AUTHENTICATED: ${{ steps.login.outcome == 'success' && steps.login.outputs.NUGET_API_KEY != '' }}
         run: |
           if [[ "$AUTHENTICATED" != true ]]; then
-            echo "::error::Check NUGET_USER and the NuGet Trusted Publishing policy for this workflow, then retry on main."
+            echo "::error::Check NUGET_USER and the NuGet Trusted Publishing policy for prepare-release.yml, then retry on main."
             exit 1
           fi
-      - name: Check package push scope before saving a release
-        if: steps.plan.outputs.needed == 'true'
+      # An older version's verifykey result cannot confirm a new-version OIDC grant.
+      - name: Check static NuGet key scope before saving a release
+        if: steps.plan.outputs.needed == 'true' && vars.NUGET_USER == ''
         env:
           TARGET: ${{ inputs.target }}
           CI_VERBOSE: ${{ vars.CI_VERBOSE }}
-          NUGET_TOKEN: ${{ steps.login.outputs.NUGET_API_KEY || secrets.nuget-token }}
+          NUGET_TOKEN: ${{ secrets.nuget-token }}
         run: bash scripts/check-nuget.sh "$TARGET"
 
   prepare:
