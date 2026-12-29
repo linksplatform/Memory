@@ -21,8 +21,8 @@ anonymous download confirms its ID and version. The C++ release also includes
 the source ZIP and Conan archive. Each workflow resumes the saved version
 first, then dispatches another run if that package has queued fragments.
 
-Before retrying a failed release, check for runs already triggered on `main` and check
-NuGet and GitHub Releases for the exact version. Avoid duplicate runs and
+Before retrying a failed release, check for existing runs on `main`. Look up
+the exact version on NuGet and GitHub Releases. Avoid duplicate runs and
 never republish an existing version. If a retry is needed, dispatch
 `csharp.yml` on `main`, or dispatch `deploy-cpp.yml` on `main` with **publish**
 selected. Verify the public package and GitHub release for both the saved
@@ -52,9 +52,9 @@ stops preparation even if `NUGET_TOKEN` is set. Configure three policies for
 
 | Workflow identity | Exact package IDs |
 | --- | --- |
-| `prepare-release.yml` (shared login) | `Platform.Memory`, `Platform.Memory.TemplateLibrary` |
-| `csharp.yml` (upload) | `Platform.Memory` |
-| `deploy-cpp.yml` (upload) | `Platform.Memory.TemplateLibrary` |
+| `prepare-release.yml` | `Platform.Memory`, `Platform.Memory.TemplateLibrary` |
+| `csharp.yml` | `Platform.Memory` |
+| `deploy-cpp.yml` | `Platform.Memory.TemplateLibrary` |
 
 The reusable workflow authenticates under its own filename. Each caller logs
 in again for the actual push. Only the upload establishes permission for the
